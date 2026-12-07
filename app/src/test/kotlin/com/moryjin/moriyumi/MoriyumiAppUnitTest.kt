@@ -26,4 +26,22 @@ class MoriyumiAppUnitTest {
             assertTrue(MORIYUMI_STICKERS_POOL.any { it.rarity == rarity })
         }
     }
+
+    @Test
+    fun interactiveChecklistParserAndTogglePreserveSurroundingText() {
+        val raw = "# خطة اليوم\n- [ ] مراجعة الفصل الأول\n- [x] حفظ نسخة احتياطية\nسطر عادي"
+        val items = MoriyumiNoteTools.parseChecklistItems(raw)
+        assertEquals(2, items.size)
+        assertEquals(false, items[0].checked)
+        assertEquals("مراجعة الفصل الأول", items[0].label)
+        assertEquals(true, items[1].checked)
+
+        val toggled = MoriyumiNoteTools.toggleChecklistItem(raw, items[0].lineIndex)
+        val after = MoriyumiNoteTools.parseChecklistItems(toggled)
+        assertEquals(true, after[0].checked)
+        assertTrue(toggled.contains("سطر عادي"))
+
+        val md = MoriyumiNoteTools.exportMarkdown("خطة اليوم", toggled)
+        assertTrue(md.startsWith("# خطة اليوم"))
+    }
 }

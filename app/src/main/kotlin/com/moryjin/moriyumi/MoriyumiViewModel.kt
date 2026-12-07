@@ -100,8 +100,8 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 storage.saveNote(
                     NoteItem(
                         id = "welcome-note-v2",
-                        title = "مرحباً بك في استوديو Moriyumi v2.0",
-                        content = "# أهلاً بك في الجيل الثاني الأصيل\n\n- محرّر ملاحظات فائق السرعة محفوظ محلياً في Room SQLite.\n- تسجيل المذكرات الصوتية وإرفاق الصور وملفات PDF.\n- مساعد ذكاء اصطناعي يعمل فوراً دون إنترنت، ويدعم مفاتيح Gemini و OpenAI و Groq.\n- خزنة أمان حقيقية ببصمة الإصبع ورمز PIN مشفّر بـ PBKDF2 وقفل تلقائي.\n- نظام تحفيز كتابة يومي مع 25 شارة وملصقاً قابلاً للفتح!",
+                        title = "مرحباً بك في استوديو Moriyumi",
+                        content = "# أهلاً بك في مساحتك الهادئة\n\n- [ ] جرّب الضغط على هذه المهمة لإنجازها\n- [ ] سجّل مذكرة صوتية سريعة أو أرفق ملفاً\n- [ ] صدّر ملاحظتك كملف PDF من شريط الأدوات\n\nكل ملاحظاتك محفوظة بأمان على جهازك مع قفل بالبصمة ونسخ احتياطي مشفّر.",
                         folderId = fIdeas.id,
                         tagIds = listOf(tPinned.id, tAi.id),
                         isPinned = true,
@@ -206,6 +206,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             val updated = note.copy(updatedAtMs = System.currentTimeMillis())
             storage.saveNote(updated)
+            MoriyumiQuickNoteWidget.refreshAll(appContext, activeNotes.value.size, gamification.value.streakDays)
             val deltaWords = (updated.wordCount - previousWordCount).coerceAtLeast(0)
             if (deltaWords > 0) {
                 val today = dateKeyOffset(0)

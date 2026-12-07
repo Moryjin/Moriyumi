@@ -1,7 +1,10 @@
 package com.moryjin.moriyumi
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -66,10 +69,14 @@ import com.moryjin.moriyumi.ui.screens.TrashScreen
 
 class MainActivity : FragmentActivity() {
     private lateinit var vm: MoriyumiViewModel
+    private var openNewNoteTrigger by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vm = ViewModelProvider(this)[MoriyumiViewModel::class.java]
+        if (intent?.action == MoriyumiQuickNoteWidget.ACTION_QUICK_NEW_NOTE) {
+            openNewNoteTrigger += 1
+        }
         enableEdgeToEdge()
         setContent {
             val settings by vm.settings.collectAsState()
@@ -93,9 +100,19 @@ class MainActivity : FragmentActivity() {
                         onTriggerBiometric = { promptBiometricUnlock() },
                     )
                 } else {
-                    MoriyumiShell(vm = vm)
+                    MoriyumiShell(
+                        vm = vm,
+                        quickNewNoteTrigger = openNewNoteTrigger,
+                    )
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == MoriyumiQuickNoteWidget.ACTION_QUICK_NEW_NOTE) {
+            openNewNoteTrigger += 1
         }
     }
 
@@ -134,7 +151,10 @@ class MainActivity : FragmentActivity() {
 }
 
 @Composable
-private fun MoriyumiShell(vm: MoriyumiViewModel) {
+private fun MoriyumiShell(
+    vm: MoriyumiViewModel,
+    quickNewNoteTrigger: Int = 0,
+) {
     val c = MoriyumiTheme.colors
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
@@ -142,6 +162,13 @@ private fun MoriyumiShell(vm: MoriyumiViewModel) {
     val topRoutes = MoriyumiTab.entries.map { it.route }.toSet()
     val isRtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
     val unlockedSticker by vm.recentUnlockedSticker.collectAsState()
+
+    LaunchedEffect(quickNewNoteTrigger) {
+        if (quickNewNoteTrigger > 0) {
+            val id = vm.createNewNote()
+            navController.navigate("editor/$id")
+        }
+    }
 
     Box(
         modifier = Modifier

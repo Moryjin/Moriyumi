@@ -2,6 +2,8 @@ package com.moryjin.moriyumi.ui.screens
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -92,6 +94,41 @@ fun SettingsScreen(
     var apiKeyInput by remember(settings.aiApiKey) { mutableStateOf(settings.aiApiKey) }
     var modelInput by remember(settings.aiModel) { mutableStateOf(settings.aiModel) }
     var backupPass by remember { mutableStateOf("") }
+    var backupFeedback by remember { mutableStateOf("") }
+
+    val exportFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val payload = vm.exportBackupJson(backupPass.ifBlank { null })
+                context.contentResolver.openOutputStream(uri)?.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                    ?: error("تعذر فتح الملف للحفظ")
+                backupFeedback = if (backupPass.isNotBlank()) "تم حفظ النسخة الاحتياطية المشفّرة بنجاح." else "تم حفظ ملف النسخة الاحتياطية بنجاح."
+            }.onFailure {
+                backupFeedback = "تعذر حفظ النسخة: ${it.message ?: "خطأ غير متوقع"}"
+            }
+        }
+    }
+
+    val importFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    ?: error("الملف فارغ")
+                vm.importBackupJson(raw, backupPass.ifBlank { null }).getOrThrow()
+            }.onSuccess { restoredCount ->
+                backupFeedback = "تمت استعادة النسخة الاحتياطية بنجاح ($restoredCount ملاحظة)."
+                Toast.makeText(context, "تمت الاستعادة بنجاح ($restoredCount ملاحظة)", Toast.LENGTH_SHORT).show()
+            }.onFailure { err ->
+                backupFeedback = err.message ?: "تعذرت استعادة الملف — تأكد من كلمة المرور."
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(title = "الإعدادات والخزنة", subtitle = "تخصيص مساحتك وحماية ملاحظاتك")
@@ -289,21 +326,45 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    Button(
+                    if (backupFeedback.isNotBlank()) {
+                        Text(
+                            text = backupFeedback,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.primary,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                                exportFileLauncher.launch("moriyumi-backup-$stamp.json")
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            modifier = Modifier.weight(1f),
+                        ) { Text("حفظ نسخة احتياطية") }
+                        OutlinedButton(
+                            onClick = { importFileLauncher.launch(arrayOf("application/json", "text/*", "*/*")) },
+                            border = BorderStroke(1.dp, c.primary),
+                            modifier = Modifier.weight(1f),
+                        ) { Text("استعادة نسخة", color = c.primary) }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedButton(
                         onClick = {
                             scope.launch {
                                 val exported = vm.exportBackupJson(backupPass.ifBlank { null })
                                 val send = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "Moriyumi v2.0 Backup")
+                                    putExtra(Intent.EXTRA_SUBJECT, "Moriyumi Backup")
                                     putExtra(Intent.EXTRA_TEXT, exported)
                                 }
-                                context.startActivity(Intent.createChooser(send, "حفظ / مشاركة النسخة الاحتياطية"))
+                                context.startActivity(Intent.createChooser(send, "مشاركة النسخة الاحتياطية"))
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                        border = BorderStroke(1.dp, c.border),
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("تصدير النسخة الاحتياطية الآن") }
+                    ) { Text("مشاركة سريعة للنسخة", color = c.foreground) }
                 }
             }
 
