@@ -20,20 +20,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.MotionPhotosAuto
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -60,17 +65,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.moryjin.moriyumi.MoriyumiViewModel
-import com.moryjin.moriyumi.core.model.AiProvider
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.ui.components.AtelierCard
 import com.moryjin.moriyumi.core.ui.components.AtelierChip
 import com.moryjin.moriyumi.core.ui.components.AtelierDotBackdrop
 import com.moryjin.moriyumi.core.ui.components.AtelierEmptyState
 import com.moryjin.moriyumi.core.ui.components.AtelierTopBar
+import com.moryjin.moriyumi.core.ui.components.StaggeredReveal
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
@@ -78,6 +84,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     vm: MoriyumiViewModel,
+    onOpenDrawer: () -> Unit,
     onOpenFolders: () -> Unit,
     onOpenTrash: () -> Unit,
 ) {
@@ -86,13 +93,11 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val settings by vm.settings.collectAsState()
 
+    var vaultNameInput by remember(settings.vaultName) { mutableStateOf(settings.vaultName) }
     var pinInput by remember { mutableStateOf("") }
     var bioToggle by remember(settings.biometricEnabled) { mutableStateOf(settings.biometricEnabled) }
     var autoLockMin by remember(settings.autoLockMinutes) { mutableIntStateOf(settings.autoLockMinutes) }
 
-    var selectedProvider by remember(settings.aiProviderId) { mutableStateOf(AiProvider.fromId(settings.aiProviderId)) }
-    var apiKeyInput by remember(settings.aiApiKey) { mutableStateOf(settings.aiApiKey) }
-    var modelInput by remember(settings.aiModel) { mutableStateOf(settings.aiModel) }
     var backupPass by remember { mutableStateOf("") }
     var backupFeedback by remember { mutableStateOf("") }
 
@@ -131,243 +136,314 @@ fun SettingsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        AtelierTopBar(title = "الإعدادات والخزنة", subtitle = "تخصيص مساحتك وحماية ملاحظاتك")
+        AtelierTopBar(
+            title = "الإعدادات والخزنة",
+            subtitle = "خزنة محلية 100% بلا إنترنت · خصوصية كاملة",
+            leading = {
+                Surface(
+                    shape = CircleShape,
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.border),
+                    modifier = Modifier.size(42.dp),
+                ) {
+                    IconButton(onClick = onOpenDrawer) {
+                        Icon(Icons.Rounded.Menu, contentDescription = "مستكشف الخزنة", tint = c.foreground)
+                    }
+                }
+            },
+        )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Theme Switcher
+            // 100% Pure Offline Privacy Badge
             item {
-                AtelierCard {
-                    Text("مظهر الاستوديو", style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
-                            MoriyumiThemeMode.DARK to "حبر الليل",
-                            MoriyumiThemeMode.LIGHT to "ورق الاستوديو",
-                            MoriyumiThemeMode.AMOLED to "ليل حالك",
-                        ).forEach { (mode, label) ->
-                            val active = settings.themeMode == mode
-                            if (active) {
-                                Button(
-                                    onClick = { vm.setThemeMode(mode) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                                    modifier = Modifier.weight(1f),
-                                ) { Text(label, style = MaterialTheme.typography.labelMedium) }
-                            } else {
-                                OutlinedButton(
-                                    onClick = { vm.setThemeMode(mode) },
-                                    border = BorderStroke(1.dp, c.border),
-                                    modifier = Modifier.weight(1f),
-                                ) { Text(label, style = MaterialTheme.typography.labelMedium, color = c.foreground) }
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text("حجم خط المحرّر: ${settings.fontSizeSp.toInt()}", style = MaterialTheme.typography.labelMedium, color = c.muted)
-                    Slider(
-                        value = settings.fontSizeSp,
-                        onValueChange = { vm.setFontSize(it) },
-                        valueRange = 13f..28f,
-                        colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary),
-                    )
-                }
-            }
-
-            // Security Vault (Salted PBKDF2 PIN + Biometric + Real Auto-Lock)
-            item {
-                AtelierCard(borderColor = if (settings.securityEnabled) c.primary.copy(alpha = 0.5f) else c.border) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.Security, contentDescription = null, tint = c.primary)
-                        Text("خزنة الأمان والقفل", style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = if (settings.securityEnabled) "القفل مفعّل — رمزك محمي والقفل التلقائي بعد $autoLockMin دقيقة." else "احمِ ملاحظاتك الخاصة برمز سري وبصمة جهازك.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = c.muted,
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    OutlinedTextField(
-                        value = pinInput,
-                        onValueChange = { pinInput = it.filter { ch -> ch.isDigit() }.take(8) },
-                        label = { Text("رمز سري جديد (4 إلى 8 أرقام)") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("السماح بفتح القفل بالبصمة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
-                        Switch(
-                            checked = bioToggle,
-                            onCheckedChange = { bioToggle = it },
-                            colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(0 to "فوري", 1 to "١ د", 5 to "٥ د", 15 to "١٥ د").forEach { (m, lbl) ->
-                            val sel = autoLockMin == m
-                            OutlinedButton(
-                                onClick = { autoLockMin = m },
-                                border = BorderStroke(1.dp, if (sel) c.primary else c.border),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(lbl, style = MaterialTheme.typography.labelSmall, color = if (sel) c.primary else c.foreground)
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = {
-                                if (pinInput.length < 4) {
-                                    Toast.makeText(context, "أدخل 4 أرقام على الأقل", Toast.LENGTH_SHORT).show()
-                                } else {
-                                    vm.configurePinLock(pinInput, bioToggle, autoLockMin)
-                                    pinInput = ""
-                                    Toast.makeText(context, "تم تفعيل خزنة الأمان بنجاح", Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                            modifier = Modifier.weight(1f),
-                        ) { Text(if (settings.securityEnabled) "تحديث الرمز" else "تفعيل القفل") }
-                        if (settings.securityEnabled) {
-                            OutlinedButton(
-                                onClick = {
-                                    vm.disableSecurityLock()
-                                    Toast.makeText(context, "تم إيقاف القفل", Toast.LENGTH_SHORT).show()
-                                },
-                                border = BorderStroke(1.dp, c.error),
-                            ) { Text("إيقاف", color = c.error) }
-                        }
-                    }
-                }
-            }
-
-            // Multi-Provider AI (Offline Smart + BYOK Gemini/OpenAI/Groq/OpenRouter)
-            item {
-                AtelierCard {
-                    Text("إعدادات المساعد الذكي", style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(AiProvider.entries, key = { it.id }) { p ->
-                            val active = p == selectedProvider
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = if (active) c.primary else c.background,
-                                border = BorderStroke(1.dp, if (active) c.primary else c.border),
-                                modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
-                                    selectedProvider = p
-                                    modelInput = p.defaultModel
-                                },
-                            ) {
+                StaggeredReveal(index = 0) {
+                    AtelierCard(containerColor = c.secondarySoft, borderColor = c.secondary.copy(alpha = 0.45f)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(Icons.Rounded.Shield, contentDescription = null, tint = c.secondary, modifier = Modifier.size(24.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("خزنة محلية نقية بدون إنترنت", style = MaterialTheme.typography.titleSmall, color = c.secondary)
                                 Text(
-                                    text = p.labelAr,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (active) c.onPrimary else c.foreground,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                    text = "لا يطلب موريومي أي إذن للاتصال بالإنترنت. جميع ملاحظاتك وروابطك ورسومك المعرفية تبقى على جهازك وحدك.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.foreground,
                                 )
                             }
                         }
                     }
-                    if (selectedProvider != AiProvider.OFFLINE_SMART) {
+                }
+            }
+
+            // Vault Identity, 4 Calibrated Themes & Motion Choreography Settings
+            item {
+                StaggeredReveal(index = 1) {
+                    AtelierCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.Palette, contentDescription = null, tint = c.primary)
+                            Text("هوية الخزنة والمظاهر", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = vaultNameInput,
+                                onValueChange = { vaultNameInput = it },
+                                label = { Text("اسم الخزنة") },
+                                singleLine = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Button(
+                                onClick = {
+                                    vm.setVaultName(vaultNameInput)
+                                    Toast.makeText(context, "تم تحديث اسم الخزنة", Toast.LENGTH_SHORT).show()
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            ) { Text("حفظ") }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text("اختر المظهر (مع انتقال لوني سلس)", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        val themeSwatches = listOf(
+                            Triple(MoriyumiThemeMode.DARK, Color(0xFF161820), Color(0xFFF2B84B)),
+                            Triple(MoriyumiThemeMode.OBSIDIAN_VIOLET, Color(0xFF1B1B25), Color(0xFFA882FF)),
+                            Triple(MoriyumiThemeMode.LIGHT, Color(0xFFF8F5EE), Color(0xFFB57414)),
+                            Triple(MoriyumiThemeMode.AMOLED, Color(0xFF040507), Color(0xFFF2B84B)),
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            themeSwatches.chunked(2).forEach { pair ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    pair.forEach { (mode, bgPreview, accentPreview) ->
+                                        val active = settings.themeMode == mode
+                                        Surface(
+                                            shape = RoundedCornerShape(16.dp),
+                                            color = if (active) c.surfaceTint else c.background.copy(alpha = 0.6f),
+                                            border = BorderStroke(if (active) 2.dp else 1.dp, if (active) c.primary else c.border),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clip(RoundedCornerShape(16.dp))
+                                                .clickable { vm.setThemeMode(mode) },
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(11.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(26.dp)
+                                                        .clip(CircleShape)
+                                                        .background(bgPreview),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(11.dp)
+                                                            .clip(CircleShape)
+                                                            .background(accentPreview),
+                                                    )
+                                                }
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = mode.labelAr,
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                                        color = if (active) c.primary else c.foreground,
+                                                        maxLines = 1,
+                                                    )
+                                                }
+                                                if (active) {
+                                                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Text("حجم خط المحرّر: ${settings.fontSizeSp.toInt()}", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        Slider(
+                            value = settings.fontSizeSp,
+                            onValueChange = { vm.setFontSize(it) },
+                            valueRange = 13f..28f,
+                            colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary),
+                        )
+
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(Icons.Rounded.MotionPhotosAuto, contentDescription = null, tint = c.secondary, modifier = Modifier.size(20.dp))
+                                Column {
+                                    Text("وضع الحركة الهادئة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                                    Text("يقلل الرسوم المتحركة والفيزياء لتوفير البطارية", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                }
+                            }
+                            Switch(
+                                checked = settings.reduceMotion,
+                                onCheckedChange = { vm.setReduceMotion(it) },
+                                colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Security Vault (Salted PIN + Biometric + Real Auto-Lock)
+            item {
+                StaggeredReveal(index = 2) {
+                    AtelierCard(borderColor = if (settings.securityEnabled) c.primary.copy(alpha = 0.5f) else c.border) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.Security, contentDescription = null, tint = c.primary)
+                            Text("خزنة الأمان والقفل", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = if (settings.securityEnabled) "القفل مفعّل — رمزك محمي والقفل التلقائي بعد $autoLockMin دقيقة." else "احمِ ملاحظاتك الخاصة برمز سري وبصمة جهازك.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.muted,
+                        )
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedTextField(
-                            value = apiKeyInput,
-                            onValueChange = { apiKeyInput = it },
-                            label = { Text("مفتاح الخدمة الخاص بك (محفوظ على جهازك فقط)") },
+                            value = pinInput,
+                            onValueChange = { pinInput = it.filter { ch -> ch.isDigit() }.take(8) },
+                            label = { Text("رمز سري جديد (4 إلى 8 أرقام)") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("السماح بفتح القفل بالبصمة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                            Switch(
+                                checked = bioToggle,
+                                onCheckedChange = { bioToggle = it },
+                                colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(0 to "فوري", 1 to "١ د", 5 to "٥ د", 15 to "١٥ د").forEach { (m, lbl) ->
+                                val sel = autoLockMin == m
+                                OutlinedButton(
+                                    onClick = { autoLockMin = m },
+                                    border = BorderStroke(1.dp, if (sel) c.primary else c.border),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text(lbl, style = MaterialTheme.typography.labelSmall, color = if (sel) c.primary else c.foreground)
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = {
+                                    if (pinInput.length < 4) {
+                                        Toast.makeText(context, "أدخل 4 أرقام على الأقل", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        vm.configurePinLock(pinInput, bioToggle, autoLockMin)
+                                        pinInput = ""
+                                        Toast.makeText(context, "تم تفعيل خزنة الأمان بنجاح", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                modifier = Modifier.weight(1f),
+                            ) { Text(if (settings.securityEnabled) "تحديث الرمز" else "تفعيل القفل") }
+                            if (settings.securityEnabled) {
+                                OutlinedButton(
+                                    onClick = {
+                                        vm.disableSecurityLock()
+                                        Toast.makeText(context, "تم إيقاف القفل", Toast.LENGTH_SHORT).show()
+                                    },
+                                    border = BorderStroke(1.dp, c.error),
+                                ) { Text("إيقاف", color = c.error) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Encrypted Backup Export & Restore
+            item {
+                StaggeredReveal(index = 3) {
+                    AtelierCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.Backup, contentDescription = null, tint = c.primary)
+                            Text("النسخ الاحتياطي المشفّر", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = backupPass,
+                            onValueChange = { backupPass = it },
+                            label = { Text("كلمة مرور حماية النسخة (اختياري)") },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = modelInput,
-                            onValueChange = { modelInput = it },
-                            label = { Text("اسم النموذج") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Button(
-                        onClick = {
-                            vm.updateAiConfig(selectedProvider, apiKeyInput, modelInput)
-                            Toast.makeText(context, "تم حفظ إعدادات الذكاء الاصطناعي", Toast.LENGTH_SHORT).show()
-                        },
-                        colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = Color(0xFF061E1A)),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("حفظ إعدادات المساعد الذكي") }
-                }
-            }
-
-            // Encrypted JSON Backup Export + Folders/Trash shortcuts
-            item {
-                AtelierCard {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.Backup, contentDescription = null, tint = c.primary)
-                        Text("النسخ الاحتياطي المشفّر", style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedTextField(
-                        value = backupPass,
-                        onValueChange = { backupPass = it },
-                        label = { Text("كلمة مرور حماية النسخة (اختياري)") },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    if (backupFeedback.isNotBlank()) {
-                        Text(
-                            text = backupFeedback,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = c.primary,
-                            modifier = Modifier.padding(bottom = 8.dp),
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = {
-                                val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                                exportFileLauncher.launch("moriyumi-backup-$stamp.json")
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                            modifier = Modifier.weight(1f),
-                        ) { Text("حفظ نسخة احتياطية") }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        if (backupFeedback.isNotBlank()) {
+                            Text(
+                                text = backupFeedback,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.primary,
+                                modifier = Modifier.padding(bottom = 8.dp),
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = {
+                                    val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                                    exportFileLauncher.launch("moriyumi-backup-$stamp.json")
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                modifier = Modifier.weight(1f),
+                            ) { Text("حفظ نسخة احتياطية") }
+                            OutlinedButton(
+                                onClick = { importFileLauncher.launch(arrayOf("application/json", "text/*", "*/*")) },
+                                border = BorderStroke(1.dp, c.primary),
+                                modifier = Modifier.weight(1f),
+                            ) { Text("استعادة نسخة", color = c.primary) }
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
                         OutlinedButton(
-                            onClick = { importFileLauncher.launch(arrayOf("application/json", "text/*", "*/*")) },
-                            border = BorderStroke(1.dp, c.primary),
-                            modifier = Modifier.weight(1f),
-                        ) { Text("استعادة نسخة", color = c.primary) }
-                    }
-                    Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedButton(
-                        onClick = {
-                            scope.launch {
-                                val exported = vm.exportBackupJson(backupPass.ifBlank { null })
-                                val send = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, "Moriyumi Backup")
-                                    putExtra(Intent.EXTRA_TEXT, exported)
+                            onClick = {
+                                scope.launch {
+                                    val exported = vm.exportBackupJson(backupPass.ifBlank { null })
+                                    val send = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_SUBJECT, "Moriyumi Backup")
+                                        putExtra(Intent.EXTRA_TEXT, exported)
+                                    }
+                                    context.startActivity(Intent.createChooser(send, "مشاركة النسخة الاحتياطية"))
                                 }
-                                context.startActivity(Intent.createChooser(send, "مشاركة النسخة الاحتياطية"))
-                            }
-                        },
-                        border = BorderStroke(1.dp, c.border),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("مشاركة سريعة للنسخة", color = c.foreground) }
+                            },
+                            border = BorderStroke(1.dp, c.border),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("مشاركة سريعة للنسخة", color = c.foreground) }
+                    }
                 }
             }
 
+            // Quick Organization Buttons
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = onOpenFolders, border = BorderStroke(1.dp, c.border), modifier = Modifier.weight(1f)) {
@@ -379,6 +455,27 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.Delete, contentDescription = null, tint = c.error, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("سلة المحذوفات", color = c.foreground)
+                    }
+                }
+            }
+
+            // About & Idea Contributors Credit Card
+            item {
+                AtelierCard(containerColor = c.surfaceTint.copy(alpha = 0.72f), borderColor = c.primary.copy(alpha = 0.3f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.Favorite, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
+                        Text("عن موريومي والمساهمين في الأفكار", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "موريومي الإصدار 3.0 — مساحة عقل ثانٍ عربية مستوحاة من خزائن المعرفة، مصممة بخصوصية تامة وبلا إنترنت.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.foreground,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("المساهمون في الأفكار:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        AtelierChip(label = "رانيا طلحان", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
                     }
                 }
             }
@@ -398,7 +495,7 @@ fun FoldersAndTagsScreen(
     val tags by vm.tags.collectAsState()
     var newFolderName by remember { mutableStateOf("") }
     var newTagName by remember { mutableStateOf("") }
-    val paletteSwatches = listOf("#F2B84B", "#5CD6C0", "#B583F2", "#E87A90", "#63A4FF")
+    val paletteSwatches = listOf("#F2B84B", "#A882FF", "#5CD6C0", "#E87A90", "#63A4FF")
     var chosenColor by remember { mutableStateOf(paletteSwatches.first()) }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -569,12 +666,12 @@ fun LockScreenOverlay(
                         Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.primary, modifier = Modifier.size(30.dp))
                     }
                 }
-                Text("خزنة Moriyumi مقفلة", style = MaterialTheme.typography.headlineSmall, color = c.foreground)
-                Text("أدخل رمز PIN المشفّر أو استخدم البصمة للمتابعة", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                Text("خزنة موريومي مقفلة", style = MaterialTheme.typography.headlineSmall, color = c.foreground)
+                Text("أدخل الرمز السري أو استخدم البصمة للمتابعة", style = MaterialTheme.typography.bodySmall, color = c.muted)
                 OutlinedTextField(
                     value = pin,
                     onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(8); errorMsg = null },
-                    label = { Text("رمز PIN") },
+                    label = { Text("الرمز السري") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -586,7 +683,7 @@ fun LockScreenOverlay(
                 Button(
                     onClick = {
                         if (!onVerifyPin(pin)) {
-                            errorMsg = "رمز PIN غير صحيح"
+                            errorMsg = "الرمز السري غير صحيح"
                             pin = ""
                         }
                     },

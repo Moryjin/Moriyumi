@@ -1,8 +1,10 @@
 package com.moryjin.moriyumi.ui.screens
 
-import android.widget.Toast
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,17 +24,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BookmarkAdd
-import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,234 +39,267 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moryjin.moriyumi.MoriyumiViewModel
-import com.moryjin.moriyumi.core.model.AiProvider
-import com.moryjin.moriyumi.core.model.ChatRole
+import com.moryjin.moriyumi.core.data.HeatmapCell
+import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
 import com.moryjin.moriyumi.core.model.MORIYUMI_STICKERS_POOL
 import com.moryjin.moriyumi.core.model.StickerRarity
+import com.moryjin.moriyumi.core.model.formatTimeSpent
 import com.moryjin.moriyumi.core.ui.components.AtelierCard
 import com.moryjin.moriyumi.core.ui.components.AtelierChip
 import com.moryjin.moriyumi.core.ui.components.AtelierTopBar
+import com.moryjin.moriyumi.core.ui.components.MoriyumiMotion
+import com.moryjin.moriyumi.core.ui.components.RollingOdometerText
+import com.moryjin.moriyumi.core.ui.components.StaggeredReveal
+import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
+import kotlinx.coroutines.launch
 
+/**
+ * Daily Notes, 12-Week Writing Contribution Heatmap & Gamification Screen (Zero AI).
+ */
 @Composable
-fun AiChatScreen(vm: MoriyumiViewModel) {
+fun GamificationScreen(
+    vm: MoriyumiViewModel,
+    onOpenDrawer: () -> Unit,
+    onOpenNote: (String) -> Unit,
+) {
     val c = MoriyumiTheme.colors
-    val context = LocalContext.current
-    val messages by vm.chatMessages.collectAsState()
-    val settings by vm.settings.collectAsState()
-    val busy by vm.aiBusy.collectAsState()
-    val provider = AiProvider.fromId(settings.aiProviderId)
-    var draft by remember { mutableStateOf("") }
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        AtelierTopBar(
-            title = "المساعد الذكي",
-            subtitle = "${provider.labelAr} · يمكنك حفظ أي إجابة كملاحظة",
-            actions = {
-                if (messages.isNotEmpty()) {
-                    IconButton(onClick = { vm.clearChat() }) {
-                        Icon(Icons.Rounded.DeleteSweep, contentDescription = "مسح المحادثة", tint = c.muted)
-                    }
-                }
-            },
-        )
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (messages.isEmpty()) {
-                item {
-                    AtelierCard(containerColor = c.surfaceTint, borderColor = c.primary.copy(alpha = 0.35f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.primary)
-                            Text("مساعد Moriyumi جاهز الآن", style = MaterialTheme.typography.titleMedium, color = c.primary)
-                        }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "اسألني لتلخيص الأفكار، اقتراح عناوين، أو تنظيم خططك. يمكنك تخصيص مزوّد المساعد الذكي من الإعدادات في أي وقت.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = c.foreground,
-                        )
-                    }
-                }
-                item {
-                    val quickPrompts = listOf(
-                        "اقترح لي خطة منظمة ليومي في 5 نقاط",
-                        "كيف ألخص ملاحظاتي بشكل أفضل؟",
-                        "أعطني فكرة لمشروع أسبوعي منتج",
-                    )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(quickPrompts) { prompt ->
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = c.surface,
-                                border = BorderStroke(1.dp, c.border),
-                                modifier = Modifier.clip(RoundedCornerShape(16.dp)).clickable { vm.sendAiChat(prompt) },
-                            ) {
-                                Text(prompt, style = MaterialTheme.typography.labelMedium, color = c.foreground, modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp))
-                            }
-                        }
-                    }
-                }
-            } else {
-                items(messages, key = { it.id }) { msg ->
-                    val isUser = msg.role == ChatRole.USER
-                    AtelierCard(
-                        containerColor = if (isUser) c.surfaceTint else c.surface,
-                        borderColor = if (isUser) c.primary.copy(alpha = 0.45f) else c.border,
-                        contentPadding = PaddingValues(14.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            AtelierChip(
-                                label = if (isUser) "أنت" else msg.providerLabel,
-                                containerColor = if (isUser) c.primary else c.secondarySoft,
-                                contentColor = if (isUser) c.onPrimary else c.secondary,
-                            )
-                            if (!isUser) {
-                                IconButton(
-                                    onClick = {
-                                        vm.saveChatAnswerAsNote(msg.content)
-                                        Toast.makeText(context, "تم حفظ الإجابة كملاحظة جديدة", Toast.LENGTH_SHORT).show()
-                                    },
-                                    modifier = Modifier.size(32.dp),
-                                ) {
-                                    Icon(Icons.Rounded.BookmarkAdd, contentDescription = "حفظ كملاحظة", tint = c.primary, modifier = Modifier.size(19.dp))
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(msg.content, style = MaterialTheme.typography.bodyMedium, color = c.foreground)
-                    }
-                }
-            }
-            if (busy) {
-                item {
-                    Box(modifier = Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = c.primary, modifier = Modifier.size(28.dp))
-                    }
-                }
-            }
-        }
-
-        // Chat Input Bar (sits above floating bottom nav)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 92.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            OutlinedTextField(
-                value = draft,
-                onValueChange = { draft = it },
-                modifier = Modifier.weight(1f),
-                placeholder = { Text("اكتب رسالتك للمساعد الذكي...", color = c.muted) },
-                singleLine = true,
-                shape = RoundedCornerShape(18.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = c.primary,
-                    unfocusedBorderColor = c.border,
-                    focusedContainerColor = c.surface,
-                    unfocusedContainerColor = c.surface,
-                    focusedTextColor = c.foreground,
-                    unfocusedTextColor = c.foreground,
-                ),
-            )
-            Surface(
-                shape = CircleShape,
-                color = c.primary,
-                modifier = Modifier.size(48.dp),
-            ) {
-                IconButton(
-                    onClick = {
-                        if (draft.isNotBlank() && !busy) {
-                            vm.sendAiChat(draft)
-                            draft = ""
-                        }
-                    },
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = "إرسال", tint = c.onPrimary)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun GamificationScreen(vm: MoriyumiViewModel) {
-    val c = MoriyumiTheme.colors
+    val reduceMotion = LocalReduceMotion.current
+    val scope = rememberCoroutineScope()
     val gam by vm.gamification.collectAsState()
     val notes by vm.activeNotes.collectAsState()
     val totalWritingSec = remember(notes) { notes.sumOf { it.timeSpentSec } }
     val unlockedSet = remember(gam.unlockedStickerIds) { gam.unlockedStickerIds.toSet() }
+    val dateKeys = remember { vm.lastDaysKeys(84) }
+    val heatmap = remember(notes, dateKeys) { MoriyumiKnowledgeEngine.buildHeatmap(notes, dateKeys) }
+    var selectedCell by remember { mutableStateOf<HeatmapCell?>(null) }
+    val todayKey = remember { vm.todayDateKey() }
+
+    val animatedProgress by animateFloatAsState(
+        targetValue = gam.levelProgress,
+        animationSpec = if (reduceMotion) tween(0) else MoriyumiMotion.heroSpring(),
+        label = "xpRingProgress",
+    )
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
-            title = "إنجازات الكتابة",
-            subtitle = "المستوى ${gam.level} · ${unlockedSet.size} / ${MORIYUMI_STICKERS_POOL.size} شارة مفتوحة",
+            title = "اليوميات والإنجازات",
+            subtitle = "المستوى ${gam.level} · ${unlockedSet.size} / ${MORIYUMI_STICKERS_POOL.size} شارة",
+            leading = {
+                Surface(
+                    shape = CircleShape,
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.border),
+                    modifier = Modifier.size(42.dp),
+                ) {
+                    IconButton(onClick = onOpenDrawer) {
+                        Icon(Icons.Rounded.Menu, contentDescription = "مستكشف الخزنة", tint = c.foreground)
+                    }
+                }
+            },
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Level & XP Progress Ring Card
+            // Daily Note Hero Action Card (Obsidian Daily Notes)
             item {
-                AtelierCard(containerColor = c.surfaceTint, borderColor = c.primary.copy(alpha = 0.4f)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                StaggeredReveal(index = 0) {
+                    AtelierCard(
+                        containerColor = c.surfaceTint,
+                        borderColor = c.primary.copy(alpha = 0.45f),
                     ) {
-                        Box(modifier = Modifier.size(92.dp), contentAlignment = Alignment.Center) {
-                            Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
-                                drawArc(c.border, -90f, 360f, false, style = Stroke(10.dp.toPx(), cap = StrokeCap.Round))
-                                drawArc(c.primary, -90f, gam.levelProgress * 360f, false, style = Stroke(10.dp.toPx(), cap = StrokeCap.Round))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(Icons.Rounded.CalendarToday, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                                    Text("ملاحظة اليوم", style = MaterialTheme.typography.titleMedium, color = c.primary)
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text("يوميات $todayKey · وثّق أهدافك وأفكارك في ثانية", style = MaterialTheme.typography.bodySmall, color = c.foreground)
                             }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("LVL", style = MaterialTheme.typography.labelSmall, color = c.muted)
-                                Text("${gam.level}", style = MaterialTheme.typography.headlineSmall, color = c.primary)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Button(
+                                onClick = {
+                                    scope.launch {
+                                        val id = vm.openOrCreateDailyNote(todayKey)
+                                        onOpenNote(id)
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            ) {
+                                Text("افتح اليوم")
                             }
-                        }
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("${gam.totalXp} نقطة خبرة (XP)", style = MaterialTheme.typography.titleLarge, color = c.foreground)
-                            Text("المتبقي للمستوى التالي: ${200 - gam.xpIntoCurrentLevel} XP", style = MaterialTheme.typography.bodySmall, color = c.muted)
-                            AtelierChip(label = "اكتب 40 كلمة لفتح شارة عشوائية جديدة")
                         }
                     }
                 }
             }
 
-            // Writing Analytics Row
+            // 12-Week Obsidian Contribution Heatmap
             item {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    AtelierCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                        Text("السلسلة الحالية", style = MaterialTheme.typography.labelSmall, color = c.muted)
-                        Text("${gam.currentStreak} يوم", style = MaterialTheme.typography.titleLarge, color = c.primary)
-                        Text("الأطول: ${gam.longestStreak} يوم", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                StaggeredReveal(index = 1) {
+                    AtelierCard {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("خريطة الالتزام (12 أسبوعاً)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            AtelierChip(
+                                label = selectedCell?.let { "${it.dateKey}: ${it.wordCount} كلمة" } ?: "اضغط أي مربع",
+                                containerColor = c.secondarySoft,
+                                contentColor = c.secondary,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        val weeks = remember(heatmap) { heatmap.chunked(7) }
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            items(weeks.size) { weekIdx ->
+                                val week = weeks[weekIdx]
+                                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    week.forEach { cell ->
+                                        val tileColor = when (cell.intensity) {
+                                            0 -> c.surfaceElevated
+                                            1 -> c.primary.copy(alpha = 0.28f)
+                                            2 -> c.primary.copy(alpha = 0.52f)
+                                            3 -> c.primary.copy(alpha = 0.78f)
+                                            else -> c.primary
+                                        }
+                                        val isPicked = selectedCell?.dateKey == cell.dateKey
+                                        Box(
+                                            modifier = Modifier
+                                                .size(18.dp)
+                                                .clip(RoundedCornerShape(5.dp))
+                                                .background(tileColor)
+                                                .clickable {
+                                                    selectedCell = cell
+                                                }
+                                                .then(
+                                                    if (isPicked) {
+                                                        Modifier.padding(1.dp)
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                ),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (selectedCell != null) {
+                            val picked = selectedCell!!
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "${picked.dateKey} · ${picked.noteCount} ملاحظة · ${picked.wordCount} كلمة",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = c.muted,
+                                )
+                                Text(
+                                    text = "افتح يومية هذا التاريخ ←",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = c.primary,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable {
+                                            scope.launch {
+                                                val id = vm.openOrCreateDailyNote(picked.dateKey)
+                                                onOpenNote(id)
+                                            }
+                                        }
+                                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
                     }
-                    AtelierCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                        Text("إجمالي الكلمات", style = MaterialTheme.typography.labelSmall, color = c.muted)
-                        Text("${gam.totalWords}", style = MaterialTheme.typography.titleLarge, color = c.secondary)
-                        Text("وقت: ${com.moryjin.moriyumi.core.model.formatTimeSpent(totalWritingSec)}", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                }
+            }
+
+            // Level & Animated XP Progress Ring Card
+            item {
+                StaggeredReveal(index = 2) {
+                    AtelierCard(borderColor = c.primary.copy(alpha = 0.35f)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        ) {
+                            Box(modifier = Modifier.size(92.dp), contentAlignment = Alignment.Center) {
+                                Canvas(modifier = Modifier.fillMaxSize().padding(6.dp)) {
+                                    drawArc(c.border, -90f, 360f, false, style = Stroke(10.dp.toPx(), cap = StrokeCap.Round))
+                                    drawArc(c.primary, -90f, animatedProgress * 360f, false, style = Stroke(10.dp.toPx(), cap = StrokeCap.Round))
+                                }
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("المستوى", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                    RollingOdometerText(
+                                        value = gam.level,
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        color = c.primary,
+                                    )
+                                }
+                            }
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                RollingOdometerText(
+                                    value = gam.totalXp,
+                                    suffix = "نقطة خبرة",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = c.foreground,
+                                )
+                                Text("المتبقي للمستوى التالي: ${200 - gam.xpIntoCurrentLevel} نقطة", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                AtelierChip(label = "اكتب 40 كلمة لفتح شارة جديدة")
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Writing Analytics Row with Rolling Odometers
+            item {
+                StaggeredReveal(index = 3) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AtelierCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
+                            Text("السلسلة الحالية", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            RollingOdometerText(
+                                value = gam.currentStreak,
+                                suffix = "يوم",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = c.primary,
+                            )
+                            Text("الأطول: ${gam.longestStreak} يوم", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        }
+                        AtelierCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
+                            Text("إجمالي الكلمات", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            RollingOdometerText(
+                                value = gam.totalWords,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = c.secondary,
+                            )
+                            Text("وقت: ${formatTimeSpent(totalWritingSec)}", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        }
                     }
                 }
             }

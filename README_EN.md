@@ -1,30 +1,30 @@
 <div align="center">
 
-<img src="website/assets/icon.png" alt="Moriyumi v2.1.0 Icon" width="112" height="112" />
+<img src="website/assets/icon.png" alt="Moriyumi v3.0.0 Icon" width="112" height="112" />
 
-<h1>Moriyumi — Ink &amp; Amber Atelier (<code>v2.1.0</code>)</h1>
+<h1>Moriyumi — Obsidian Vault &amp; Motion Edition (<code>v3.0.0</code>)</h1>
 
-<p><strong>Offline-First Smart Notes Studio, Biometric Vault &amp; Fluid RTL Navigation Motion — Native Kotlin + Jetpack Compose</strong></p>
+<p><strong>Arabic-First Second-Brain Vault Inspired by Obsidian — 60/120fps Physics Animations, Live Knowledge Graph &amp; 100% Zero-Internet Privacy (Zero AI)</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.1.0-F2B84B?style=for-the-badge&logo=android&logoColor=0D0E12" alt="Download APK v2.1.0" /></a>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-Live_Atelier-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v3.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v3.0.0" /></a>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-Live_Vault-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/Zero_Internet-100%25_Offline-22C55E?style=for-the-badge" alt="Zero Internet" />
   <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
-  <img src="https://img.shields.io/badge/Vault-Biometric_%2B_Encrypted-15171E?style=for-the-badge" alt="Security" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p>
   <a href="README.md"><strong>اقرأ بالعربية</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>Interactive Live Site</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download APK / AAB (v2.1.0)</strong></a> ·
-  <a href="#6-module-kotlin-architecture"><strong>Architecture</strong></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download APK / AAB (v3.0.0)</strong></a> ·
+  <a href="#idea-contributors"><strong>Idea Contributors</strong></a>
 </p>
 
 <br />
 
-<img src="docs/images/moriyumi-v2-hero-banner.png" alt="Moriyumi v2.0.0 Hero Banner" width="100%" />
+<img src="docs/images/moriyumi-v2-hero-banner.png" alt="Moriyumi v3.0.0 Hero Banner" width="100%" />
 
 </div>
 
@@ -32,42 +32,42 @@
 
 <p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
 
-## Generational Leap: From `Expo v1.0.0` to `Kotlin Native v2.0.0`
+## What's New in `Moriyumi v3.0.0`
 
-**Moriyumi v2.0.0** is a ground-up native Android rebuild engineered in **Kotlin 2.1.20** and **Jetpack Compose Material 3**, introducing the **Ink & Amber Atelier** design system while preserving the legacy `v1.0.0` snapshot intact on [`archive/expo-v1`](https://github.com/Moryjin/Moriyumi/tree/archive/expo-v1).
+**Moriyumi v3.0.0** transforms Moriyumi into a pure, local-first **Obsidian-inspired Second Brain** engineered in **Kotlin 2.1.20** and **Jetpack Compose**, with **all AI & network dependencies completely removed** (zero `INTERNET` permission in `AndroidManifest.xml`) and a flagship **60/120fps physics motion choreography system**.
 
-### Six Critical `v1.0.0` Defects Eliminated
-
-| Pillar | Critical Defect in `v1.0.0` (`Expo/OnSpace`) | Engineering Fix in `v2.0.0` (`Kotlin Native`) |
-| :--- | :--- | :--- |
-| **Persistence** | `noteService.ts` relied on browser-only `localStorage` — notes failed to persist reliably on Android. | Native **`Room SQLite`** database (`notes`, `folders`, `tags`, `chat_messages`) exposed via reactive `StateFlow`. |
-| **Vault Security** | Plaintext lock pattern storage and a broken auto-resetting `setInterval` lock timer. | Salted **`PBKDF2WithHmacSHA256`** (`120,000` iterations), constant-time PIN comparison, real **`BiometricPrompt`** (`FragmentActivity`), real inactivity `shouldAutoLock(...)`, and **`AES-256-GCM`** encrypted JSON backups. |
-| **Gamification** | Stale-state bug in `GamificationContext.tsx` overwrote daily streaks on write. | Atomic **`DataStore`** state updates preserving all **25 collectible stickers** across 4 rarity tiers (`Common`, `Rare`, `Epic`, `Legendary`). |
-| **AI Studio** | Locked to a single closed OnSpace edge function. | Multi-provider **BYOK** (`Google Gemini`, `OpenAI`, `Groq`, `OpenRouter`) plus a **100% offline smart writing engine** (`Improve`, `Summarize`, `Generate Title`, `Extract Points`, `Checklist`, `Translate`, `Offline Chat`). |
-| **Privacy & Hygiene** | Committed `.env` file and 130+ bloated unused packages. | Scrubbed `.env`, **zero ads & zero telemetry**, enforced by an automated CI hygiene gate. |
-| **Visual Craft** | Generic bridge-rendered UI with network-dependent fonts. | Native **Ink & Amber Atelier** in 3 calibrated themes (`Dark Atelier`, `Paper Light`, `Pure AMOLED`) with bundled Arabic/Latin typography (`IBM Plex Sans Arabic` + `Readex Pro`). |
-
-<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
-
-<div align="center">
-
-## Four-Pillar Interface Showcase
-
-<img src="docs/images/moriyumi-v2-screens-showcase.png" alt="Moriyumi v2.0.0 Interface Showcase" width="100%" />
-
-</div>
+- **100% Pure Offline Privacy (Zero AI, Zero Internet Permission):** Removed `INTERNET`, `ACCESS_NETWORK_STATE`, and `OkHttp`. Seamless `Room MIGRATION_1_2` preserves all existing user notes, folders, and tags while adding local note version snapshots (`note_snapshots`).
+- **Flagship Compose Motion Choreography (`MoriyumiChoreography`):**
+  - `SharedTransitionLayout` + `sharedBounds` hero card-to-editor morphing.
+  - Parallax Obsidian Vault Drawer (`scale` + `cornerRadius` coupled live to slide progress).
+  - **Live Force-Directed Physics Knowledge Graph** (`GraphPhysicsSolver`): grab & drag nodes to watch connected notes stretch and spring organically with luminous edge signal pulses and pinch-to-zoom.
+  - Liquid spring-animated sliding bottom bar pill, vertical rolling digit odometers, tactile swipe-to-pin / swipe-to-trash note cards with haptics, animated theme cross-fade across 4 calibrated themes, and a **Reduce Motion** accessibility toggle.
+- **Complete Obsidian-Inspired Workspace (`RTL-First`):**
+  - Collapsible Folder Tree + Inline `#tag` Explorer inside the Vault Drawer.
+  - **Open Document Tabs Strip**, **Minimalist Borderless Editor**, **Properties Bar**, **Mobile Formatting Ribbon**, **Document Outline**, **Focus / Zen Mode**, and **4 Calibrated Themes** (`Ink & Amber`, `Obsidian Violet`, `Paper Light`, `AMOLED`).
+- **Second-Brain Engine (`MoriyumiKnowledgeEngine`):**
+  - `[[WikiLinks]]`, `[[Note|Display Alias]]`, live `[[` autocomplete popup, and auto-create missing notes.
+  - **Linked Backlinks** + **Unlinked Mentions** with 1-tap auto-linking.
+  - **Global & Local Knowledge Graph**, **Live Reading View** with **Obsidian Callouts** (`> [!tip]`, `> [!note]`, `> [!important]`, `> [!warning]`, `> [!quote]`), interactive checklists, **Daily Notes + 12-Week Heatmap**, **6 Dynamic Templates** (`{{date}}`, `{{time}}`, `{{day}}`), **Quick Switcher & Command Palette**, and **Local Note Version Snapshots**.
 
 <p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
 
-## 6-Module Kotlin Architecture
+## Idea Contributors
+
+Special thanks and appreciation to everyone who helped shape Moriyumi's vision and user experience:
+- **Rania Talhan (رانيا طلحان)** — Idea & Experience Contributor.
+
+<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
+
+## 6-Module Zero-Network Kotlin Architecture
 
 ```mermaid
 flowchart TD
-    APP[":app<br/>Jetpack Compose Screens, Navigation,<br/>FragmentActivity BiometricPrompt, Voice & TTS"]
-    UI[":core:ui<br/>Ink & Amber Atelier Theme (Dark / Paper / AMOLED),<br/>Bundled Arabic Fonts & Reusable Components"]
-    DATA[":core:data<br/>GamificationEngine (25 Stickers),<br/>Multi-Provider & Offline AiEngine, AES-256 BackupEngine"]
-    DB[":core:database<br/>Room SQLite (Notes, Folders, Tags, Chat)<br/>+ Atomic DataStore Preferences"]
-    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (120k),<br/>Constant-Time Verify, AES-256-GCM, Inactivity Guard"]
+    APP[":app<br/>SharedTransitionLayout, Parallax Obsidian Drawer,<br/>Live Physics Graph, Minimalist Editor, Daily Heatmap"]
+    UI[":core:ui<br/>MoriyumiChoreography Springs, Animated 4 Themes<br/>(Ink & Amber / Obsidian Violet / Paper / AMOLED)"]
+    DATA[":core:data<br/>MoriyumiKnowledgeEngine, GraphPhysicsSolver,<br/>GamificationEngine & Encrypted BackupEngine"]
+    DB[":core:database<br/>Room SQLite v2 (MIGRATION_1_2: notes, folders, tags, note_snapshots)<br/>+ Atomic DataStore Preferences"]
+    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (120k), BiometricPrompt,<br/>AES-256-GCM Encrypted Backups"]
     MODEL[":core:model<br/>Pure Kotlin Domain Models & Sticker Catalog"]
 
     APP --> UI
@@ -83,22 +83,16 @@ flowchart TD
     SEC --> MODEL
 ```
 
-<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
-
 ## Local Build & Verification
 
 Requires **JDK 17** and **Android SDK (API 35)**:
 
 ```bash
-# Run unit tests across all modules
 ./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
-
-# Build Release APK and Google Play AAB
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
 ## Releases & License
 
-- **Latest Release (`v2.0.0`)**: Download `moriyumi-v2.0.0-kotlin.apk` or `moriyumi-v2.0.0-play.aab` with verified `SHA-256` checksums on the [Releases Page](https://github.com/Moryjin/Moriyumi/releases/latest).
-- **Legacy Snapshot (`v1.0.0`)**: Preserved read-only on [`archive/expo-v1`](https://github.com/Moryjin/Moriyumi/tree/archive/expo-v1).
+- **Latest Release (`v3.0.0`)**: Download `moriyumi-v3.0.0-kotlin.apk` or `moriyumi-v3.0.0-play.aab` with verified `SHA-256` checksums on the [Releases Page](https://github.com/Moryjin/Moriyumi/releases/latest).
 - **License**: Released under the [MIT License](LICENSE).

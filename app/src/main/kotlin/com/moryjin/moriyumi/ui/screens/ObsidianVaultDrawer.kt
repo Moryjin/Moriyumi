@@ -1,0 +1,837 @@
+package com.moryjin.moriyumi.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.moryjin.moriyumi.MoriyumiViewModel
+import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
+import com.moryjin.moriyumi.core.data.NoteTemplate
+import com.moryjin.moriyumi.core.ui.components.AnimatedFolderChevron
+import com.moryjin.moriyumi.core.ui.components.AtelierChip
+import com.moryjin.moriyumi.core.ui.components.MoriyumiMotion
+import com.moryjin.moriyumi.core.ui.components.RollingOdometerText
+import com.moryjin.moriyumi.core.ui.components.tactilePressScale
+import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
+import com.moryjin.moriyumi.core.ui.theme.parseHexColor
+
+/**
+ * Obsidian-Inspired RTL Vault File Explorer Drawer.
+ * Features collapsible nested Folder Trees, live inline #tag explorer, quick daily/graph/template
+ * actions, theme cycle toggle, and animated vault counters.
+ */
+@Composable
+fun ObsidianVaultDrawerContent(
+    vm: MoriyumiViewModel,
+    onCloseDrawer: () -> Unit,
+    onOpenNote: (String) -> Unit,
+    onOpenDailyNote: () -> Unit,
+    onOpenGraph: () -> Unit,
+    onOpenQuickSwitcher: () -> Unit,
+    onOpenTemplates: () -> Unit,
+    onOpenFolders: () -> Unit,
+    onOpenTrash: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onCreateNote: () -> Unit,
+) {
+    val c = MoriyumiTheme.colors
+    val settings by vm.settings.collectAsState()
+    val notes by vm.activeNotes.collectAsState()
+    val folders by vm.folders.collectAsState()
+    val selectedFolderId by vm.selectedFolderFilter.collectAsState()
+    val selectedTag by vm.selectedInlineTagFilter.collectAsState()
+
+    val expandedFolders = remember { mutableStateMapOf<String, Boolean>() }
+    val inlineTags = remember(notes) { MoriyumiKnowledgeEngine.collectVaultTagCounts(notes) }
+    val totalLinks = remember(notes) { notes.sumOf { MoriyumiKnowledgeEngine.extractWikiLinks(it.content).size } }
+    val totalWords = remember(notes) { notes.sumOf { it.wordCount } }
+    val pinnedNotes = remember(notes) { notes.filter { it.isPinned }.take(5) }
+
+    ModalDrawerSheet(
+        modifier = Modifier
+            .width(312.dp)
+            .fillMaxHeight(),
+        drawerContainerColor = c.surface,
+        drawerContentColor = c.foreground,
+        drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+        ) {
+            // Vault Identity Header
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(c.surfaceTint.copy(alpha = 0.7f))
+                    .padding(horizontal = 18.dp, vertical = 16.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = settings.vaultName,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = c.foreground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "خزنة محلية 100% · ${settings.themeMode.labelAr}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        IconButton(onClick = { vm.cycleThemeMode() }, modifier = Modifier.size(36.dp)) {
+                            Icon(Icons.Rounded.Palette, contentDescription = "تبديل المظهر", tint = c.primary, modifier = Modifier.size(20.dp))
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = c.primary,
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .clickable {
+                                    onCloseDrawer()
+                                    onCreateNote()
+                                },
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.Add, contentDescription = "ملاحظة جديدة", tint = c.onPrimary, modifier = Modifier.size(20.dp))
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    VaultMiniMetric(value = notes.size, label = "ملاحظة", modifier = Modifier.weight(1f))
+                    VaultMiniMetric(value = totalLinks, label = "رابط", modifier = Modifier.weight(1f))
+                    VaultMiniMetric(value = totalWords, label = "كلمة", modifier = Modifier.weight(1f))
+                }
+            }
+
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                // Quick Actions Strip (Obsidian Ribbon inside Drawer)
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        DrawerQuickTile(
+                            icon = Icons.Rounded.CalendarToday,
+                            label = "اليومية",
+                            accent = c.primary,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onCloseDrawer(); onOpenDailyNote() },
+                        )
+                        DrawerQuickTile(
+                            icon = Icons.Rounded.Search,
+                            label = "سريع",
+                            accent = c.secondary,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onCloseDrawer(); onOpenQuickSwitcher() },
+                        )
+                        DrawerQuickTile(
+                            icon = Icons.Rounded.Hub,
+                            label = "الشبكة",
+                            accent = c.primary,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onCloseDrawer(); onOpenGraph() },
+                        )
+                        DrawerQuickTile(
+                            icon = Icons.Rounded.AutoStories,
+                            label = "قالب",
+                            accent = c.secondary,
+                            modifier = Modifier.weight(1f),
+                            onClick = { onCloseDrawer(); onOpenTemplates() },
+                        )
+                    }
+                }
+
+                // All Notes Reset Row
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.Description,
+                        label = "كل ملاحظات الخزنة",
+                        badge = "${notes.size}",
+                        selected = selectedFolderId == null && selectedTag == null,
+                        onClick = {
+                            vm.clearWorkspaceFilters()
+                            onCloseDrawer()
+                        },
+                    )
+                }
+
+                // Pinned Section
+                if (pinnedNotes.isNotEmpty()) {
+                    item { DrawerSectionHeader("المثبّتة") }
+                    items(pinnedNotes, key = { "pin-${it.id}" }) { note ->
+                        DrawerRowItem(
+                            icon = Icons.Rounded.PushPin,
+                            iconTint = c.primary,
+                            label = note.title.ifBlank { "بدون عنوان" },
+                            selected = false,
+                            onClick = {
+                                onCloseDrawer()
+                                onOpenNote(note.id)
+                            },
+                        )
+                    }
+                }
+
+                // Collapsible Folder Tree
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 8.dp, end = 4.dp, top = 10.dp, bottom = 2.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("مجلدات الخزنة", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        Text(
+                            text = "إدارة",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.primary,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { onCloseDrawer(); onOpenFolders() }
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+
+                items(folders, key = { "fld-${it.id}" }) { folder ->
+                    val folderNotes = remember(notes, folder.id) { notes.filter { it.folderId == folder.id } }
+                    val isExpanded = expandedFolders[folder.id] ?: false
+                    val folderColor = parseHexColor(folder.colorHex, c.primary)
+                    val isSelected = selectedFolderId == folder.id
+
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected) c.surfaceTint else Color.Transparent,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    expandedFolders[folder.id] = !isExpanded
+                                    vm.selectFolderFilter(if (isSelected) null else folder.id)
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                AnimatedFolderChevron(expanded = isExpanded, tint = c.muted)
+                                Icon(
+                                    imageVector = if (isExpanded) Icons.Rounded.FolderOpen else Icons.Rounded.Folder,
+                                    contentDescription = null,
+                                    tint = folderColor,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = folder.name,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (isSelected) c.primary else c.foreground,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text("${folderNotes.size}", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            }
+                        }
+
+                        AnimatedVisibility(
+                            visible = isExpanded && folderNotes.isNotEmpty(),
+                            enter = expandVertically(MoriyumiMotion.snappySpring()) + fadeIn(tween(180)),
+                            exit = shrinkVertically(MoriyumiMotion.snappySpring()) + fadeOut(tween(140)),
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 26.dp, top = 2.dp, bottom = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                folderNotes.take(8).forEach { nested ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable {
+                                                onCloseDrawer()
+                                                onOpenNote(nested.id)
+                                            }
+                                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(5.dp)
+                                                .clip(CircleShape)
+                                                .background(folderColor.copy(alpha = 0.7f)),
+                                        )
+                                        Text(
+                                            text = nested.title.ifBlank { "بدون عنوان" },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = c.foreground.copy(alpha = 0.88f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Inline #Tag Tree
+                if (inlineTags.isNotEmpty()) {
+                    item { DrawerSectionHeader("الوسوم المعرفية (#)") }
+                    items(inlineTags.take(16), key = { "tag-${it.first}" }) { (tag, count) ->
+                        DrawerRowItem(
+                            icon = Icons.Rounded.Tag,
+                            iconTint = c.secondary,
+                            label = "#$tag",
+                            badge = "$count",
+                            selected = selectedTag == tag,
+                            onClick = {
+                                vm.selectInlineTagFilter(if (selectedTag == tag) null else tag)
+                                onCloseDrawer()
+                            },
+                        )
+                    }
+                }
+            }
+
+            HorizontalDivider(color = c.border.copy(alpha = 0.6f))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onCloseDrawer(); onOpenSettings() }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Rounded.Settings, contentDescription = null, tint = c.muted, modifier = Modifier.size(18.dp))
+                    Text("الإعدادات", style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                }
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable { onCloseDrawer(); onOpenTrash() }
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(Icons.Rounded.Delete, contentDescription = null, tint = c.error, modifier = Modifier.size(18.dp))
+                    Text("السلة", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VaultMiniMetric(
+    value: Int,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    val c = MoriyumiTheme.colors
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = c.background.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, c.border.copy(alpha = 0.6f)),
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 7.dp, horizontal = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            RollingOdometerText(
+                value = value,
+                style = MaterialTheme.typography.titleSmall,
+                color = c.primary,
+            )
+            Text(label, style = MaterialTheme.typography.labelSmall, color = c.muted)
+        }
+    }
+}
+
+@Composable
+private fun DrawerQuickTile(
+    icon: ImageVector,
+    label: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val c = MoriyumiTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    Surface(
+        modifier = modifier
+            .tactilePressScale(interaction)
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = c.background.copy(alpha = 0.7f),
+        border = BorderStroke(1.dp, c.border),
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(icon, contentDescription = label, tint = accent, modifier = Modifier.size(18.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = c.foreground, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun DrawerSectionHeader(title: String) {
+    val c = MoriyumiTheme.colors
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelMedium,
+        color = c.muted,
+        modifier = Modifier.padding(start = 8.dp, top = 10.dp, bottom = 2.dp),
+    )
+}
+
+@Composable
+private fun DrawerRowItem(
+    icon: ImageVector,
+    label: String,
+    badge: String? = null,
+    iconTint: Color = MoriyumiTheme.colors.muted,
+    selected: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val c = MoriyumiTheme.colors
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = if (selected) c.surfaceTint else Color.Transparent,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = if (selected) c.primary else iconTint, modifier = Modifier.size(18.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                color = if (selected) c.primary else c.foreground,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!badge.isNullOrBlank()) {
+                Text(badge, style = MaterialTheme.typography.labelSmall, color = c.muted)
+            }
+        }
+    }
+}
+
+/**
+ * Obsidian Quick Switcher & Command Palette Dialog with elastic spring reveal.
+ */
+@Composable
+fun QuickSwitcherDialog(
+    vm: MoriyumiViewModel,
+    onDismiss: () -> Unit,
+    onOpenNote: (String) -> Unit,
+    onCreateNoteWithTitle: (String) -> Unit,
+    onRunDailyNote: () -> Unit,
+    onOpenGraph: () -> Unit,
+    onOpenTemplates: () -> Unit,
+) {
+    val c = MoriyumiTheme.colors
+    val notes by vm.activeNotes.collectAsState()
+    var query by remember { mutableStateOf("") }
+    val trimmed = query.trim()
+
+    val commands = remember {
+        listOf(
+            Triple("/يومية", "فتح أو إنشاء ملاحظة اليوم", "daily"),
+            Triple("/رسم", "فتح شبكة المعرفة التفاعلية", "graph"),
+            Triple("/قالب", "إنشاء ملاحظة من قالب جاهز", "template"),
+            Triple("/مظهر", "تبديل مظهر الاستوديو فوراً", "theme"),
+        )
+    }
+
+    val matchingCommands = remember(trimmed) {
+        if (trimmed.isEmpty() || trimmed.startsWith("/")) {
+            commands.filter { trimmed.isEmpty() || it.first.contains(trimmed, true) || it.second.contains(trimmed, true) }
+        } else {
+            emptyList()
+        }
+    }
+
+    val matchingNotes = remember(notes, trimmed) {
+        if (trimmed.startsWith("/")) {
+            emptyList()
+        } else if (trimmed.isBlank()) {
+            notes.take(8)
+        } else {
+            notes.filter {
+                it.title.contains(trimmed, true) || it.content.contains(trimmed, true)
+            }.take(12)
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.56f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss,
+                )
+                .padding(horizontal = 16.dp, vertical = 48.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            val scale by animateFloatAsState(
+                targetValue = 1f,
+                animationSpec = MoriyumiMotion.snappySpring(),
+                label = "quickSwitcherScale",
+            )
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+                shape = RoundedCornerShape(26.dp),
+                color = c.surface,
+                border = BorderStroke(1.dp, c.primary.copy(alpha = 0.42f)),
+                shadowElevation = 18.dp,
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("الانتقال السريع والأوامر", style = MaterialTheme.typography.titleMedium, color = c.primary)
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Rounded.Close, contentDescription = "إغلاق", tint = c.muted)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(16.dp),
+                        placeholder = { Text("ابحث عن ملاحظة أو اكتب / للأوامر...", color = c.muted) },
+                        leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = c.primary) },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = c.primary,
+                            unfocusedBorderColor = c.border,
+                            focusedContainerColor = c.background,
+                            unfocusedContainerColor = c.background,
+                            focusedTextColor = c.foreground,
+                            unfocusedTextColor = c.foreground,
+                        ),
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(340.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (trimmed.isNotBlank() && !trimmed.startsWith("/") &&
+                            matchingNotes.none { it.title.equals(trimmed, ignoreCase = true) }
+                        ) {
+                            item {
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = c.surfaceTint,
+                                    border = BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable {
+                                            onDismiss()
+                                            onCreateNoteWithTitle(trimmed)
+                                        },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Add, contentDescription = null, tint = c.primary)
+                                        Text(
+                                            text = "إنشاء ملاحظة جديدة بعنوان «$trimmed»",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = c.primary,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (matchingCommands.isNotEmpty()) {
+                            item {
+                                Text("أوامر سريعة", style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(start = 4.dp))
+                            }
+                            items(matchingCommands, key = { it.third }) { (cmd, desc, actionId) ->
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = c.background.copy(alpha = 0.65f),
+                                    border = BorderStroke(1.dp, c.border),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable {
+                                            onDismiss()
+                                            when (actionId) {
+                                                "daily" -> onRunDailyNote()
+                                                "graph" -> onOpenGraph()
+                                                "template" -> onOpenTemplates()
+                                                "theme" -> vm.cycleThemeMode()
+                                            }
+                                        },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(desc, style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                                        AtelierChip(label = cmd, containerColor = c.secondarySoft, contentColor = c.secondary)
+                                    }
+                                }
+                            }
+                        }
+
+                        if (matchingNotes.isNotEmpty()) {
+                            item {
+                                Text("الملاحظات", style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+                            }
+                            items(matchingNotes, key = { it.id }) { note ->
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = c.background.copy(alpha = 0.55f),
+                                    border = BorderStroke(1.dp, c.border.copy(alpha = 0.7f)),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .clickable {
+                                            onDismiss()
+                                            onOpenNote(note.id)
+                                        },
+                                ) {
+                                    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                                        Text(
+                                            text = note.title.ifBlank { "ملاحظة بدون عنوان" },
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = c.foreground,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                        if (note.content.isNotBlank()) {
+                                            Text(
+                                                text = note.content.replace("\n", " ").take(90),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = c.muted,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Dynamic Obsidian Templates Picker Dialog.
+ */
+@Composable
+fun TemplatesPickerDialog(
+    onDismiss: () -> Unit,
+    onSelectTemplate: (NoteTemplate) -> Unit,
+) {
+    val c = MoriyumiTheme.colors
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(26.dp),
+            color = c.surface,
+            border = BorderStroke(1.dp, c.primary.copy(alpha = 0.35f)),
+            shadowElevation = 14.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text("مكتبة القوالب الذكية", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                        Text("تملأ التاريخ واليوم والروابط تلقائياً", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Rounded.Close, contentDescription = "إغلاق", tint = c.muted)
+                    }
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                LazyColumn(
+                    modifier = Modifier.height(360.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(MoriyumiKnowledgeEngine.BUILT_IN_TEMPLATES, key = { it.id }) { tpl ->
+                        val interaction = remember { MutableInteractionSource() }
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = c.background.copy(alpha = 0.7f),
+                            border = BorderStroke(1.dp, c.border),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .tactilePressScale(interaction)
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(interactionSource = interaction, indication = null) {
+                                    onDismiss()
+                                    onSelectTemplate(tpl)
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(tpl.nameAr, style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                                    Text(tpl.subtitleAr, style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                                AtelierChip(label = tpl.badge)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
