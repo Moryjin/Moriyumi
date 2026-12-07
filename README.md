@@ -1,24 +1,24 @@
 <div align="center">
 
-<img src="website/assets/icon.png" alt="Moriyumi v2.0.0 Icon" width="112" height="112" />
+<img src="website/assets/icon.png" alt="Moriyumi v2.0.1 Icon" width="112" height="112" />
 
-<h1>Moriyumi — موريومي</h1>
+<h1>Moriyumi — موريومي (<code>v2.0.1</code>)</h1>
 
 <p><strong>استوديو الملاحظات الذكي والخزنة البيومترية — تطبيق أندرويد أصلي بانتقالات شاشة سلسة وواجهة هادئة بلغة Kotlin وJetpack Compose</strong></p>
 
 <p>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Atelier-GitHub_Pages-F2B84B?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Release-v2.0.0-5CD6C0?style=for-the-badge&logo=android&logoColor=0D0E12" alt="Release v2.0.0" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.0.1-F2B84B?style=for-the-badge&logo=android&logoColor=0D0E12" alt="Download APK v2.0.1" /></a>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-Live_Atelier-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
-  <img src="https://img.shields.io/badge/Jetpack_Compose-Material_3-F2B84B?style=for-the-badge&logo=jetpackcompose&logoColor=0D0E12" alt="Jetpack Compose" />
-  <img src="https://img.shields.io/badge/Security-PBKDF2_%2B_AES--256--GCM-15171E?style=for-the-badge" alt="Security" />
+  <img src="https://img.shields.io/badge/Vault-Biometric_%2B_Encrypted-15171E?style=for-the-badge" alt="Biometric Vault" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="README_EN.md"><strong>Read in English</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v2.0.1 (APK / AAB)</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>الموقع التفاعلي الحي</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل APK / AAB</strong></a> ·
+  <a href="README_EN.md"><strong>English README</strong></a> ·
   <a href="#البنية-المعمارية-6-وحدات-kotlin"><strong>المعمارية</strong></a>
 </p>
 
