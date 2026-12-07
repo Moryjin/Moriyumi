@@ -1,30 +1,30 @@
 <div align="center">
 
-<img src="website/assets/icon.png" alt="Moriyumi v3.0.0 Icon" width="112" height="112" />
+<img src="website/assets/icon.png" alt="Moriyumi v4.0.0 Obsidian Vault Icon" width="124" height="124" />
 
-<h1>Moriyumi — موريومي (<code>v3.0.0</code>)</h1>
+<h1>Moriyumi — موريومي (<code>v4.0.0</code>)</h1>
 
-<p><strong>العقل الثاني وخزنة المعرفة العربية المستوحاة من Obsidian — رسوم متحركة فيزيائية فائقة السلاسة وخصوصية نقية 100% بلا إنترنت وبلا ذكاء اصطناعي</strong></p>
+<p><strong>العقل الثاني العربي: صفحة كتابة صافية بلا عنوان داخلي · كوكب خريطة ذهنية ثلاثي الأبعاد · محرك نصوص ضخمة (<code>100,000+</code> كلمة) · <code>100</code> ملصق · دعم <code>MD · PDF · Word</code> محلياً <code>100%</code> بلا إنترنت</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v3.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v3.0.0" /></a>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-Live_Vault-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v4.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v4.0.0" /></a>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_3D_Globe-Interactive_Site-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
-  <img src="https://img.shields.io/badge/Zero_Internet-100%25_Offline-22C55E?style=for-the-badge" alt="100% Offline" />
-  <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
+  <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
+  <img src="https://img.shields.io/badge/Stickers-100_Across_5_Tiers-F2B84B?style=for-the-badge" alt="100 Stickers" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v3.0.0 (APK / AAB)</strong></a> ·
-  <a href="https://moryjin.github.io/Moriyumi/"><strong>الموقع التفاعلي الحي</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v4.0.0 (APK / AAB)</strong></a> ·
+  <a href="https://moryjin.github.io/Moriyumi/"><strong>جرّب كوكب المعرفة 3D في المتصفح</strong></a> ·
   <a href="README_EN.md"><strong>English README</strong></a> ·
   <a href="#المساهمون-في-الأفكار"><strong>المساهمون في الأفكار</strong></a>
 </p>
 
 <br />
 
-<img src="docs/images/moriyumi-v2-hero-banner.png" alt="Moriyumi v3.0.0 Obsidian Vault and Motion Edition" width="100%" />
+<img src="docs/images/moriyumi-v4-hero-banner.png" alt="Moriyumi v4.0.0 Obsidian Vault and 3D Knowledge Globe" width="100%" />
 
 </div>
 
@@ -34,30 +34,20 @@
 
 <div dir="rtl" align="right">
 
-## النقلة الكبرى في `Moriyumi v3.0.0` — نسخة `Obsidian Vault` والرسوم المتحركة الفائقة
+## القفزة الجيلية في **`Moriyumi v4.0.0`**
 
-يجمع **موريومي (`Moriyumi v3.0.0`)** روح **العقل الثاني (`Second Brain`)** المستوحاة من **`Obsidian`** مع واجهة عربية أصيلة (`RTL-First`) ونظام **كوريغرافيا حركية فيزيائية (`60/120fps`)** مبني بالكامل بلغة `Kotlin 2.1.20` و`Jetpack Compose`، مع **إزالة الذكاء الاصطناعي وإذن الإنترنت بالكامل** لتبقى خزنتك خاصة `100%` على جهازك وحده.
+صُمّم **موريومي (`v4.0.0`)** ليكون خزنة عقل ثانٍ عربية حقيقية بلا تشتيت، وبلا أي إذن شبكة في نظام أندرويد: افتح أي ملاحظة لتدخل مباشرة إلى النص الصافي، اربط أفكارك على **كوكب ثلاثي الأبعاد دوّار**، اكتب روايات وكتباً تتجاوز **`100,000` كلمة** دون تقطيع، واستورد أو صدّر ملفات **`Word (.docx)` و`PDF` و`Markdown (.md)`** بالكامل على جهازك.
 
-### أبرز ركائز `v3.0.0`
+### ماذا تغيّر فعلياً في `v4.0.0`؟
 
-- **خزنة محلية نقية `100%` بلا إنترنت ولا ذكاء اصطناعي:** أُزيلت أذونات `INTERNET` و`ACCESS_NETWORK_STATE` ومكتبة `OkHttp` بالكامل؛ لا اتصالات خارجية، لا تتبّع، ولا إعلانات — مع ترقية آمنة لقاعدة البيانات (`MIGRATION_1_2`) تحفظ جميع ملاحظات المستخدمين السابقين.
-- **نظام الرسوم المتحركة والكوريغرافيا الحركية (`MoriyumiChoreography`):**
-  - تمدّد بطاقة الملاحظة بسلاسة إلى المحرّر وعودتها لمكانها (`SharedTransitionLayout` + `sharedBounds`).
-  - مستكشف خزنة جانبي بتأثير عمق (`Parallax Drawer`: انحسار المساحة الرئيسية واستدارة الحواف مع السحب).
-  - **شبكة معرفة بفيزياء نوابض حيّة (`Force-Directed Spring Physics`)**: امسك واسحب أي عقدة لتتجاوب العقد المتصلة بها بمرونة حقيقية مع نبضات ضوئية على الروابط النشطة.
-  - مؤشر شريط سفلي منزلق سائل، عدادات أرقام دوّارة (`Rolling Odometer`)، سحب بطاقات الملاحظات للتثبيت أو السلة مع اهتزاز لمسي، انتقال لوني حي بين المظاهر الـ `4`، وخيار **«وضع الحركة الهادئة»**.
-- **واجهة `Obsidian` الكاملة بالعربية:**
-  - مستكشف خزنة جانبي بشجرة مجلدات قابلة للطي ووسوم `#وسم` تلقائية.
-  - **شريط التبويبات المفتوحة (`Open Document Tabs`)** للتنقل بين حتى `6` ملاحظات بلمسة واحدة.
-  - محرر نظيف بلا إطارات مع **شريط الخصائص القابل للطي** و**شريط تنسيق سريع فوق لوحة المفاتيح** و**وضع التركيز (`Zen Mode`)**.
-  - `4` مظاهر معايرة: **حبر الليل والعنبر** · **بنفسجي أوبسيديان (`Obsidian Violet`)** · **ورق الاستوديو** · **ليل حالك (`AMOLED`)**.
-- **محرك العقل الثاني المتكامل (`MoriyumiKnowledgeEngine`):**
-  - روابط معرفية `[[WikiLinks]]` وأسماء مستعارة `[[الملاحظة|الاسم]]` مع **إكمال تلقائي حي** فور كتابة `[[` وإنشاء تلقائي للملاحظات المفقودة.
-  - **الروابط الخلفية (`Backlinks`)** + **الإشارات غير المربوطة (`Unlinked Mentions`)** مع زر **«ربط تلقائي»** بضغطة واحدة.
-  - **رسم معرفة عالمي + رسم موضعي (`Local Graph`)** داخل كل ملاحظة.
-  - **وضع القراءة المنسّقة** مع صناديق `Obsidian Callouts` (`> [!tip]`, `> [!note]`, `> [!important]`, `> [!warning]`, `> [!quote]`) وقوائم مهام تفاعلية وكتل كود.
-  - **فهرس العناوين الجانبي (`Outline`)**، **الملاحظات اليومية + خريطة الالتزام (`12` أسبوعاً)**، **`6` قوالب ديناميكية** (`{{date}}`, `{{time}}`, `{{day}}`)، **الانتقال السريع ولوحة الأوامر (`/يومية`, `/رسم`, `/قالب`)**، و**سجل النسخ المحلية للملاحظة (`Snapshots`)**.
-- **الأمان والصوت والتصدير:** قفل بالرمز السري والبصمة (`PBKDF2-SHA256` + `BiometricPrompt`)، نسخ احتياطي مشفّر (`AES-256-GCM`)، مذكرات صوتية وتلاوة، وتصدير `PDF` و`Markdown`.
+| الركيزة | ما تحصل عليه فعلياً داخل التطبيق |
+| :--- | :--- |
+| **كوكب الخريطة الذهنية `3D`** | كوكب ثلاثي الأبعاد هولوغرافي دوّار (مستوحى من حركة تحريك الكوكب في `Black Ops II`): حرّك الكوكب بإصبعك بزاوية `360°`، واضغط على أي ملاحظة أو نقطة مدارية ليدور الكوكب بسلاسة فيزيائية ويقفل عليها بحلقات رادار وأقواس مدارية مضيئة — مع تبديل فوري للشبكة الفيزيائية `2D`. |
+| **صفحة كتابة صافية بلا عنوان داخلي** | بمجرد فتح أي ملاحظة يختفي العنوان بالكامل من داخل الصفحة (في التحرير والقراءة معاً) لتتفرغ للنص الصافي فقط، مع اشتقاق تلقائي لاسم الملاحظة في الخزنة وخيار «تسمية الملاحظة» بهدوء داخل الخصائص. |
+| **محرك النصوص الضخمة (`100,000+` كلمة)** | محرر متكيّف بلا قيود ارتفاع + **التحرير بالأقسام الذكي** للكتب والروايات + قراءة افتراضية عبر `LazyColumn` بسرعة `60/120fps` + قفز حقيقي لأي عنوان من الفهرس + **البحث والاستبدال داخل الملاحظة** + **تراجع وإعادة (`50` خطوة)** + تحليل في الخلفية دون تجميد الواجهة. |
+| **مركز المستندات (`MD · Word · PDF`)** | استيراد وتصدير **`Markdown (.md)`** (مع `YAML` وأرشيف **`.zip` متوافق `100%` مع `Obsidian Desktop`**)، محرك **`Word (.docx)`** نقي بالبث المباشر مع دعم `RTL` عربي أصيل، واستيراد نصوص **`PDF`** مع **عارض `PDF` أصلي مدمج** وتصدير `PDF` عربي منسّق. |
+| **ألبوم الـ `100` ملصق وشعار الخزنة** | `100` ملصق عربي عبر `5` مستويات ندرة (**شائع `35`** · **نادر `28`** · **ملحمي `20`** · **أسطوري `12`** · **خرافي `5`**) مع ألبوم فلترة وإنجازات فتح وميزة **تعيين أي ملصق مفتوح كشعار لخزنتك**. |
+| **خصوصية نقية (`0` أذونات شبكة)** | صفر ذكاء اصطناعي، صفر `OkHttp`، وصفر أذونات `INTERNET` أو `ACCESS_NETWORK_STATE` في `AndroidManifest.xml` — بالإضافة لقفل بالبصمة والرمز السري ونسخ احتياطي مشفّر `AES-256-GCM`. |
 
 </div>
 
@@ -67,33 +57,27 @@
 
 ## المساهمون في الأفكار
 
-شكر خاص وتقدير لكل من ساهم في إلهام وتطوير تجربة **موريومي**:
-- **رانيا طلحان** — المساهمة في الأفكار وتطوير الرؤية والتجربة.
+شكر وتقدير خاص لكل من ساهم في إلهام وتطوير تجربة **موريومي**:
+- **رانيا طلحان (`Rania Talhan`)** — المساهمة في الأفكار وتطوير الرؤية والتجربة.
 
 ---
 
-## البنية المعمارية (`6` وحدات `Kotlin` بلا إنترنت)
+## المعمارية (`6` وحدات `Kotlin` محلية `100%`)
 
 </div>
 
 ```mermaid
 flowchart TD
-    APP[":app<br/>SharedTransitionLayout, Parallax Obsidian Drawer,<br/>Live Physics Graph, Minimalist Editor, Daily Heatmap"]
-    UI[":core:ui<br/>MoriyumiChoreography Springs, Animated 4 Themes<br/>(Ink & Amber / Obsidian Violet / Paper / AMOLED)"]
-    DATA[":core:data<br/>MoriyumiKnowledgeEngine, GraphPhysicsSolver,<br/>GamificationEngine & Encrypted BackupEngine"]
-    DB[":core:database<br/>Room SQLite v2 (MIGRATION_1_2: notes, folders, tags, note_snapshots)<br/>+ Atomic DataStore Preferences"]
-    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (120k), BiometricPrompt,<br/>AES-256-GCM Encrypted Backups"]
-    MODEL[":core:model<br/>Pure Kotlin Domain Models & Sticker Catalog"]
+    APP[":app<br/>Black Ops II 3D Knowledge Globe, Pure-Canvas Massive Editor,<br/>Find & Replace, Undo/Redo, 100-Sticker Album & PDF Viewer"]
+    UI[":core:ui<br/>MoriyumiChoreography Springs (Apple/Emil Physics),<br/>4 Animated Themes (Ink & Amber / Obsidian Violet / Paper / AMOLED)"]
+    DATA[":core:data<br/>MoriyumiKnowledgeEngine, GraphPhysicsSolver,<br/>Streaming DOCX Engine, Markdown/ZIP Vault Engine & Gamification"]
+    DB[":core:database<br/>Room SQLite v3 (MIGRATION_1_2 + MIGRATION_2_3: NoteSummary & Indexes)<br/>+ Atomic DataStore Preferences"]
+    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (120k), BiometricPrompt & AES-256-GCM Backups"]
+    MODEL[":core:model<br/>Domain Models, 100-Sticker Catalog (5 Tiers) & Zero-Alloc Word Counter"]
 
-    APP --> UI
-    APP --> DATA
-    APP --> DB
-    APP --> SEC
-    APP --> MODEL
+    APP --> UI & DATA & DB & SEC & MODEL
     UI --> MODEL
-    DATA --> DB
-    DATA --> SEC
-    DATA --> MODEL
+    DATA --> DB & SEC & MODEL
     DB --> MODEL
     SEC --> MODEL
 ```
@@ -109,18 +93,18 @@ flowchart TD
 </div>
 
 ```bash
-# 1. تشغيل جميع اختبارات الوحدات عبر كل الوحدات
+# تشغيل جميع اختبارات الوحدات (100 ملصق، DOCX RTL، نصوص 100k+ كلمة، WikiLinks، والنسخ الاحتياطي)
 ./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
 
-# 2. بناء حزمة Android APK و Play Store AAB (Release)
+# بناء حزمة Android APK و Google Play AAB
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
 <div dir="rtl" align="right">
 
-## الإصدارات والترخيص
+## التحميل والترخيص
 
-- **أحدث إصدار (`v3.0.0`)**: حمّل `moriyumi-v3.0.0-kotlin.apk` أو `moriyumi-v3.0.0-play.aab` مباشرة من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest) مع بصمات التحقق `SHA-256`.
-- **الرخصة**: مرخّص بموجب [`MIT License`](LICENSE).
+- **أحدث إصدار (`v4.0.0`)**: حمّل `moriyumi-v4.0.0-kotlin.apk` أو `moriyumi-v4.0.0-play.aab` مع بصمات `SHA-256` من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest).
+- **الترخيص**: مفتوح المصدر تحت رخصة [`MIT License`](LICENSE).
 
 </div>

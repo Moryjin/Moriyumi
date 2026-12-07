@@ -1,5 +1,6 @@
 package com.moryjin.moriyumi.ui.screens
 
+import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -25,12 +26,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,9 +48,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moryjin.moriyumi.MoriyumiViewModel
@@ -66,8 +74,20 @@ import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
 
+private enum class StickerAlbumFilter(val labelAr: String) {
+    ALL("الكل (100)"),
+    UNLOCKED("المفتوحة"),
+    LOCKED("المغلقة"),
+    MYTHIC("خرافي"),
+    LEGENDARY("أسطوري"),
+    EPIC("ملحمي"),
+    RARE("نادر"),
+    COMMON("شائع"),
+}
+
 /**
- * Daily Notes, 12-Week Writing Contribution Heatmap & Gamification Screen (Zero AI).
+ * Daily Notes, 12-Week Writing Contribution Heatmap & 100-Sticker Collectible Album
+ * with 5 Rarity Tiers and Pinned Vault Emblem selection.
  */
 @Composable
 fun GamificationScreen(
@@ -76,15 +96,18 @@ fun GamificationScreen(
     onOpenNote: (String) -> Unit,
 ) {
     val c = MoriyumiTheme.colors
+    val context = LocalContext.current
     val reduceMotion = LocalReduceMotion.current
     val scope = rememberCoroutineScope()
     val gam by vm.gamification.collectAsState()
+    val settings by vm.settings.collectAsState()
     val notes by vm.activeNotes.collectAsState()
     val totalWritingSec = remember(notes) { notes.sumOf { it.timeSpentSec } }
     val unlockedSet = remember(gam.unlockedStickerIds) { gam.unlockedStickerIds.toSet() }
     val dateKeys = remember { vm.lastDaysKeys(84) }
     val heatmap = remember(notes, dateKeys) { MoriyumiKnowledgeEngine.buildHeatmap(notes, dateKeys) }
     var selectedCell by remember { mutableStateOf<HeatmapCell?>(null) }
+    var albumFilter by remember { mutableStateOf(StickerAlbumFilter.ALL) }
     val todayKey = remember { vm.todayDateKey() }
 
     val animatedProgress by animateFloatAsState(
@@ -92,11 +115,31 @@ fun GamificationScreen(
         animationSpec = if (reduceMotion) tween(0) else MoriyumiMotion.heroSpring(),
         label = "xpRingProgress",
     )
+    val albumCompletion by animateFloatAsState(
+        targetValue = unlockedSet.size.toFloat() / MORIYUMI_STICKERS_POOL.size.toFloat(),
+        animationSpec = if (reduceMotion) tween(0) else MoriyumiMotion.snappySpring(),
+        label = "albumProgress",
+    )
+
+    val visibleStickers = remember(albumFilter, unlockedSet) {
+        MORIYUMI_STICKERS_POOL.filter { st ->
+            when (albumFilter) {
+                StickerAlbumFilter.ALL -> true
+                StickerAlbumFilter.UNLOCKED -> st.id in unlockedSet
+                StickerAlbumFilter.LOCKED -> st.id !in unlockedSet
+                StickerAlbumFilter.MYTHIC -> st.rarity == StickerRarity.MYTHIC
+                StickerAlbumFilter.LEGENDARY -> st.rarity == StickerRarity.LEGENDARY
+                StickerAlbumFilter.EPIC -> st.rarity == StickerRarity.EPIC
+                StickerAlbumFilter.RARE -> st.rarity == StickerRarity.RARE
+                StickerAlbumFilter.COMMON -> st.rarity == StickerRarity.COMMON
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
-            title = "اليوميات والإنجازات",
-            subtitle = "المستوى ${gam.level} · ${unlockedSet.size} / ${MORIYUMI_STICKERS_POOL.size} شارة",
+            title = "اليوميات والألبوم (100)",
+            subtitle = "المستوى ${gam.level} · ${unlockedSet.size} / ${MORIYUMI_STICKERS_POOL.size} ملصق مفتوح",
             leading = {
                 Surface(
                     shape = CircleShape,
@@ -115,7 +158,7 @@ fun GamificationScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Daily Note Hero Action Card (Obsidian Daily Notes)
+            // Daily Note Hero Action Card
             item {
                 StaggeredReveal(index = 0) {
                     AtelierCard(
@@ -155,7 +198,7 @@ fun GamificationScreen(
                 }
             }
 
-            // 12-Week Obsidian Contribution Heatmap
+            // 12-Week Contribution Heatmap
             item {
                 StaggeredReveal(index = 1) {
                     AtelierCard {
@@ -185,22 +228,12 @@ fun GamificationScreen(
                                             3 -> c.primary.copy(alpha = 0.78f)
                                             else -> c.primary
                                         }
-                                        val isPicked = selectedCell?.dateKey == cell.dateKey
                                         Box(
                                             modifier = Modifier
                                                 .size(18.dp)
                                                 .clip(RoundedCornerShape(5.dp))
                                                 .background(tileColor)
-                                                .clickable {
-                                                    selectedCell = cell
-                                                }
-                                                .then(
-                                                    if (isPicked) {
-                                                        Modifier.padding(1.dp)
-                                                    } else {
-                                                        Modifier
-                                                    },
-                                                ),
+                                                .clickable { selectedCell = cell },
                                         )
                                     }
                                 }
@@ -239,7 +272,7 @@ fun GamificationScreen(
                 }
             }
 
-            // Level & Animated XP Progress Ring Card
+            // Level, XP Ring & Writing Stats
             item {
                 StaggeredReveal(index = 2) {
                     AtelierCard(borderColor = c.primary.copy(alpha = 0.35f)) {
@@ -255,103 +288,167 @@ fun GamificationScreen(
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text("المستوى", style = MaterialTheme.typography.labelSmall, color = c.muted)
-                                    RollingOdometerText(
-                                        value = gam.level,
-                                        style = MaterialTheme.typography.headlineSmall,
-                                        color = c.primary,
-                                    )
+                                    RollingOdometerText(value = gam.level, style = MaterialTheme.typography.headlineSmall, color = c.primary)
                                 }
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                RollingOdometerText(
-                                    value = gam.totalXp,
-                                    suffix = "نقطة خبرة",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = c.foreground,
-                                )
-                                Text("المتبقي للمستوى التالي: ${200 - gam.xpIntoCurrentLevel} نقطة", style = MaterialTheme.typography.bodySmall, color = c.muted)
-                                AtelierChip(label = "اكتب 40 كلمة لفتح شارة جديدة")
+                                RollingOdometerText(value = gam.totalXp, suffix = "نقطة خبرة", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                                Text("السلسلة: ${gam.currentStreak} يوم · الكلمات: ${gam.totalWords} · ${formatTimeSpent(totalWritingSec)}", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                AtelierChip(label = "اكتب أو استورد مستنداً لفتح ملصق جديد!")
                             }
                         }
                     }
                 }
             }
 
-            // Writing Analytics Row with Rolling Odometers
+            // 100-Sticker Album Header + Progress + Filters
             item {
-                StaggeredReveal(index = 3) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        AtelierCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                            Text("السلسلة الحالية", style = MaterialTheme.typography.labelSmall, color = c.muted)
-                            RollingOdometerText(
-                                value = gam.currentStreak,
-                                suffix = "يوم",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = c.primary,
-                            )
-                            Text("الأطول: ${gam.longestStreak} يوم", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                AtelierCard(contentPadding = PaddingValues(14.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, tint = c.primary)
+                            Text("ألبوم الـ 100 ملصق", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                         }
-                        AtelierCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                            Text("إجمالي الكلمات", style = MaterialTheme.typography.labelSmall, color = c.muted)
-                            RollingOdometerText(
-                                value = gam.totalWords,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = c.secondary,
-                            )
-                            Text("وقت: ${formatTimeSpent(totalWritingSec)}", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        RollingOdometerText(
+                            value = unlockedSet.size,
+                            suffix = "/ 100",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = c.primary,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "اضغط على أي ملصق مفتوح لتعيينه كشعار مميز لخزنتك في المستكشف الجانبي.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.muted,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LinearProgressIndicator(
+                        progress = { albumCompletion },
+                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
+                        color = c.primary,
+                        trackColor = c.surfaceElevated,
+                        strokeCap = StrokeCap.Round,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(StickerAlbumFilter.entries) { f ->
+                            val active = albumFilter == f
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (active) c.primary else c.background,
+                                border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                                modifier = Modifier.clip(RoundedCornerShape(50)).clickable { albumFilter = f },
+                            ) {
+                                Text(
+                                    text = f.labelAr,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (active) c.onPrimary else c.foreground,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            // 25 Collectible Stickers Grouped by Rarity
-            StickerRarity.entries.reversed().forEach { rarity ->
-                val list = MORIYUMI_STICKERS_POOL.filter { it.rarity == rarity }
-                val rarityColor = parseHexColor(rarity.colorHex, c.primary)
-                item {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("شارات ${rarity.labelAr}", style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                        AtelierChip(label = "+${rarity.xpBonus} XP", containerColor = rarityColor.copy(alpha = 0.18f), contentColor = rarityColor)
-                    }
-                }
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(list, key = { it.id }) { st ->
-                            val isUnlocked = st.id in unlockedSet
-                            Surface(
-                                shape = RoundedCornerShape(18.dp),
-                                color = if (isUnlocked) c.surface else c.surfaceElevated.copy(alpha = 0.6f),
-                                border = BorderStroke(1.dp, if (isUnlocked) rarityColor else c.border),
-                                modifier = Modifier.width(116.dp),
+            // 3-Column Virtualized Grid of 100 Collectible Stickers
+            val rows = visibleStickers.chunked(3)
+            items(rows.size, key = { idx -> "row-${albumFilter.name}-$idx" }) { rowIdx ->
+                val trio = rows[rowIdx]
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    trio.forEach { st ->
+                        val isUnlocked = st.id in unlockedSet
+                        val isPinnedEmblem = settings.pinnedEmblemId == st.id
+                        val rarityColor = parseHexColor(st.rarity.colorHex, c.primary)
+                        val borderBrush = if (st.rarity == StickerRarity.MYTHIC && isUnlocked) {
+                            Brush.linearGradient(listOf(rarityColor, c.primary, c.secondary))
+                        } else {
+                            null
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = if (isUnlocked) c.surface else c.surfaceElevated.copy(alpha = 0.55f),
+                            border = if (borderBrush != null) {
+                                BorderStroke(1.8.dp, borderBrush)
+                            } else {
+                                BorderStroke(
+                                    width = if (isPinnedEmblem) 2.dp else 1.dp,
+                                    color = if (isPinnedEmblem) c.primary else if (isUnlocked) rarityColor.copy(alpha = 0.7f) else c.border,
+                                )
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(18.dp))
+                                .clickable {
+                                    if (isUnlocked) {
+                                        vm.setPinnedEmblem(if (isPinnedEmblem) "" else st.id)
+                                        Toast.makeText(
+                                            context,
+                                            if (isPinnedEmblem) "تمت إزالة شعار الخزنة" else "تم تعيين «${st.nameAr}» شعاراً لخزنتك!",
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    } else {
+                                        Toast.makeText(context, "اكتب أكثر أو استورد مستنداً لفتح هذا الملصق (${st.rarity.labelAr})", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
+                                Box(contentAlignment = Alignment.TopEnd, modifier = Modifier.fillMaxWidth()) {
                                     Surface(
                                         shape = CircleShape,
                                         color = if (isUnlocked) rarityColor.copy(alpha = 0.22f) else c.background,
-                                        modifier = Modifier.size(46.dp),
+                                        modifier = Modifier.size(44.dp).align(Alignment.Center),
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             if (isUnlocked) {
-                                                Text(st.badgeCode, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = rarityColor)
+                                                Text(
+                                                    text = st.badgeCode,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                                    color = rarityColor,
+                                                )
                                             } else {
-                                                Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.muted, modifier = Modifier.size(18.dp))
+                                                Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.muted, modifier = Modifier.size(16.dp))
                                             }
                                         }
                                     }
-                                    Text(
-                                        text = if (isUnlocked) st.nameAr else "مغلق",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (isUnlocked) c.foreground else c.muted,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 1,
-                                    )
+                                    if (isPinnedEmblem) {
+                                        Icon(Icons.Rounded.CheckCircle, contentDescription = "شعار الخزنة", tint = c.primary, modifier = Modifier.size(15.dp))
+                                    }
                                 }
+                                Text(
+                                    text = if (isUnlocked) st.nameAr else "مغلق",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (isUnlocked) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (isUnlocked) c.foreground else c.muted,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = "${st.rarity.labelAr} · ${st.collection.labelAr}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                                    color = if (isUnlocked) rarityColor else c.muted.copy(alpha = 0.7f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
                         }
+                    }
+                    repeat(3 - trio.size) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
             }

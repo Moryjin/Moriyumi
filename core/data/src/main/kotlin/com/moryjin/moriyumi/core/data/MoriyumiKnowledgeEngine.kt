@@ -126,9 +126,7 @@ object MoriyumiKnowledgeEngine {
             defaultTitle = "يوميات {{date}}",
             badge = "يومي",
             bodyTemplate = """
-                # يوميات {{day}} — {{date}}
-
-                > [!tip] نية اليوم
+                > [!tip] نية اليوم ({{day}} — {{date}})
                 > ما الشيء الواحد الذي سيجعل هذا اليوم ناجحاً؟
 
                 ## أولويات اليوم
@@ -151,8 +149,6 @@ object MoriyumiKnowledgeEngine {
             defaultTitle = "اجتماع — {{date}}",
             badge = "عمل",
             bodyTemplate = """
-                # {{title}}
-
                 > [!note] بيانات الاجتماع
                 > التاريخ: {{date}} · الوقت: {{time}}
                 > #اجتماعات
@@ -176,8 +172,6 @@ object MoriyumiKnowledgeEngine {
             defaultTitle = "ملخص كتاب — {{date}}",
             badge = "قراءة",
             bodyTemplate = """
-                # {{title}}
-
                 > [!quote] اقتباس عالق في الذهن
                 > اكتب أجمل عبارة قرأتها هنا...
 
@@ -200,8 +194,6 @@ object MoriyumiKnowledgeEngine {
             defaultTitle = "خطة مشروع — {{date}}",
             badge = "مشروع",
             bodyTemplate = """
-                # {{title}}
-
                 > [!important] الهدف النهائي
                 > صِف النتيجة الملموسة ومعيار النجاح هنا.
 
@@ -222,8 +214,6 @@ object MoriyumiKnowledgeEngine {
             defaultTitle = "فكرة — {{date}}",
             badge = "فكرة",
             bodyTemplate = """
-                # {{title}}
-
                 > [!tip] خلاصة الفكرة بجملة واحدة
                 > اكتب الفكرة بأسلوبك الخاص بوضوح وإيجاز.
 
@@ -244,8 +234,6 @@ object MoriyumiKnowledgeEngine {
             defaultTitle = "مراجعة أسبوعية — {{date}}",
             badge = "مراجعة",
             bodyTemplate = """
-                # {{title}}
-
                 > [!warning] وقفة صادقة
                 > ما الذي استهلك وقتي دون أثر حقيقي هذا الأسبوع؟
 

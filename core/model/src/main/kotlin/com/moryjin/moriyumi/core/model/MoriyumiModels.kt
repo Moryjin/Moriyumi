@@ -15,6 +15,8 @@ enum class AttachmentType {
     IMAGE,
     AUDIO,
     PDF,
+    DOCX,
+    MARKDOWN,
 }
 
 @Serializable
@@ -51,6 +53,27 @@ data class NoteItem(
         get() = estimateReadingTimeMinutes("$title $content")
 }
 
+/**
+ * Lightweight vault list projection so opening a vault with hundreds of book-length notes
+ * stays instant (<30ms) and uses minimal RAM.
+ */
+data class NoteSummary(
+    val id: String,
+    val title: String,
+    val excerpt: String,
+    val cachedWordCount: Int,
+    val charCount: Int,
+    val folderId: String?,
+    val isFavorite: Boolean,
+    val isPinned: Boolean,
+    val timeSpentSec: Long,
+    val createdAtMs: Long,
+    val updatedAtMs: Long,
+) {
+    val displayTitle: String
+        get() = deriveDisplayTitle(title, excerpt)
+}
+
 @Serializable
 data class NoteSnapshot(
     val id: String,
@@ -79,8 +102,23 @@ data class TagItem(
 enum class StickerRarity(val labelAr: String, val colorHex: String, val xpBonus: Int) {
     COMMON("شائع", "#8EA0B5", 10),
     RARE("نادر", "#5CD6C0", 25),
-    EPIC("ملحمي", "#B583F2", 50),
+    EPIC("ملحمي", "#A882FF", 50),
     LEGENDARY("أسطوري", "#F2B84B", 100),
+    MYTHIC("خرافي", "#FF6BD6", 250),
+}
+
+@Serializable
+enum class StickerCollection(val labelAr: String) {
+    ATELIER("المرسم"),
+    COSMOS("النجوم"),
+    NATURE("الطبيعة"),
+    WISDOM("الحكمة"),
+    CALM("الهدوء"),
+    VOYAGE("الرحلة"),
+    CRAFT("الفن"),
+    BRAIN("العقل الثاني"),
+    IMAGINATION("الخيال"),
+    LEGENDS("الأساطير"),
 }
 
 @Serializable
@@ -89,38 +127,124 @@ data class StickerDef(
     val nameAr: String,
     val badgeCode: String,
     val rarity: StickerRarity,
+    val collection: StickerCollection = StickerCollection.ATELIER,
 )
 
+/**
+ * Moriyumi v4.0 Complete 100-Sticker Collectible Catalog across 5 Rarity Tiers
+ * (35 Common + 28 Rare + 20 Epic + 12 Legendary + 5 Mythic = 100 unique stickers).
+ * Preserves st_01..st_25 IDs 100% intact for backward compatibility with existing users.
+ */
 val MORIYUMI_STICKERS_POOL: List<StickerDef> = listOf(
-    // Common (10)
-    StickerDef("st_01", "بداية مشرقة", "SUN", StickerRarity.COMMON),
-    StickerDef("st_02", "خطوة أولى", "STEP", StickerRarity.COMMON),
-    StickerDef("st_03", "قلب دافئ", "HEART", StickerRarity.COMMON),
-    StickerDef("st_04", "نجمة الفكرة", "STAR", StickerRarity.COMMON),
-    StickerDef("st_05", "شرارة الحماس", "SPARK", StickerRarity.COMMON),
-    StickerDef("st_06", "إلهام يومي", "IDEA", StickerRarity.COMMON),
-    StickerDef("st_07", "هدوء الفكر", "CALM", StickerRarity.COMMON),
-    StickerDef("st_08", "تأمل عميق", "MIND", StickerRarity.COMMON),
-    StickerDef("st_09", "إنجاز جميل", "DONE", StickerRarity.COMMON),
-    StickerDef("st_10", "دفتر المعرفة", "BOOK", StickerRarity.COMMON),
-    // Rare (7)
-    StickerDef("st_11", "عبقري التدوين", "IQ", StickerRarity.RARE),
-    StickerDef("st_12", "انطلاقة صاروخية", "JET", StickerRarity.RARE),
-    StickerDef("st_13", "جوهرة الفكرة", "GEM", StickerRarity.RARE),
-    StickerDef("st_14", "تاج التركيز", "CROWN", StickerRarity.RARE),
-    StickerDef("st_15", "كأس المثابرة", "CUP", StickerRarity.RARE),
-    StickerDef("st_16", "حكيم الكلمات", "SAGE", StickerRarity.RARE),
-    StickerDef("st_17", "رائد الإبداع", "ART", StickerRarity.RARE),
-    // Epic (5)
-    StickerDef("st_18", "عنقاء الإلهام", "PHX", StickerRarity.EPIC),
-    StickerDef("st_19", "تنين الخيال", "DRG", StickerRarity.EPIC),
-    StickerDef("st_20", "شعلة الأتيليه", "FLM", StickerRarity.EPIC),
-    StickerDef("st_21", "هلال السكون", "MOON", StickerRarity.EPIC),
-    StickerDef("st_22", "نيزك العبقرية", "MTR", StickerRarity.EPIC),
-    // Legendary (3)
-    StickerDef("st_23", "ملك الكتابة", "KING", StickerRarity.LEGENDARY),
-    StickerDef("st_24", "سيد الكلمات", "LORD", StickerRarity.LEGENDARY),
-    StickerDef("st_25", "أسطورة موريومي", "MYTH", StickerRarity.LEGENDARY),
+    // ===== COMMON (35) =====
+    StickerDef("st_01", "بداية مشرقة", "SUN", StickerRarity.COMMON, StickerCollection.ATELIER),
+    StickerDef("st_02", "خطوة أولى", "STEP", StickerRarity.COMMON, StickerCollection.VOYAGE),
+    StickerDef("st_03", "قلب دافئ", "HEART", StickerRarity.COMMON, StickerCollection.CALM),
+    StickerDef("st_04", "نجمة الفكرة", "STAR", StickerRarity.COMMON, StickerCollection.COSMOS),
+    StickerDef("st_05", "شرارة الحماس", "SPARK", StickerRarity.COMMON, StickerCollection.IMAGINATION),
+    StickerDef("st_06", "إلهام يومي", "IDEA", StickerRarity.COMMON, StickerCollection.BRAIN),
+    StickerDef("st_07", "هدوء الفكر", "CALM", StickerRarity.COMMON, StickerCollection.CALM),
+    StickerDef("st_08", "تأمل عميق", "MIND", StickerRarity.COMMON, StickerCollection.WISDOM),
+    StickerDef("st_09", "إنجاز جميل", "DONE", StickerRarity.COMMON, StickerCollection.ATELIER),
+    StickerDef("st_10", "دفتر المعرفة", "BOOK", StickerRarity.COMMON, StickerCollection.WISDOM),
+    StickerDef("st_26", "فنجان قهوة", "CAFE", StickerRarity.COMMON, StickerCollection.CALM),
+    StickerDef("st_27", "قلم حبر", "PEN", StickerRarity.COMMON, StickerCollection.ATELIER),
+    StickerDef("st_28", "ورقة بيضاء", "PAGE", StickerRarity.COMMON, StickerCollection.ATELIER),
+    StickerDef("st_29", "نسمة فجر", "DAWN", StickerRarity.COMMON, StickerCollection.NATURE),
+    StickerDef("st_30", "غصن زيتون", "LEAF", StickerRarity.COMMON, StickerCollection.NATURE),
+    StickerDef("st_31", "قطرة مطر", "RAIN", StickerRarity.COMMON, StickerCollection.NATURE),
+    StickerDef("st_32", "سحابة هادئة", "CLOUD", StickerRarity.COMMON, StickerCollection.NATURE),
+    StickerDef("st_33", "زهرة ياسمين", "BLOOM", StickerRarity.COMMON, StickerCollection.NATURE),
+    StickerDef("st_34", "شمعة دافئة", "WAX", StickerRarity.COMMON, StickerCollection.CALM),
+    StickerDef("st_35", "كوب شاي", "TEA", StickerRarity.COMMON, StickerCollection.CALM),
+    StickerDef("st_36", "سطر أول", "LINE", StickerRarity.COMMON, StickerCollection.ATELIER),
+    StickerDef("st_37", "مفتاح صغير", "KEY", StickerRarity.COMMON, StickerCollection.BRAIN),
+    StickerDef("st_38", "مشبك ورق", "CLIP", StickerRarity.COMMON, StickerCollection.BRAIN),
+    StickerDef("st_39", "وسم منظّم", "TAG", StickerRarity.COMMON, StickerCollection.BRAIN),
+    StickerDef("st_40", "خريطة طريق", "MAP", StickerRarity.COMMON, StickerCollection.VOYAGE),
+    StickerDef("st_41", "حقيبة رحالة", "PACK", StickerRarity.COMMON, StickerCollection.VOYAGE),
+    StickerDef("st_42", "إشارة مرجعية", "MARK", StickerRarity.COMMON, StickerCollection.WISDOM),
+    StickerDef("st_43", "حبر أسود", "INK", StickerRarity.COMMON, StickerCollection.CRAFT),
+    StickerDef("st_44", "فرشاة رسم", "BRUSH", StickerRarity.COMMON, StickerCollection.CRAFT),
+    StickerDef("st_45", "مكعب فكرة", "CUBE", StickerRarity.COMMON, StickerCollection.CRAFT),
+    StickerDef("st_46", "نغمة هادئة", "NOTE", StickerRarity.COMMON, StickerCollection.CALM),
+    StickerDef("st_47", "همسة ليل", "DUSK", StickerRarity.COMMON, StickerCollection.COSMOS),
+    StickerDef("st_48", "شعاع صباح", "RAY", StickerRarity.COMMON, StickerCollection.COSMOS),
+    StickerDef("st_49", "نافذة أمل", "VIEW", StickerRarity.COMMON, StickerCollection.IMAGINATION),
+    StickerDef("st_50", "رسالة ودّ", "MAIL", StickerRarity.COMMON, StickerCollection.ATELIER),
+
+    // ===== RARE (28) =====
+    StickerDef("st_11", "عبقري التدوين", "IQ", StickerRarity.RARE, StickerCollection.BRAIN),
+    StickerDef("st_12", "انطلاقة صاروخية", "JET", StickerRarity.RARE, StickerCollection.VOYAGE),
+    StickerDef("st_13", "جوهرة الفكرة", "GEM", StickerRarity.RARE, StickerCollection.CRAFT),
+    StickerDef("st_14", "تاج التركيز", "CROWN", StickerRarity.RARE, StickerCollection.WISDOM),
+    StickerDef("st_15", "كأس المثابرة", "CUP", StickerRarity.RARE, StickerCollection.ATELIER),
+    StickerDef("st_16", "حكيم الكلمات", "SAGE", StickerRarity.RARE, StickerCollection.WISDOM),
+    StickerDef("st_17", "رائد الإبداع", "ART", StickerRarity.RARE, StickerCollection.CRAFT),
+    StickerDef("st_51", "بوصلة المعرفة", "COMP", StickerRarity.RARE, StickerCollection.VOYAGE),
+    StickerDef("st_52", "مصباح الأتيليه", "LAMP", StickerRarity.RARE, StickerCollection.ATELIER),
+    StickerDef("st_53", "شبكة أفكار", "NODE", StickerRarity.RARE, StickerCollection.BRAIN),
+    StickerDef("st_54", "رابط ذهبي", "LINK", StickerRarity.RARE, StickerCollection.BRAIN),
+    StickerDef("st_55", "ساعة رملية", "TIME", StickerRarity.RARE, StickerCollection.CALM),
+    StickerDef("st_56", "منظار النجوم", "LENS", StickerRarity.RARE, StickerCollection.COSMOS),
+    StickerDef("st_57", "موجة إلهام", "WAVE", StickerRarity.RARE, StickerCollection.NATURE),
+    StickerDef("st_58", "قمة الجبل", "PEAK", StickerRarity.RARE, StickerCollection.NATURE),
+    StickerDef("st_59", "شلال الأفكار", "FALL", StickerRarity.RARE, StickerCollection.NATURE),
+    StickerDef("st_60", "شجرة الحكمة", "OAK", StickerRarity.RARE, StickerCollection.NATURE),
+    StickerDef("st_61", "ريشة ذهبية", "QUILL", StickerRarity.RARE, StickerCollection.ATELIER),
+    StickerDef("st_62", "مخطوطة قديمة", "SCRL", StickerRarity.RARE, StickerCollection.WISDOM),
+    StickerDef("st_63", "خزنة محصّنة", "SAFE", StickerRarity.RARE, StickerCollection.BRAIN),
+    StickerDef("st_64", "طائرة ورقية", "KITE", StickerRarity.RARE, StickerCollection.IMAGINATION),
+    StickerDef("st_65", "منطاد الأحلام", "AIR", StickerRarity.RARE, StickerCollection.VOYAGE),
+    StickerDef("st_66", "مركب الورق", "SHIP", StickerRarity.RARE, StickerCollection.VOYAGE),
+    StickerDef("st_67", "موشور الضوء", "PRISM", StickerRarity.RARE, StickerCollection.CRAFT),
+    StickerDef("st_68", "منحوتة الرخام", "SCULP", StickerRarity.RARE, StickerCollection.CRAFT),
+    StickerDef("st_69", "قوس قزح", "ARC", StickerRarity.RARE, StickerCollection.IMAGINATION),
+    StickerDef("st_70", "فراشة الإلهام", "WING", StickerRarity.RARE, StickerCollection.IMAGINATION),
+    StickerDef("st_71", "سكون الغابة", "PINE", StickerRarity.RARE, StickerCollection.CALM),
+
+    // ===== EPIC (20) =====
+    StickerDef("st_18", "عنقاء الإلهام", "PHX", StickerRarity.EPIC, StickerCollection.LEGENDS),
+    StickerDef("st_19", "تنين الخيال", "DRG", StickerRarity.EPIC, StickerCollection.IMAGINATION),
+    StickerDef("st_20", "شعلة الأتيليه", "FLM", StickerRarity.EPIC, StickerCollection.ATELIER),
+    StickerDef("st_21", "هلال السكون", "MOON", StickerRarity.EPIC, StickerCollection.COSMOS),
+    StickerDef("st_22", "نيزك العبقرية", "MTR", StickerRarity.EPIC, StickerCollection.COSMOS),
+    StickerDef("st_72", "حجر أوبسيديان", "OBSD", StickerRarity.EPIC, StickerCollection.BRAIN),
+    StickerDef("st_73", "سديم البنفسج", "NEBL", StickerRarity.EPIC, StickerCollection.COSMOS),
+    StickerDef("st_74", "مرصد المعرفة", "DOME", StickerRarity.EPIC, StickerCollection.COSMOS),
+    StickerDef("st_75", "مهندس الروابط", "ARCH", StickerRarity.EPIC, StickerCollection.BRAIN),
+    StickerDef("st_76", "مكتبة الإسكندرية", "LIBR", StickerRarity.EPIC, StickerCollection.WISDOM),
+    StickerDef("st_77", "ناسج الروايات", "WEAV", StickerRarity.EPIC, StickerCollection.IMAGINATION),
+    StickerDef("st_78", "كيميائي الحبر", "ALCH", StickerRarity.EPIC, StickerCollection.CRAFT),
+    StickerDef("st_79", "قصر الذاكرة", "MIND2", StickerRarity.EPIC, StickerCollection.BRAIN),
+    StickerDef("st_80", "شفق القطب", "AURA", StickerRarity.EPIC, StickerCollection.NATURE),
+    StickerDef("st_81", "بحر اللؤلؤ", "PEARL", StickerRarity.EPIC, StickerCollection.NATURE),
+    StickerDef("st_82", "فارس القلم", "KNIT", StickerRarity.EPIC, StickerCollection.LEGENDS),
+    StickerDef("st_83", "أوركسترا الصمت", "SYMP", StickerRarity.EPIC, StickerCollection.CALM),
+    StickerDef("st_84", "بوصلة البحار", "NAVI", StickerRarity.EPIC, StickerCollection.VOYAGE),
+    StickerDef("st_85", "ماسة الفكر", "DIAM", StickerRarity.EPIC, StickerCollection.CRAFT),
+    StickerDef("st_86", "خاتم الحكماء", "RING", StickerRarity.EPIC, StickerCollection.WISDOM),
+
+    // ===== LEGENDARY (12) =====
+    StickerDef("st_23", "ملك الكتابة", "KING", StickerRarity.LEGENDARY, StickerCollection.LEGENDS),
+    StickerDef("st_24", "سيد الكلمات", "LORD", StickerRarity.LEGENDARY, StickerCollection.LEGENDS),
+    StickerDef("st_25", "أسطورة موريومي", "MYTH", StickerRarity.LEGENDARY, StickerCollection.LEGENDS),
+    StickerDef("st_87", "مجرّة العقل الثاني", "GALX", StickerRarity.LEGENDARY, StickerCollection.COSMOS),
+    StickerDef("st_88", "تاج الأوبسيديان", "APEX", StickerRarity.LEGENDARY, StickerCollection.BRAIN),
+    StickerDef("st_89", "عميد المؤلفين", "AUTH", StickerRarity.LEGENDARY, StickerCollection.WISDOM),
+    StickerDef("st_90", "شمس العنبر", "SOLR", StickerRarity.LEGENDARY, StickerCollection.ATELIER),
+    StickerDef("st_91", "سفير الخيال", "ENVY", StickerRarity.LEGENDARY, StickerCollection.IMAGINATION),
+    StickerDef("st_92", "حارس الخزنة العظمى", "GRDN", StickerRarity.LEGENDARY, StickerCollection.BRAIN),
+    StickerDef("st_93", "سيد الملاحم", "EPIC", StickerRarity.LEGENDARY, StickerCollection.LEGENDS),
+    StickerDef("st_94", "صانع العوالم", "WRLD", StickerRarity.LEGENDARY, StickerCollection.IMAGINATION),
+    StickerDef("st_95", "نجم الشمال", "POLR", StickerRarity.LEGENDARY, StickerCollection.VOYAGE),
+
+    // ===== MYTHIC (5 — Ultra Rare Tier!) =====
+    StickerDef("st_96", "جوهرة الأزل", "ETRN", StickerRarity.MYTHIC, StickerCollection.LEGENDS),
+    StickerDef("st_97", "روح موريومي", "SOUL", StickerRarity.MYTHIC, StickerCollection.ATELIER),
+    StickerDef("st_98", "كون الأفكار اللامتناهي", "OMNI", StickerRarity.MYTHIC, StickerCollection.COSMOS),
+    StickerDef("st_99", "إمبراطور المخطوطات", "EMPR", StickerRarity.MYTHIC, StickerCollection.WISDOM),
+    StickerDef("st_100", "الختم الخرافي الكامل", "100X", StickerRarity.MYTHIC, StickerCollection.LEGENDS),
 )
 
 @Serializable
@@ -145,6 +269,7 @@ data class MoriyumiSettings(
     val themeMode: MoriyumiThemeMode = MoriyumiThemeMode.DARK,
     val fontSizeSp: Float = 17f,
     val vaultName: String = "خزنة موريومي",
+    val pinnedEmblemId: String = "",
     val reduceMotion: Boolean = false,
     val securityEnabled: Boolean = false,
     val biometricEnabled: Boolean = false,
@@ -156,7 +281,7 @@ data class MoriyumiSettings(
 
 @Serializable
 data class MoriyumiBackupBundle(
-    val version: Int = 3,
+    val version: Int = 4,
     val exportedAtMs: Long = System.currentTimeMillis(),
     val notes: List<NoteItem> = emptyList(),
     val folders: List<FolderItem> = emptyList(),
@@ -164,8 +289,30 @@ data class MoriyumiBackupBundle(
     val gamification: GamificationState = GamificationState(),
 )
 
-fun countWords(text: String): Int =
-    text.trim().split(Regex("\\s+")).count { it.isNotBlank() }
+fun countWords(text: String): Int {
+    var count = 0
+    var inWord = false
+    for (i in 0 until text.length) {
+        val ws = text[i].isWhitespace()
+        if (!ws && !inWord) {
+            count++
+            inWord = true
+        } else if (ws) {
+            inWord = false
+        }
+    }
+    return count
+}
+
+fun deriveDisplayTitle(explicitTitle: String, content: String): String {
+    val cleanTitle = explicitTitle.trim()
+    if (cleanTitle.isNotEmpty()) return cleanTitle
+    val firstLine = content.lineSequence()
+        .map { it.trim().trimStart('#', '>', '-', '*', ' ', '\t') }
+        .firstOrNull { it.isNotBlank() }
+        .orEmpty()
+    return firstLine.take(64).ifBlank { "ملاحظة جديدة" }
+}
 
 fun estimateReadingTimeMinutes(text: String): Int {
     val words = countWords(text)

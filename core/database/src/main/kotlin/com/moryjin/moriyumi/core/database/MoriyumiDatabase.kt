@@ -29,6 +29,21 @@ data class NoteEntity(
     val attachmentsJson: String,
     val createdAtMs: Long,
     val updatedAtMs: Long,
+    val cachedWordCount: Int = 0,
+)
+
+data class NoteSummaryRow(
+    val id: String,
+    val title: String,
+    val excerpt: String,
+    val cachedWordCount: Int,
+    val charCount: Int,
+    val folderId: String?,
+    val isFavorite: Boolean,
+    val isPinned: Boolean,
+    val timeSpentSec: Long,
+    val createdAtMs: Long,
+    val updatedAtMs: Long,
 )
 
 @Entity(tableName = "folders")
@@ -59,6 +74,28 @@ data class NoteSnapshotEntity(
 interface NoteDao {
     @Query("SELECT * FROM notes WHERE isTrashed = 0 ORDER BY isPinned DESC, updatedAtMs DESC")
     fun observeActiveNotes(): Flow<List<NoteEntity>>
+
+    @Query(
+        """
+        SELECT id, title, SUBSTR(content, 1, 240) AS excerpt, cachedWordCount,
+               LENGTH(content) AS charCount, folderId, isFavorite, isPinned,
+               timeSpentSec, createdAtMs, updatedAtMs
+        FROM notes
+        WHERE isTrashed = 0
+        ORDER BY isPinned DESC, updatedAtMs DESC
+        """,
+    )
+    fun observeActiveSummaries(): Flow<List<NoteSummaryRow>>
+
+    @Query(
+        """
+        SELECT id FROM notes
+        WHERE isTrashed = 0 AND (title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%')
+        ORDER BY isPinned DESC, updatedAtMs DESC
+        LIMIT 200
+        """,
+    )
+    suspend fun searchActiveNoteIds(query: String): List<String>
 
     @Query("SELECT * FROM notes WHERE isTrashed = 1 ORDER BY trashedAtMs DESC")
     fun observeTrashedNotes(): Flow<List<NoteEntity>>
@@ -138,7 +175,7 @@ interface NoteSnapshotDao {
 
 @Database(
     entities = [NoteEntity::class, FolderEntity::class, TagEntity::class, NoteSnapshotEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class MoriyumiDatabase : RoomDatabase() {
@@ -165,6 +202,14 @@ abstract class MoriyumiDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN cachedWordCount INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_active_sort ON notes(isTrashed, isPinned, updatedAtMs)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_folder ON notes(folderId)")
+            }
+        }
+
         @Volatile
         private var INSTANCE: MoriyumiDatabase? = null
 
@@ -175,7 +220,7 @@ abstract class MoriyumiDatabase : RoomDatabase() {
                     MoriyumiDatabase::class.java,
                     "moriyumi_studio_v2.db",
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

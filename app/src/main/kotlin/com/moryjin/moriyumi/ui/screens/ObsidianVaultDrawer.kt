@@ -1,13 +1,10 @@
 package com.moryjin.moriyumi.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -41,12 +38,13 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
-import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -71,11 +69,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.moryjin.moriyumi.MoriyumiViewModel
 import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
 import com.moryjin.moriyumi.core.data.NoteTemplate
+import com.moryjin.moriyumi.core.model.MORIYUMI_STICKERS_POOL
+import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.moriyumi.core.ui.components.AnimatedFolderChevron
 import com.moryjin.moriyumi.core.ui.components.AtelierChip
 import com.moryjin.moriyumi.core.ui.components.MoriyumiMotion
@@ -85,9 +86,9 @@ import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
 
 /**
- * Obsidian-Inspired RTL Vault File Explorer Drawer.
- * Features collapsible nested Folder Trees, live inline #tag explorer, quick daily/graph/template
- * actions, theme cycle toggle, and animated vault counters.
+ * Obsidian-Inspired RTL Vault File Explorer Drawer (v4.0):
+ * Shows Pinned Sticker Vault Emblem, 1-tap MD/PDF/Word Document Importer, collapsible
+ * Folder Tree, inline #tag tree, and quick 3D Planet / Daily / Templates shortcuts.
  */
 @Composable
 fun ObsidianVaultDrawerContent(
@@ -98,6 +99,7 @@ fun ObsidianVaultDrawerContent(
     onOpenGraph: () -> Unit,
     onOpenQuickSwitcher: () -> Unit,
     onOpenTemplates: () -> Unit,
+    onImportDocument: () -> Unit,
     onOpenFolders: () -> Unit,
     onOpenTrash: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -110,6 +112,9 @@ fun ObsidianVaultDrawerContent(
     val selectedFolderId by vm.selectedFolderFilter.collectAsState()
     val selectedTag by vm.selectedInlineTagFilter.collectAsState()
 
+    val pinnedEmblem = remember(settings.pinnedEmblemId) {
+        MORIYUMI_STICKERS_POOL.firstOrNull { it.id == settings.pinnedEmblemId }
+    }
     val expandedFolders = remember { mutableStateMapOf<String, Boolean>() }
     val inlineTags = remember(notes) { MoriyumiKnowledgeEngine.collectVaultTagCounts(notes) }
     val totalLinks = remember(notes) { notes.sumOf { MoriyumiKnowledgeEngine.extractWikiLinks(it.content).size } }
@@ -118,7 +123,7 @@ fun ObsidianVaultDrawerContent(
 
     ModalDrawerSheet(
         modifier = Modifier
-            .width(312.dp)
+            .width(316.dp)
             .fillMaxHeight(),
         drawerContainerColor = c.surface,
         drawerContentColor = c.foreground,
@@ -130,11 +135,11 @@ fun ObsidianVaultDrawerContent(
                 .statusBarsPadding()
                 .navigationBarsPadding(),
         ) {
-            // Vault Identity Header
+            // Vault Identity Header with Optional Pinned Sticker Emblem
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(c.surfaceTint.copy(alpha = 0.7f))
+                    .background(c.surfaceTint.copy(alpha = 0.72f))
                     .padding(horizontal = 18.dp, vertical = 16.dp),
             ) {
                 Row(
@@ -142,21 +147,44 @@ fun ObsidianVaultDrawerContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = settings.vaultName,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = c.foreground,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "خزنة محلية 100% · ${settings.themeMode.labelAr}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = c.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        if (pinnedEmblem != null) {
+                            val emblemColor = parseHexColor(pinnedEmblem.rarity.colorHex, c.primary)
+                            Surface(
+                                shape = CircleShape,
+                                color = emblemColor.copy(alpha = 0.22f),
+                                border = BorderStroke(1.5.dp, emblemColor),
+                                modifier = Modifier.size(40.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = pinnedEmblem.badgeCode,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                        color = emblemColor,
+                                    )
+                                }
+                            }
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = settings.vaultName,
+                                style = MaterialTheme.typography.titleLarge,
+                                color = c.foreground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "محلي 100% · ${settings.themeMode.labelAr}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.primary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         IconButton(onClick = { vm.cycleThemeMode() }, modifier = Modifier.size(36.dp)) {
@@ -195,12 +223,10 @@ fun ObsidianVaultDrawerContent(
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                // Quick Actions Strip (Obsidian Ribbon inside Drawer)
+                // Quick Actions Strip
                 item {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         DrawerQuickTile(
@@ -211,18 +237,18 @@ fun ObsidianVaultDrawerContent(
                             onClick = { onCloseDrawer(); onOpenDailyNote() },
                         )
                         DrawerQuickTile(
-                            icon = Icons.Rounded.Search,
-                            label = "سريع",
+                            icon = Icons.Rounded.Public,
+                            label = "الكوكب",
                             accent = c.secondary,
                             modifier = Modifier.weight(1f),
-                            onClick = { onCloseDrawer(); onOpenQuickSwitcher() },
+                            onClick = { onCloseDrawer(); onOpenGraph() },
                         )
                         DrawerQuickTile(
-                            icon = Icons.Rounded.Hub,
-                            label = "الشبكة",
+                            icon = Icons.Rounded.UploadFile,
+                            label = "استيراد",
                             accent = c.primary,
                             modifier = Modifier.weight(1f),
-                            onClick = { onCloseDrawer(); onOpenGraph() },
+                            onClick = { onCloseDrawer(); onImportDocument() },
                         )
                         DrawerQuickTile(
                             icon = Icons.Rounded.AutoStories,
@@ -232,6 +258,31 @@ fun ObsidianVaultDrawerContent(
                             onClick = { onCloseDrawer(); onOpenTemplates() },
                         )
                     }
+                }
+
+                // Import Document Highlight Row
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.UploadFile,
+                        iconTint = c.secondary,
+                        label = "استيراد ملف (MD · PDF · Word)",
+                        onClick = {
+                            onCloseDrawer()
+                            onImportDocument()
+                        },
+                    )
+                }
+
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.Search,
+                        iconTint = c.primary,
+                        label = "الانتقال السريع والأوامر",
+                        onClick = {
+                            onCloseDrawer()
+                            onOpenQuickSwitcher()
+                        },
+                    )
                 }
 
                 // All Notes Reset Row
@@ -255,7 +306,7 @@ fun ObsidianVaultDrawerContent(
                         DrawerRowItem(
                             icon = Icons.Rounded.PushPin,
                             iconTint = c.primary,
-                            label = note.title.ifBlank { "بدون عنوان" },
+                            label = deriveDisplayTitle(note.title, note.content),
                             selected = false,
                             onClick = {
                                 onCloseDrawer()
@@ -363,7 +414,7 @@ fun ObsidianVaultDrawerContent(
                                                 .background(folderColor.copy(alpha = 0.7f)),
                                         )
                                         Text(
-                                            text = nested.title.ifBlank { "بدون عنوان" },
+                                            text = deriveDisplayTitle(nested.title, nested.content),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = c.foreground.copy(alpha = 0.88f),
                                             maxLines = 1,
@@ -447,11 +498,7 @@ private fun VaultMiniMetric(
             modifier = Modifier.padding(vertical = 7.dp, horizontal = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            RollingOdometerText(
-                value = value,
-                style = MaterialTheme.typography.titleSmall,
-                color = c.primary,
-            )
+            RollingOdometerText(value = value, style = MaterialTheme.typography.titleSmall, color = c.primary)
             Text(label, style = MaterialTheme.typography.labelSmall, color = c.muted)
         }
     }
@@ -541,7 +588,7 @@ private fun DrawerRowItem(
 }
 
 /**
- * Obsidian Quick Switcher & Command Palette Dialog with elastic spring reveal.
+ * Obsidian Quick Switcher & Command Palette Dialog.
  */
 @Composable
 fun QuickSwitcherDialog(
@@ -552,6 +599,7 @@ fun QuickSwitcherDialog(
     onRunDailyNote: () -> Unit,
     onOpenGraph: () -> Unit,
     onOpenTemplates: () -> Unit,
+    onImportDocument: () -> Unit,
 ) {
     val c = MoriyumiTheme.colors
     val notes by vm.activeNotes.collectAsState()
@@ -561,7 +609,8 @@ fun QuickSwitcherDialog(
     val commands = remember {
         listOf(
             Triple("/يومية", "فتح أو إنشاء ملاحظة اليوم", "daily"),
-            Triple("/رسم", "فتح شبكة المعرفة التفاعلية", "graph"),
+            Triple("/كوكب", "فتح كوكب الخريطة الذهنية 3D", "graph"),
+            Triple("/استيراد", "استيراد ملف MD أو PDF أو Word", "import"),
             Triple("/قالب", "إنشاء ملاحظة من قالب جاهز", "template"),
             Triple("/مظهر", "تبديل مظهر الاستوديو فوراً", "theme"),
         )
@@ -603,11 +652,6 @@ fun QuickSwitcherDialog(
                 .padding(horizontal = 16.dp, vertical = 48.dp),
             contentAlignment = Alignment.TopCenter,
         ) {
-            val scale by animateFloatAsState(
-                targetValue = 1f,
-                animationSpec = MoriyumiMotion.snappySpring(),
-                label = "quickSwitcherScale",
-            )
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -649,9 +693,7 @@ fun QuickSwitcherDialog(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(340.dp),
+                        modifier = Modifier.fillMaxWidth().height(340.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         if (trimmed.isNotBlank() && !trimmed.startsWith("/") &&
@@ -676,11 +718,7 @@ fun QuickSwitcherDialog(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         Icon(Icons.Rounded.Add, contentDescription = null, tint = c.primary)
-                                        Text(
-                                            text = "إنشاء ملاحظة جديدة بعنوان «$trimmed»",
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = c.primary,
-                                        )
+                                        Text("إنشاء ملاحظة جديدة «$trimmed»", style = MaterialTheme.typography.titleSmall, color = c.primary)
                                     }
                                 }
                             }
@@ -703,6 +741,7 @@ fun QuickSwitcherDialog(
                                             when (actionId) {
                                                 "daily" -> onRunDailyNote()
                                                 "graph" -> onOpenGraph()
+                                                "import" -> onImportDocument()
                                                 "template" -> onOpenTemplates()
                                                 "theme" -> vm.cycleThemeMode()
                                             }
@@ -739,7 +778,7 @@ fun QuickSwitcherDialog(
                                 ) {
                                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                         Text(
-                                            text = note.title.ifBlank { "ملاحظة بدون عنوان" },
+                                            text = deriveDisplayTitle(note.title, note.content),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = c.foreground,
                                             maxLines = 1,
