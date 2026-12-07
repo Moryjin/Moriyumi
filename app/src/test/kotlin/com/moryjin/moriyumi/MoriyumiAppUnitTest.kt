@@ -19,9 +19,10 @@ class MoriyumiAppUnitTest {
     }
 
     @Test
-    fun stickersPoolContainsAllFourRaritiesWithUniqueIds() {
-        assertEquals(25, MORIYUMI_STICKERS_POOL.size)
-        assertEquals(25, MORIYUMI_STICKERS_POOL.map { it.id }.toSet().size)
+    fun stickersPoolContainsAllFiveRaritiesWith100UniqueIds() {
+        assertEquals(100, MORIYUMI_STICKERS_POOL.size)
+        assertEquals(100, MORIYUMI_STICKERS_POOL.map { it.id }.toSet().size)
+        assertEquals(5, StickerRarity.entries.size)
         StickerRarity.entries.forEach { rarity ->
             assertTrue(MORIYUMI_STICKERS_POOL.any { it.rarity == rarity })
         }
