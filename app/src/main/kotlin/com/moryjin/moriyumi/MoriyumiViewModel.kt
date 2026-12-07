@@ -206,7 +206,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             val updated = note.copy(updatedAtMs = System.currentTimeMillis())
             storage.saveNote(updated)
-            MoriyumiQuickNoteWidget.refreshAll(appContext, activeNotes.value.size, gamification.value.streakDays)
+            MoriyumiQuickNoteWidget.refreshAll(appContext, activeNotes.value.size, gamification.value.currentStreak)
             val deltaWords = (updated.wordCount - previousWordCount).coerceAtLeast(0)
             if (deltaWords > 0) {
                 val today = dateKeyOffset(0)
