@@ -18,6 +18,23 @@
   --radius-md: 14px;
 }
 
+[data-theme="obsidian"] {
+  --bg: #121218;
+  --bg-elev: #1b1b25;
+  --surface: #222230;
+  --surface-tint: #2a2144;
+  --border: #34324c;
+  --fg: #f3f1fa;
+  --muted: #a5a2bc;
+  --dim: #797694;
+  --amber: #a882ff;
+  --amber-strong: #c4a8ff;
+  --amber-ink: #120d24;
+  --jade: #63e2d4;
+  --purple: #ff6bd6;
+  --shadow: 0 26px 68px rgba(8, 6, 20, 0.7);
+}
+
 [data-theme="light"] {
   --bg: #f8f5ee;
   --bg-elev: #efeae0;
@@ -81,6 +98,12 @@ body {
   background:
     radial-gradient(640px 420px at 82% 8%, rgba(242, 184, 75, 0.12), transparent 70%),
     radial-gradient(560px 420px at 14% 24%, rgba(92, 214, 192, 0.08), transparent 70%);
+}
+
+[data-theme="obsidian"] .atelier-backdrop {
+  background:
+    radial-gradient(680px 440px at 80% 10%, rgba(168, 130, 255, 0.16), transparent 70%),
+    radial-gradient(560px 420px at 14% 28%, rgba(99, 226, 212, 0.10), transparent 70%);
 }
 
 [data-theme="light"] .atelier-backdrop {

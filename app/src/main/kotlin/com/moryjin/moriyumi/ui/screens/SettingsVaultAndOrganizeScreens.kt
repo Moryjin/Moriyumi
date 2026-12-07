@@ -135,6 +135,22 @@ fun SettingsScreen(
         }
     }
 
+    val obsidianZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    vm.exportVaultAsObsidianZip(out)
+                } ?: error("تعذر إنشاء ملف ZIP")
+                backupFeedback = "تم تصدير كامل الخزنة كملفات Markdown (.zip) متوافقة مع Obsidian!"
+            }.onFailure {
+                backupFeedback = "تعذر تصدير ZIP: ${it.message ?: "خطأ غير متوقع"}"
+            }
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
             title = "الإعدادات والخزنة",
@@ -426,6 +442,15 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(6.dp))
                         OutlinedButton(
                             onClick = {
+                                val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                                obsidianZipLauncher.launch("moriyumi-obsidian-vault-$stamp.zip")
+                            },
+                            border = BorderStroke(1.dp, c.secondary),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("تصدير الخزنة كـ Obsidian Markdown (.zip)", color = c.secondary) }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        OutlinedButton(
+                            onClick = {
                                 scope.launch {
                                     val exported = vm.exportBackupJson(backupPass.ifBlank { null })
                                     val send = Intent(Intent.ACTION_SEND).apply {
@@ -468,7 +493,7 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "موريومي الإصدار 3.0 — مساحة عقل ثانٍ عربية مستوحاة من خزائن المعرفة، مصممة بخصوصية تامة وبلا إنترنت.",
+                        text = "موريومي الإصدار 4.0 — خزنة عقل ثانٍ عربية تدعم النصوص الضخمة و100 ملصق وملفات MD/PDF/Word وكوكب المعرفة 3D، بخصوصية تامة وبلا إنترنت.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )
@@ -497,6 +522,22 @@ fun FoldersAndTagsScreen(
     var newTagName by remember { mutableStateOf("") }
     val paletteSwatches = listOf("#F2B84B", "#A882FF", "#5CD6C0", "#E87A90", "#63A4FF")
     var chosenColor by remember { mutableStateOf(paletteSwatches.first()) }
+
+    val obsidianZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    vm.exportVaultAsObsidianZip(out)
+                } ?: error("تعذر إنشاء ملف ZIP")
+                backupFeedback = "تم تصدير كامل الخزنة كملفات Markdown (.zip) متوافقة مع Obsidian!"
+            }.onFailure {
+                backupFeedback = "تعذر تصدير ZIP: ${it.message ?: "خطأ غير متوقع"}"
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(title = "المجلدات والوسوم", subtitle = "${folders.size} مجلد · ${tags.size} وسم", onBack = onBack)
@@ -589,6 +630,22 @@ fun TrashScreen(
 ) {
     val c = MoriyumiTheme.colors
     val trashed by vm.trashedNotes.collectAsState()
+
+    val obsidianZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    vm.exportVaultAsObsidianZip(out)
+                } ?: error("تعذر إنشاء ملف ZIP")
+                backupFeedback = "تم تصدير كامل الخزنة كملفات Markdown (.zip) متوافقة مع Obsidian!"
+            }.onFailure {
+                backupFeedback = "تعذر تصدير ZIP: ${it.message ?: "خطأ غير متوقع"}"
+            }
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(

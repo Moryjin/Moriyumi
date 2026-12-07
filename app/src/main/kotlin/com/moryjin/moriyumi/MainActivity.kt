@@ -4,8 +4,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -188,18 +191,48 @@ private fun MoriyumiShell(
 
     var showQuickSwitcher by remember { mutableStateOf(false) }
     var showTemplatesDialog by remember { mutableStateOf(false) }
+    val shellContext = LocalContext.current
+
+    fun openNoteRoute(id: String) {
+        navController.navigate("editor/$id") {
+            launchSingleTop = true
+        }
+    }
+
+    val documentImportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            Toast.makeText(shellContext, "جارٍ استيراد المستند...", Toast.LENGTH_SHORT).show()
+            vm.importDocumentFromUri(uri, vm.selectedFolderFilter.value)
+                .onSuccess { (noteId, importedTitle) ->
+                    Toast.makeText(shellContext, "تم استيراد «$importedTitle» بنجاح!", Toast.LENGTH_SHORT).show()
+                    openNoteRoute(noteId)
+                }
+                .onFailure { err ->
+                    Toast.makeText(shellContext, err.message ?: "تعذر استيراد الملف", Toast.LENGTH_LONG).show()
+                }
+        }
+    }
+
+    fun launchDocumentImporter() {
+        documentImportLauncher.launch(
+            arrayOf(
+                "text/markdown",
+                "text/plain",
+                "application/pdf",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "*/*",
+            ),
+        )
+    }
 
     fun navigateTopTab(tab: MoriyumiTab) {
         navController.navigate(tab.route) {
             popUpTo(MoriyumiTab.NOTES.route) { saveState = true }
             launchSingleTop = true
             restoreState = true
-        }
-    }
-
-    fun openNoteRoute(id: String) {
-        navController.navigate("editor/$id") {
-            launchSingleTop = true
         }
     }
 
@@ -238,6 +271,7 @@ private fun MoriyumiShell(
                 onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
                 onOpenQuickSwitcher = { showQuickSwitcher = true },
                 onOpenTemplates = { showTemplatesDialog = true },
+                onImportDocument = { launchDocumentImporter() },
                 onOpenFolders = { navController.navigate("folders") },
                 onOpenTrash = { navController.navigate("trash") },
                 onOpenSettings = { navigateTopTab(MoriyumiTab.SETTINGS) },
@@ -287,6 +321,7 @@ private fun MoriyumiShell(
                                 onOpenDrawer = { scope.launch { drawerState.open() } },
                                 onOpenQuickSwitcher = { showQuickSwitcher = true },
                                 onOpenTemplates = { showTemplatesDialog = true },
+                                onImportDocument = { launchDocumentImporter() },
                                 onOpenNote = { id -> openNoteRoute(id) },
                                 onOpenFolders = { navController.navigate("folders") },
                                 onOpenTrash = { navController.navigate("trash") },
@@ -408,6 +443,7 @@ private fun MoriyumiShell(
             },
             onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
             onOpenTemplates = { showTemplatesDialog = true },
+            onImportDocument = { launchDocumentImporter() },
         )
     }
 

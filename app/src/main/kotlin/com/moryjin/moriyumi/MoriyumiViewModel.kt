@@ -1,25 +1,35 @@
 package com.moryjin.moriyumi
 
 import android.app.Application
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.moryjin.moriyumi.core.data.MoriyumiBackupEngine
+import com.moryjin.moriyumi.core.data.MoriyumiDocxEngine
 import com.moryjin.moriyumi.core.data.MoriyumiGamificationEngine
 import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
+import com.moryjin.moriyumi.core.data.MoriyumiMarkdownVaultEngine
 import com.moryjin.moriyumi.core.data.NoteTemplate
 import com.moryjin.moriyumi.core.database.MoriyumiStorage
+import com.moryjin.moriyumi.core.model.AttachmentType
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.GamificationState
 import com.moryjin.moriyumi.core.model.MoriyumiBackupBundle
 import com.moryjin.moriyumi.core.model.MoriyumiSettings
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
+import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.NoteSnapshot
+import com.moryjin.moriyumi.core.model.NoteSummary
 import com.moryjin.moriyumi.core.model.StickerDef
+import com.moryjin.moriyumi.core.model.StickerRarity
 import com.moryjin.moriyumi.core.model.TagItem
+import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
 import com.moryjin.moriyumi.media.MoriyumiTtsEngine
 import com.moryjin.moriyumi.media.VoiceNoteRecorderPlayer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +38,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -47,6 +59,9 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope, SharingStarted.WhileSubscribed(5_000), GamificationState(),
     )
     val activeNotes: StateFlow<List<NoteItem>> = storage.activeNotes.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
+    )
+    val activeSummaries: StateFlow<List<NoteSummary>> = storage.activeSummaries.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
     )
     val trashedNotes: StateFlow<List<NoteItem>> = storage.trashedNotes.stateIn(
@@ -79,7 +94,6 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             if (initialSettings.securityEnabled) {
                 _isLocked.value = true
             }
-            // Seed interlinked Obsidian-style starter vault on first ever launch
             val existing = storage.snapshotAllForBackup()
             if (existing.first.isEmpty() && existing.second.isEmpty()) {
                 val fWork = FolderItem(id = "folder-work", name = "المشاريع والعمل", colorHex = "#F2B84B")
@@ -97,19 +111,17 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 val now = System.currentTimeMillis()
                 storage.saveNote(
                     NoteItem(
-                        id = "welcome-note-v3",
+                        id = "welcome-note-v4",
                         title = "مرحباً بك في خزنة موريومي",
                         content = """
-                            # أهلاً بك في عقلك الثاني
-
                             > [!tip] خزنة محلية 100% بلا إنترنت
-                            > كل أفكارك وروابطك محفوظة على جهازك فقط بخصوصية مطلقة وسرعة فورية.
+                            > كل أفكارك ومستنداتك وروابطك محفوظة على جهازك فقط بخصوصية مطلقة وسرعة فورية.
 
                             ## ابدأ رحلتك هنا
                             - [ ] افتح [[دليل الروابط المعرفية]] لتجربة القفز بين الأفكار
-                            - [ ] تفقد [[أفكار مشاريع قادمة]] وشاهد كيف تتصل في **شبكة المعرفة**
-                            - [ ] جرّب التبديل إلى **وضع القراءة المنسّقة** من الأعلى
-                            - [ ] اسحب من الحافة اليمنى لفتح مستكشف الخزنة أو اضغط زر **الانتقال السريع**
+                            - [ ] جرّب **كوكب الخريطة الذهنية ثلاثي الأبعاد** في تبويب الشبكة!
+                            - [ ] استورد ملف `Word (.docx)` أو `PDF` أو `Markdown (.md)` مباشرة للخزنة
+                            - [ ] اجمع `100` ملصق وعيّن ملصقك المفضّل كشعار لخزنتك
 
                             #بداية #عقل_ثاني #موريومي
                         """.trimIndent(),
@@ -123,18 +135,16 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 )
                 storage.saveNote(
                     NoteItem(
-                        id = "guide-wikilinks-v3",
+                        id = "guide-wikilinks-v4",
                         title = "دليل الروابط المعرفية",
                         content = """
-                            # كيف تبني شبكة أفكار حيّة؟
-
                             > [!note] الروابط الثنائية
                             > اكتب `[[` داخل أي ملاحظة لتظهر قائمة إكمال تلقائي فورية تربط ملاحظاتك معاً.
 
                             ## حيل سريعة داخل موريومي
                             - اربط هذه الملاحظة بـ [[مرحباً بك في خزنة موريومي]] أو [[أفكار مشاريع قادمة]]
                             - أضف وسوماً مباشرة داخل النص مثل #عقل_ثاني و #تنظيم
-                            - استخدم صناديق التنبيه مثل `> [!important]` لتمييز الخلاصات
+                            - استخدم البحث والاستبدال والتراجع السريع في النصوص الضخمة
 
                             > [!important] الروابط الخلفية التلقائية
                             > في أسفل كل ملاحظة ستجد قائمة بجميع الملاحظات التي أشارت إليها، وحتى الإشارات غير المربوطة لتحويلها لرابط بضغطة واحدة!
@@ -150,11 +160,9 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 )
                 storage.saveNote(
                     NoteItem(
-                        id = "starter-projects-v3",
+                        id = "starter-projects-v4",
                         title = "أفكار مشاريع قادمة",
                         content = """
-                            # لوحة أفكار ومشاريع
-
                             > [!quote] الأفكار المترابطة تصنع إبداعاً لا ينضب
                             > كل فكرة صغيرة تصبح مشروعاً كبيراً عندما تتصل بأخواتها.
 
@@ -263,6 +271,10 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.updateSettings { it.copy(vaultName = name) } }
     }
 
+    fun setPinnedEmblem(stickerId: String) {
+        viewModelScope.launch { storage.updateSettings { it.copy(pinnedEmblemId = stickerId) } }
+    }
+
     fun setReduceMotion(enabled: Boolean) {
         viewModelScope.launch { storage.updateSettings { it.copy(reduceMotion = enabled) } }
     }
@@ -286,6 +298,10 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
 
     fun dismissStickerBanner() {
         _recentUnlockedSticker.value = null
+    }
+
+    suspend fun searchActiveNoteIds(query: String): List<String> = withContext(Dispatchers.IO) {
+        storage.searchActiveNoteIds(query.trim())
     }
 
     suspend fun createNewNote(
@@ -347,8 +363,96 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         return createNewNote(
             folderId = fallbackFolderId,
             initialTitle = clean,
-            initialContent = "# $clean\n\n",
+            initialContent = "",
         )
+    }
+
+    /**
+     * Imports a Markdown (.md/.txt), Microsoft Word (.docx), or PDF (.pdf) document
+     * 100% offline on Dispatchers.IO and saves it directly as a Moriyumi note.
+     */
+    suspend fun importDocumentFromUri(uri: Uri, folderId: String? = null): Result<Pair<String, String>> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val fileName = resolveFileName(uri)
+                val lower = fileName.lowercase(Locale.ROOT)
+                val mime = appContext.contentResolver.getType(uri).orEmpty().lowercase(Locale.ROOT)
+
+                val imported = when {
+                    lower.endsWith(".docx") || mime.contains("wordprocessingml") -> {
+                        appContext.contentResolver.openInputStream(uri)?.use { stream ->
+                            MoriyumiDocxEngine.importDocx(stream, fileName).getOrThrow()
+                        } ?: error("تعذر قراءة ملف Word")
+                    }
+                    lower.endsWith(".pdf") || mime.contains("pdf") -> {
+                        appContext.contentResolver.openInputStream(uri)?.use { stream ->
+                            MoriyumiPdfEngine.importPdfText(appContext, stream, fileName).getOrThrow()
+                        } ?: error("تعذر قراءة ملف PDF")
+                    }
+                    else -> {
+                        val raw = appContext.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                            ?: error("تعذر قراءة الملف النصي")
+                        MoriyumiMarkdownVaultEngine.importMarkdown(raw, fileName)
+                    }
+                }
+
+                val attList = if (imported.sourceFormat == "PDF") {
+                    listOf(
+                        NoteAttachment(
+                            id = "att-${UUID.randomUUID()}",
+                            type = AttachmentType.PDF,
+                            name = fileName,
+                            uri = uri.toString(),
+                        ),
+                    )
+                } else {
+                    emptyList()
+                }
+
+                val id = "note-${UUID.randomUUID()}"
+                val now = System.currentTimeMillis()
+                storage.saveNote(
+                    NoteItem(
+                        id = id,
+                        title = imported.title,
+                        content = imported.content,
+                        folderId = folderId,
+                        attachments = attList,
+                        createdAtMs = now,
+                        updatedAtMs = now,
+                    ),
+                )
+                openTab(id)
+
+                // Unlock a celebratory milestone sticker on document import!
+                var unlocked: StickerDef? = null
+                storage.updateGamification { cur ->
+                    val (next, st) = MoriyumiGamificationEngine.unlockMilestoneSticker(cur, StickerRarity.RARE)
+                    unlocked = st
+                    next
+                }
+                if (unlocked != null) {
+                    _recentUnlockedSticker.value = unlocked
+                }
+                id to imported.title
+            }
+        }
+
+    suspend fun exportVaultAsObsidianZip(output: OutputStream) = withContext(Dispatchers.IO) {
+        val (notes, flds, _) = storage.snapshotAllForBackup()
+        MoriyumiMarkdownVaultEngine.exportVaultAsObsidianZip(notes, flds, output)
+    }
+
+    private fun resolveFileName(uri: Uri): String {
+        runCatching {
+            appContext.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0) return c.getString(idx)
+                }
+            }
+        }
+        return uri.lastPathSegment?.substringAfterLast('/') ?: "مستند_مستورد.md"
     }
 
     fun linkUnlinkedMention(sourceNote: NoteItem, targetTitle: String) {
@@ -371,7 +475,12 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         previousWordCount: Int,
     ) {
         viewModelScope.launch {
-            val updated = note.copy(updatedAtMs = System.currentTimeMillis())
+            val autoTitle = if (note.title.isBlank() && note.content.isNotBlank()) {
+                deriveDisplayTitle("", note.content)
+            } else {
+                note.title
+            }
+            val updated = note.copy(title = autoTitle, updatedAtMs = System.currentTimeMillis())
             storage.saveNote(updated)
             MoriyumiQuickNoteWidget.refreshAll(appContext, activeNotes.value.size, gamification.value.currentStreak)
             val deltaWords = (updated.wordCount - previousWordCount).coerceAtLeast(0)
@@ -382,7 +491,13 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 storage.updateGamification { cur ->
                     val (nextState, unlocked) = MoriyumiGamificationEngine.recordWritingSession(cur, deltaWords, today, yesterday)
                     newlyUnlocked = unlocked
-                    nextState
+                    if (previousWordCount < 1000 && updated.wordCount >= 1000 && newlyUnlocked == null) {
+                        val (epicState, epicSticker) = MoriyumiGamificationEngine.unlockMilestoneSticker(nextState, StickerRarity.EPIC)
+                        newlyUnlocked = epicSticker
+                        epicState
+                    } else {
+                        nextState
+                    }
                 }
                 if (newlyUnlocked != null) {
                     _recentUnlockedSticker.value = newlyUnlocked

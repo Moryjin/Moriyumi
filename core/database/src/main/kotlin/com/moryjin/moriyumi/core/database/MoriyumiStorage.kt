@@ -16,6 +16,7 @@ import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.NoteSnapshot
+import com.moryjin.moriyumi.core.model.NoteSummary
 import com.moryjin.moriyumi.core.model.TagItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -42,6 +43,7 @@ class MoriyumiStorage(context: Context) {
             }.getOrDefault(MoriyumiThemeMode.DARK),
             fontSizeSp = (p[KEY_FONT_SIZE] ?: 17f).coerceIn(13f, 28f),
             vaultName = (p[KEY_VAULT_NAME] ?: "خزنة موريومي").ifBlank { "خزنة موريومي" },
+            pinnedEmblemId = p[KEY_PINNED_EMBLEM].orEmpty(),
             reduceMotion = p[KEY_REDUCE_MOTION] ?: false,
             securityEnabled = p[KEY_SEC_ENABLED] ?: false,
             biometricEnabled = p[KEY_BIO_ENABLED] ?: false,
@@ -66,6 +68,23 @@ class MoriyumiStorage(context: Context) {
     }
 
     val activeNotes: Flow<List<NoteItem>> = db.noteDao().observeActiveNotes().map { list -> list.map { it.toModel() } }
+    val activeSummaries: Flow<List<NoteSummary>> = db.noteDao().observeActiveSummaries().map { list ->
+        list.map {
+            NoteSummary(
+                id = it.id,
+                title = it.title,
+                excerpt = it.excerpt,
+                cachedWordCount = it.cachedWordCount,
+                charCount = it.charCount,
+                folderId = it.folderId,
+                isFavorite = it.isFavorite,
+                isPinned = it.isPinned,
+                timeSpentSec = it.timeSpentSec,
+                createdAtMs = it.createdAtMs,
+                updatedAtMs = it.updatedAtMs,
+            )
+        }
+    }
     val trashedNotes: Flow<List<NoteItem>> = db.noteDao().observeTrashedNotes().map { list -> list.map { it.toModel() } }
     val folders: Flow<List<FolderItem>> = db.folderDao().observeAll().map { list ->
         list.map { FolderItem(it.id, it.name, it.colorHex, it.createdAtMs) }
@@ -73,6 +92,8 @@ class MoriyumiStorage(context: Context) {
     val tags: Flow<List<TagItem>> = db.tagDao().observeAll().map { list ->
         list.map { TagItem(it.id, it.name, it.colorHex) }
     }
+
+    suspend fun searchActiveNoteIds(query: String): List<String> = db.noteDao().searchActiveNoteIds(query)
 
     fun observeSnapshots(noteId: String): Flow<List<NoteSnapshot>> =
         db.noteSnapshotDao().observeForNote(noteId).map { list ->
@@ -85,12 +106,14 @@ class MoriyumiStorage(context: Context) {
         val existing = db.noteSnapshotDao().getForNoteOnce(noteId)
         val latest = existing.firstOrNull()
         if (latest != null && latest.title == title && latest.content == content) return
+        // Cap snapshot size for ultra-massive notes so Room stays lean
+        val safeSnapshotContent = if (content.length > 250_000) content.take(250_000) else content
         db.noteSnapshotDao().insert(
             NoteSnapshotEntity(
                 id = UUID.randomUUID().toString(),
                 noteId = noteId,
                 title = title,
-                content = content,
+                content = safeSnapshotContent,
                 savedAtMs = System.currentTimeMillis(),
             ),
         )
@@ -110,6 +133,7 @@ class MoriyumiStorage(context: Context) {
                 themeMode = runCatching { MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.DARK.name) }.getOrDefault(MoriyumiThemeMode.DARK),
                 fontSizeSp = p[KEY_FONT_SIZE] ?: 17f,
                 vaultName = (p[KEY_VAULT_NAME] ?: "خزنة موريومي").ifBlank { "خزنة موريومي" },
+                pinnedEmblemId = p[KEY_PINNED_EMBLEM].orEmpty(),
                 reduceMotion = p[KEY_REDUCE_MOTION] ?: false,
                 securityEnabled = p[KEY_SEC_ENABLED] ?: false,
                 biometricEnabled = p[KEY_BIO_ENABLED] ?: false,
@@ -122,6 +146,7 @@ class MoriyumiStorage(context: Context) {
             p[KEY_THEME] = next.themeMode.name
             p[KEY_FONT_SIZE] = next.fontSizeSp.coerceIn(13f, 28f)
             p[KEY_VAULT_NAME] = next.vaultName.trim().ifBlank { "خزنة موريومي" }
+            p[KEY_PINNED_EMBLEM] = next.pinnedEmblemId
             p[KEY_REDUCE_MOTION] = next.reduceMotion
             p[KEY_SEC_ENABLED] = next.securityEnabled
             p[KEY_BIO_ENABLED] = next.biometricEnabled
@@ -217,6 +242,7 @@ class MoriyumiStorage(context: Context) {
         attachmentsJson = json.encodeToString(attachments),
         createdAtMs = createdAtMs,
         updatedAtMs = updatedAtMs,
+        cachedWordCount = wordCount,
     )
 
     companion object {
@@ -224,6 +250,7 @@ class MoriyumiStorage(context: Context) {
         private val KEY_THEME = stringPreferencesKey("theme_mode")
         private val KEY_FONT_SIZE = floatPreferencesKey("font_size_sp")
         private val KEY_VAULT_NAME = stringPreferencesKey("vault_name")
+        private val KEY_PINNED_EMBLEM = stringPreferencesKey("pinned_emblem_id")
         private val KEY_REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
         private val KEY_OPEN_TABS = stringPreferencesKey("open_tab_ids_json")
         private val KEY_SEC_ENABLED = booleanPreferencesKey("sec_enabled")
