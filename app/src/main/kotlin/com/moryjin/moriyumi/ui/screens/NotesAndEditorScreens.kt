@@ -43,6 +43,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.RecordVoiceOver
@@ -51,13 +52,18 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.text.style.TextDecoration
+import com.moryjin.moriyumi.MoriyumiNoteTools
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -504,6 +510,41 @@ fun NoteEditorScreen(
         }
     }
 
+    val pdfExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/pdf"),
+    ) { uri: Uri? ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    MoriyumiNoteTools.exportPdfToStream(title, content, out)
+                } ?: error("تعذر إنشاء ملف PDF")
+            }.onSuccess {
+                Toast.makeText(context, "تم تصدير الملاحظة كملف PDF بنجاح", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, "تعذر التصدير إلى PDF", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val mdExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/markdown"),
+    ) { uri: Uri? ->
+        if (uri != null) {
+            runCatching {
+                val md = MoriyumiNoteTools.exportMarkdown(title, content)
+                context.contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(md.toByteArray(Charsets.UTF_8))
+                } ?: error("تعذر حفظ الملف")
+            }.onSuccess {
+                Toast.makeText(context, "تم حفظ ملف الملاحظة بنجاح", Toast.LENGTH_SHORT).show()
+            }.onFailure {
+                Toast.makeText(context, "تعذر حفظ الملف", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    val checklistItems = remember(content) { MoriyumiNoteTools.parseChecklistItems(content) }
+
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
             title = "تحرير الملاحظة",
@@ -586,6 +627,18 @@ fun NoteEditorScreen(
                 ToolChip("عريض **", Icons.Rounded.Add, c.muted) { content = "$content **نص** " }
             }
             item {
+                ToolChip("تصدير PDF", Icons.Rounded.PictureAsPdf, c.primary) {
+                    val safeName = title.trim().ifBlank { "moriyumi-note" }.replace(Regex("""[^\p{L}\p{N}_-]+"""), "-").take(36)
+                    pdfExportLauncher.launch("$safeName.pdf")
+                }
+            }
+            item {
+                ToolChip("حفظ نص", Icons.Rounded.Save, c.secondary) {
+                    val safeName = title.trim().ifBlank { "moriyumi-note" }.replace(Regex("""[^\p{L}\p{N}_-]+"""), "-").take(36)
+                    mdExportLauncher.launch("$safeName.md")
+                }
+            }
+            item {
                 ToolChip("مشاركة", Icons.Rounded.Share, c.muted) {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
@@ -640,6 +693,65 @@ fun NoteEditorScreen(
                         unfocusedContainerColor = c.surface,
                     ),
                 )
+            }
+
+            if (checklistItems.isNotEmpty()) {
+                item {
+                    val doneCount = checklistItems.count { it.checked }
+                    val ratio = doneCount.toFloat() / checklistItems.size.toFloat()
+                    AtelierCard(
+                        containerColor = c.surfaceTint,
+                        borderColor = c.primary.copy(alpha = 0.35f),
+                        contentPadding = PaddingValues(14.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("قائمة المهام التفاعلية", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                            Text("$doneCount / ${checklistItems.size} منجزة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        LinearProgressIndicator(
+                            progress = { ratio },
+                            modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)),
+                            color = c.primary,
+                            trackColor = c.border,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        checklistItems.forEach { task ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        content = MoriyumiNoteTools.toggleChecklistItem(content, task.lineIndex)
+                                        persistCurrent()
+                                    }
+                                    .padding(vertical = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(
+                                    checked = task.checked,
+                                    onCheckedChange = {
+                                        content = MoriyumiNoteTools.toggleChecklistItem(content, task.lineIndex)
+                                        persistCurrent()
+                                    },
+                                    colors = CheckboxDefaults.colors(checkedColor = c.primary, checkmarkColor = c.onPrimary),
+                                )
+                                Text(
+                                    text = task.label,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        textDecoration = if (task.checked) TextDecoration.LineThrough else TextDecoration.None,
+                                    ),
+                                    color = if (task.checked) c.muted else c.foreground,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
             }
 
             if (attachments.isNotEmpty()) {

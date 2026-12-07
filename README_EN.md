@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="website/assets/icon.png" alt="Moriyumi v2.0.1 Icon" width="112" height="112" />
+<img src="website/assets/icon.png" alt="Moriyumi v2.1.0 Icon" width="112" height="112" />
 
-<h1>Moriyumi — Ink &amp; Amber Atelier (<code>v2.0.1</code>)</h1>
+<h1>Moriyumi — Ink &amp; Amber Atelier (<code>v2.1.0</code>)</h1>
 
 <p><strong>Offline-First Smart Notes Studio, Biometric Vault &amp; Fluid RTL Navigation Motion — Native Kotlin + Jetpack Compose</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.0.1-F2B84B?style=for-the-badge&logo=android&logoColor=0D0E12" alt="Download APK v2.0.1" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.1.0-F2B84B?style=for-the-badge&logo=android&logoColor=0D0E12" alt="Download APK v2.1.0" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-Live_Atelier-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
@@ -18,7 +18,7 @@
 <p>
   <a href="README.md"><strong>اقرأ بالعربية</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>Interactive Live Site</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download APK / AAB (v2.0.1)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download APK / AAB (v2.1.0)</strong></a> ·
   <a href="#6-module-kotlin-architecture"><strong>Architecture</strong></a>
 </p>
 
