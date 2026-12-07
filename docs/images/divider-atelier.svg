@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 32" width="1200" height="32" role="img" aria-label="Ink and Amber Atelier divider">
+  <defs>
+    <linearGradient id="amberFadeL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F2B84B" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#F2B84B" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="amberFadeR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F2B84B" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F2B84B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="40" y="15.25" width="510" height="1.5" fill="url(#amberFadeL)"/>
+  <rect x="650" y="15.25" width="510" height="1.5" fill="url(#amberFadeR)"/>
+  <polygon points="600,4 612,16 600,28 588,16" fill="none" stroke="#F2B84B" stroke-width="1.8"/>
+  <polygon points="600,9.5 606.5,16 600,22.5 593.5,16" fill="#5CD6C0"/>
+  <circle cx="570" cy="16" r="2.2" fill="#F2B84B" opacity="0.8"/>
+  <circle cx="630" cy="16" r="2.2" fill="#F2B84B" opacity="0.8"/>
+</svg>

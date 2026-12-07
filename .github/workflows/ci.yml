@@ -1,0 +1,74 @@
+name: Moriyumi v2 Native Kotlin CI
+
+on:
+  push:
+    branches: [ main, "feat/**" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify-and-build:
+    name: Hygiene, Unit Tests, Release APK & Play AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Zero Committed Secrets & Zero Ad SDKs
+        run: |
+          if [ -f ".env" ]; then
+            echo "ERROR: .env file must never be committed!"
+            exit 1
+          fi
+          if grep -rnE "admob|gms\.ads|applovin|unityads|facebook\.ads" app/ core/ 2>/dev/null; then
+            echo "ERROR: Forbidden ad SDK detected!"
+            exit 1
+          fi
+          echo "Hygiene check passed: zero .env files and zero ad SDKs."
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+          cache: "gradle"
+
+      - name: Grant Gradle Wrapper execute permission
+        run: chmod +x ./gradlew
+
+      - name: Run All Module Unit Tests
+        run: |
+          ./gradlew \
+            :core:model:test \
+            :core:security:test \
+            :core:database:testDebugUnitTest \
+            :core:data:testDebugUnitTest \
+            :app:testDebugUnitTest \
+            --stacktrace
+
+      - name: Build Signed/Aligned Release APK & Play Store AAB
+        run: ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Locate & Summarize Release Artifacts
+        run: |
+          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          AAB_PATH=$(find app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          echo "APK: $APK_PATH ($(stat -c%s "$APK_PATH") bytes)"
+          echo "AAB: $AAB_PATH ($(stat -c%s "$AAB_PATH") bytes)"
+          sha256sum "$APK_PATH" "$AAB_PATH"
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moriyumi-v2-kotlin-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload Release Play AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moriyumi-v2-release-bundle
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
