@@ -716,3 +716,62 @@ code {
     display: none;
   }
 }
+
+/* Studio Motion & Tactile Craft Polish */
+:root {
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-nav: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.btn,
+button,
+.sim-tab,
+.theme-btn,
+.p-card,
+.brand img,
+.nav-links a {
+  transition:
+    transform 180ms var(--ease-out-quint),
+    background-color 180ms var(--ease-out-quint),
+    border-color 180ms var(--ease-out-quint),
+    color 180ms var(--ease-out-quint),
+    box-shadow 220ms var(--ease-out-quint),
+    opacity 180ms var(--ease-out-quint);
+}
+
+.btn:active,
+button:active,
+.sim-tab:active {
+  transform: scale(0.97);
+}
+
+.brand img {
+  border-radius: 22%;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+@keyframes moriyumiPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.phone-panel.active {
+  animation: moriyumiPanelIn 220ms var(--ease-out-quint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

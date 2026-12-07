@@ -4,7 +4,7 @@
 
 <h1>Moriyumi — موريومي</h1>
 
-<p><strong>استوديو الملاحظات الذكي بالذكاء الاصطناعي والخزنة البيومترية — إعادة بناء كاملة أصلية بلغة Kotlin و Jetpack Compose</strong></p>
+<p><strong>استوديو الملاحظات الذكي والخزنة البيومترية — تطبيق أندرويد أصلي بانتقالات شاشة سلسة وواجهة هادئة بلغة Kotlin وJetpack Compose</strong></p>
 
 <p>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Atelier-GitHub_Pages-F2B84B?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
@@ -19,7 +19,7 @@
   <a href="README_EN.md"><strong>Read in English</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>الموقع التفاعلي الحي</strong></a> ·
   <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل APK / AAB</strong></a> ·
-  <a href="#-البنية-المعمارية-6-وحدات-kotlin"><strong>المعمارية</strong></a>
+  <a href="#البنية-المعمارية-6-وحدات-kotlin"><strong>المعمارية</strong></a>
 </p>
 
 <br />
@@ -34,9 +34,9 @@
 
 <div dir="rtl" align="right">
 
-## ✨ نقلة جيلية كاملة: من `Expo v1.0.0` إلى `Kotlin Native v2.0.0`
+## النقلة الجيلية: من `Expo v1.0.0` إلى `Kotlin Native v2.0.0`
 
-**موريومي (`Moriyumi v2.0.0`)** ليس مجرد تحديث شكلي؛ بل هو **إعادة بناء هندسية وبصرية شاملة من الصفر** بلغة `Kotlin 2.1.20` و`Jetpack Compose Material 3` مع هوية **«مرسم الحبر والعنبر — Ink & Amber Atelier»**، مع الحفاظ على النسخة القديمة كاملةً في فرع الأرشيف `archive/expo-v1`.
+أُعيد بناء **موريومي (`Moriyumi v2.0.0`)** من الصفر بلغة `Kotlin 2.1.20` و`Jetpack Compose Material 3` بهوية **«مرسم الحبر والعنبر — Ink & Amber Atelier»**، مع انتقالات تنقّل سلسة تدعم `RTL`، وواجهة مستخدم خالية من المصطلحات التقنية، مع الاحتفاظ بالنسخة الأرشيفية السابقة على الفرع `archive/expo-v1`.
 
 ### لماذا كانت إعادة البناء ضرورية؟ (إصلاح 6 عيوب حرجة من `v1.0.0`)
 
@@ -55,7 +55,7 @@
 
 <div align="center">
 
-## 🖼️ معرض واجهات مرسم الحبر والعنبر (`v2.0.0`)
+## معرض واجهات مرسم الحبر والعنبر (`v2.0.0`)
 
 <img src="docs/images/moriyumi-v2-screens-showcase.png" alt="Moriyumi v2.0.0 Four-Pillar Interface Showcase" width="100%" />
 
@@ -65,7 +65,7 @@
 
 <div dir="rtl" align="right">
 
-## 🚀 أبرز المزايا في `Moriyumi v2.0.0`
+## أبرز المزايا في `Moriyumi v2.0.0`
 
 - **استوديو الملاحظات الفوري (`Notes Atelier`)**: بطاقات `Bento` بتثبيت (`Pin`)، مفضلة، فلاتر فورية، ألوان مميزة للملاحظات، مجلدات ووسوم، وسلة محذوفات قابلة للاستعادة.
 - **محرر ذكي مع تسجيل صوتي ونطق آلي (`Rich Editor + Voice + TTS`)**: تنسيق سريع (`H1`, قوائم مهام `[ ]`, اقتباسات)، تسجيل مذكرات صوتية `M4A (AAC)` محلية مع تشغيل فوري، وقراءة صوتية `Text-to-Speech` للملاحظات.
@@ -79,7 +79,7 @@
 
 <div dir="rtl" align="right">
 
-## 🏗️ البنية المعمارية (`6` وحدات `Kotlin`)
+## البنية المعمارية (`6` وحدات `Kotlin`)
 
 </div>
 
@@ -109,7 +109,7 @@ flowchart TD
 
 <div dir="rtl" align="right">
 
-## 🛠️ البناء والاختبار محلياً
+## البناء والاختبار محلياً
 
 يتطلب المشروع `JDK 17` و`Android SDK (API 35)`:
 
@@ -125,7 +125,7 @@ flowchart TD
 
 <div dir="rtl" align="right">
 
-## 📦 الإصدارات والتحميل
+## الإصدارات والتحميل
 
 - **النسخة النهائية `v2.0.0`**: حمّل ملف `moriyumi-v2.0.0-kotlin.apk` أو حزمة `moriyumi-v2.0.0-play.aab` مباشرة من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest) مع بصمات التحقق `SHA-256`.
 - **النسخة المؤرشفة `v1.0.0`**: متاحة للقراءة المرجعية على فرع [`archive/expo-v1`](https://github.com/Moryjin/Moriyumi/tree/archive/expo-v1).

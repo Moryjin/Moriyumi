@@ -6,7 +6,15 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricPrompt
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,8 +45,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.moryjin.moriyumi.MoriyumiNavTransitions.enterTransition
+import com.moryjin.moriyumi.MoriyumiNavTransitions.exitTransition
+import com.moryjin.moriyumi.MoriyumiNavTransitions.popEnterTransition
+import com.moryjin.moriyumi.MoriyumiNavTransitions.popExitTransition
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.ui.components.AtelierFloatingBottomBar
+import com.moryjin.moriyumi.core.ui.components.MoriyumiMotion
 import com.moryjin.moriyumi.core.ui.components.MoriyumiTab
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiAppTheme
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
@@ -114,7 +127,7 @@ class MainActivity : FragmentActivity() {
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle("فتح خزنة Moriyumi")
             .setSubtitle("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك")
-            .setNegativeButtonText("استخدام رمز PIN")
+            .setNegativeButtonText("استخدام الرمز السري")
             .build()
         runCatching { prompt.authenticate(info) }
     }
@@ -127,6 +140,7 @@ private fun MoriyumiShell(vm: MoriyumiViewModel) {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: MoriyumiTab.NOTES.route
     val topRoutes = MoriyumiTab.entries.map { it.route }.toSet()
+    val isRtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
     val unlockedSticker by vm.recentUnlockedSticker.collectAsState()
 
     Box(
@@ -144,6 +158,10 @@ private fun MoriyumiShell(vm: MoriyumiViewModel) {
             NavHost(
                 navController = navController,
                 startDestination = MoriyumiTab.NOTES.route,
+                enterTransition = { enterTransition(topRoutes, isRtlLayout) },
+                exitTransition = { exitTransition(topRoutes, isRtlLayout) },
+                popEnterTransition = { popEnterTransition(topRoutes, isRtlLayout) },
+                popExitTransition = { popExitTransition(topRoutes, isRtlLayout) },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 composable(MoriyumiTab.NOTES.route) {
@@ -222,19 +240,22 @@ private fun MoriyumiShell(vm: MoriyumiViewModel) {
                 }
             }
 
-            if (currentRoute in topRoutes) {
-                Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-                    AtelierFloatingBottomBar(
-                        currentRoute = currentRoute,
-                        onSelect = { tab ->
-                            navController.navigate(tab.route) {
-                                popUpTo(MoriyumiTab.NOTES.route) { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                    )
-                }
+            AnimatedVisibility(
+                visible = currentRoute in topRoutes,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = slideInVertically(tween(220, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
+                exit = slideOutVertically(tween(160, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
+            ) {
+                AtelierFloatingBottomBar(
+                    currentRoute = currentRoute,
+                    onSelect = { tab ->
+                        navController.navigate(tab.route) {
+                            popUpTo(MoriyumiTab.NOTES.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
             }
         }
     }

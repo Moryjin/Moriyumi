@@ -94,7 +94,7 @@ fun SettingsScreen(
     var backupPass by remember { mutableStateOf("") }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        AtelierTopBar(title = "الإعدادات والخزنة", subtitle = "Moriyumi v2.0.0 · Ink & Amber Atelier")
+        AtelierTopBar(title = "الإعدادات والخزنة", subtitle = "تخصيص مساحتك وحماية ملاحظاتك")
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
@@ -103,13 +103,13 @@ fun SettingsScreen(
             // Theme Switcher
             item {
                 AtelierCard {
-                    Text("مظهر الاستوديو (WCAG AA)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Text("مظهر الاستوديو", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
                             MoriyumiThemeMode.DARK to "حبر الليل",
                             MoriyumiThemeMode.LIGHT to "ورق الاستوديو",
-                            MoriyumiThemeMode.AMOLED to "AMOLED",
+                            MoriyumiThemeMode.AMOLED to "ليل حالك",
                         ).forEach { (mode, label) ->
                             val active = settings.themeMode == mode
                             if (active) {
@@ -128,7 +128,7 @@ fun SettingsScreen(
                         }
                     }
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("حجم خط المحرّر: ${settings.fontSizeSp.toInt()} sp", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Text("حجم خط المحرّر: ${settings.fontSizeSp.toInt()}", style = MaterialTheme.typography.labelMedium, color = c.muted)
                     Slider(
                         value = settings.fontSizeSp,
                         onValueChange = { vm.setFontSize(it) },
@@ -143,11 +143,11 @@ fun SettingsScreen(
                 AtelierCard(borderColor = if (settings.securityEnabled) c.primary.copy(alpha = 0.5f) else c.border) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.Security, contentDescription = null, tint = c.primary)
-                        Text("خزنة الأمان (PBKDF2 + البصمة)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        Text("خزنة الأمان والقفل", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = if (settings.securityEnabled) "القفل مفعّل — الرمز مشفّر بـ PBKDF2 (120k دورة) والقفل التلقائي بعد $autoLockMin دقيقة." else "احمِ ملاحظاتك الخاصة برمز PIN مشفّر وبصمة الجهاز.",
+                        text = if (settings.securityEnabled) "القفل مفعّل — رمزك محمي والقفل التلقائي بعد $autoLockMin دقيقة." else "احمِ ملاحظاتك الخاصة برمز سري وبصمة جهازك.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.muted,
                     )
@@ -155,7 +155,7 @@ fun SettingsScreen(
                     OutlinedTextField(
                         value = pinInput,
                         onValueChange = { pinInput = it.filter { ch -> ch.isDigit() }.take(8) },
-                        label = { Text("رمز PIN جديد (4 إلى 8 أرقام)") },
+                        label = { Text("رمز سري جديد (4 إلى 8 أرقام)") },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -218,7 +218,7 @@ fun SettingsScreen(
             // Multi-Provider AI (Offline Smart + BYOK Gemini/OpenAI/Groq/OpenRouter)
             item {
                 AtelierCard {
-                    Text("إعدادات الذكاء الاصطناعي (محلي أو سحابي BYOK)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Text("إعدادات المساعد الذكي", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                     Spacer(modifier = Modifier.height(8.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(AiProvider.entries, key = { it.id }) { p ->
@@ -246,7 +246,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = apiKeyInput,
                             onValueChange = { apiKeyInput = it },
-                            label = { Text("مفتاح API الخاص بك (محفوظ محلياً فقط)") },
+                            label = { Text("مفتاح الخدمة الخاص بك (محفوظ على جهازك فقط)") },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             modifier = Modifier.fillMaxWidth(),
@@ -277,13 +277,13 @@ fun SettingsScreen(
                 AtelierCard {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.Backup, contentDescription = null, tint = c.primary)
-                        Text("النسخ الاحتياطي المشفّر (AES-256-GCM)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        Text("النسخ الاحتياطي المشفّر", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     OutlinedTextField(
                         value = backupPass,
                         onValueChange = { backupPass = it },
-                        label = { Text("كلمة مرور التشفير (اختياري — اتركها فارغة لـ JSON عادي)") },
+                        label = { Text("كلمة مرور حماية النسخة (اختياري)") },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),

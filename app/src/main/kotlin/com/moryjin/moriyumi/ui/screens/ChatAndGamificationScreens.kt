@@ -98,7 +98,7 @@ fun AiChatScreen(vm: MoriyumiViewModel) {
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "اسألني لتلخيص الأفكار، اقتراح عناوين، أو تنظيم خططك. يمكنك ربط مفتاح Gemini أو OpenAI أو Groq من الإعدادات في أي وقت.",
+                            text = "اسألني لتلخيص الأفكار، اقتراح عناوين، أو تنظيم خططك. يمكنك تخصيص مزوّد المساعد الذكي من الإعدادات في أي وقت.",
                             style = MaterialTheme.typography.bodySmall,
                             color = c.foreground,
                         )
