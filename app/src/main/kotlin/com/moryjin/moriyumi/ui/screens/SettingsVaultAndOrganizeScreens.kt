@@ -523,22 +523,6 @@ fun FoldersAndTagsScreen(
     val paletteSwatches = listOf("#F2B84B", "#A882FF", "#5CD6C0", "#E87A90", "#63A4FF")
     var chosenColor by remember { mutableStateOf(paletteSwatches.first()) }
 
-    val obsidianZipLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/zip"),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching {
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    vm.exportVaultAsObsidianZip(out)
-                } ?: error("تعذر إنشاء ملف ZIP")
-                backupFeedback = "تم تصدير كامل الخزنة كملفات Markdown (.zip) متوافقة مع Obsidian!"
-            }.onFailure {
-                backupFeedback = "تعذر تصدير ZIP: ${it.message ?: "خطأ غير متوقع"}"
-            }
-        }
-    }
-
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(title = "المجلدات والوسوم", subtitle = "${folders.size} مجلد · ${tags.size} وسم", onBack = onBack)
         LazyColumn(
@@ -630,22 +614,6 @@ fun TrashScreen(
 ) {
     val c = MoriyumiTheme.colors
     val trashed by vm.trashedNotes.collectAsState()
-
-    val obsidianZipLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/zip"),
-    ) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            runCatching {
-                context.contentResolver.openOutputStream(uri)?.use { out ->
-                    vm.exportVaultAsObsidianZip(out)
-                } ?: error("تعذر إنشاء ملف ZIP")
-                backupFeedback = "تم تصدير كامل الخزنة كملفات Markdown (.zip) متوافقة مع Obsidian!"
-            }.onFailure {
-                backupFeedback = "تعذر تصدير ZIP: ${it.message ?: "خطأ غير متوقع"}"
-            }
-        }
-    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
