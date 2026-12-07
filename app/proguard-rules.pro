@@ -8,5 +8,10 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 -keep class androidx.room.** { *; }
--dontwarn okhttp3.**
--dontwarn okio.**
+
+# PDFBox-Android optional JPEG-2000 & crypto references
+-dontwarn com.gemalto.jp2.**
+-dontwarn org.bouncycastle.**
+-dontwarn java.awt.**
+-dontwarn javax.imageio.**
+-keep class com.tom_roush.pdfbox.** { *; }
