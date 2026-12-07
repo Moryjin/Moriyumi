@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moriyumi v2.0.0 — مرسم الحبر والعنبر | تطبيق الملاحظات الذكي الأصلي</title>
-  <meta name="description" content="Moriyumi v2.0.0: تطبيق ملاحظات ذكي أصلي بلغة Kotlin و Jetpack Compose مع Room SQLite، ذكاء اصطناعي متعدد المزودين يعمل بدون إنترنت، خزنة بيومترية PBKDF2-SHA256، ونسخ احتياطي مشفّر AES-256-GCM." />
+  <title>Moriyumi v3.0.0 — العقل الثاني وخزنة المعرفة المستوحاة من Obsidian</title>
+  <meta name="description" content="Moriyumi v3.0.0: تطبيق العقل الثاني وخزنة الملاحظات العربية المستوحى من Obsidian برسوم متحركة فيزيائية 60/120fps، شبكة معرفة تفاعلية، روابط [[WikiLinks]]، وخصوصية 100% بلا إنترنت ولا ذكاء اصطناعي." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,14 +20,15 @@
         <img src="assets/icon.png" alt="Moriyumi Icon" />
         <div>
           <span class="brand-title">Moriyumi</span>
-          <span class="brand-sub">Ink &amp; Amber Atelier · v2.1.0</span>
+          <span class="brand-sub">Obsidian Vault &amp; Motion · v3.0.0</span>
         </div>
       </a>
 
       <nav class="nav-links" aria-label="التنقل الرئيسي">
         <a href="#pillars">الركائز</a>
         <a href="#showcase">معرض الشاشات</a>
-        <a href="#comparison">تطوير v1 ← v2</a>
+        <a href="#comparison">تطوير v3.0</a>
+        <a href="#contributors">المساهمون</a>
         <a href="#download">التحميل</a>
       </nav>
 
@@ -45,19 +46,19 @@
         <div>
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>إصدار v2.0.0 · 6 وحدات Kotlin Native + Jetpack Compose</span>
+            <span>إصدار v3.0.0 · نسخة Obsidian Vault &amp; Motion · 100% بلا إنترنت</span>
           </div>
           <h1>
-            مرسمك الشخصي للملاحظات الذكية،
-            <span class="accent-text">بخصوصية مطلقة وأداء أصلي.</span>
+            عقلك الثاني العربي المستوحى من Obsidian،
+            <span class="accent-text">برسوم متحركة حيّة وخصوصية مطلقة.</span>
           </h1>
           <p class="hero-lead">
-            إعادة بناء جيلية كاملة لتطبيق <code>Moriyumi</code> من الصفر بلغة <code>Kotlin 2.1.20</code> و<code>Room SQLite</code>، مع محرك ذكاء اصطناعي يعمل محلياً أو بمفتاحك <code>BYOK</code>، تسجيل صوتي ونطق آلي، نظام <code>25</code> شارة، وخزنة بيومترية مشفّرة بـ <code>PBKDF2-SHA256</code> و<code>AES-256-GCM</code>.
+            <strong>موريومي v3.0.0</strong> يجمع تجربة <code>Obsidian</code> (مستكشف الخزنة الجانبي، الروابط الثنائية <code>[[WikiLinks]]</code>، شبكة المعرفة الفيزيائية، القراءة المنسّقة مع <code>Callouts</code>، القوالب واليوميات) مع رسوم متحركة فائقة السلاسة <strong>ودون أي إذن للاتصال بالإنترنت</strong>.
           </p>
 
           <div class="cta-row">
             <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">
-              تحميل Moriyumi v2.1.0 APK
+              تحميل Moriyumi v3.0.0 APK
             </a>
             <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">
               استعراض الشيفرة على GitHub
@@ -66,103 +67,103 @@
 
           <div class="metrics-strip">
             <div class="metric-item">
-              <strong>120,000</strong>
-              <span>تكرار تجزئة <code>PBKDF2-SHA256</code></span>
+              <strong>0 أذونات شبكة</strong>
+              <span>خزنة محلية نقية <code>100%</code> بلا إنترنت</span>
             </div>
             <div class="metric-item">
-              <strong>100% محلي</strong>
-              <span><code>Room SQLite</code> + محرك كتابة بلا إنترنت</span>
+              <strong>60/120fps</strong>
+              <span>فيزياء نوابض حقيقية لشبكة المعرفة والانتقالات</span>
             </div>
             <div class="metric-item">
-              <strong>25 شارة</strong>
-              <span>عبر 4 مستويات ندرة وتحديث <code>DataStore</code> ذري</span>
+              <strong>4 مظاهر</strong>
+              <span>بينها <code>Obsidian Violet</code> بانتقال لوني حي</span>
             </div>
           </div>
         </div>
 
         <div class="sim-wrap" aria-label="محاكي تفاعلي لواجهات التطبيق">
           <div class="sim-tabs" role="tablist">
-            <button class="sim-tab active" role="tab" type="button" data-panel="notes">الملاحظات</button>
-            <button class="sim-tab" role="tab" type="button" data-panel="ai">محرر الذكاء</button>
-            <button class="sim-tab" role="tab" type="button" data-panel="vault">الشارات 25</button>
-            <button class="sim-tab" role="tab" type="button" data-panel="security">الخزنة والأمان</button>
+            <button class="sim-tab active" role="tab" type="button" data-panel="notes">الخزنة</button>
+            <button class="sim-tab" role="tab" type="button" data-panel="graph">شبكة المعرفة</button>
+            <button class="sim-tab" role="tab" type="button" data-panel="vault">اليوميات</button>
+            <button class="sim-tab" role="tab" type="button" data-panel="security">الأمان</button>
           </div>
 
           <div class="phone-device">
             <div class="phone-screen">
               <div class="phone-status">
                 <span>09:41</span>
-                <span>Moriyumi Atelier · Offline Ready</span>
+                <span>Moriyumi v3.0 · 100% Offline</span>
               </div>
 
-              <!-- Panel 1: Notes -->
+              <!-- Panel 1: Vault Notes -->
               <div class="phone-panel active" id="panel-notes">
                 <div class="p-head">
-                  <span class="p-title">مرسم الملاحظات</span>
-                  <span class="p-badge">Lv.7 · 14 يوم</span>
+                  <span class="p-title">خزنة موريومي</span>
+                  <span class="p-badge">[[WikiLinks]] · 4 مظاهر</span>
                 </div>
                 <div class="p-card amber">
-                  <h4>خطة أسبوع القراءة والكتابة</h4>
-                  <p>تنظيم الأفكار اليومية داخل مجلدات ووسوم ذكية مع وصول سريع للمثبّتة والمفضلة.</p>
+                  <h4>مرحباً بك في خزنة موريومي</h4>
+                  <p>تصفّح شجرة المجلدات والوسوم <code>#عقل_ثاني</code>، وتنقّل بين تبويبات ملاحظاتك المفتوحة بلمسة واحدة.</p>
                 </div>
                 <div class="p-card">
-                  <h4>مذكرة صوتية — أفكار المساء</h4>
-                  <p>تسجيل صوتي سريع مدته <code>00:42</code> جاهز للاستماع أو القراءة الصوتية الفورية.</p>
+                  <h4>دليل الروابط المعرفية</h4>
+                  <p>اكتب <code>[[</code> ليظهر الإكمال التلقائي الفوري مع كشف تلقائي للروابط الخلفية والإشارات غير المربوطة.</p>
                 </div>
                 <div class="p-card">
-                  <h4>قائمة الإنجاز اليومي</h4>
-                  <p>[x] حفظ نسخة احتياطية مشفّرة بكلمة مرور<br />[x] تفعيل فتح الخزنة بالبصمة</p>
+                  <h4>قراءة منسّقة + Callouts</h4>
+                  <p>[x] صناديق تنبيه ملوّنة <code>&gt; [!tip]</code><br />[x] فهرس عناوين جانبي ووضع تركيز خالص</p>
                 </div>
               </div>
 
-              <!-- Panel 2: AI Studio -->
-              <div class="phone-panel" id="panel-ai">
+              <!-- Panel 2: Knowledge Graph & Commands -->
+              <div class="phone-panel" id="panel-graph">
                 <div class="p-head">
-                  <span class="p-title">مساعد الكتابة الذكي</span>
-                  <span class="p-badge">Offline / BYOK</span>
+                  <span class="p-title">شبكة المعرفة التفاعلية</span>
+                  <span class="p-badge">Physics 60fps</span>
                 </div>
                 <div class="p-card">
-                  <h4>جرّب أوامر المحرك المحلي فوراً</h4>
-                  <p>اختر أحد التحويلات الستة المدمجة داخل <code>MoriyumiAiEngine</code>:</p>
+                  <h4>استكشف أدوات العقل الثاني</h4>
+                  <p>اختر ميزة لتشاهد كيف تعمل داخل خزنتك دون أي إنترنت:</p>
                 </div>
                 <div class="ai-actions-grid">
-                  <button class="ai-chip-btn selected" type="button" data-ai="improve">تحسين الصياغة</button>
-                  <button class="ai-chip-btn" type="button" data-ai="summarize">تلخيص ذكي</button>
-                  <button class="ai-chip-btn" type="button" data-ai="checklist">تحويل لمهام</button>
-                  <button class="ai-chip-btn" type="button" data-ai="title">اقتراح عنوان</button>
+                  <button class="ai-chip-btn selected" type="button" data-kb="graph">فيزياء الشبكة</button>
+                  <button class="ai-chip-btn" type="button" data-kb="backlinks">الروابط الخلفية</button>
+                  <button class="ai-chip-btn" type="button" data-kb="switcher">الانتقال السريع</button>
+                  <button class="ai-chip-btn" type="button" data-kb="snapshots">سجل النسخ</button>
                 </div>
-                <div class="ai-output-box" id="ai-sim-output">
-                  تم تنقيح الفقرة وتنظيم علامات الترقيم وتوحيد الأسطر بدقة عالية دون مغادرة جهازك.
+                <div class="ai-output-box" id="kb-sim-output">
+                  اسحب أي عقدة بإصبعك لتتجاوب الملاحظات المتصلة بها بفيزياء نوابض حيّة مع نبضات ضوئية على الروابط النشطة.
                 </div>
               </div>
 
-              <!-- Panel 3: Gamification -->
+              <!-- Panel 3: Daily Notes & Heatmap -->
               <div class="phone-panel" id="panel-vault">
                 <div class="p-head">
-                  <span class="p-title">خزانة الإنجازات</span>
-                  <span class="p-badge">11 / 25 شارة</span>
+                  <span class="p-title">اليوميات وخريطة الالتزام</span>
+                  <span class="p-badge">12 أسبوعاً · 25 شارة</span>
                 </div>
                 <div class="p-card amber">
-                  <h4>المستوى 7 — كاتب المرسم</h4>
-                  <p><code>680 / 1000 XP</code> · تحديث ذري عبر <code>DataStore</code> يمنع فقدان السلسلة.</p>
+                  <h4>ملاحظة اليوم — يوميات 2026-12-08</h4>
+                  <p>افتح يوميتك بضغطة واحدة مع قالب ديناميكي يملأ التاريخ واليوم تلقائياً ويتصل بخريطة الالتزام.</p>
                   <div class="xp-bar-track"><div class="xp-bar-fill"></div></div>
                 </div>
                 <div class="sticker-mini-grid">
                   <div class="sticker-mini">
                     <strong>شرارة البداية</strong>
-                    <div><span class="rarity rare">RARE · +40 XP</span></div>
+                    <div><span class="rarity rare">نادر · +25 XP</span></div>
                   </div>
                   <div class="sticker-mini">
-                    <strong>ريشة العنبر</strong>
-                    <div><span class="rarity epic">EPIC · +90 XP</span></div>
+                    <strong>شعلة الأتيليه</strong>
+                    <div><span class="rarity epic">ملحمي · +50 XP</span></div>
                   </div>
                   <div class="sticker-mini">
-                    <strong>سيد التدوين</strong>
-                    <div><span class="rarity legendary">LEGENDARY · +180 XP</span></div>
+                    <strong>أسطورة موريومي</strong>
+                    <div><span class="rarity legendary">أسطوري · +100 XP</span></div>
                   </div>
                   <div class="sticker-mini">
-                    <strong>حارس الخزنة</strong>
-                    <div><span class="rarity epic">EPIC · +90 XP</span></div>
+                    <strong>تاج التركيز</strong>
+                    <div><span class="rarity rare">نادر · +25 XP</span></div>
                   </div>
                 </div>
               </div>
@@ -171,19 +172,19 @@
               <div class="phone-panel" id="panel-security">
                 <div class="p-head">
                   <span class="p-title">خزنة الأمان البيومترية</span>
-                  <span class="p-badge">AES-256-GCM</span>
+                  <span class="p-badge">Zero Internet</span>
                 </div>
                 <div class="p-card amber">
-                  <h4>تشفير PIN ملحي حقيقي</h4>
-                  <p><code>PBKDF2WithHmacSHA256</code> بعدد <code>120,000</code> تكرار مع مقارنة زمنية ثابتة — صفر أسرار نصية مكشوفة.</p>
+                  <h4>صفر أذونات إنترنت في النظام</h4>
+                  <p>لا يطلب التطبيق إذن الشبكة نهائياً — ضمان حقيقي أن ملاحظاتك لا تغادر هاتفك أبداً.</p>
                 </div>
                 <div class="p-card">
-                  <h4>فتح بالبصمة والوجه + قفل الخمول</h4>
-                  <p>مبني على <code>FragmentActivity</code> و<code>BiometricPrompt</code> مع مراقبة حقيقية لمدة الخمول دون مؤقتات معطّلة.</p>
+                  <h4>فتح بالبصمة والرمز السري + قفل الخمول</h4>
+                  <p>قفل محلي مشفّر بـ <code>PBKDF2-SHA256</code> مع بصمة الجهاز ومؤقت قفل تلقائي دقيق.</p>
                 </div>
                 <div class="p-card">
-                  <h4>نسخ احتياطي مشفّر قابل للنقل</h4>
-                  <p>صدّر جميع ملاحظاتك ومجلداتك كملف <code>JSON</code> مشفّر بكلمة مرورك عبر <code>AES-256-GCM</code>.</p>
+                  <h4>نسخ احتياطي مشفّر قابل للاستعادة</h4>
+                  <p>صدّر واستعد كامل خزنتك بملف مشفّر بكلمة مرورك الخاصة عبر <code>AES-256-GCM</code>.</p>
                 </div>
               </div>
             </div>
@@ -195,43 +196,43 @@
     <section class="section" id="pillars">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Architecture &amp; Craft</span>
-          <h2>ست وحدات Kotlin مستقلة... وصفر حلول ترقيعية</h2>
+          <span class="section-kicker">Obsidian Vault &amp; Motion</span>
+          <h2>تجربة العقل الثاني بروح عربية وحركة حريرية</h2>
           <p class="section-desc">
-            صُمم <code>Moriyumi v2.0.0</code> بهندسة نظيفة تفصل طبقة النماذج، التشفير، قاعدة البيانات، المحركات الذكية، وهوية <code>Compose</code> لضمان ثبات طويل الأمد وسهولة الاختبار.
+            صُمم <code>Moriyumi v3.0.0</code> بهندسة نظيفة من <code>6</code> وحدات <code>Kotlin</code> بلا أي اتصال بالإنترنت، ليجمع بين عمق <code>Obsidian</code> وسلاسة الرسوم المتحركة الفيزيائية.
           </p>
         </div>
 
         <div class="bento-grid">
           <article class="bento-card span-7">
-            <span class="card-tag amber">:core:database · Room SQLite</span>
-            <h3>تخزين محلي أصلي لا يفقد حرفاً واحداً</h3>
+            <span class="card-tag amber">MoriyumiChoreography · 60/120fps</span>
+            <h3>رسوم متحركة فيزيائية في كل لمسة</h3>
             <p>
-              وداعاً لاعتماد <code>v1.0.0</code> المكسور على <code>localStorage</code>. جميع الملاحظات والمجلدات والوسوم ومحادثات الذكاء الاصطناعي تُحفظ فورياً في <code>Room SQLite</code> مع فهارس بحث سريعة وسلة محذوفات قابلة للاسترجاع.
+              تمدّد بطاقات الملاحظات إلى المحرّر (<code>SharedTransitionLayout</code>)، مستكشف خزنة بتأثير عمق <code>Parallax</code>، شبكة معرفة بفيزياء نوابض حيّة قابلة للسحب، عدادات أرقام دوّارة، ومؤشر شريط سفلي منزلق سائل مع خيار <strong>الحركة الهادئة</strong>.
             </p>
           </article>
 
           <article class="bento-card span-5">
-            <span class="card-tag">:core:security · Vault</span>
-            <h3>خزنة تشفير من الدرجة الإنتاجية</h3>
+            <span class="card-tag">Second Brain · WikiLinks &amp; Graph</span>
+            <h3>شبكة أفكار مترابطة عالمية وموضعية</h3>
             <p>
-              تجزئة <code>PBKDF2-SHA256</code> بملح عشوائي <code>16-byte</code>، فتح بيومتري أصلي، مؤقت خمول حقيقي، وتشفير كامل للنسخ الاحتياطي عبر <code>AES-256-GCM</code>.
+              روابط <code>[[WikiLinks]]</code> مع إكمال تلقائي حي، روابط خلفية <code>Backlinks</code>، إشارات غير مربوطة قابلة للربط التلقائي بلمسة، ورسم موضعي داخل كل ملاحظة.
             </p>
           </article>
 
           <article class="bento-card span-5">
-            <span class="card-tag">:core:data · Offline + BYOK AI</span>
-            <h3>ذكاء اصطناعي يعمل حتى في وضع الطيران</h3>
+            <span class="card-tag">Zero Internet · Privacy First</span>
+            <h3>خصوصية حقيقية بلا إنترنت وبلا ذكاء اصطناعي</h3>
             <p>
-              محرك كتابة مدمج لتحسين الصياغة والتلخيص واستخراج النقاط والمهام والعناوين دون إنترنت، مع حرية ربط مفتاحك الشخصي في <code>Gemini</code> أو <code>OpenAI</code> أو <code>Groq</code> أو <code>OpenRouter</code>.
+              أُزيلت أذونات الشبكة ومكتبة الاتصال بالكامل، مع قفل بيومتري، سجل نسخ محلية لكل ملاحظة، ونسخ احتياطي مشفّر <code>AES-256-GCM</code>.
             </p>
           </article>
 
           <article class="bento-card span-7">
-            <span class="card-tag amber">:core:ui · Ink &amp; Amber Atelier</span>
-            <h3>ثلاثة ثيمات معايرة بصرياً وخطوط عربية مدمجة</h3>
+            <span class="card-tag amber">4 Calibrated Themes · Obsidian Violet</span>
+            <h3>أربعة مظاهر معايرة بانتقال لوني حي</h3>
             <p>
-              تنقّل بسلاسة بين الداكن الفحمي الدافئ، النمط الورقي النهاري، وأسود <code>AMOLED</code> النقي — مع خطوط <code>IBM Plex Sans Arabic</code> و<code>Readex Pro</code> مضمّنة داخل حزمة التطبيق بدون أي استدعاء شبكي.
+              تنقّل بموجة لونية ناعمة بين <strong>حبر الليل والعنبر</strong>، <strong>بنفسجي أوبسيديان</strong>، <strong>ورق الاستوديو</strong>، و<strong>ليل حالك AMOLED</strong> — مع خطوط عربية مدمجة محلياً.
             </p>
           </article>
         </div>
@@ -242,14 +243,13 @@
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">Visual Showcase</span>
-          <h2>نظرة شاملة على أربع شاشات رئيسية في v2.0.0</h2>
+          <h2>لمحة على هوية مرسم وخزنة موريومي</h2>
           <p class="section-desc">
-            تصميم متناسق يجمع بين كثافة المعلومات الهادئة، وضوح الخط العربي، وسلاسة الوصول لأدوات الصوت والذكاء الاصطناعي والخزنة.
+            تصميم متناسق يجمع بين كثافة المعلومات الهادئة، وضوح الخط العربي، والوصول السريع لشبكة المعرفة واليوميات والخزنة.
           </p>
         </div>
-
         <div class="gallery-frame">
-          <img src="assets/moriyumi-v2-screens-showcase.png" alt="معرض شاشات تطبيق Moriyumi v2.0.0" loading="lazy" />
+          <img src="assets/moriyumi-v2-screens-showcase.png" alt="معرض شاشات تطبيق Moriyumi" loading="lazy" />
         </div>
       </div>
     </section>
@@ -257,8 +257,8 @@
     <section class="section" id="comparison">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Generational Upgrade</span>
-          <h2>مقارنة هندسية مباشرة: v1.0.0 مقابل v2.0.0</h2>
+          <span class="section-kicker">v3.0.0 Leap</span>
+          <h2>قفزة الإصدار الثالث: من دفتر ملاحظات إلى عقل ثانٍ متكامل</h2>
         </div>
 
         <div class="table-wrap">
@@ -266,38 +266,52 @@
             <thead>
               <tr>
                 <th>المحور</th>
-                <th>النسخة القديمة <code>v1.0.0</code> (مؤرشفة)</th>
-                <th>النسخة الجديدة <code>v2.0.0</code> (أصلية)</th>
+                <th>الإصدار السابق <code>v2.x</code></th>
+                <th>الإصدار الثالث <code>v3.0.0</code></th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>التقنية الأساسية</strong></td>
-                <td><code>Expo / React Native / OnSpace</code> + أكثر من <code>130</code> حزمة</td>
-                <td><code>Kotlin 2.1.20</code> + <code>Jetpack Compose Material 3</code> (<code>6</code> وحدات)</td>
+                <td><strong>الخصوصية والشبكة</strong></td>
+                <td>إذن إنترنت لمزودي الذكاء الاصطناعي</td>
+                <td><strong>صفر أذونات إنترنت</strong> · خزنة محلية نقية <code>100%</code></td>
               </tr>
               <tr>
-                <td><strong>قاعدة البيانات</strong></td>
-                <td><code>localStorage</code> معطّل في بيئة الهاتف الأصلية</td>
-                <td><code>Room SQLite 2.7.1</code> + <code>DataStore 1.1.4</code> الذري</td>
+                <td><strong>الرسوم المتحركة</strong></td>
+                <td>انتقالات شاشة أساسية</td>
+                <td><code>SharedTransitionLayout</code> + <code>Parallax Drawer</code> + فيزياء شبكة حيّة + عدادات دوّارة</td>
               </tr>
               <tr>
-                <td><strong>أمان القفل والنسخ</strong></td>
-                <td>نمط نصي مكشوف + مؤقت قفل يعيد ضبط نفسه</td>
-                <td><code>PBKDF2-SHA256 (120k)</code> + <code>BiometricPrompt</code> + <code>AES-256-GCM</code></td>
+                <td><strong>واجهة Obsidian</strong></td>
+                <td>قائمة بطاقات ومحرّر تقليدي</td>
+                <td>مستكشف خزنة شجري + تبويبات مفتوحة + شريط خصائص + قراءة منسّقة مع <code>Callouts</code> + وضع التركيز</td>
               </tr>
               <tr>
-                <td><strong>الذكاء الاصطناعي</strong></td>
-                <td>دالة <code>OnSpace</code> سحابية مغلقة فقط</td>
-                <td>محرك محلي بدون إنترنت + <code>Gemini / OpenAI / Groq / OpenRouter</code></td>
+                <td><strong>الترابط المعرفي</strong></td>
+                <td>مجلدات ووسوم يدوية فقط</td>
+                <td><code>[[WikiLinks]]</code> + إكمال تلقائي + <code>Backlinks</code> + إشارات غير مربوطة + رسم عالمي وموضعي</td>
               </tr>
               <tr>
-                <td><strong>الخصوصية و CI</strong></td>
-                <td>ملف <code>.env</code> مرفوع داخل المستودع دون اختبارات</td>
-                <td>صفر أسرار، صفر إعلانات، واختبارات وحدات + بناء <code>APK/AAB</code> آلي</td>
+                <td><strong>الحماية والاستمرارية</strong></td>
+                <td>حفظ حالي فقط</td>
+                <td>سجل نسخ محلية لكل ملاحظة + خريطة التزام <code>12</code> أسبوعاً + <code>6</code> قوالب ديناميكية</td>
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contributors">
+      <div class="container">
+        <div class="download-box">
+          <div>
+            <span class="section-kicker">Idea Contributors</span>
+            <h2 style="margin: 0.35rem 0 0.5rem;">المساهمون في الأفكار</h2>
+            <p class="section-desc">
+              تقدير خاص وشكر عميق لـ <strong>رانيا طلحان</strong> على مساهمتها الملهمة في الأفكار وتطوير تجربة <strong>موريومي</strong>.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -306,15 +320,15 @@
       <div class="container">
         <div class="download-box">
           <div>
-            <span class="section-kicker">Ready for Android 8.0+</span>
-            <h2 style="margin: 0.35rem 0 0.5rem;">جاهز لتجربة Moriyumi v2.0.0؟</h2>
+            <span class="section-kicker">Ready for Android 7.0+</span>
+            <h2 style="margin: 0.35rem 0 0.5rem;">جاهز لتجربة Moriyumi v3.0.0؟</h2>
             <p class="section-desc">
-              حمّل ملف <code>APK</code> المباشر أو حزمة <code>Google Play AAB</code> الموقّعة والمفحوصة عبر <code>GitHub Actions</code> مع بصمة <code>SHA-256</code> كاملة.
+              حمّل ملف <code>APK</code> المباشر أو حزمة <code>Google Play AAB</code> المفحوصة عبر <code>GitHub Actions</code> مع بصمة <code>SHA-256</code> كاملة.
             </p>
           </div>
           <div class="cta-row" style="margin-bottom: 0;">
-            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">فتح صفحة الإصدار v2.0.0</a>
-            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi/tree/archive/expo-v1">أرشيف Expo v1.0.0</a>
+            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">فتح صفحة الإصدار v3.0.0</a>
+            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">مستودع GitHub</a>
           </div>
         </div>
       </div>
@@ -323,8 +337,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><strong>Moriyumi v2.0.0</strong> — Ink &amp; Amber Atelier · مفتوح المصدر برخصة MIT</span>
-      <span>تطوير <a href="https://github.com/Moryjin">Moryjin</a> · مبني بـ Kotlin &amp; Jetpack Compose</span>
+      <span><strong>Moriyumi v3.0.0</strong> — Obsidian Vault &amp; Motion · مفتوح المصدر برخصة MIT</span>
+      <span>تطوير <a href="https://github.com/Moryjin">Moryjin</a> · المساهمون في الأفكار: <strong>رانيا طلحان</strong></span>
     </div>
   </footer>
 
@@ -350,20 +364,20 @@
         });
       });
 
-      const aiResponses = {
-        improve: "تم تنقيح الفقرة وتنظيم علامات الترقيم وتوحيد الأسطر بدقة عالية دون مغادرة جهازك.",
-        summarize: "الملخص التنفيذي: انتقال كامل إلى Room SQLite + تشفير PBKDF2-SHA256 + محرك ذكاء محلي وBYOK.",
-        checklist: "[ ] مراجعة الملاحظات المثبّتة\n[ ] تفعيل البصمة البيومترية\n[ ] تصدير نسخة AES-256-GCM",
-        title: "العنوان المقترح: «معمارية مرسم الحبر والعنبر — خارطة طريق v2.0.0»"
+      const kbDescriptions = {
+        graph: "اسحب أي عقدة بإصبعك لتتجاوب الملاحظات المتصلة بها بفيزياء نوابض حيّة مع نبضات ضوئية على الروابط النشطة.",
+        backlinks: "يعرض أسفل كل ملاحظة جميع الملاحظات التي أشارت إليها، بالإضافة للإشارات غير المربوطة لتحويلها لرابط بضغطة واحدة.",
+        switcher: "افتح نافذة الانتقال السريع للقفز بين الملاحظات أو اكتب /يومية و /رسم و /قالب لتنفيذ الأوامر في ثانية.",
+        snapshots: "يحفظ موريومي لقطات محلية تلقائية لكل ملاحظة داخل Room SQLite لتستعيد أي فقرة محذوفة بسهولة."
       };
-      const aiBtns = document.querySelectorAll("[data-ai]");
-      const aiOut = document.getElementById("ai-sim-output");
-      aiBtns.forEach((btn) => {
+      const kbBtns = document.querySelectorAll("[data-kb]");
+      const kbOut = document.getElementById("kb-sim-output");
+      kbBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
-          const key = btn.getAttribute("data-ai");
-          aiBtns.forEach((b) => b.classList.toggle("selected", b === btn));
-          if (aiOut && aiResponses[key]) {
-            aiOut.textContent = aiResponses[key];
+          const key = btn.getAttribute("data-kb");
+          kbBtns.forEach((b) => b.classList.toggle("selected", b === btn));
+          if (kbOut && kbDescriptions[key]) {
+            kbOut.textContent = kbDescriptions[key];
           }
         });
       });

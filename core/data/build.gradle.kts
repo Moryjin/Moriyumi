@@ -26,7 +26,6 @@ dependencies {
     api(project(":core:model"))
     api(project(":core:security"))
     api(project(":core:database"))
-    api(libs.okhttp)
     api(libs.kotlinx.coroutines.android)
     api(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)

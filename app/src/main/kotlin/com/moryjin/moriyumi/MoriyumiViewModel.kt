@@ -3,26 +3,24 @@ package com.moryjin.moriyumi
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.moryjin.moriyumi.core.data.MoriyumiAiEngine
 import com.moryjin.moriyumi.core.data.MoriyumiBackupEngine
 import com.moryjin.moriyumi.core.data.MoriyumiGamificationEngine
+import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
+import com.moryjin.moriyumi.core.data.NoteTemplate
 import com.moryjin.moriyumi.core.database.MoriyumiStorage
-import com.moryjin.moriyumi.core.model.AiAction
-import com.moryjin.moriyumi.core.model.AiProvider
-import com.moryjin.moriyumi.core.model.ChatMessage
-import com.moryjin.moriyumi.core.model.ChatRole
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.GamificationState
 import com.moryjin.moriyumi.core.model.MoriyumiBackupBundle
 import com.moryjin.moriyumi.core.model.MoriyumiSettings
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
-import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteItem
+import com.moryjin.moriyumi.core.model.NoteSnapshot
 import com.moryjin.moriyumi.core.model.StickerDef
 import com.moryjin.moriyumi.core.model.TagItem
 import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
 import com.moryjin.moriyumi.media.MoriyumiTtsEngine
 import com.moryjin.moriyumi.media.VoiceNoteRecorderPlayer
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,7 +37,6 @@ import java.util.UUID
 class MoriyumiViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext = application.applicationContext
     val storage = MoriyumiStorage(appContext)
-    val aiEngine = MoriyumiAiEngine()
     val voiceRecorder = VoiceNoteRecorderPlayer(appContext)
     val ttsEngine = MoriyumiTtsEngine(appContext)
 
@@ -61,18 +58,18 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     val tags: StateFlow<List<TagItem>> = storage.tags.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
     )
-    val chatMessages: StateFlow<List<ChatMessage>> = storage.chatMessages.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
-    )
 
     private val _isLocked = MutableStateFlow(false)
     val isLocked: StateFlow<Boolean> = _isLocked.asStateFlow()
 
-    private val _aiBusy = MutableStateFlow(false)
-    val aiBusy: StateFlow<Boolean> = _aiBusy.asStateFlow()
-
     private val _recentUnlockedSticker = MutableStateFlow<StickerDef?>(null)
     val recentUnlockedSticker: StateFlow<StickerDef?> = _recentUnlockedSticker.asStateFlow()
+
+    private val _selectedFolderFilter = MutableStateFlow<String?>(null)
+    val selectedFolderFilter: StateFlow<String?> = _selectedFolderFilter.asStateFlow()
+
+    private val _selectedInlineTagFilter = MutableStateFlow<String?>(null)
+    val selectedInlineTagFilter: StateFlow<String?> = _selectedInlineTagFilter.asStateFlow()
 
     private var lastInteractionMs: Long = System.currentTimeMillis()
 
@@ -82,34 +79,114 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             if (initialSettings.securityEnabled) {
                 _isLocked.value = true
             }
-            // Seed welcome starter note & folders on first ever launch
+            // Seed interlinked Obsidian-style starter vault on first ever launch
             val existing = storage.snapshotAllForBackup()
             if (existing.first.isEmpty() && existing.second.isEmpty()) {
-                val fWork = FolderItem(id = "folder-work", name = "العمل والمشاريع", colorHex = "#F2B84B")
-                val fIdeas = FolderItem(id = "folder-ideas", name = "أفكار وإلهام", colorHex = "#5CD6C0")
-                val fJournal = FolderItem(id = "folder-journal", name = "يومياتي الخاصة", colorHex = "#B583F2")
+                val fWork = FolderItem(id = "folder-work", name = "المشاريع والعمل", colorHex = "#F2B84B")
+                val fIdeas = FolderItem(id = "folder-ideas", name = "العقل الثاني", colorHex = "#A882FF")
+                val fJournal = FolderItem(id = "folder-journal", name = "يومياتي", colorHex = "#5CD6C0")
                 storage.saveFolder(fWork)
                 storage.saveFolder(fIdeas)
                 storage.saveFolder(fJournal)
 
                 val tPinned = TagItem(id = "tag-important", name = "مهم", colorHex = "#F2B84B")
-                val tAi = TagItem(id = "tag-ai", name = "ذكاء اصطناعي", colorHex = "#5CD6C0")
+                val tKnowledge = TagItem(id = "tag-knowledge", name = "معرفة", colorHex = "#A882FF")
                 storage.saveTag(tPinned)
-                storage.saveTag(tAi)
+                storage.saveTag(tKnowledge)
 
+                val now = System.currentTimeMillis()
                 storage.saveNote(
                     NoteItem(
-                        id = "welcome-note-v2",
-                        title = "مرحباً بك في استوديو Moriyumi",
-                        content = "# أهلاً بك في مساحتك الهادئة\n\n- [ ] جرّب الضغط على هذه المهمة لإنجازها\n- [ ] سجّل مذكرة صوتية سريعة أو أرفق ملفاً\n- [ ] صدّر ملاحظتك كملف PDF من شريط الأدوات\n\nكل ملاحظاتك محفوظة بأمان على جهازك مع قفل بالبصمة ونسخ احتياطي مشفّر.",
+                        id = "welcome-note-v3",
+                        title = "مرحباً بك في خزنة موريومي",
+                        content = """
+                            # أهلاً بك في عقلك الثاني
+
+                            > [!tip] خزنة محلية 100% بلا إنترنت
+                            > كل أفكارك وروابطك محفوظة على جهازك فقط بخصوصية مطلقة وسرعة فورية.
+
+                            ## ابدأ رحلتك هنا
+                            - [ ] افتح [[دليل الروابط المعرفية]] لتجربة القفز بين الأفكار
+                            - [ ] تفقد [[أفكار مشاريع قادمة]] وشاهد كيف تتصل في **شبكة المعرفة**
+                            - [ ] جرّب التبديل إلى **وضع القراءة المنسّقة** من الأعلى
+                            - [ ] اسحب من الحافة اليمنى لفتح مستكشف الخزنة أو اضغط زر **الانتقال السريع**
+
+                            #بداية #عقل_ثاني #موريومي
+                        """.trimIndent(),
                         folderId = fIdeas.id,
-                        tagIds = listOf(tPinned.id, tAi.id),
+                        tagIds = listOf(tPinned.id, tKnowledge.id),
                         isPinned = true,
                         isFavorite = true,
+                        createdAtMs = now,
+                        updatedAtMs = now,
+                    ),
+                )
+                storage.saveNote(
+                    NoteItem(
+                        id = "guide-wikilinks-v3",
+                        title = "دليل الروابط المعرفية",
+                        content = """
+                            # كيف تبني شبكة أفكار حيّة؟
+
+                            > [!note] الروابط الثنائية
+                            > اكتب `[[` داخل أي ملاحظة لتظهر قائمة إكمال تلقائي فورية تربط ملاحظاتك معاً.
+
+                            ## حيل سريعة داخل موريومي
+                            - اربط هذه الملاحظة بـ [[مرحباً بك في خزنة موريومي]] أو [[أفكار مشاريع قادمة]]
+                            - أضف وسوماً مباشرة داخل النص مثل #عقل_ثاني و #تنظيم
+                            - استخدم صناديق التنبيه مثل `> [!important]` لتمييز الخلاصات
+
+                            > [!important] الروابط الخلفية التلقائية
+                            > في أسفل كل ملاحظة ستجد قائمة بجميع الملاحظات التي أشارت إليها، وحتى الإشارات غير المربوطة لتحويلها لرابط بضغطة واحدة!
+
+                            #عقل_ثاني #تنظيم
+                        """.trimIndent(),
+                        folderId = fIdeas.id,
+                        tagIds = listOf(tKnowledge.id),
+                        isFavorite = true,
+                        createdAtMs = now - 60_000L,
+                        updatedAtMs = now - 60_000L,
+                    ),
+                )
+                storage.saveNote(
+                    NoteItem(
+                        id = "starter-projects-v3",
+                        title = "أفكار مشاريع قادمة",
+                        content = """
+                            # لوحة أفكار ومشاريع
+
+                            > [!quote] الأفكار المترابطة تصنع إبداعاً لا ينضب
+                            > كل فكرة صغيرة تصبح مشروعاً كبيراً عندما تتصل بأخواتها.
+
+                            ## خطوات أولية
+                            - [ ] مراجعة [[دليل الروابط المعرفية]]
+                            - [ ] إنشاء أول ملاحظة يومية من تبويب **اليوميات**
+                            - [x] تجهيز خزنة [[مرحباً بك في خزنة موريومي]]
+
+                            #مشاريع #تنظيم #بداية
+                        """.trimIndent(),
+                        folderId = fWork.id,
+                        createdAtMs = now - 120_000L,
+                        updatedAtMs = now - 120_000L,
                     ),
                 )
             }
         }
+    }
+
+    fun selectFolderFilter(folderId: String?) {
+        _selectedFolderFilter.value = folderId
+        if (folderId != null) _selectedInlineTagFilter.value = null
+    }
+
+    fun selectInlineTagFilter(tag: String?) {
+        _selectedInlineTagFilter.value = tag
+        if (tag != null) _selectedFolderFilter.value = null
+    }
+
+    fun clearWorkspaceFilters() {
+        _selectedFolderFilter.value = null
+        _selectedInlineTagFilter.value = null
     }
 
     fun recordUserActivity() {
@@ -172,18 +249,37 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.updateSettings { it.copy(themeMode = mode) } }
     }
 
+    fun cycleThemeMode() {
+        val entries = MoriyumiThemeMode.entries
+        val next = entries[(entries.indexOf(settings.value.themeMode) + 1) % entries.size]
+        setThemeMode(next)
+    }
+
     fun setFontSize(sp: Float) {
         viewModelScope.launch { storage.updateSettings { it.copy(fontSizeSp = sp.coerceIn(13f, 28f)) } }
     }
 
-    fun updateAiConfig(provider: AiProvider, apiKey: String, model: String) {
+    fun setVaultName(name: String) {
+        viewModelScope.launch { storage.updateSettings { it.copy(vaultName = name) } }
+    }
+
+    fun setReduceMotion(enabled: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(reduceMotion = enabled) } }
+    }
+
+    fun openTab(noteId: String) {
         viewModelScope.launch {
-            storage.updateSettings {
-                it.copy(
-                    aiProviderId = provider.id,
-                    aiApiKey = apiKey.trim(),
-                    aiModel = model.trim().ifBlank { provider.defaultModel },
-                )
+            storage.updateSettings { s ->
+                val next = (listOf(noteId) + s.openTabIds.filterNot { it == noteId }).take(6)
+                s.copy(openTabIds = next)
+            }
+        }
+    }
+
+    fun closeTab(noteId: String) {
+        viewModelScope.launch {
+            storage.updateSettings { s ->
+                s.copy(openTabIds = s.openTabIds.filterNot { it == noteId })
             }
         }
     }
@@ -192,11 +288,82 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         _recentUnlockedSticker.value = null
     }
 
-    suspend fun createNewNote(folderId: String? = null): String {
+    suspend fun createNewNote(
+        folderId: String? = null,
+        initialTitle: String = "",
+        initialContent: String = "",
+    ): String {
         val id = "note-${UUID.randomUUID()}"
         val now = System.currentTimeMillis()
-        storage.saveNote(NoteItem(id = id, title = "", content = "", folderId = folderId, createdAtMs = now, updatedAtMs = now))
+        storage.saveNote(
+            NoteItem(
+                id = id,
+                title = initialTitle,
+                content = initialContent,
+                folderId = folderId,
+                createdAtMs = now,
+                updatedAtMs = now,
+            ),
+        )
+        openTab(id)
         return id
+    }
+
+    suspend fun createNoteFromTemplate(template: NoteTemplate, folderId: String? = null): String {
+        val today = dateKeyOffset(0)
+        val time = currentTimeLabel()
+        val dayAr = currentArabicDayName()
+        val title = MoriyumiKnowledgeEngine.expandTemplate(template.defaultTitle, template.nameAr, today, time, dayAr)
+        val body = MoriyumiKnowledgeEngine.expandTemplate(template.bodyTemplate, title, today, time, dayAr)
+        return createNewNote(folderId = folderId, initialTitle = title, initialContent = body)
+    }
+
+    suspend fun openOrCreateDailyNote(dateKey: String = dateKeyOffset(0)): String {
+        val title = MoriyumiKnowledgeEngine.dailyNoteTitle(dateKey)
+        val existing = MoriyumiKnowledgeEngine.resolveTargetNote(title, activeNotes.value)
+        if (existing != null) {
+            openTab(existing.id)
+            return existing.id
+        }
+        val journalFolder = folders.value.firstOrNull { it.name.contains("يوميات") }?.id
+        val template = MoriyumiKnowledgeEngine.BUILT_IN_TEMPLATES.first()
+        val body = MoriyumiKnowledgeEngine.expandTemplate(
+            template = template.bodyTemplate,
+            title = title,
+            dateKey = dateKey,
+            timeLabel = currentTimeLabel(),
+            dayNameAr = currentArabicDayName(),
+        )
+        return createNewNote(folderId = journalFolder, initialTitle = title, initialContent = body)
+    }
+
+    suspend fun openOrCreateNoteByTitle(targetTitle: String, fallbackFolderId: String? = null): String {
+        val clean = targetTitle.trim()
+        val existing = MoriyumiKnowledgeEngine.resolveTargetNote(clean, activeNotes.value)
+        if (existing != null) {
+            openTab(existing.id)
+            return existing.id
+        }
+        return createNewNote(
+            folderId = fallbackFolderId,
+            initialTitle = clean,
+            initialContent = "# $clean\n\n",
+        )
+    }
+
+    fun linkUnlinkedMention(sourceNote: NoteItem, targetTitle: String) {
+        viewModelScope.launch {
+            val linked = MoriyumiKnowledgeEngine.linkFirstUnlinkedMention(sourceNote.content, targetTitle)
+            if (linked != sourceNote.content) {
+                storage.saveNote(sourceNote.copy(content = linked, updatedAtMs = System.currentTimeMillis()))
+            }
+        }
+    }
+
+    fun observeSnapshots(noteId: String): Flow<List<NoteSnapshot>> = storage.observeSnapshots(noteId)
+
+    fun recordSnapshot(noteId: String, title: String, content: String) {
+        viewModelScope.launch { storage.recordSnapshot(noteId, title, content) }
     }
 
     fun saveNoteWithGamification(
@@ -233,7 +400,10 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun moveToTrash(note: NoteItem) {
-        viewModelScope.launch { storage.saveNote(note.copy(isTrashed = true, trashedAtMs = System.currentTimeMillis())) }
+        viewModelScope.launch {
+            storage.saveNote(note.copy(isTrashed = true, trashedAtMs = System.currentTimeMillis()))
+            closeTab(note.id)
+        }
     }
 
     fun restoreFromTrash(note: NoteItem) {
@@ -241,7 +411,10 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun deleteForever(noteId: String) {
-        viewModelScope.launch { storage.deleteNoteForever(noteId) }
+        viewModelScope.launch {
+            storage.deleteNoteForever(noteId)
+            closeTab(noteId)
+        }
     }
 
     fun emptyTrash() {
@@ -268,45 +441,6 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.deleteTag(id) }
     }
 
-    suspend fun runAiAction(action: AiAction, text: String): Result<String> {
-        _aiBusy.value = true
-        return try {
-            val s = settings.value
-            aiEngine.runAction(action, text, AiProvider.fromId(s.aiProviderId), s.aiApiKey, s.aiModel)
-        } finally {
-            _aiBusy.value = false
-        }
-    }
-
-    fun sendAiChat(userText: String) {
-        val clean = userText.trim()
-        if (clean.isEmpty()) return
-        viewModelScope.launch {
-            val s = settings.value
-            val provider = AiProvider.fromId(s.aiProviderId)
-            val userMsg = ChatMessage("msg-${UUID.randomUUID()}", ChatRole.USER, clean, provider.labelAr)
-            storage.addChatMessage(userMsg)
-            _aiBusy.value = true
-            val res = aiEngine.sendChat(chatMessages.value, clean, provider, s.aiApiKey, s.aiModel)
-            _aiBusy.value = false
-            val replyText = res.getOrElse { "تعذر الاتصال بالمزوّد: ${it.message ?: "تحقق من المفتاح والإنترنت"}" }
-            storage.addChatMessage(
-                ChatMessage("msg-${UUID.randomUUID()}", ChatRole.ASSISTANT, replyText, provider.labelAr),
-            )
-        }
-    }
-
-    fun clearChat() {
-        viewModelScope.launch { storage.clearChat() }
-    }
-
-    fun saveChatAnswerAsNote(content: String) {
-        viewModelScope.launch {
-            val title = aiEngine.processOffline(AiAction.GENERATE_TITLE, content)
-            storage.saveNote(NoteItem("note-${UUID.randomUUID()}", title, content))
-        }
-    }
-
     suspend fun exportBackupJson(passphrase: String? = null): String {
         val (notes, flds, tgs) = storage.snapshotAllForBackup()
         val gam = storage.currentGamificationOnce()
@@ -318,15 +452,37 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val plain = if (payload.trim().startsWith("MYV2:")) {
             require(!passphrase.isNullOrBlank()) { "هذه النسخة مشفّرة وتتطلب كلمة المرور" }
             MoriyumiSecurityEngine.decryptAesGcmHex(payload, passphrase).getOrThrow()
-        } else payload
+        } else {
+            payload
+        }
         val bundle = MoriyumiBackupEngine.decode(plain).getOrThrow()
         storage.restoreFromBackup(bundle.notes, bundle.folders, bundle.tags, bundle.gamification)
         bundle.notes.size
     }
 
+    fun todayDateKey(): String = dateKeyOffset(0)
+
+    fun lastDaysKeys(days: Int = 84): List<String> =
+        ((days - 1) downTo 0).map { offset -> dateKeyOffset(-offset) }
+
     private fun dateKeyOffset(daysOffset: Int): String {
         val cal = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, daysOffset) }
         return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
+    }
+
+    private fun currentTimeLabel(): String =
+        SimpleDateFormat("HH:mm", Locale.US).format(Date())
+
+    private fun currentArabicDayName(): String {
+        return when (Calendar.getInstance().get(Calendar.DAY_OF_WEEK)) {
+            Calendar.SATURDAY -> "السبت"
+            Calendar.SUNDAY -> "الأحد"
+            Calendar.MONDAY -> "الاثنين"
+            Calendar.TUESDAY -> "الثلاثاء"
+            Calendar.WEDNESDAY -> "الأربعاء"
+            Calendar.THURSDAY -> "الخميس"
+            else -> "الجمعة"
+        }
     }
 
     override fun onCleared() {

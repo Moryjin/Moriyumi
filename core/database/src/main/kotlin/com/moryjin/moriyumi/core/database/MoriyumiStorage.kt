@@ -9,21 +9,20 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.moryjin.moriyumi.core.model.AiProvider
-import com.moryjin.moriyumi.core.model.ChatMessage
-import com.moryjin.moriyumi.core.model.ChatRole
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.GamificationState
 import com.moryjin.moriyumi.core.model.MoriyumiSettings
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteItem
+import com.moryjin.moriyumi.core.model.NoteSnapshot
 import com.moryjin.moriyumi.core.model.TagItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.UUID
 
 private val Context.moriyumiDataStore: DataStore<Preferences> by preferencesDataStore(name = "moriyumi_prefs_v2")
 
@@ -34,19 +33,22 @@ class MoriyumiStorage(context: Context) {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     val settings: Flow<MoriyumiSettings> = dataStore.data.map { p ->
+        val openTabs = runCatching {
+            json.decodeFromString<List<String>>(p[KEY_OPEN_TABS] ?: "[]")
+        }.getOrDefault(emptyList())
         MoriyumiSettings(
             themeMode = runCatching {
                 MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.DARK.name)
             }.getOrDefault(MoriyumiThemeMode.DARK),
             fontSizeSp = (p[KEY_FONT_SIZE] ?: 17f).coerceIn(13f, 28f),
+            vaultName = (p[KEY_VAULT_NAME] ?: "خزنة موريومي").ifBlank { "خزنة موريومي" },
+            reduceMotion = p[KEY_REDUCE_MOTION] ?: false,
             securityEnabled = p[KEY_SEC_ENABLED] ?: false,
             biometricEnabled = p[KEY_BIO_ENABLED] ?: false,
             autoLockMinutes = (p[KEY_AUTOLOCK_MIN] ?: 5).coerceIn(0, 60),
             pinSaltHex = p[KEY_PIN_SALT].orEmpty(),
             pinHashHex = p[KEY_PIN_HASH].orEmpty(),
-            aiProviderId = p[KEY_AI_PROVIDER] ?: AiProvider.OFFLINE_SMART.id,
-            aiApiKey = p[KEY_AI_KEY].orEmpty(),
-            aiModel = p[KEY_AI_MODEL] ?: AiProvider.OFFLINE_SMART.defaultModel,
+            openTabIds = openTabs,
         )
     }
 
@@ -71,43 +73,62 @@ class MoriyumiStorage(context: Context) {
     val tags: Flow<List<TagItem>> = db.tagDao().observeAll().map { list ->
         list.map { TagItem(it.id, it.name, it.colorHex) }
     }
-    val chatMessages: Flow<List<ChatMessage>> = db.chatDao().observeAll().map { list ->
-        list.map {
-            ChatMessage(
-                id = it.id,
-                role = runCatching { ChatRole.valueOf(it.role) }.getOrDefault(ChatRole.ASSISTANT),
-                content = it.content,
-                providerLabel = it.providerLabel,
-                timestampMs = it.timestampMs,
-            )
+
+    fun observeSnapshots(noteId: String): Flow<List<NoteSnapshot>> =
+        db.noteSnapshotDao().observeForNote(noteId).map { list ->
+            list.map { NoteSnapshot(it.id, it.noteId, it.title, it.content, it.savedAtMs) }
+        }
+
+    suspend fun recordSnapshot(noteId: String, title: String, content: String) {
+        val trimmedContent = content.trim()
+        if (title.isBlank() && trimmedContent.isBlank()) return
+        val existing = db.noteSnapshotDao().getForNoteOnce(noteId)
+        val latest = existing.firstOrNull()
+        if (latest != null && latest.title == title && latest.content == content) return
+        db.noteSnapshotDao().insert(
+            NoteSnapshotEntity(
+                id = UUID.randomUUID().toString(),
+                noteId = noteId,
+                title = title,
+                content = content,
+                savedAtMs = System.currentTimeMillis(),
+            ),
+        )
+        val updated = db.noteSnapshotDao().getForNoteOnce(noteId)
+        if (updated.size > MAX_SNAPSHOTS_PER_NOTE) {
+            val staleIds = updated.drop(MAX_SNAPSHOTS_PER_NOTE).map { it.id }
+            db.noteSnapshotDao().deleteByIds(staleIds)
         }
     }
 
     suspend fun updateSettings(transform: (MoriyumiSettings) -> MoriyumiSettings) {
         dataStore.edit { p ->
+            val openTabs = runCatching {
+                json.decodeFromString<List<String>>(p[KEY_OPEN_TABS] ?: "[]")
+            }.getOrDefault(emptyList())
             val cur = MoriyumiSettings(
                 themeMode = runCatching { MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.DARK.name) }.getOrDefault(MoriyumiThemeMode.DARK),
                 fontSizeSp = p[KEY_FONT_SIZE] ?: 17f,
+                vaultName = (p[KEY_VAULT_NAME] ?: "خزنة موريومي").ifBlank { "خزنة موريومي" },
+                reduceMotion = p[KEY_REDUCE_MOTION] ?: false,
                 securityEnabled = p[KEY_SEC_ENABLED] ?: false,
                 biometricEnabled = p[KEY_BIO_ENABLED] ?: false,
                 autoLockMinutes = p[KEY_AUTOLOCK_MIN] ?: 5,
                 pinSaltHex = p[KEY_PIN_SALT].orEmpty(),
                 pinHashHex = p[KEY_PIN_HASH].orEmpty(),
-                aiProviderId = p[KEY_AI_PROVIDER] ?: AiProvider.OFFLINE_SMART.id,
-                aiApiKey = p[KEY_AI_KEY].orEmpty(),
-                aiModel = p[KEY_AI_MODEL] ?: AiProvider.OFFLINE_SMART.defaultModel,
+                openTabIds = openTabs,
             )
             val next = transform(cur)
             p[KEY_THEME] = next.themeMode.name
             p[KEY_FONT_SIZE] = next.fontSizeSp.coerceIn(13f, 28f)
+            p[KEY_VAULT_NAME] = next.vaultName.trim().ifBlank { "خزنة موريومي" }
+            p[KEY_REDUCE_MOTION] = next.reduceMotion
             p[KEY_SEC_ENABLED] = next.securityEnabled
             p[KEY_BIO_ENABLED] = next.biometricEnabled
             p[KEY_AUTOLOCK_MIN] = next.autoLockMinutes.coerceIn(0, 60)
             p[KEY_PIN_SALT] = next.pinSaltHex
             p[KEY_PIN_HASH] = next.pinHashHex
-            p[KEY_AI_PROVIDER] = next.aiProviderId
-            p[KEY_AI_KEY] = next.aiApiKey
-            p[KEY_AI_MODEL] = next.aiModel
+            p[KEY_OPEN_TABS] = json.encodeToString(next.openTabIds.distinct().take(6))
         }
     }
 
@@ -137,7 +158,11 @@ class MoriyumiStorage(context: Context) {
 
     suspend fun saveNote(note: NoteItem) = db.noteDao().upsert(note.toEntity())
     suspend fun getNoteById(id: String): NoteItem? = db.noteDao().getById(id)?.toModel()
-    suspend fun deleteNoteForever(id: String) = db.noteDao().deleteForever(id)
+    suspend fun deleteNoteForever(id: String) {
+        db.noteSnapshotDao().deleteForNote(id)
+        db.noteDao().deleteForever(id)
+    }
+
     suspend fun emptyTrash() = db.noteDao().emptyTrash()
 
     suspend fun saveFolder(folder: FolderItem) = db.folderDao().upsert(FolderEntity(folder.id, folder.name, folder.colorHex, folder.createdAtMs))
@@ -145,12 +170,6 @@ class MoriyumiStorage(context: Context) {
 
     suspend fun saveTag(tag: TagItem) = db.tagDao().upsert(TagEntity(tag.id, tag.name, tag.colorHex))
     suspend fun deleteTag(id: String) = db.tagDao().deleteById(id)
-
-    suspend fun addChatMessage(msg: ChatMessage) = db.chatDao().insert(
-        ChatMessageEntity(msg.id, msg.role.name, msg.content, msg.providerLabel, msg.timestampMs),
-    )
-
-    suspend fun clearChat() = db.chatDao().clearAll()
 
     suspend fun snapshotAllForBackup(): Triple<List<NoteItem>, List<FolderItem>, List<TagItem>> {
         val allNotes = db.noteDao().getAllNotesOnce().map { it.toModel() }
@@ -201,16 +220,17 @@ class MoriyumiStorage(context: Context) {
     )
 
     companion object {
+        private const val MAX_SNAPSHOTS_PER_NOTE = 10
         private val KEY_THEME = stringPreferencesKey("theme_mode")
         private val KEY_FONT_SIZE = floatPreferencesKey("font_size_sp")
+        private val KEY_VAULT_NAME = stringPreferencesKey("vault_name")
+        private val KEY_REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
+        private val KEY_OPEN_TABS = stringPreferencesKey("open_tab_ids_json")
         private val KEY_SEC_ENABLED = booleanPreferencesKey("sec_enabled")
         private val KEY_BIO_ENABLED = booleanPreferencesKey("bio_enabled")
         private val KEY_AUTOLOCK_MIN = intPreferencesKey("autolock_min")
         private val KEY_PIN_SALT = stringPreferencesKey("pin_salt_hex")
         private val KEY_PIN_HASH = stringPreferencesKey("pin_hash_hex")
-        private val KEY_AI_PROVIDER = stringPreferencesKey("ai_provider")
-        private val KEY_AI_KEY = stringPreferencesKey("ai_api_key")
-        private val KEY_AI_MODEL = stringPreferencesKey("ai_model")
         private val KEY_XP = intPreferencesKey("gam_xp")
         private val KEY_TOTAL_WORDS = intPreferencesKey("gam_words")
         private val KEY_CUR_STREAK = intPreferencesKey("gam_streak")

@@ -3,21 +3,19 @@ package com.moryjin.moriyumi
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,16 +26,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
@@ -56,16 +66,22 @@ import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.ui.components.AtelierFloatingBottomBar
 import com.moryjin.moriyumi.core.ui.components.MoriyumiMotion
 import com.moryjin.moriyumi.core.ui.components.MoriyumiTab
+import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiAppTheme
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
-import com.moryjin.moriyumi.ui.screens.AiChatScreen
 import com.moryjin.moriyumi.ui.screens.FoldersAndTagsScreen
 import com.moryjin.moriyumi.ui.screens.GamificationScreen
+import com.moryjin.moriyumi.ui.screens.KnowledgeGraphScreen
 import com.moryjin.moriyumi.ui.screens.LockScreenOverlay
 import com.moryjin.moriyumi.ui.screens.NoteEditorScreen
 import com.moryjin.moriyumi.ui.screens.NotesStudioScreen
+import com.moryjin.moriyumi.ui.screens.ObsidianVaultDrawerContent
+import com.moryjin.moriyumi.ui.screens.QuickSwitcherDialog
 import com.moryjin.moriyumi.ui.screens.SettingsScreen
+import com.moryjin.moriyumi.ui.screens.TemplatesPickerDialog
 import com.moryjin.moriyumi.ui.screens.TrashScreen
+import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 class MainActivity : FragmentActivity() {
     private lateinit var vm: MoriyumiViewModel
@@ -92,7 +108,10 @@ class MainActivity : FragmentActivity() {
                 )
             }
 
-            MoriyumiAppTheme(mode = settings.themeMode) {
+            MoriyumiAppTheme(
+                mode = settings.themeMode,
+                reduceMotion = settings.reduceMotion,
+            ) {
                 if (isLocked) {
                     LockScreenOverlay(
                         biometricEnabled = settings.biometricEnabled,
@@ -142,7 +161,7 @@ class MainActivity : FragmentActivity() {
             },
         )
         val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("فتح خزنة Moriyumi")
+            .setTitle("فتح خزنة موريومي")
             .setSubtitle("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك")
             .setNegativeButtonText("استخدام الرمز السري")
             .build()
@@ -150,140 +169,257 @@ class MainActivity : FragmentActivity() {
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun MoriyumiShell(
     vm: MoriyumiViewModel,
     quickNewNoteTrigger: Int = 0,
 ) {
     val c = MoriyumiTheme.colors
+    val reduceMotion = LocalReduceMotion.current
+    val scope = rememberCoroutineScope()
     val navController = rememberNavController()
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: MoriyumiTab.NOTES.route
     val topRoutes = MoriyumiTab.entries.map { it.route }.toSet()
     val isRtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
     val unlockedSticker by vm.recentUnlockedSticker.collectAsState()
 
-    LaunchedEffect(quickNewNoteTrigger) {
-        if (quickNewNoteTrigger > 0) {
-            val id = vm.createNewNote()
-            navController.navigate("editor/$id")
+    var showQuickSwitcher by remember { mutableStateOf(false) }
+    var showTemplatesDialog by remember { mutableStateOf(false) }
+
+    fun navigateTopTab(tab: MoriyumiTab) {
+        navController.navigate(tab.route) {
+            popUpTo(MoriyumiTab.NOTES.route) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(c.background)
-            .statusBarsPadding(),
-        contentAlignment = Alignment.TopCenter,
+    fun openNoteRoute(id: String) {
+        navController.navigate("editor/$id") {
+            launchSingleTop = true
+        }
+    }
+
+    LaunchedEffect(quickNewNoteTrigger) {
+        if (quickNewNoteTrigger > 0) {
+            val id = vm.createNewNote()
+            openNoteRoute(id)
+        }
+    }
+
+    // Parallax scale & rounded corners coupled live to the Obsidian Drawer glide
+    val drawerWidthPx = with(LocalDensity.current) { 312.dp.toPx() }
+    val drawerOffset = drawerState.currentOffset
+    val drawerFraction = if (reduceMotion) {
+        0f
+    } else if (drawerOffset.isNaN()) {
+        if (drawerState.isOpen) 1f else 0f
+    } else {
+        (1f - (abs(drawerOffset) / drawerWidthPx).coerceIn(0f, 1f))
+    }
+
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        gesturesEnabled = currentRoute in topRoutes,
+        drawerContent = {
+            ObsidianVaultDrawerContent(
+                vm = vm,
+                onCloseDrawer = { scope.launch { drawerState.close() } },
+                onOpenNote = { id -> openNoteRoute(id) },
+                onOpenDailyNote = {
+                    scope.launch {
+                        val id = vm.openOrCreateDailyNote()
+                        openNoteRoute(id)
+                    }
+                },
+                onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
+                onOpenQuickSwitcher = { showQuickSwitcher = true },
+                onOpenTemplates = { showTemplatesDialog = true },
+                onOpenFolders = { navController.navigate("folders") },
+                onOpenTrash = { navController.navigate("trash") },
+                onOpenSettings = { navigateTopTab(MoriyumiTab.SETTINGS) },
+                onCreateNote = {
+                    scope.launch {
+                        val id = vm.createNewNote()
+                        openNoteRoute(id)
+                    }
+                },
+            )
+        },
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 760.dp),
-        ) {
-            NavHost(
-                navController = navController,
-                startDestination = MoriyumiTab.NOTES.route,
-                enterTransition = { enterTransition(topRoutes, isRtlLayout) },
-                exitTransition = { exitTransition(topRoutes, isRtlLayout) },
-                popEnterTransition = { popEnterTransition(topRoutes, isRtlLayout) },
-                popExitTransition = { popExitTransition(topRoutes, isRtlLayout) },
-                modifier = Modifier.fillMaxSize(),
+        SharedTransitionLayout {
+            val sharedScope = this
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(c.background)
+                    .graphicsLayer {
+                        val s = 1f - drawerFraction * 0.055f
+                        scaleX = s
+                        scaleY = s
+                    }
+                    .clip(RoundedCornerShape((drawerFraction * 26f).dp))
+                    .statusBarsPadding(),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                composable(MoriyumiTab.NOTES.route) {
-                    NotesStudioScreen(
-                        vm = vm,
-                        onOpenNote = { id -> navController.navigate("editor/$id") },
-                        onOpenFolders = { navController.navigate("folders") },
-                        onOpenTrash = { navController.navigate("trash") },
-                    )
-                }
-
-                composable(MoriyumiTab.CHAT.route) {
-                    AiChatScreen(vm = vm)
-                }
-
-                composable(MoriyumiTab.REWARDS.route) {
-                    GamificationScreen(vm = vm)
-                }
-
-                composable(MoriyumiTab.SETTINGS.route) {
-                    SettingsScreen(
-                        vm = vm,
-                        onOpenFolders = { navController.navigate("folders") },
-                        onOpenTrash = { navController.navigate("trash") },
-                    )
-                }
-
-                composable(
-                    route = "editor/{noteId}",
-                    arguments = listOf(navArgument("noteId") { type = NavType.StringType }),
-                ) { entry ->
-                    val noteId = entry.arguments?.getString("noteId").orEmpty()
-                    NoteEditorScreen(
-                        noteId = noteId,
-                        vm = vm,
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-
-                composable("folders") {
-                    FoldersAndTagsScreen(vm = vm, onBack = { navController.popBackStack() })
-                }
-
-                composable("trash") {
-                    TrashScreen(vm = vm, onBack = { navController.popBackStack() })
-                }
-            }
-
-            val sticker = unlockedSticker
-            if (sticker != null) {
-                Surface(
+                Box(
                     modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(16.dp)
-                        .fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    color = c.surfaceTint,
-                    border = BorderStroke(1.dp, c.primary),
-                    shadowElevation = 8.dp,
+                        .fillMaxSize()
+                        .widthIn(max = 760.dp),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                    NavHost(
+                        navController = navController,
+                        startDestination = MoriyumiTab.NOTES.route,
+                        enterTransition = { enterTransition(topRoutes, isRtlLayout) },
+                        exitTransition = { exitTransition(topRoutes, isRtlLayout) },
+                        popEnterTransition = { popEnterTransition(topRoutes, isRtlLayout) },
+                        popExitTransition = { popExitTransition(topRoutes, isRtlLayout) },
+                        modifier = Modifier.fillMaxSize(),
                     ) {
-                        Text(
-                            text = "فتحت شارة جديدة: ${sticker.nameAr} (+${sticker.rarity.xpBonus} XP)",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = c.primary,
-                            modifier = Modifier.weight(1f),
-                        )
-                        TextButton(onClick = { vm.dismissStickerBanner() }) {
-                            Text("رائع", color = c.foreground)
+                        composable(MoriyumiTab.NOTES.route) {
+                            NotesStudioScreen(
+                                vm = vm,
+                                sharedTransitionScope = sharedScope,
+                                animatedVisibilityScope = this,
+                                onOpenDrawer = { scope.launch { drawerState.open() } },
+                                onOpenQuickSwitcher = { showQuickSwitcher = true },
+                                onOpenTemplates = { showTemplatesDialog = true },
+                                onOpenNote = { id -> openNoteRoute(id) },
+                                onOpenFolders = { navController.navigate("folders") },
+                                onOpenTrash = { navController.navigate("trash") },
+                            )
                         }
+
+                        composable(MoriyumiTab.GRAPH.route) {
+                            KnowledgeGraphScreen(
+                                vm = vm,
+                                onOpenDrawer = { scope.launch { drawerState.open() } },
+                                onOpenQuickSwitcher = { showQuickSwitcher = true },
+                                onOpenNote = { id -> openNoteRoute(id) },
+                            )
+                        }
+
+                        composable(MoriyumiTab.REWARDS.route) {
+                            GamificationScreen(
+                                vm = vm,
+                                onOpenDrawer = { scope.launch { drawerState.open() } },
+                                onOpenNote = { id -> openNoteRoute(id) },
+                            )
+                        }
+
+                        composable(MoriyumiTab.SETTINGS.route) {
+                            SettingsScreen(
+                                vm = vm,
+                                onOpenDrawer = { scope.launch { drawerState.open() } },
+                                onOpenFolders = { navController.navigate("folders") },
+                                onOpenTrash = { navController.navigate("trash") },
+                            )
+                        }
+
+                        composable(
+                            route = "editor/{noteId}",
+                            arguments = listOf(navArgument("noteId") { type = NavType.StringType }),
+                        ) { entry ->
+                            val noteId = entry.arguments?.getString("noteId").orEmpty()
+                            NoteEditorScreen(
+                                noteId = noteId,
+                                vm = vm,
+                                sharedTransitionScope = sharedScope,
+                                animatedVisibilityScope = this,
+                                onBack = { navController.popBackStack() },
+                                onOpenNote = { targetId -> openNoteRoute(targetId) },
+                            )
+                        }
+
+                        composable("folders") {
+                            FoldersAndTagsScreen(vm = vm, onBack = { navController.popBackStack() })
+                        }
+
+                        composable("trash") {
+                            TrashScreen(vm = vm, onBack = { navController.popBackStack() })
+                        }
+                    }
+
+                    val sticker = unlockedSticker
+                    if (sticker != null) {
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(16.dp)
+                                .fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = c.surfaceTint,
+                            border = BorderStroke(1.dp, c.primary),
+                            shadowElevation = 8.dp,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "فتحت شارة جديدة: ${sticker.nameAr} (+${sticker.rarity.xpBonus} XP)",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = c.primary,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = { vm.dismissStickerBanner() }) {
+                                    Text("رائع", color = c.foreground)
+                                }
+                            }
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = currentRoute in topRoutes,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        enter = slideInVertically(tween(220, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
+                        exit = slideOutVertically(tween(160, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
+                    ) {
+                        AtelierFloatingBottomBar(
+                            currentRoute = currentRoute,
+                            onSelect = { tab -> navigateTopTab(tab) },
+                        )
                     }
                 }
             }
-
-            AnimatedVisibility(
-                visible = currentRoute in topRoutes,
-                modifier = Modifier.align(Alignment.BottomCenter),
-                enter = slideInVertically(tween(220, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
-                exit = slideOutVertically(tween(160, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
-            ) {
-                AtelierFloatingBottomBar(
-                    currentRoute = currentRoute,
-                    onSelect = { tab ->
-                        navController.navigate(tab.route) {
-                            popUpTo(MoriyumiTab.NOTES.route) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                )
-            }
         }
+    }
+
+    if (showQuickSwitcher) {
+        QuickSwitcherDialog(
+            vm = vm,
+            onDismiss = { showQuickSwitcher = false },
+            onOpenNote = { id -> openNoteRoute(id) },
+            onCreateNoteWithTitle = { newTitle ->
+                scope.launch {
+                    val id = vm.openOrCreateNoteByTitle(newTitle)
+                    openNoteRoute(id)
+                }
+            },
+            onRunDailyNote = {
+                scope.launch {
+                    val id = vm.openOrCreateDailyNote()
+                    openNoteRoute(id)
+                }
+            },
+            onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
+            onOpenTemplates = { showTemplatesDialog = true },
+        )
+    }
+
+    if (showTemplatesDialog) {
+        TemplatesPickerDialog(
+            onDismiss = { showTemplatesDialog = false },
+            onSelectTemplate = { tpl ->
+                scope.launch {
+                    val id = vm.createNoteFromTemplate(tpl)
+                    openNoteRoute(id)
+                }
+            },
+        )
     }
 }

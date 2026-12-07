@@ -1,30 +1,28 @@
 package com.moryjin.moriyumi.core.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,10 +30,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
@@ -47,24 +45,30 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 
 /**
- * Subtle studio dot-grid vector canvas for the Ink & Amber Atelier hero & lock screen.
+ * Subtle studio dot-grid vector canvas for the Atelier & Obsidian workspace backdrop.
  */
 @Composable
 fun AtelierDotBackdrop(
     modifier: Modifier = Modifier,
-    dotColor: Color = Color(0xFFF2B84B).copy(alpha = 0.14f),
+    dotColor: Color = MoriyumiTheme.colors.primary.copy(alpha = 0.13f),
 ) {
     Canvas(modifier = modifier.fillMaxSize()) {
         val spacing = 36f
@@ -89,10 +93,20 @@ fun AtelierCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick) else Modifier),
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .tactilePressScale(interaction, pressedScale = 0.985f)
+                        .clip(RoundedCornerShape(22.dp))
+                        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                } else {
+                    Modifier
+                },
+            ),
         shape = RoundedCornerShape(22.dp),
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
@@ -107,6 +121,7 @@ fun AtelierTopBar(
     title: String,
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
     val c = MoriyumiTheme.colors
@@ -116,7 +131,10 @@ fun AtelierTopBar(
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onBack != null) {
+        if (leading != null) {
+            leading()
+            Spacer(modifier = Modifier.width(12.dp))
+        } else if (onBack != null) {
             Surface(
                 shape = CircleShape,
                 color = c.surface,
@@ -219,18 +237,26 @@ fun AtelierEmptyState(
 }
 
 enum class MoriyumiTab(val route: String, val label: String, val icon: ImageVector) {
-    NOTES("notes", "الملاحظات", Icons.Rounded.Description),
-    CHAT("chat", "الذكاء", Icons.Rounded.AutoAwesome),
-    REWARDS("rewards", "الإنجازات", Icons.Rounded.EmojiEvents),
+    NOTES("notes", "الخزنة", Icons.Rounded.Description),
+    GRAPH("graph", "الشبكة", Icons.Rounded.Hub),
+    REWARDS("rewards", "اليوميات", Icons.Rounded.EmojiEvents),
     SETTINGS("settings", "الإعدادات", Icons.Rounded.Settings),
 }
 
+/**
+ * Floating Obsidian-Atelier Bottom Navigation with a liquid spring-animated sliding pill indicator.
+ */
 @Composable
 fun AtelierFloatingBottomBar(
     currentRoute: String,
     onSelect: (MoriyumiTab) -> Unit,
 ) {
     val c = MoriyumiTheme.colors
+    val reduceMotion = LocalReduceMotion.current
+    val haptic = LocalHapticFeedback.current
+    val tabs = MoriyumiTab.entries
+    val selectedIdx = tabs.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -242,81 +268,85 @@ fun AtelierFloatingBottomBar(
             shape = RoundedCornerShape(28.dp),
             color = c.surface.copy(alpha = 0.96f),
             border = BorderStroke(1.dp, c.primary.copy(alpha = 0.24f)),
-            shadowElevation = 10.dp,
+            shadowElevation = 12.dp,
         ) {
-            Row(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
+                    .height(64.dp)
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
             ) {
-                MoriyumiTab.entries.forEach { tab ->
-                    val selected = currentRoute == tab.route
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val pressed by interactionSource.collectIsPressedAsState()
-                    val pillBg by animateColorAsState(
-                        targetValue = if (selected) c.primary.copy(alpha = 0.16f) else Color.Transparent,
-                        animationSpec = tween(180, easing = MoriyumiMotion.EaseOut),
-                        label = "moriyumiTabBg",
-                    )
-                    val fg by animateColorAsState(
-                        targetValue = if (selected) c.primary else c.muted,
-                        animationSpec = tween(180, easing = MoriyumiMotion.EaseOut),
-                        label = "moriyumiTabFg",
-                    )
-                    val pressScale by animateFloatAsState(
-                        targetValue = if (pressed) 0.94f else 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMediumLow,
-                        ),
-                        label = "moriyumiTabPress",
-                    )
-                    val iconScale by animateFloatAsState(
-                        targetValue = if (selected) 1.08f else 1f,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMedium,
-                        ),
-                        label = "moriyumiTabIcon",
-                    )
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .graphicsLayer {
-                                scaleX = pressScale
-                                scaleY = pressScale
-                            }
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(pillBg)
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = null,
-                            ) { onSelect(tab) }
-                            .padding(vertical = 7.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        Icon(
-                            imageVector = tab.icon,
-                            contentDescription = tab.label,
-                            tint = fg,
+                val tabWidth = maxWidth / tabs.size
+                val pillOffset by animateDpAsState(
+                    targetValue = tabWidth * selectedIdx,
+                    animationSpec = if (reduceMotion) tween(100) else MoriyumiMotion.bouncyPillSpring(),
+                    label = "slidingPillOffset",
+                )
+
+                // Liquid sliding active capsule
+                Box(
+                    modifier = Modifier
+                        .offset(x = pillOffset)
+                        .width(tabWidth)
+                        .fillMaxHeight()
+                        .padding(horizontal = 3.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(c.surfaceTint),
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    tabs.forEach { tab ->
+                        val selected = tab.route == currentRoute
+                        val interaction = remember { MutableInteractionSource() }
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (selected && !reduceMotion) 1.12f else 1f,
+                            animationSpec = MoriyumiMotion.bouncyPillSpring(),
+                            label = "tabIconScale",
+                        )
+                        val tint by animateColorAsState(
+                            targetValue = if (selected) c.primary else c.muted,
+                            animationSpec = tween(220),
+                            label = "tabTint",
+                        )
+                        Column(
                             modifier = Modifier
-                                .graphicsLayer {
-                                    scaleX = iconScale
-                                    scaleY = iconScale
-                                }
-                                .size(22.dp),
-                        )
-                        Text(
-                            text = tab.label,
-                            style = MaterialTheme.typography.labelSmall.copy(
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .tactilePressScale(interaction, pressedScale = 0.92f)
+                                .clip(RoundedCornerShape(20.dp))
+                                .clickable(interactionSource = interaction, indication = null) {
+                                    if (!selected) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                    onSelect(tab)
+                                },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                imageVector = tab.icon,
+                                contentDescription = tab.label,
+                                tint = tint,
+                                modifier = Modifier
+                                    .size(21.dp)
+                                    .graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    },
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = tab.label,
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            ),
-                            color = if (selected) c.primary else c.muted,
-                            maxLines = 1,
-                        )
+                                color = tint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }

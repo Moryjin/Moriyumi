@@ -10,6 +10,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "notes")
@@ -44,13 +46,13 @@ data class TagEntity(
     val colorHex: String,
 )
 
-@Entity(tableName = "chat_messages")
-data class ChatMessageEntity(
+@Entity(tableName = "note_snapshots")
+data class NoteSnapshotEntity(
     @PrimaryKey val id: String,
-    val role: String,
+    val noteId: String,
+    val title: String,
     val content: String,
-    val providerLabel: String,
-    val timestampMs: Long,
+    val savedAtMs: Long,
 )
 
 @Dao
@@ -117,29 +119,52 @@ interface TagDao {
 }
 
 @Dao
-interface ChatDao {
-    @Query("SELECT * FROM chat_messages ORDER BY timestampMs ASC")
-    fun observeAll(): Flow<List<ChatMessageEntity>>
+interface NoteSnapshotDao {
+    @Query("SELECT * FROM note_snapshots WHERE noteId = :noteId ORDER BY savedAtMs DESC")
+    fun observeForNote(noteId: String): Flow<List<NoteSnapshotEntity>>
+
+    @Query("SELECT * FROM note_snapshots WHERE noteId = :noteId ORDER BY savedAtMs DESC")
+    suspend fun getForNoteOnce(noteId: String): List<NoteSnapshotEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(msg: ChatMessageEntity)
+    suspend fun insert(snapshot: NoteSnapshotEntity)
 
-    @Query("DELETE FROM chat_messages")
-    suspend fun clearAll()
+    @Query("DELETE FROM note_snapshots WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: List<String>)
+
+    @Query("DELETE FROM note_snapshots WHERE noteId = :noteId")
+    suspend fun deleteForNote(noteId: String)
 }
 
 @Database(
-    entities = [NoteEntity::class, FolderEntity::class, TagEntity::class, ChatMessageEntity::class],
-    version = 1,
+    entities = [NoteEntity::class, FolderEntity::class, TagEntity::class, NoteSnapshotEntity::class],
+    version = 2,
     exportSchema = false,
 )
 abstract class MoriyumiDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
     abstract fun folderDao(): FolderDao
     abstract fun tagDao(): TagDao
-    abstract fun chatDao(): ChatDao
+    abstract fun noteSnapshotDao(): NoteSnapshotDao
 
     companion object {
+        val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS chat_messages")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS note_snapshots (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        noteId TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        content TEXT NOT NULL,
+                        savedAtMs INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: MoriyumiDatabase? = null
 
@@ -149,7 +174,10 @@ abstract class MoriyumiDatabase : RoomDatabase() {
                     context.applicationContext,
                     MoriyumiDatabase::class.java,
                     "moriyumi_studio_v2.db",
-                ).fallbackToDestructiveMigration(dropAllTables = false).build().also { INSTANCE = it }
+                )
+                    .addMigrations(MIGRATION_1_2)
+                    .build()
+                    .also { INSTANCE = it }
             }
     }
 }

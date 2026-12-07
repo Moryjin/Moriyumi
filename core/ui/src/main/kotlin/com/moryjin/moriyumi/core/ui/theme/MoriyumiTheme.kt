@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.core.ui.theme
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -7,6 +9,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -50,7 +53,7 @@ data class MoriyumiPalette(
 )
 
 /**
- * Moriyumi v2.0 Signature Identity — "حبر الليل والعنبر" (Ink & Amber Atelier).
+ * Moriyumi Signature Identity — "حبر الليل والعنبر" (Ink & Amber Atelier).
  */
 private val AtelierDark = MoriyumiPalette(
     background = Color(0xFF0D0E12),
@@ -66,6 +69,26 @@ private val AtelierDark = MoriyumiPalette(
     border = Color(0xFF2B2F3D),
     success = Color(0xFF62D89C),
     error = Color(0xFFFF8F8F),
+    isDark = true,
+)
+
+/**
+ * Obsidian-Inspired Identity — "بنفسجي أوبسيديان" (Obsidian Violet Graphite).
+ */
+private val ObsidianViolet = MoriyumiPalette(
+    background = Color(0xFF121218),
+    surface = Color(0xFF1B1B25),
+    surfaceElevated = Color(0xFF242434),
+    surfaceTint = Color(0xFF2A2144),
+    primary = Color(0xFFA882FF),
+    onPrimary = Color(0xFF140D26),
+    secondary = Color(0xFF63E2D4),
+    secondarySoft = Color(0xFF162B2D),
+    foreground = Color(0xFFF3F1FA),
+    muted = Color(0xFFA2A0B8),
+    border = Color(0xFF302E44),
+    success = Color(0xFF6BE0A5),
+    error = Color(0xFFFF8E9E),
     isDark = true,
 )
 
@@ -87,17 +110,21 @@ private val PaperStudioLight = MoriyumiPalette(
 )
 
 private val ObsidianAmoled = AtelierDark.copy(
-    background = Color(0xFF050608),
-    surface = Color(0xFF0F1117),
-    surfaceElevated = Color(0xFF181B24),
+    background = Color(0xFF040507),
+    surface = Color(0xFF0E1016),
+    surfaceElevated = Color(0xFF171A24),
     border = Color(0xFF232734),
 )
 
 val LocalMoriyumiColors = staticCompositionLocalOf { AtelierDark }
+val LocalReduceMotion = staticCompositionLocalOf { false }
 
 object MoriyumiTheme {
     val colors: MoriyumiPalette
         @Composable get() = LocalMoriyumiColors.current
+
+    val reduceMotion: Boolean
+        @Composable get() = LocalReduceMotion.current
 }
 
 private val MoriyumiTypography = Typography(
@@ -116,15 +143,41 @@ private val MoriyumiTypography = Typography(
 )
 
 @Composable
+private fun animatedColor(target: Color, reduceMotion: Boolean): Color {
+    if (reduceMotion) return target
+    val color by animateColorAsState(targetValue = target, animationSpec = tween(durationMillis = 360), label = "themeColor")
+    return color
+}
+
+@Composable
 fun MoriyumiAppTheme(
     mode: MoriyumiThemeMode = MoriyumiThemeMode.DARK,
+    reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val palette = when (mode) {
+    val target = when (mode) {
         MoriyumiThemeMode.DARK -> AtelierDark
+        MoriyumiThemeMode.OBSIDIAN_VIOLET -> ObsidianViolet
         MoriyumiThemeMode.LIGHT -> PaperStudioLight
         MoriyumiThemeMode.AMOLED -> ObsidianAmoled
     }
+
+    val palette = MoriyumiPalette(
+        background = animatedColor(target.background, reduceMotion),
+        surface = animatedColor(target.surface, reduceMotion),
+        surfaceElevated = animatedColor(target.surfaceElevated, reduceMotion),
+        surfaceTint = animatedColor(target.surfaceTint, reduceMotion),
+        primary = animatedColor(target.primary, reduceMotion),
+        onPrimary = animatedColor(target.onPrimary, reduceMotion),
+        secondary = animatedColor(target.secondary, reduceMotion),
+        secondarySoft = animatedColor(target.secondarySoft, reduceMotion),
+        foreground = animatedColor(target.foreground, reduceMotion),
+        muted = animatedColor(target.muted, reduceMotion),
+        border = animatedColor(target.border, reduceMotion),
+        success = animatedColor(target.success, reduceMotion),
+        error = animatedColor(target.error, reduceMotion),
+        isDark = target.isDark,
+    )
 
     val scheme = if (palette.isDark) {
         darkColorScheme(
@@ -160,6 +213,7 @@ fun MoriyumiAppTheme(
 
     CompositionLocalProvider(
         LocalMoriyumiColors provides palette,
+        LocalReduceMotion provides reduceMotion,
         LocalLayoutDirection provides LayoutDirection.Rtl,
     ) {
         MaterialTheme(
