@@ -1,73 +1,134 @@
+<div align="center">
 
-## Getting Started
+<img src="website/assets/icon.png" alt="Moriyumi v2.0.0 Icon" width="112" height="112" />
 
-### 1. Install Dependencies
+<h1>Moriyumi — موريومي</h1>
 
-```bash
-npm install
-# or
-yarn install
+<p><strong>استوديو الملاحظات الذكي بالذكاء الاصطناعي والخزنة البيومترية — إعادة بناء كاملة أصلية بلغة Kotlin و Jetpack Compose</strong></p>
+
+<p>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Atelier-GitHub_Pages-F2B84B?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Release-v2.0.0-5CD6C0?style=for-the-badge&logo=android&logoColor=0D0E12" alt="Release v2.0.0" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
+  <img src="https://img.shields.io/badge/Jetpack_Compose-Material_3-F2B84B?style=for-the-badge&logo=jetpackcompose&logoColor=0D0E12" alt="Jetpack Compose" />
+  <img src="https://img.shields.io/badge/Security-PBKDF2_%2B_AES--256--GCM-15171E?style=for-the-badge" alt="Security" />
+</p>
+
+<p>
+  <a href="README_EN.md"><strong>Read in English</strong></a> ·
+  <a href="https://moryjin.github.io/Moriyumi/"><strong>الموقع التفاعلي الحي</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل APK / AAB</strong></a> ·
+  <a href="#-البنية-المعمارية-6-وحدات-kotlin"><strong>المعمارية</strong></a>
+</p>
+
+<br />
+
+<img src="docs/images/moriyumi-v2-hero-banner.png" alt="Moriyumi v2.0.0 Ink and Amber Atelier Hero Banner" width="100%" />
+
+</div>
+
+<br />
+
+<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
+
+<div dir="rtl" align="right">
+
+## ✨ نقلة جيلية كاملة: من `Expo v1.0.0` إلى `Kotlin Native v2.0.0`
+
+**موريومي (`Moriyumi v2.0.0`)** ليس مجرد تحديث شكلي؛ بل هو **إعادة بناء هندسية وبصرية شاملة من الصفر** بلغة `Kotlin 2.1.20` و`Jetpack Compose Material 3` مع هوية **«مرسم الحبر والعنبر — Ink & Amber Atelier»**، مع الحفاظ على النسخة القديمة كاملةً في فرع الأرشيف `archive/expo-v1`.
+
+### لماذا كانت إعادة البناء ضرورية؟ (إصلاح 6 عيوب حرجة من `v1.0.0`)
+
+| المجال | الخلل الحرج في `v1.0.0` (`Expo/OnSpace`) | الحل الهندسي المعتمد في `v2.0.0` (`Kotlin Native`) |
+| :--- | :--- | :--- |
+| **حفظ البيانات** | `noteService.ts` كان يعتمد على `localStorage` الخاص بالمتصفح — ما يعني ضياع البيانات على أندرويد! | قاعدة بيانات محلية أصلية **`Room SQLite`** (`notes`, `folders`, `tags`, `chat_messages`) مع تدفقات تفاعلية `StateFlow`. |
+| **الأمان والخزنة** | تخزين نمط القفل كنص مكشوف (`plaintext`) ومؤقت قفل تلقائي يعيد ضبط نفسه بلا توقف! | تجزئة ملحية **`PBKDF2WithHmacSHA256`** (`120,000` تكرار) + مقارنة زمنية ثابتة + **`BiometricPrompt`** حقيقي + حساب خمول دقيق + نسخ احتياطي مشفّر **`AES-256-GCM`**. |
+| **التلعيب والشارات** | خطأ `stale-state` في `GamificationContext.tsx` كان يمسح سلسلة الأيام (`Streak`) عند الحفظ. | تحديثات ذرية عبر **`DataStore`** + كامل الـ **`25` شارة قابلة للجمع** عبر 4 مستويات ندرة (`Common` / `Rare` / `Epic` / `Legendary`). |
+| **الذكاء الاصطناعي** | مرتبط بدالة سحابية مغلقة (`OnSpace Edge`) تتعطل تماماً بدون خادم خاص. | دعم متعدد المزودين **`BYOK`** (`Google Gemini`, `OpenAI`, `Groq`, `OpenRouter`) + **محرك كتابة محلي 100% دون إنترنت** (`Improve`, `Summarize`, `Generate Title`, `Extract Points`, `Checklist`, `Translate`, `Offline Chat`). |
+| **الخصوصية والنظافة** | ملف `.env` مرفوع في المستودع مع أكثر من `130` حزمة غير مستخدمة وإعلانات محتملة. | حذف كامل للملفات الحساسة، **صفر إعلانات وصفر تتبع**، وفحص أمني إلزامي داخل `GitHub Actions CI`. |
+| **الهوية والأداء** | واجهة عامة ثقيلة بتشغيل `JS Bridge` وخطوط معتمدة على الشبكة. | واجهة **`Ink & Amber Atelier`** أصلية (`60fps+`) بـ 3 ثيمات (`Dark Atelier`, `Paper Light`, `Pure AMOLED`) وخطوط عربية مدمجة محلياً (`IBM Plex Sans Arabic` + `Readex Pro`). |
+
+</div>
+
+<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
+
+<div align="center">
+
+## 🖼️ معرض واجهات مرسم الحبر والعنبر (`v2.0.0`)
+
+<img src="docs/images/moriyumi-v2-screens-showcase.png" alt="Moriyumi v2.0.0 Four-Pillar Interface Showcase" width="100%" />
+
+</div>
+
+<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
+
+<div dir="rtl" align="right">
+
+## 🚀 أبرز المزايا في `Moriyumi v2.0.0`
+
+- **استوديو الملاحظات الفوري (`Notes Atelier`)**: بطاقات `Bento` بتثبيت (`Pin`)، مفضلة، فلاتر فورية، ألوان مميزة للملاحظات، مجلدات ووسوم، وسلة محذوفات قابلة للاستعادة.
+- **محرر ذكي مع تسجيل صوتي ونطق آلي (`Rich Editor + Voice + TTS`)**: تنسيق سريع (`H1`, قوائم مهام `[ ]`, اقتباسات)، تسجيل مذكرات صوتية `M4A (AAC)` محلية مع تشغيل فوري، وقراءة صوتية `Text-to-Speech` للملاحظات.
+- **مساعد ذكاء اصطناعي مرن (`Offline + BYOK Multi-Provider`)**: يعمل فور التثبيت بدون أي مفتاح عبر محرك معالجة ذكي محلي، ويمكن ربطه بمفتاحك الشخصي من `Gemini` أو `OpenAI` أو `Groq` أو `OpenRouter` (يُخزّن محلياً على جهازك فقط).
+- **خزنة الأمان البيومترية والنسخ المشفّر (`Biometric & AES-256-GCM Vault`)**: قفل برمز `PIN` مشفر (`PBKDF2-SHA256`)، فتح بالبصمة/الوجه (`FragmentActivity` + `BiometricPrompt`)، مؤقت قفل تلقائي حقيقي، وتصدير/استعادة نسخة احتياطية مشفّرة `AES-256-GCM`.
+- **نظام التلعيب والإنجازات (`Gamification & 25 Stickers`)**: مستويات خبرة `XP`، سلسلة التزام يومية ذرية بدون أخطاء، و`25` شارة مقسمة إلى 4 فئات ندرة مع إشعار فتح فوري داخل التطبيق.
+
+</div>
+
+<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
+
+<div dir="rtl" align="right">
+
+## 🏗️ البنية المعمارية (`6` وحدات `Kotlin`)
+
+</div>
+
+```mermaid
+flowchart TD
+    APP[":app<br/>Jetpack Compose Screens, Navigation,<br/>FragmentActivity BiometricPrompt, Voice & TTS"]
+    UI[":core:ui<br/>Ink & Amber Atelier Theme (Dark / Paper / AMOLED),<br/>Bundled Arabic Fonts & Reusable Components"]
+    DATA[":core:data<br/>GamificationEngine (25 Stickers),<br/>Multi-Provider & Offline AiEngine, AES-256 BackupEngine"]
+    DB[":core:database<br/>Room SQLite (Notes, Folders, Tags, Chat)<br/>+ Atomic DataStore Preferences"]
+    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (120k),<br/>Constant-Time Verify, AES-256-GCM, Inactivity Guard"]
+    MODEL[":core:model<br/>Pure Kotlin Domain Models & Sticker Catalog"]
+
+    APP --> UI
+    APP --> DATA
+    APP --> DB
+    APP --> SEC
+    APP --> MODEL
+    UI --> MODEL
+    DATA --> DB
+    DATA --> SEC
+    DATA --> MODEL
+    DB --> MODEL
+    SEC --> MODEL
 ```
 
-### 2. Start the Project
+<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
 
-- Start the development server (choose your platform):
+<div dir="rtl" align="right">
 
-```bash
-npm run start         # Start Expo development server
-npm run android       # Launch Android emulator
-npm run ios           # Launch iOS simulator
-npm run web           # Start the web version
-```
+## 🛠️ البناء والاختبار محلياً
 
-- Reset the project (clear cache, etc.):
+يتطلب المشروع `JDK 17` و`Android SDK (API 35)`:
+
+</div>
 
 ```bash
-npm run reset-project
+# 1. تشغيل جميع اختبارات الوحدات عبر كل الوحدات
+./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
+
+# 2. بناء حزمة Android APK و Play Store AAB (Release)
+./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
-### 3. Lint the Code
+<div dir="rtl" align="right">
 
-```bash
-npm run lint
-```
+## 📦 الإصدارات والتحميل
 
-## Main Dependencies
+- **النسخة النهائية `v2.0.0`**: حمّل ملف `moriyumi-v2.0.0-kotlin.apk` أو حزمة `moriyumi-v2.0.0-play.aab` مباشرة من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest) مع بصمات التحقق `SHA-256`.
+- **النسخة المؤرشفة `v1.0.0`**: متاحة للقراءة المرجعية على فرع [`archive/expo-v1`](https://github.com/Moryjin/Moriyumi/tree/archive/expo-v1).
+- **الرخصة**: مرخّص بموجب رخصة [`MIT License`](LICENSE).
 
-- React Native: 0.79.4
-- React: 19.0.0
-- Expo: ~53.0.12
-- Expo Router: ~5.1.0
-- Supabase: ^2.50.0
-- Other commonly used libraries:  
-  - @expo/vector-icons  
-  - react-native-paper  
-  - react-native-calendars  
-  - lottie-react-native  
-  - react-native-webview  
-  - and more
-
-For a full list of dependencies, see [package.json](./package.json).
-
-## Development Tools
-
-- TypeScript: ~5.8.3
-- ESLint: ^9.25.0
-- @babel/core: ^7.25.2
-
-## Contributing
-
-1. Fork this repository
-2. Create a new branch (`git checkout -b main`)
-3. Commit your changes (`git commit -am 'Add new feature'`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is private ("private": true). For collaboration inquiries, please contact the author.
-
----
-
-Feel free to add project screenshots, API documentation, feature descriptions, or any other information as needed.
-
+</div>
