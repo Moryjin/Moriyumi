@@ -203,7 +203,7 @@ fun KnowledgeGraphScreen(
                     )
 
                     // Floating Node Inspector Sheet
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = selectedNote != null && selectedNodeMeta != null,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)

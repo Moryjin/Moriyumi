@@ -1240,7 +1240,7 @@ fun NoteEditorScreen(
                                         Icons.Rounded.PlayArrow,
                                         contentDescription = "تشغيل",
                                         tint = c.primary,
-                                        modifier = Modifier.size(18.dp).clickable { vm.voiceRecorder.play(att.uri) },
+                                        modifier = Modifier.size(18.dp).clickable { vm.voiceRecorder.togglePlayback(att.uri) },
                                     )
                                 } else {
                                     Icon(Icons.Rounded.AttachFile, contentDescription = null, tint = c.secondary, modifier = Modifier.size(16.dp))
@@ -1417,14 +1417,16 @@ fun NoteEditorScreen(
                             highlight = isRecording,
                         ) {
                             if (isRecording) {
-                                val file = vm.voiceRecorder.stopRecording()
+                                val res = vm.voiceRecorder.stopRecording().getOrNull()
                                 isRecording = false
-                                if (file != null) {
+                                if (res != null) {
                                     attachments = attachments + NoteAttachment(
                                         id = "aud-${UUID.randomUUID()}",
                                         type = AttachmentType.AUDIO,
-                                        name = "مذكرة صوتية ${attachments.size + 1}",
-                                        uri = file.absolutePath,
+                                        name = res.fileName,
+                                        uri = res.filePath,
+                                        sizeBytes = res.sizeBytes,
+                                        durationSec = res.durationSec,
                                     )
                                     Toast.makeText(context, "تم حفظ التسجيل الصوتي", Toast.LENGTH_SHORT).show()
                                 }
