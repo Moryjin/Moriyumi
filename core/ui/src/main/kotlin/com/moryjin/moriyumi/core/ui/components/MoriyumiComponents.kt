@@ -1,6 +1,16 @@
 package com.moryjin.moriyumi.core.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -243,12 +253,47 @@ fun AtelierFloatingBottomBar(
             ) {
                 MoriyumiTab.entries.forEach { tab ->
                     val selected = currentRoute == tab.route
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val pressed by interactionSource.collectIsPressedAsState()
+                    val pillBg by animateColorAsState(
+                        targetValue = if (selected) c.primary.copy(alpha = 0.16f) else Color.Transparent,
+                        animationSpec = tween(180, easing = MoriyumiMotion.EaseOut),
+                        label = "moriyumiTabBg",
+                    )
+                    val fg by animateColorAsState(
+                        targetValue = if (selected) c.primary else c.muted,
+                        animationSpec = tween(180, easing = MoriyumiMotion.EaseOut),
+                        label = "moriyumiTabFg",
+                    )
+                    val pressScale by animateFloatAsState(
+                        targetValue = if (pressed) 0.94f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                        label = "moriyumiTabPress",
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (selected) 1.08f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                        label = "moriyumiTabIcon",
+                    )
                     Column(
                         modifier = Modifier
                             .weight(1f)
+                            .graphicsLayer {
+                                scaleX = pressScale
+                                scaleY = pressScale
+                            }
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (selected) c.primary.copy(alpha = 0.16f) else Color.Transparent)
-                            .clickable { onSelect(tab) }
+                            .background(pillBg)
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                            ) { onSelect(tab) }
                             .padding(vertical = 7.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -256,8 +301,13 @@ fun AtelierFloatingBottomBar(
                         Icon(
                             imageVector = tab.icon,
                             contentDescription = tab.label,
-                            tint = if (selected) c.primary else c.muted,
-                            modifier = Modifier.size(22.dp),
+                            tint = fg,
+                            modifier = Modifier
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                }
+                                .size(22.dp),
                         )
                         Text(
                             text = tab.label,
