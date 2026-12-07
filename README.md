@@ -1,30 +1,30 @@
 <div align="center">
 
-<img src="website/assets/icon.png" alt="Moriyumi v2.1.0 Icon" width="112" height="112" />
+<img src="website/assets/icon.png" alt="Moriyumi v3.0.0 Icon" width="112" height="112" />
 
-<h1>Moriyumi — موريومي (<code>v2.1.0</code>)</h1>
+<h1>Moriyumi — موريومي (<code>v3.0.0</code>)</h1>
 
-<p><strong>استوديو الملاحظات الذكي والخزنة البيومترية — تطبيق أندرويد أصلي بانتقالات شاشة سلسة وواجهة هادئة بلغة Kotlin وJetpack Compose</strong></p>
+<p><strong>العقل الثاني وخزنة المعرفة العربية المستوحاة من Obsidian — رسوم متحركة فيزيائية فائقة السلاسة وخصوصية نقية 100% بلا إنترنت وبلا ذكاء اصطناعي</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.1.0-F2B84B?style=for-the-badge&logo=android&logoColor=0D0E12" alt="Download APK v2.1.0" /></a>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-Live_Atelier-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v3.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v3.0.0" /></a>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-Live_Vault-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/Zero_Internet-100%25_Offline-22C55E?style=for-the-badge" alt="100% Offline" />
   <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
-  <img src="https://img.shields.io/badge/Vault-Biometric_%2B_Encrypted-15171E?style=for-the-badge" alt="Biometric Vault" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v2.1.0 (APK / AAB)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v3.0.0 (APK / AAB)</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>الموقع التفاعلي الحي</strong></a> ·
   <a href="README_EN.md"><strong>English README</strong></a> ·
-  <a href="#البنية-المعمارية-6-وحدات-kotlin"><strong>المعمارية</strong></a>
+  <a href="#المساهمون-في-الأفكار"><strong>المساهمون في الأفكار</strong></a>
 </p>
 
 <br />
 
-<img src="docs/images/moriyumi-v2-hero-banner.png" alt="Moriyumi v2.0.0 Ink and Amber Atelier Hero Banner" width="100%" />
+<img src="docs/images/moriyumi-v2-hero-banner.png" alt="Moriyumi v3.0.0 Obsidian Vault and Motion Edition" width="100%" />
 
 </div>
 
@@ -34,44 +34,30 @@
 
 <div dir="rtl" align="right">
 
-## النقلة الجيلية: من `Expo v1.0.0` إلى `Kotlin Native v2.0.0`
+## النقلة الكبرى في `Moriyumi v3.0.0` — نسخة `Obsidian Vault` والرسوم المتحركة الفائقة
 
-أُعيد بناء **موريومي (`Moriyumi v2.0.0`)** من الصفر بلغة `Kotlin 2.1.20` و`Jetpack Compose Material 3` بهوية **«مرسم الحبر والعنبر — Ink & Amber Atelier»**، مع انتقالات تنقّل سلسة تدعم `RTL`، وواجهة مستخدم خالية من المصطلحات التقنية، مع الاحتفاظ بالنسخة الأرشيفية السابقة على الفرع `archive/expo-v1`.
+يجمع **موريومي (`Moriyumi v3.0.0`)** روح **العقل الثاني (`Second Brain`)** المستوحاة من **`Obsidian`** مع واجهة عربية أصيلة (`RTL-First`) ونظام **كوريغرافيا حركية فيزيائية (`60/120fps`)** مبني بالكامل بلغة `Kotlin 2.1.20` و`Jetpack Compose`، مع **إزالة الذكاء الاصطناعي وإذن الإنترنت بالكامل** لتبقى خزنتك خاصة `100%` على جهازك وحده.
 
-### لماذا كانت إعادة البناء ضرورية؟ (إصلاح 6 عيوب حرجة من `v1.0.0`)
+### أبرز ركائز `v3.0.0`
 
-| المجال | الخلل الحرج في `v1.0.0` (`Expo/OnSpace`) | الحل الهندسي المعتمد في `v2.0.0` (`Kotlin Native`) |
-| :--- | :--- | :--- |
-| **حفظ البيانات** | `noteService.ts` كان يعتمد على `localStorage` الخاص بالمتصفح — ما يعني ضياع البيانات على أندرويد! | قاعدة بيانات محلية أصلية **`Room SQLite`** (`notes`, `folders`, `tags`, `chat_messages`) مع تدفقات تفاعلية `StateFlow`. |
-| **الأمان والخزنة** | تخزين نمط القفل كنص مكشوف (`plaintext`) ومؤقت قفل تلقائي يعيد ضبط نفسه بلا توقف! | تجزئة ملحية **`PBKDF2WithHmacSHA256`** (`120,000` تكرار) + مقارنة زمنية ثابتة + **`BiometricPrompt`** حقيقي + حساب خمول دقيق + نسخ احتياطي مشفّر **`AES-256-GCM`**. |
-| **التلعيب والشارات** | خطأ `stale-state` في `GamificationContext.tsx` كان يمسح سلسلة الأيام (`Streak`) عند الحفظ. | تحديثات ذرية عبر **`DataStore`** + كامل الـ **`25` شارة قابلة للجمع** عبر 4 مستويات ندرة (`Common` / `Rare` / `Epic` / `Legendary`). |
-| **الذكاء الاصطناعي** | مرتبط بدالة سحابية مغلقة (`OnSpace Edge`) تتعطل تماماً بدون خادم خاص. | دعم متعدد المزودين **`BYOK`** (`Google Gemini`, `OpenAI`, `Groq`, `OpenRouter`) + **محرك كتابة محلي 100% دون إنترنت** (`Improve`, `Summarize`, `Generate Title`, `Extract Points`, `Checklist`, `Translate`, `Offline Chat`). |
-| **الخصوصية والنظافة** | ملف `.env` مرفوع في المستودع مع أكثر من `130` حزمة غير مستخدمة وإعلانات محتملة. | حذف كامل للملفات الحساسة، **صفر إعلانات وصفر تتبع**، وفحص أمني إلزامي داخل `GitHub Actions CI`. |
-| **الهوية والأداء** | واجهة عامة ثقيلة بتشغيل `JS Bridge` وخطوط معتمدة على الشبكة. | واجهة **`Ink & Amber Atelier`** أصلية (`60fps+`) بـ 3 ثيمات (`Dark Atelier`, `Paper Light`, `Pure AMOLED`) وخطوط عربية مدمجة محلياً (`IBM Plex Sans Arabic` + `Readex Pro`). |
-
-</div>
-
-<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
-
-<div align="center">
-
-## معرض واجهات مرسم الحبر والعنبر (`v2.0.0`)
-
-<img src="docs/images/moriyumi-v2-screens-showcase.png" alt="Moriyumi v2.0.0 Four-Pillar Interface Showcase" width="100%" />
-
-</div>
-
-<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
-
-<div dir="rtl" align="right">
-
-## أبرز المزايا في `Moriyumi v2.0.0`
-
-- **استوديو الملاحظات الفوري (`Notes Atelier`)**: بطاقات `Bento` بتثبيت (`Pin`)، مفضلة، فلاتر فورية، ألوان مميزة للملاحظات، مجلدات ووسوم، وسلة محذوفات قابلة للاستعادة.
-- **محرر ذكي مع تسجيل صوتي ونطق آلي (`Rich Editor + Voice + TTS`)**: تنسيق سريع (`H1`, قوائم مهام `[ ]`, اقتباسات)، تسجيل مذكرات صوتية `M4A (AAC)` محلية مع تشغيل فوري، وقراءة صوتية `Text-to-Speech` للملاحظات.
-- **مساعد ذكاء اصطناعي مرن (`Offline + BYOK Multi-Provider`)**: يعمل فور التثبيت بدون أي مفتاح عبر محرك معالجة ذكي محلي، ويمكن ربطه بمفتاحك الشخصي من `Gemini` أو `OpenAI` أو `Groq` أو `OpenRouter` (يُخزّن محلياً على جهازك فقط).
-- **خزنة الأمان البيومترية والنسخ المشفّر (`Biometric & AES-256-GCM Vault`)**: قفل برمز `PIN` مشفر (`PBKDF2-SHA256`)، فتح بالبصمة/الوجه (`FragmentActivity` + `BiometricPrompt`)، مؤقت قفل تلقائي حقيقي، وتصدير/استعادة نسخة احتياطية مشفّرة `AES-256-GCM`.
-- **نظام التلعيب والإنجازات (`Gamification & 25 Stickers`)**: مستويات خبرة `XP`، سلسلة التزام يومية ذرية بدون أخطاء، و`25` شارة مقسمة إلى 4 فئات ندرة مع إشعار فتح فوري داخل التطبيق.
+- **خزنة محلية نقية `100%` بلا إنترنت ولا ذكاء اصطناعي:** أُزيلت أذونات `INTERNET` و`ACCESS_NETWORK_STATE` ومكتبة `OkHttp` بالكامل؛ لا اتصالات خارجية، لا تتبّع، ولا إعلانات — مع ترقية آمنة لقاعدة البيانات (`MIGRATION_1_2`) تحفظ جميع ملاحظات المستخدمين السابقين.
+- **نظام الرسوم المتحركة والكوريغرافيا الحركية (`MoriyumiChoreography`):**
+  - تمدّد بطاقة الملاحظة بسلاسة إلى المحرّر وعودتها لمكانها (`SharedTransitionLayout` + `sharedBounds`).
+  - مستكشف خزنة جانبي بتأثير عمق (`Parallax Drawer`: انحسار المساحة الرئيسية واستدارة الحواف مع السحب).
+  - **شبكة معرفة بفيزياء نوابض حيّة (`Force-Directed Spring Physics`)**: امسك واسحب أي عقدة لتتجاوب العقد المتصلة بها بمرونة حقيقية مع نبضات ضوئية على الروابط النشطة.
+  - مؤشر شريط سفلي منزلق سائل، عدادات أرقام دوّارة (`Rolling Odometer`)، سحب بطاقات الملاحظات للتثبيت أو السلة مع اهتزاز لمسي، انتقال لوني حي بين المظاهر الـ `4`، وخيار **«وضع الحركة الهادئة»**.
+- **واجهة `Obsidian` الكاملة بالعربية:**
+  - مستكشف خزنة جانبي بشجرة مجلدات قابلة للطي ووسوم `#وسم` تلقائية.
+  - **شريط التبويبات المفتوحة (`Open Document Tabs`)** للتنقل بين حتى `6` ملاحظات بلمسة واحدة.
+  - محرر نظيف بلا إطارات مع **شريط الخصائص القابل للطي** و**شريط تنسيق سريع فوق لوحة المفاتيح** و**وضع التركيز (`Zen Mode`)**.
+  - `4` مظاهر معايرة: **حبر الليل والعنبر** · **بنفسجي أوبسيديان (`Obsidian Violet`)** · **ورق الاستوديو** · **ليل حالك (`AMOLED`)**.
+- **محرك العقل الثاني المتكامل (`MoriyumiKnowledgeEngine`):**
+  - روابط معرفية `[[WikiLinks]]` وأسماء مستعارة `[[الملاحظة|الاسم]]` مع **إكمال تلقائي حي** فور كتابة `[[` وإنشاء تلقائي للملاحظات المفقودة.
+  - **الروابط الخلفية (`Backlinks`)** + **الإشارات غير المربوطة (`Unlinked Mentions`)** مع زر **«ربط تلقائي»** بضغطة واحدة.
+  - **رسم معرفة عالمي + رسم موضعي (`Local Graph`)** داخل كل ملاحظة.
+  - **وضع القراءة المنسّقة** مع صناديق `Obsidian Callouts` (`> [!tip]`, `> [!note]`, `> [!important]`, `> [!warning]`, `> [!quote]`) وقوائم مهام تفاعلية وكتل كود.
+  - **فهرس العناوين الجانبي (`Outline`)**، **الملاحظات اليومية + خريطة الالتزام (`12` أسبوعاً)**، **`6` قوالب ديناميكية** (`{{date}}`, `{{time}}`, `{{day}}`)، **الانتقال السريع ولوحة الأوامر (`/يومية`, `/رسم`, `/قالب`)**، و**سجل النسخ المحلية للملاحظة (`Snapshots`)**.
+- **الأمان والصوت والتصدير:** قفل بالرمز السري والبصمة (`PBKDF2-SHA256` + `BiometricPrompt`)، نسخ احتياطي مشفّر (`AES-256-GCM`)، مذكرات صوتية وتلاوة، وتصدير `PDF` و`Markdown`.
 
 </div>
 
@@ -79,17 +65,24 @@
 
 <div dir="rtl" align="right">
 
-## البنية المعمارية (`6` وحدات `Kotlin`)
+## المساهمون في الأفكار
+
+شكر خاص وتقدير لكل من ساهم في إلهام وتطوير تجربة **موريومي**:
+- **رانيا طلحان** — المساهمة في الأفكار وتطوير الرؤية والتجربة.
+
+---
+
+## البنية المعمارية (`6` وحدات `Kotlin` بلا إنترنت)
 
 </div>
 
 ```mermaid
 flowchart TD
-    APP[":app<br/>Jetpack Compose Screens, Navigation,<br/>FragmentActivity BiometricPrompt, Voice & TTS"]
-    UI[":core:ui<br/>Ink & Amber Atelier Theme (Dark / Paper / AMOLED),<br/>Bundled Arabic Fonts & Reusable Components"]
-    DATA[":core:data<br/>GamificationEngine (25 Stickers),<br/>Multi-Provider & Offline AiEngine, AES-256 BackupEngine"]
-    DB[":core:database<br/>Room SQLite (Notes, Folders, Tags, Chat)<br/>+ Atomic DataStore Preferences"]
-    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (120k),<br/>Constant-Time Verify, AES-256-GCM, Inactivity Guard"]
+    APP[":app<br/>SharedTransitionLayout, Parallax Obsidian Drawer,<br/>Live Physics Graph, Minimalist Editor, Daily Heatmap"]
+    UI[":core:ui<br/>MoriyumiChoreography Springs, Animated 4 Themes<br/>(Ink & Amber / Obsidian Violet / Paper / AMOLED)"]
+    DATA[":core:data<br/>MoriyumiKnowledgeEngine, GraphPhysicsSolver,<br/>GamificationEngine & Encrypted BackupEngine"]
+    DB[":core:database<br/>Room SQLite v2 (MIGRATION_1_2: notes, folders, tags, note_snapshots)<br/>+ Atomic DataStore Preferences"]
+    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (120k), BiometricPrompt,<br/>AES-256-GCM Encrypted Backups"]
     MODEL[":core:model<br/>Pure Kotlin Domain Models & Sticker Catalog"]
 
     APP --> UI
@@ -125,10 +118,9 @@ flowchart TD
 
 <div dir="rtl" align="right">
 
-## الإصدارات والتحميل
+## الإصدارات والترخيص
 
-- **النسخة النهائية `v2.0.0`**: حمّل ملف `moriyumi-v2.0.0-kotlin.apk` أو حزمة `moriyumi-v2.0.0-play.aab` مباشرة من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest) مع بصمات التحقق `SHA-256`.
-- **النسخة المؤرشفة `v1.0.0`**: متاحة للقراءة المرجعية على فرع [`archive/expo-v1`](https://github.com/Moryjin/Moriyumi/tree/archive/expo-v1).
-- **الرخصة**: مرخّص بموجب رخصة [`MIT License`](LICENSE).
+- **أحدث إصدار (`v3.0.0`)**: حمّل `moriyumi-v3.0.0-kotlin.apk` أو `moriyumi-v3.0.0-play.aab` مباشرة من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest) مع بصمات التحقق `SHA-256`.
+- **الرخصة**: مرخّص بموجب [`MIT License`](LICENSE).
 
 </div>

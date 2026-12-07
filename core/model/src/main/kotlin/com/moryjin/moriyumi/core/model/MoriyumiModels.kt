@@ -3,10 +3,11 @@ package com.moryjin.moriyumi.core.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class MoriyumiThemeMode {
-    DARK,
-    LIGHT,
-    AMOLED,
+enum class MoriyumiThemeMode(val labelAr: String, val subtitleAr: String) {
+    DARK("حبر الليل والعنبر", "داكن دافئ متوازن للكتابة الطويلة"),
+    OBSIDIAN_VIOLET("بنفسجي أوبسيديان", "غرافيت داكن مع وميض بنفسجي معرفي"),
+    LIGHT("ورق الاستوديو", "نهاري ناعم عالي الوضوح"),
+    AMOLED("ليل حالك", "أسود عميق موفّر للطاقة لشاشات OLED"),
 }
 
 @Serializable
@@ -45,7 +46,19 @@ data class NoteItem(
 ) {
     val wordCount: Int
         get() = countWords("$title $content")
+
+    val readingTimeMinutes: Int
+        get() = estimateReadingTimeMinutes("$title $content")
 }
+
+@Serializable
+data class NoteSnapshot(
+    val id: String,
+    val noteId: String,
+    val title: String,
+    val content: String,
+    val savedAtMs: Long = System.currentTimeMillis(),
+)
 
 @Serializable
 data class FolderItem(
@@ -61,50 +74,6 @@ data class TagItem(
     val name: String,
     val colorHex: String = "#5CD6C0",
 )
-
-@Serializable
-enum class ChatRole {
-    USER,
-    ASSISTANT,
-}
-
-@Serializable
-data class ChatMessage(
-    val id: String,
-    val role: ChatRole,
-    val content: String,
-    val providerLabel: String = "محلي ذكي",
-    val timestampMs: Long = System.currentTimeMillis(),
-)
-
-@Serializable
-enum class AiAction(val labelAr: String, val subtitleAr: String) {
-    IMPROVE("تحسين الصياغة", "تنقيح النص وتصحيح الترقيم والفراغات"),
-    SUMMARIZE("تلخيص موجز", "استخلاص الزبدة في فقرة مركزة"),
-    GENERATE_TITLE("اقتراح عنوان", "عنوان ذكي مختصر يعبر عن الملاحظة"),
-    EXTRACT_POINTS("استخراج النقاط", "تحويل الأفكار إلى نقاط مرقّمة"),
-    TO_LIST("تحويل لقائمة مهام", "إنشاء قائمة مهام قابلة للتنفيذ"),
-    TRANSLATE_AR("ترجمة للعربية", "صياغة النص باللغة العربية الفصحى"),
-    TRANSLATE_EN("Translate to English", "Clear English translation"),
-}
-
-@Serializable
-enum class AiProvider(
-    val id: String,
-    val labelAr: String,
-    val defaultModel: String,
-    val endpoint: String,
-) {
-    OFFLINE_SMART("OFFLINE_SMART", "الذكاء المحلي (دون إنترنت)", "moriyumi-local-v2", ""),
-    GEMINI("GEMINI", "Google Gemini API", "gemini-2.5-flash", "https://generativelanguage.googleapis.com/v1beta/models"),
-    OPENAI("OPENAI", "OpenAI API", "gpt-4o-mini", "https://api.openai.com/v1/chat/completions"),
-    GROQ("GROQ", "Groq Cloud", "llama-3.3-70b-versatile", "https://api.groq.com/openai/v1/chat/completions"),
-    OPENROUTER("OPENROUTER", "OpenRouter", "google/gemini-2.5-flash", "https://openrouter.ai/api/v1/chat/completions");
-
-    companion object {
-        fun fromId(id: String): AiProvider = entries.firstOrNull { it.id == id } ?: OFFLINE_SMART
-    }
-}
 
 @Serializable
 enum class StickerRarity(val labelAr: String, val colorHex: String, val xpBonus: Int) {
@@ -175,19 +144,19 @@ data class GamificationState(
 data class MoriyumiSettings(
     val themeMode: MoriyumiThemeMode = MoriyumiThemeMode.DARK,
     val fontSizeSp: Float = 17f,
+    val vaultName: String = "خزنة موريومي",
+    val reduceMotion: Boolean = false,
     val securityEnabled: Boolean = false,
     val biometricEnabled: Boolean = false,
     val autoLockMinutes: Int = 5,
     val pinSaltHex: String = "",
     val pinHashHex: String = "",
-    val aiProviderId: String = AiProvider.OFFLINE_SMART.id,
-    val aiApiKey: String = "",
-    val aiModel: String = AiProvider.OFFLINE_SMART.defaultModel,
+    val openTabIds: List<String> = emptyList(),
 )
 
 @Serializable
 data class MoriyumiBackupBundle(
-    val version: Int = 2,
+    val version: Int = 3,
     val exportedAtMs: Long = System.currentTimeMillis(),
     val notes: List<NoteItem> = emptyList(),
     val folders: List<FolderItem> = emptyList(),
@@ -197,6 +166,12 @@ data class MoriyumiBackupBundle(
 
 fun countWords(text: String): Int =
     text.trim().split(Regex("\\s+")).count { it.isNotBlank() }
+
+fun estimateReadingTimeMinutes(text: String): Int {
+    val words = countWords(text)
+    if (words <= 0) return 1
+    return ((words + 179) / 180).coerceAtLeast(1)
+}
 
 fun formatTimeSpent(seconds: Long): String {
     val safe = seconds.coerceAtLeast(0L)
