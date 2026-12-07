@@ -1,15 +1,100 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moriyumi v3.0.0 — العقل الثاني وخزنة المعرفة المستوحاة من Obsidian</title>
-  <meta name="description" content="Moriyumi v3.0.0: تطبيق العقل الثاني وخزنة الملاحظات العربية المستوحى من Obsidian برسوم متحركة فيزيائية 60/120fps، شبكة معرفة تفاعلية، روابط [[WikiLinks]]، وخصوصية 100% بلا إنترنت ولا ذكاء اصطناعي." />
+  <title>Moriyumi v4.0.0 — كوكب المعرفة 3D وخزنة العقل الثاني العربية</title>
+  <meta name="description" content="Moriyumi v4.0.0: العقل الثاني العربي بصفحة كتابة صافية بلا عنوان داخلي، كوكب خريطة ذهنية ثلاثي الأبعاد دوّار، محرك نصوص ضخمة (100,000+ كلمة)، 100 ملصق، ودعم محلي كامل لملفات MD وWord (.docx) وPDF بصفر أذونات إنترنت." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    .globe-stage {
+      background: linear-gradient(160deg, var(--surface) 0%, var(--bg-elev) 100%);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .globe-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .globe-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--surface-tint);
+      color: var(--amber);
+      border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
+    }
+    #globe-canvas {
+      width: 100%;
+      height: 330px;
+      display: block;
+      cursor: grab;
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--amber) 10%, var(--bg)) 0%, var(--bg) 75%);
+      touch-action: none;
+    }
+    #globe-canvas:active { cursor: grabbing; }
+    .waypoint-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .waypoint-btn {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .waypoint-btn:active { transform: scale(0.95); }
+    .waypoint-btn.active {
+      background: var(--amber);
+      color: var(--amber-ink);
+      border-color: var(--amber);
+    }
+    .globe-readout {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .globe-readout strong { color: var(--amber); }
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .tier-pill {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .tier-pill strong { display: block; font-size: 1.5rem; }
+  </style>
 </head>
 <body>
   <div class="atelier-backdrop" aria-hidden="true"></div>
@@ -17,23 +102,24 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top">
-        <img src="assets/icon.png" alt="Moriyumi Icon" />
+        <img src="assets/icon.png" alt="Moriyumi v4.0 Icon" />
         <div>
           <span class="brand-title">Moriyumi</span>
-          <span class="brand-sub">Obsidian Vault &amp; Motion · v3.0.0</span>
+          <span class="brand-sub">The Generational Leap · v4.0.0</span>
         </div>
       </a>
 
       <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a href="#pillars">الركائز</a>
-        <a href="#showcase">معرض الشاشات</a>
-        <a href="#comparison">تطوير v3.0</a>
+        <a href="#pillars">القدرات</a>
+        <a href="#stickers">100 ملصق</a>
+        <a href="#docs-hub">MD · Word · PDF</a>
         <a href="#contributors">المساهمون</a>
         <a href="#download">التحميل</a>
       </nav>
 
-      <div class="theme-switcher" role="group" aria-label="اختيار الثيم">
-        <button class="theme-btn active" type="button" data-set-theme="dark">داكن</button>
+      <div class="theme-switcher" role="group" aria-label="اختيار المظهر">
+        <button class="theme-btn active" type="button" data-set-theme="obsidian">أوبسيديان</button>
+        <button class="theme-btn" type="button" data-set-theme="dark">عنبر</button>
         <button class="theme-btn" type="button" data-set-theme="light">ورقي</button>
         <button class="theme-btn" type="button" data-set-theme="amoled">AMOLED</button>
       </div>
@@ -46,148 +132,51 @@
         <div>
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>إصدار v3.0.0 · نسخة Obsidian Vault &amp; Motion · 100% بلا إنترنت</span>
+            <span>إصدار v4.0.0 · صفر أذونات شبكة · محلي 100%</span>
           </div>
           <h1>
-            عقلك الثاني العربي المستوحى من Obsidian،
-            <span class="accent-text">برسوم متحركة حيّة وخصوصية مطلقة.</span>
+            خزنة أفكارك وكتبك الضخمة،
+            <span class="accent-text">على كوكب معرفي ثلاثي الأبعاد.</span>
           </h1>
           <p class="hero-lead">
-            <strong>موريومي v3.0.0</strong> يجمع تجربة <code>Obsidian</code> (مستكشف الخزنة الجانبي، الروابط الثنائية <code>[[WikiLinks]]</code>، شبكة المعرفة الفيزيائية، القراءة المنسّقة مع <code>Callouts</code>، القوالب واليوميات) مع رسوم متحركة فائقة السلاسة <strong>ودون أي إذن للاتصال بالإنترنت</strong>.
+            افتح ملاحظتك على <strong>صفحة نصية صافية بلا عنوان يشغلك</strong>، اكتب كتباً ومستندات تتجاوز <strong>100,000 كلمة</strong> بلا تقطيع، حرّك <strong>كوكب الخريطة الذهنية ثلاثي الأبعاد</strong> للقفز بين روابطك، اجمع <strong>100 ملصق</strong>، واستورد أو صدّر ملفات <strong>Word (.docx)</strong> و<strong>PDF</strong> و<strong>Markdown (.md)</strong> دون أي اتصال بالإنترنت.
           </p>
 
           <div class="cta-row">
             <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">
-              تحميل Moriyumi v3.0.0 APK
+              تحميل Moriyumi v4.0.0 APK
             </a>
             <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">
-              استعراض الشيفرة على GitHub
+              المستودع على GitHub
             </a>
           </div>
 
           <div class="metrics-strip">
             <div class="metric-item">
               <strong>0 أذونات شبكة</strong>
-              <span>خزنة محلية نقية <code>100%</code> بلا إنترنت</span>
+              <span>لا <code>INTERNET</code> ولا ذكاء سحابي</span>
             </div>
             <div class="metric-item">
-              <strong>60/120fps</strong>
-              <span>فيزياء نوابض حقيقية لشبكة المعرفة والانتقالات</span>
+              <strong>100,000+ كلمة</strong>
+              <span>تحرير بالأقسام + <code>LazyColumn</code></span>
             </div>
             <div class="metric-item">
-              <strong>4 مظاهر</strong>
-              <span>بينها <code>Obsidian Violet</code> بانتقال لوني حي</span>
+              <strong>100 ملصق</strong>
+              <span>5 مستويات ندرة حتى <strong>خرافي</strong></span>
             </div>
           </div>
         </div>
 
-        <div class="sim-wrap" aria-label="محاكي تفاعلي لواجهات التطبيق">
-          <div class="sim-tabs" role="tablist">
-            <button class="sim-tab active" role="tab" type="button" data-panel="notes">الخزنة</button>
-            <button class="sim-tab" role="tab" type="button" data-panel="graph">شبكة المعرفة</button>
-            <button class="sim-tab" role="tab" type="button" data-panel="vault">اليوميات</button>
-            <button class="sim-tab" role="tab" type="button" data-panel="security">الأمان</button>
+        <!-- LIVE INTERACTIVE BLACK OPS II-INSPIRED 3D ROTATING KNOWLEDGE GLOBE -->
+        <div class="globe-stage" aria-label="معاينة حية لكوكب الخريطة الذهنية ثلاثي الأبعاد">
+          <div class="globe-header">
+            <span style="font-weight:700;font-size:0.95rem;">كوكب الخريطة الذهنية 3D (جرّبه الآن!)</span>
+            <span class="globe-badge">اسحب لتدوير الكوكب · اضغط أي نقطة</span>
           </div>
-
-          <div class="phone-device">
-            <div class="phone-screen">
-              <div class="phone-status">
-                <span>09:41</span>
-                <span>Moriyumi v3.0 · 100% Offline</span>
-              </div>
-
-              <!-- Panel 1: Vault Notes -->
-              <div class="phone-panel active" id="panel-notes">
-                <div class="p-head">
-                  <span class="p-title">خزنة موريومي</span>
-                  <span class="p-badge">[[WikiLinks]] · 4 مظاهر</span>
-                </div>
-                <div class="p-card amber">
-                  <h4>مرحباً بك في خزنة موريومي</h4>
-                  <p>تصفّح شجرة المجلدات والوسوم <code>#عقل_ثاني</code>، وتنقّل بين تبويبات ملاحظاتك المفتوحة بلمسة واحدة.</p>
-                </div>
-                <div class="p-card">
-                  <h4>دليل الروابط المعرفية</h4>
-                  <p>اكتب <code>[[</code> ليظهر الإكمال التلقائي الفوري مع كشف تلقائي للروابط الخلفية والإشارات غير المربوطة.</p>
-                </div>
-                <div class="p-card">
-                  <h4>قراءة منسّقة + Callouts</h4>
-                  <p>[x] صناديق تنبيه ملوّنة <code>&gt; [!tip]</code><br />[x] فهرس عناوين جانبي ووضع تركيز خالص</p>
-                </div>
-              </div>
-
-              <!-- Panel 2: Knowledge Graph & Commands -->
-              <div class="phone-panel" id="panel-graph">
-                <div class="p-head">
-                  <span class="p-title">شبكة المعرفة التفاعلية</span>
-                  <span class="p-badge">Physics 60fps</span>
-                </div>
-                <div class="p-card">
-                  <h4>استكشف أدوات العقل الثاني</h4>
-                  <p>اختر ميزة لتشاهد كيف تعمل داخل خزنتك دون أي إنترنت:</p>
-                </div>
-                <div class="ai-actions-grid">
-                  <button class="ai-chip-btn selected" type="button" data-kb="graph">فيزياء الشبكة</button>
-                  <button class="ai-chip-btn" type="button" data-kb="backlinks">الروابط الخلفية</button>
-                  <button class="ai-chip-btn" type="button" data-kb="switcher">الانتقال السريع</button>
-                  <button class="ai-chip-btn" type="button" data-kb="snapshots">سجل النسخ</button>
-                </div>
-                <div class="ai-output-box" id="kb-sim-output">
-                  اسحب أي عقدة بإصبعك لتتجاوب الملاحظات المتصلة بها بفيزياء نوابض حيّة مع نبضات ضوئية على الروابط النشطة.
-                </div>
-              </div>
-
-              <!-- Panel 3: Daily Notes & Heatmap -->
-              <div class="phone-panel" id="panel-vault">
-                <div class="p-head">
-                  <span class="p-title">اليوميات وخريطة الالتزام</span>
-                  <span class="p-badge">12 أسبوعاً · 25 شارة</span>
-                </div>
-                <div class="p-card amber">
-                  <h4>ملاحظة اليوم — يوميات 2026-12-08</h4>
-                  <p>افتح يوميتك بضغطة واحدة مع قالب ديناميكي يملأ التاريخ واليوم تلقائياً ويتصل بخريطة الالتزام.</p>
-                  <div class="xp-bar-track"><div class="xp-bar-fill"></div></div>
-                </div>
-                <div class="sticker-mini-grid">
-                  <div class="sticker-mini">
-                    <strong>شرارة البداية</strong>
-                    <div><span class="rarity rare">نادر · +25 XP</span></div>
-                  </div>
-                  <div class="sticker-mini">
-                    <strong>شعلة الأتيليه</strong>
-                    <div><span class="rarity epic">ملحمي · +50 XP</span></div>
-                  </div>
-                  <div class="sticker-mini">
-                    <strong>أسطورة موريومي</strong>
-                    <div><span class="rarity legendary">أسطوري · +100 XP</span></div>
-                  </div>
-                  <div class="sticker-mini">
-                    <strong>تاج التركيز</strong>
-                    <div><span class="rarity rare">نادر · +25 XP</span></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Panel 4: Security -->
-              <div class="phone-panel" id="panel-security">
-                <div class="p-head">
-                  <span class="p-title">خزنة الأمان البيومترية</span>
-                  <span class="p-badge">Zero Internet</span>
-                </div>
-                <div class="p-card amber">
-                  <h4>صفر أذونات إنترنت في النظام</h4>
-                  <p>لا يطلب التطبيق إذن الشبكة نهائياً — ضمان حقيقي أن ملاحظاتك لا تغادر هاتفك أبداً.</p>
-                </div>
-                <div class="p-card">
-                  <h4>فتح بالبصمة والرمز السري + قفل الخمول</h4>
-                  <p>قفل محلي مشفّر بـ <code>PBKDF2-SHA256</code> مع بصمة الجهاز ومؤقت قفل تلقائي دقيق.</p>
-                </div>
-                <div class="p-card">
-                  <h4>نسخ احتياطي مشفّر قابل للاستعادة</h4>
-                  <p>صدّر واستعد كامل خزنتك بملف مشفّر بكلمة مرورك الخاصة عبر <code>AES-256-GCM</code>.</p>
-                </div>
-              </div>
-            </div>
+          <canvas id="globe-canvas" width="540" height="330"></canvas>
+          <div class="waypoint-row" id="waypoint-row"></div>
+          <div class="globe-readout" id="globe-readout">
+            <strong>ملاحظة مختارة:</strong> اسحب الكوكب بإصبعك أو اختر أي نقطة مدارية أعلاه لتشاهد الكوكب يدور ويقفل عليها بحلقات الرادار!
           </div>
         </div>
       </div>
@@ -196,108 +185,70 @@
     <section class="section" id="pillars">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Obsidian Vault &amp; Motion</span>
-          <h2>تجربة العقل الثاني بروح عربية وحركة حريرية</h2>
-          <p class="section-desc">
-            صُمم <code>Moriyumi v3.0.0</code> بهندسة نظيفة من <code>6</code> وحدات <code>Kotlin</code> بلا أي اتصال بالإنترنت، ليجمع بين عمق <code>Obsidian</code> وسلاسة الرسوم المتحركة الفيزيائية.
-          </p>
+          <span class="section-kicker">Moriyumi v4.0.0</span>
+          <h2>كل تفصيلة صُمّمت لتشعر بالفرق من أول دقيقة</h2>
         </div>
 
         <div class="bento-grid">
           <article class="bento-card span-7">
-            <span class="card-tag amber">MoriyumiChoreography · 60/120fps</span>
-            <h3>رسوم متحركة فيزيائية في كل لمسة</h3>
+            <span class="card-tag amber">كوكب المعرفة 3D · Black Ops II Motion</span>
+            <h3>تدوير كوكب ثلاثي الأبعاد وقفل تكتيكي على كل ملاحظة</h3>
             <p>
-              تمدّد بطاقات الملاحظات إلى المحرّر (<code>SharedTransitionLayout</code>)، مستكشف خزنة بتأثير عمق <code>Parallax</code>، شبكة معرفة بفيزياء نوابض حيّة قابلة للسحب، عدادات أرقام دوّارة، ومؤشر شريط سفلي منزلق سائل مع خيار <strong>الحركة الهادئة</strong>.
+              اربط أفكارك بـ <code>[[WikiLinks]]</code> لتشاهدها تتوهج كأقواس مدارية فوق كوكب ثلاثي الأبعاد. اضغط أي نقطة ليحلق الكوكب نحوها بفيزياء نوابض مخمّدة وحلقات رادار، أو بدّل بضغطة واحدة إلى الشبكة الفيزيائية <code>2D</code>.
             </p>
           </article>
 
           <article class="bento-card span-5">
-            <span class="card-tag">Second Brain · WikiLinks &amp; Graph</span>
-            <h3>شبكة أفكار مترابطة عالمية وموضعية</h3>
+            <span class="card-tag">Pure Canvas · صفحة صافية</span>
+            <h3>الملاحظة المفتوحة لنصك فقط — بلا عنوان داخلي</h3>
             <p>
-              روابط <code>[[WikiLinks]]</code> مع إكمال تلقائي حي، روابط خلفية <code>Backlinks</code>، إشارات غير مربوطة قابلة للربط التلقائي بلمسة، ورسم موضعي داخل كل ملاحظة.
+              أزلنا خانة العنوان تماماً من داخل صفحة التحرير والقراءة لتبدأ الكتابة مباشرة دون تشويش، مع اشتقاق تلقائي للاسم في قائمة الخزنة وإعادة تسمية هادئة عند الحاجة.
             </p>
           </article>
 
-          <article class="bento-card span-5">
-            <span class="card-tag">Zero Internet · Privacy First</span>
-            <h3>خصوصية حقيقية بلا إنترنت وبلا ذكاء اصطناعي</h3>
+          <article class="bento-card span-6">
+            <span class="card-tag">Massive-Text Engine · 100,000+ Words</span>
+            <h3>نصوص ضخمة وكتب كاملة بسرعة 60/120fps</h3>
             <p>
-              أُزيلت أذونات الشبكة ومكتبة الاتصال بالكامل، مع قفل بيومتري، سجل نسخ محلية لكل ملاحظة، ونسخ احتياطي مشفّر <code>AES-256-GCM</code>.
+              محرر متكيّف مع <strong>التحرير بالأقسام الذكي</strong> للمستندات العملاقة، قراءة افتراضية عبر <code>LazyColumn</code> مع قفز فوري للعناوين، بحث واستبدال داخل الملاحظة، وتراجع/إعادة حتى <code>50</code> خطوة.
             </p>
           </article>
 
-          <article class="bento-card span-7">
-            <span class="card-tag amber">4 Calibrated Themes · Obsidian Violet</span>
-            <h3>أربعة مظاهر معايرة بانتقال لوني حي</h3>
+          <article class="bento-card span-6" id="docs-hub">
+            <span class="card-tag amber">مركز المستندات · MD · Word (.docx) · PDF</span>
+            <h3>استورد وصدّر ملفاتك كاملة بلا إنترنت</h3>
             <p>
-              تنقّل بموجة لونية ناعمة بين <strong>حبر الليل والعنبر</strong>، <strong>بنفسجي أوبسيديان</strong>، <strong>ورق الاستوديو</strong>، و<strong>ليل حالك AMOLED</strong> — مع خطوط عربية مدمجة محلياً.
+              استيراد وتصدير <strong>Word (.docx)</strong> بدعم <code>RTL</code> عربي أصيل، استيراد نصوص <strong>PDF</strong> + <strong>عارض PDF مدمج</strong> + تصدير <code>PDF</code> منسّق، واستيراد/تصدير <strong>Markdown (.md)</strong> وأرشيف <strong>.zip</strong> متوافق مع <code>Obsidian</code>.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="showcase">
+    <section class="section" id="stickers">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Visual Showcase</span>
-          <h2>لمحة على هوية مرسم وخزنة موريومي</h2>
+          <span class="section-kicker">100 Collectible Stickers</span>
+          <h2>ألبوم 100 ملصق عبر 5 مستويات ندرة + شعار لخزنتك</h2>
           <p class="section-desc">
-            تصميم متناسق يجمع بين كثافة المعلومات الهادئة، وضوح الخط العربي، والوصول السريع لشبكة المعرفة واليوميات والخزنة.
+            افتح الملصقات بالكتابة اليومية، وإنجاز الملاحظات الضخمة، واستيراد المستندات — وعيّن ملصقك المفضّل كشعار بارز بجانب اسم خزنتك.
           </p>
         </div>
-        <div class="gallery-frame">
-          <img src="assets/moriyumi-v2-screens-showcase.png" alt="معرض شاشات تطبيق Moriyumi" loading="lazy" />
+
+        <div class="tier-grid">
+          <div class="tier-pill"><strong style="color:#8EA0B5;">35</strong><span>شائع · +10 XP</span></div>
+          <div class="tier-pill"><strong style="color:#5CD6C0;">28</strong><span>نادر · +25 XP</span></div>
+          <div class="tier-pill"><strong style="color:#A882FF;">20</strong><span>ملحمي · +50 XP</span></div>
+          <div class="tier-pill"><strong style="color:#F2B84B;">12</strong><span>أسطوري · +100 XP</span></div>
+          <div class="tier-pill" style="border-color:#FF6BD6;"><strong style="color:#FF6BD6;">5</strong><span>خرافي Mythic · +250 XP</span></div>
         </div>
       </div>
     </section>
 
-    <section class="section" id="comparison">
+    <section class="section">
       <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">v3.0.0 Leap</span>
-          <h2>قفزة الإصدار الثالث: من دفتر ملاحظات إلى عقل ثانٍ متكامل</h2>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>المحور</th>
-                <th>الإصدار السابق <code>v2.x</code></th>
-                <th>الإصدار الثالث <code>v3.0.0</code></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>الخصوصية والشبكة</strong></td>
-                <td>إذن إنترنت لمزودي الذكاء الاصطناعي</td>
-                <td><strong>صفر أذونات إنترنت</strong> · خزنة محلية نقية <code>100%</code></td>
-              </tr>
-              <tr>
-                <td><strong>الرسوم المتحركة</strong></td>
-                <td>انتقالات شاشة أساسية</td>
-                <td><code>SharedTransitionLayout</code> + <code>Parallax Drawer</code> + فيزياء شبكة حيّة + عدادات دوّارة</td>
-              </tr>
-              <tr>
-                <td><strong>واجهة Obsidian</strong></td>
-                <td>قائمة بطاقات ومحرّر تقليدي</td>
-                <td>مستكشف خزنة شجري + تبويبات مفتوحة + شريط خصائص + قراءة منسّقة مع <code>Callouts</code> + وضع التركيز</td>
-              </tr>
-              <tr>
-                <td><strong>الترابط المعرفي</strong></td>
-                <td>مجلدات ووسوم يدوية فقط</td>
-                <td><code>[[WikiLinks]]</code> + إكمال تلقائي + <code>Backlinks</code> + إشارات غير مربوطة + رسم عالمي وموضعي</td>
-              </tr>
-              <tr>
-                <td><strong>الحماية والاستمرارية</strong></td>
-                <td>حفظ حالي فقط</td>
-                <td>سجل نسخ محلية لكل ملاحظة + خريطة التزام <code>12</code> أسبوعاً + <code>6</code> قوالب ديناميكية</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="gallery-frame">
+          <img src="assets/moriyumi-v4-hero-banner.png" alt="Moriyumi v4.0.0 Studio Banner" loading="lazy" />
         </div>
       </div>
     </section>
@@ -309,7 +260,7 @@
             <span class="section-kicker">Idea Contributors</span>
             <h2 style="margin: 0.35rem 0 0.5rem;">المساهمون في الأفكار</h2>
             <p class="section-desc">
-              تقدير خاص وشكر عميق لـ <strong>رانيا طلحان</strong> على مساهمتها الملهمة في الأفكار وتطوير تجربة <strong>موريومي</strong>.
+              شكر خاص وتقدير عميق لـ <strong>رانيا طلحان (Rania Talhan)</strong> على مساهمتها الملهمة في الأفكار وتطوير رؤية وتجربة <strong>موريومي</strong>.
             </p>
           </div>
         </div>
@@ -320,15 +271,15 @@
       <div class="container">
         <div class="download-box">
           <div>
-            <span class="section-kicker">Ready for Android 7.0+</span>
-            <h2 style="margin: 0.35rem 0 0.5rem;">جاهز لتجربة Moriyumi v3.0.0؟</h2>
+            <span class="section-kicker">Android 7.0+ · Zero Network Permissions</span>
+            <h2 style="margin: 0.35rem 0 0.5rem;">جرّب Moriyumi v4.0.0 الآن</h2>
             <p class="section-desc">
-              حمّل ملف <code>APK</code> المباشر أو حزمة <code>Google Play AAB</code> المفحوصة عبر <code>GitHub Actions</code> مع بصمة <code>SHA-256</code> كاملة.
+              حمّل ملف <code>moriyumi-v4.0.0-kotlin.apk</code> أو حزمة <code>AAB</code> المبنية والمفحوصة عبر <code>GitHub Actions</code> مع بصمة <code>SHA-256</code>.
             </p>
           </div>
           <div class="cta-row" style="margin-bottom: 0;">
-            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">فتح صفحة الإصدار v3.0.0</a>
-            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">مستودع GitHub</a>
+            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">تحميل الإصدار v4.0.0</a>
+            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">استعراض الشيفرة</a>
           </div>
         </div>
       </div>
@@ -337,7 +288,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><strong>Moriyumi v3.0.0</strong> — Obsidian Vault &amp; Motion · مفتوح المصدر برخصة MIT</span>
+      <span><strong>Moriyumi v4.0.0</strong> — 100% Offline Second-Brain Vault · MIT License</span>
       <span>تطوير <a href="https://github.com/Moryjin">Moryjin</a> · المساهمون في الأفكار: <strong>رانيا طلحان</strong></span>
     </div>
   </footer>
@@ -354,33 +305,188 @@
         });
       });
 
-      const simTabs = document.querySelectorAll("[data-panel]");
-      const panels = document.querySelectorAll(".phone-panel");
-      simTabs.forEach((tab) => {
-        tab.addEventListener("click", () => {
-          const id = "panel-" + tab.getAttribute("data-panel");
-          simTabs.forEach((t) => t.classList.toggle("active", t === tab));
-          panels.forEach((p) => p.classList.toggle("active", p.id === id));
-        });
+      // Interactive Black Ops II-Inspired 3D Rotating Knowledge Globe on HTML5 Canvas
+      const canvas = document.getElementById("globe-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const waypointRow = document.getElementById("waypoint-row");
+      const readout = document.getElementById("globe-readout");
+
+      const nodes = [
+        { id: 0, label: "خزنة موريومي", lat: 0.28, lon: 0.2, desc: "نقطة الانطلاق: صفحة صافية بلا عنوان داخلي + 4 مظاهر معايرة." },
+        { id: 1, label: "كوكب 3D", lat: -0.35, lon: 1.45, desc: "حركة تدوير الكوكب والقفل التكتيكي بحلقات رادار وأقواس مدارية." },
+        { id: 2, label: "نصوص 100k+", lat: 0.52, lon: 2.65, desc: "تحرير بالأقسام الذكي + LazyColumn + بحث واستبدال وتراجع 50 خطوة." },
+        { id: 3, label: "MD · Word · PDF", lat: -0.22, lon: 3.9, desc: "استيراد وتصدير Word RTL وPDF وعارض PDF مدمج وObsidian ZIP." },
+        { id: 4, label: "100 ملصق", lat: 0.15, lon: 5.1, desc: "5 مستويات ندرة حتى خرافي (Mythic) مع تعيين ملصق كشعار لخزنتك." },
+      ];
+      const edges = [[0,1],[0,2],[1,2],[1,3],[2,3],[3,4],[4,0]];
+
+      let yaw = 0.25, pitch = -0.18, targetYaw = 0.25, targetPitch = -0.18;
+      let lockedId = null, dragging = false, lastX = 0, lastY = 0, phase = 0;
+
+      nodes.forEach((n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "waypoint-btn";
+        b.textContent = n.label;
+        b.addEventListener("click", () => lockNode(n.id));
+        waypointRow.appendChild(b);
       });
 
-      const kbDescriptions = {
-        graph: "اسحب أي عقدة بإصبعك لتتجاوب الملاحظات المتصلة بها بفيزياء نوابض حيّة مع نبضات ضوئية على الروابط النشطة.",
-        backlinks: "يعرض أسفل كل ملاحظة جميع الملاحظات التي أشارت إليها، بالإضافة للإشارات غير المربوطة لتحويلها لرابط بضغطة واحدة.",
-        switcher: "افتح نافذة الانتقال السريع للقفز بين الملاحظات أو اكتب /يومية و /رسم و /قالب لتنفيذ الأوامر في ثانية.",
-        snapshots: "يحفظ موريومي لقطات محلية تلقائية لكل ملاحظة داخل Room SQLite لتستعيد أي فقرة محذوفة بسهولة."
-      };
-      const kbBtns = document.querySelectorAll("[data-kb]");
-      const kbOut = document.getElementById("kb-sim-output");
-      kbBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const key = btn.getAttribute("data-kb");
-          kbBtns.forEach((b) => b.classList.toggle("selected", b === btn));
-          if (kbOut && kbDescriptions[key]) {
-            kbOut.textContent = kbDescriptions[key];
+      function lockNode(id) {
+        lockedId = id;
+        const n = nodes[id];
+        targetYaw = -n.lon;
+        targetPitch = -n.lat;
+        document.querySelectorAll(".waypoint-btn").forEach((el, i) => el.classList.toggle("active", i === id));
+        readout.innerHTML = "<strong>" + n.label + ":</strong> " + n.desc;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lockedId = null;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX, dy = e.clientY - lastY;
+        lastX = e.clientX; lastY = e.clientY;
+        yaw += dx * 0.009;
+        pitch = Math.max(-1.15, Math.min(1.15, pitch + dy * 0.009));
+        targetYaw = yaw; targetPitch = pitch;
+      });
+      canvas.addEventListener("pointerup", () => { dragging = false; });
+
+      function project(lat, lon, alt, cx, cy, r) {
+        const cl = Math.cos(lat);
+        const x0 = cl * Math.sin(lon) * alt;
+        const y0 = Math.sin(lat) * alt;
+        const z0 = cl * Math.cos(lon) * alt;
+        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const x1 = x0 * cyw + z0 * syw;
+        const z1 = -x0 * syw + z0 * cyw;
+        const y2 = y0 * cp - z1 * sp;
+        const z2 = y0 * sp + z1 * cp;
+        return { x: cx + x1 * r, y: cy - y2 * r, z: z2 };
+      }
+
+      function render() {
+        const styles = getComputedStyle(root);
+        const primary = styles.getPropertyValue("--amber").trim() || "#a882ff";
+        const jade = styles.getPropertyValue("--jade").trim() || "#63e2d4";
+        const fg = styles.getPropertyValue("--fg").trim() || "#f3f1fa";
+
+        if (lockedId !== null && !dragging) {
+          let dy = (targetYaw - yaw) % (Math.PI * 2);
+          if (dy > Math.PI) dy -= Math.PI * 2;
+          if (dy < -Math.PI) dy += Math.PI * 2;
+          yaw += dy * 0.09;
+          pitch += (targetPitch - pitch) * 0.09;
+        } else if (!dragging) {
+          yaw += 0.0045;
+          targetYaw = yaw;
+        }
+        phase = (phase + 0.012) % 1;
+
+        const w = canvas.width, h = canvas.height;
+        const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.37;
+        ctx.clearRect(0, 0, w, h);
+
+        // Outer halo
+        const halo = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.38);
+        halo.addColorStop(0, primary + "33");
+        halo.addColorStop(1, "transparent");
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(cx, cy, r * 1.38, 0, Math.PI * 2); ctx.fill();
+
+        // Sphere outline
+        ctx.strokeStyle = primary + "77";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+
+        // Latitude / Longitude wireframe
+        [-50, -25, 0, 25, 50].forEach((deg) => {
+          const lat = (deg * Math.PI) / 180;
+          for (let s = 0; s < 36; s++) {
+            const p1 = project(lat, (s / 36) * Math.PI * 2, 1, cx, cy, r);
+            const p2 = project(lat, ((s + 1) / 36) * Math.PI * 2, 1, cx, cy, r);
+            ctx.strokeStyle = (deg === 0 ? primary : jade) + ((p1.z + p2.z) > 0 ? "44" : "14");
+            ctx.lineWidth = deg === 0 ? 1.4 : 0.9;
+            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
           }
         });
-      });
+        for (let m = 0; m < 10; m++) {
+          const lon = (m / 10) * Math.PI * 2;
+          for (let s = 0; s < 24; s++) {
+            const p1 = project(-Math.PI / 2 + (s / 24) * Math.PI, lon, 1, cx, cy, r);
+            const p2 = project(-Math.PI / 2 + ((s + 1) / 24) * Math.PI, lon, 1, cx, cy, r);
+            ctx.strokeStyle = primary + ((p1.z + p2.z) > 0 ? "38" : "12");
+            ctx.lineWidth = 0.9;
+            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+          }
+        }
+
+        // Orbital curved arcs
+        edges.forEach(([a, b]) => {
+          const nA = nodes[a], nB = nodes[b];
+          const active = lockedId === a || lockedId === b;
+          ctx.beginPath();
+          let photon = null;
+          const pStep = Math.floor(phase * 16);
+          for (let s = 0; s <= 16; s++) {
+            const t = s / 16;
+            const lat = nA.lat + (nB.lat - nA.lat) * t;
+            let dl = nB.lon - nA.lon;
+            if (dl > Math.PI) dl -= Math.PI * 2;
+            if (dl < -Math.PI) dl += Math.PI * 2;
+            const lon = nA.lon + dl * t;
+            const lift = 1 + Math.sin(t * Math.PI) * 0.25;
+            const p = project(lat, lon, lift, cx, cy, r);
+            if (s === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            if (s === pStep) photon = p;
+          }
+          ctx.strokeStyle = active ? primary : jade + "66";
+          ctx.lineWidth = active ? 2.6 : 1.4;
+          ctx.stroke();
+          if (active && photon) {
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(photon.x, photon.y, 3.6, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+
+        // Depth-sorted nodes
+        const projected = nodes.map((n) => ({ n, p: project(n.lat, n.lon, 1.03, cx, cy, r) }))
+          .sort((u, v) => u.p.z - v.p.z);
+
+        projected.forEach(({ n, p }) => {
+          const sel = lockedId === n.id;
+          const front = p.z > -0.1;
+          const nr = sel ? 9.5 : (front ? 7.5 : 5);
+          if (sel) {
+            ctx.strokeStyle = primary;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(p.x, p.y, nr * (2 + phase * 1.4), 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = jade;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.arc(p.x, p.y, nr * 2.1, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.fillStyle = sel ? primary : (front ? jade : primary + "44");
+          ctx.beginPath(); ctx.arc(p.x, p.y, nr, 0, Math.PI * 2); ctx.fill();
+          if (front || sel) {
+            ctx.fillStyle = fg;
+            ctx.font = sel ? "700 13px 'IBM Plex Sans Arabic', sans-serif" : "600 11.5px 'IBM Plex Sans Arabic', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(n.label, p.x, p.y + nr + 16);
+          }
+        });
+
+        requestAnimationFrame(render);
+      }
+      render();
     })();
   </script>
 </body>

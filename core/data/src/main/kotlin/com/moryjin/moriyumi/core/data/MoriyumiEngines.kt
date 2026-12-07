@@ -10,7 +10,8 @@ import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
 /**
- * Moriyumi v3.0 Pure Offline Gamification Engine.
+ * Moriyumi v4.0 Pure Offline Gamification Engine supporting 100 collectible stickers
+ * across 5 rarity tiers (Common, Rare, Epic, Legendary, Mythic) plus milestone unlocks.
  */
 object MoriyumiGamificationEngine {
     fun recordWritingSession(
@@ -37,9 +38,10 @@ object MoriyumiGamificationEngine {
 
         if (nextBucket > prevBucket && unlockedSet.size < MORIYUMI_STICKERS_POOL.size) {
             val rarity = when {
-                roll < 0.05 -> StickerRarity.LEGENDARY
-                roll < 0.20 -> StickerRarity.EPIC
-                roll < 0.50 -> StickerRarity.RARE
+                roll < 0.02 -> StickerRarity.MYTHIC
+                roll < 0.09 -> StickerRarity.LEGENDARY
+                roll < 0.25 -> StickerRarity.EPIC
+                roll < 0.55 -> StickerRarity.RARE
                 else -> StickerRarity.COMMON
             }
             val candidates = MORIYUMI_STICKERS_POOL.filter { it.rarity == rarity && it.id !in unlockedSet }
@@ -62,10 +64,32 @@ object MoriyumiGamificationEngine {
         )
         return nextState to unlocked
     }
+
+    /**
+     * Awards a guaranteed milestone sticker (e.g. first document import, 1,000+ word note,
+     * 7-day streak) without breaking streak or XP invariants.
+     */
+    fun unlockMilestoneSticker(
+        current: GamificationState,
+        preferredRarity: StickerRarity = StickerRarity.RARE,
+        roll: Double = Random.nextDouble(),
+    ): Pair<GamificationState, StickerDef?> {
+        val unlockedSet = current.unlockedStickerIds.toMutableSet()
+        if (unlockedSet.size >= MORIYUMI_STICKERS_POOL.size) return current to null
+        val candidates = MORIYUMI_STICKERS_POOL.filter { it.rarity == preferredRarity && it.id !in unlockedSet }
+            .ifEmpty { MORIYUMI_STICKERS_POOL.filter { it.id !in unlockedSet } }
+        val chosen = candidates[(roll * 1000).toInt().coerceAtLeast(0) % candidates.size]
+        unlockedSet.add(chosen.id)
+        val nextState = current.copy(
+            totalXp = current.totalXp + chosen.rarity.xpBonus,
+            unlockedStickerIds = unlockedSet.toList(),
+        )
+        return nextState to chosen
+    }
 }
 
 /**
- * Pure Offline Backup Encoder/Decoder (backward-compatible with v2.x & v3.x bundles).
+ * Pure Offline Backup Encoder/Decoder (backward-compatible with v2.x, v3.x & v4.x bundles).
  */
 object MoriyumiBackupEngine {
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; isLenient = true }
