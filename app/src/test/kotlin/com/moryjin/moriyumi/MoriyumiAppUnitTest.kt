@@ -60,7 +60,7 @@ class MoriyumiAppUnitTest {
         assertEquals(5, com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.entries.size)
         assertTrue(com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.entries.contains(com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.SKILL_TREE_RPG))
         assertEquals(
-            com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.ORGANIC_TREE,
+            com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.SKILL_TREE_RPG,
             com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.fromStored("invalid_style"),
         )
     }
