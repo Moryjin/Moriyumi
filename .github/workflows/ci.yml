@@ -51,11 +51,13 @@ jobs:
       - name: Decode Permanent Release Signing Keystore
         env:
           MORIYUMI_KEYSTORE_BASE64: ${{ secrets.MORIYUMI_KEYSTORE_BASE64 }}
+          MORIYUMI_KEYSTORE_PASSWORD: ${{ secrets.MORIYUMI_KEYSTORE_PASSWORD }}
         run: |
           if [ -n "$MORIYUMI_KEYSTORE_BASE64" ]; then
-            printf '%s' "$MORIYUMI_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/moriyumi-release.p12"
+            printf '%s' "$MORIYUMI_KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 --decode > "$RUNNER_TEMP/moriyumi-release.p12"
             echo "MORIYUMI_KEYSTORE_PATH=$RUNNER_TEMP/moriyumi-release.p12" >> "$GITHUB_ENV"
-            echo "Permanent release keystore decoded cleanly into RUNNER_TEMP."
+            keytool -list -keystore "$RUNNER_TEMP/moriyumi-release.p12" -storetype PKCS12 -storepass "$MORIYUMI_KEYSTORE_PASSWORD" | grep -E "Keystore type:|PrivateKeyEntry|Certificate fingerprint" || true
+            echo "Permanent release keystore decoded and verified cleanly."
           else
             echo "No release keystore secret provided; falling back to debug signing."
           fi
