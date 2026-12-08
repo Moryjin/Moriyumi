@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="MORI_GLASS">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moriyumi v6.0.0 «ريماي» — Windows</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="glass-ambient" aria-hidden="true"></div>
+
+  <!-- Optional Salted PBKDF2 PIN Lock Overlay -->
+  <div id="pin-lock-overlay" class="lock-overlay hidden">
+    <div class="glass-panel lock-card">
+      <div class="lock-badge">🛡️ خزنة موريومي محمية</div>
+      <h2>أدخل الرمز السري</h2>
+      <p class="muted">حماية محلية بـ PBKDF2-HMAC-SHA256 (120,000 تكرار)</p>
+      <input id="pin-unlock-input" type="password" class="glass-input" placeholder="الرمز السري..." autocomplete="off" />
+      <div id="pin-unlock-error" class="error-text hidden">الرمز غير صحيح — حاول مجدداً</div>
+      <button id="pin-unlock-btn" class="btn-primary" type="button">فتح الخزنة</button>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <!-- MORI GLASS SIDEBAR (All power tools & folders cleanly organized!) -->
+    <aside id="sidebar" class="sidebar glass-panel">
+      <div class="sidebar-head">
+        <div class="vault-identity">
+          <div class="vault-orb">م</div>
+          <div class="vault-meta">
+            <div id="sidebar-vault-name" class="vault-title">خزنة موريومي</div>
+            <div class="vault-sub">v6.0.0 «ريماي» · Windows</div>
+          </div>
+        </div>
+        <button id="btn-new-note-top" class="icon-pill primary" title="ملاحظة جديدة (Ctrl+N)" type="button">+</button>
+      </div>
+
+      <div class="sidebar-stats">
+        <div class="mini-stat"><strong id="stat-notes">0</strong><span>ملاحظة</span></div>
+        <div class="mini-stat"><strong id="stat-words">0</strong><span>كلمة</span></div>
+        <div class="mini-stat"><strong id="stat-streak">0</strong><span>ستريك</span></div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-section-label">المساحات الرئيسية</div>
+        <button class="nav-item active" data-view="notes" type="button">
+          <span class="nav-ico">📝</span><span>الملاحظات</span><span id="badge-notes-count" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="forest" type="button">
+          <span class="nav-ico">🌳</span><span>غابة الأفكار (4 أشكال)</span><span id="badge-trees-count" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="planet" type="button">
+          <span class="nav-ico">🌐</span><span>كوكب المعرفة 3D</span>
+        </button>
+
+        <div class="nav-section-row">
+          <span class="nav-section-label">مجلداتي</span>
+          <button id="btn-add-folder-sidebar" class="tiny-action" type="button">+ مجلد</button>
+        </div>
+        <div id="sidebar-folders-list" class="folders-stack"></div>
+
+        <div class="nav-section-label">الأدوات والاستوديوهات</div>
+        <button id="btn-daily-note" class="nav-item" type="button">
+          <span class="nav-ico">📅</span><span>ملاحظة اليوم</span>
+        </button>
+        <button class="nav-item" data-view="focus" type="button">
+          <span class="nav-ico">⏱️</span><span>مؤقت التركيز والهدف</span>
+        </button>
+        <button class="nav-item" data-view="achievements" type="button">
+          <span class="nav-ico">🏆</span><span>صالة الإنجازات</span><span id="badge-unseen-ach" class="nav-badge glow hidden">0</span>
+        </button>
+        <button id="btn-import-note" class="nav-item" type="button">
+          <span class="nav-ico">📥</span><span>استيراد ملف MD / TXT</span>
+        </button>
+        <button class="nav-item" data-view="trash" type="button">
+          <span class="nav-ico">🗑️</span><span>سلة المحذوفات</span><span id="badge-trash-count" class="nav-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-ico">⚙️</span><span>الإعدادات والمساهمون</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btn-cycle-theme" class="btn-glass small" type="button">🧊 موري غلاس</button>
+        <button id="btn-open-vault-dir" class="btn-glass small" title="فتح مجلد الخزنة المحلي" type="button">📂 الخزنة</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="main-stage">
+      <!-- VIEW 1: NOTES TWO-PANE MINIMUM STUDIO -->
+      <section id="view-notes" class="view active">
+        <div class="notes-split">
+          <!-- Notes List Pane -->
+          <div id="notes-list-pane" class="notes-list-pane glass-panel">
+            <div class="pane-header">
+              <div class="pane-title-wrap">
+                <h2 id="active-folder-heading">كل الملاحظات</h2>
+                <span id="filtered-count-label" class="muted small-txt">0 ملاحظة</span>
+              </div>
+              <button id="btn-toggle-search" class="icon-pill" title="بحث (Ctrl+K)" type="button">🔍</button>
+            </div>
+
+            <div id="search-bar-wrap" class="search-wrap hidden">
+              <input id="notes-search-input" class="glass-input" type="text" placeholder="ابحث في العناوين والنصوص والوسوم #..." />
+            </div>
+
+            <div id="home-folder-rail" class="folder-rail"></div>
+
+            <div id="notes-feed" class="notes-feed"></div>
+          </div>
+
+          <!-- Pure Content Editor Pane -->
+          <div class="editor-pane glass-panel">
+            <div id="editor-empty-state" class="empty-state">
+              <div class="empty-orb">✨</div>
+              <h3>خزنتك جاهزة لأول فكرة</h3>
+              <p class="muted">اضغط <code>Ctrl+N</code> أو زر «ملاحظة جديدة» للكتابة بحرية مع حفظ تلقائي فوري ونصوص توضيحية وهمية تختفي مع أول حرف.</p>
+              <button id="btn-empty-new-note" class="btn-primary" type="button">+ ملاحظة جديدة</button>
+            </div>
+
+            <div id="editor-active-wrap" class="editor-active hidden">
+              <div class="editor-topbar">
+                <div class="editor-top-right">
+                  <button id="btn-toggle-reading" class="btn-glass small" type="button">👁️ قراءة</button>
+                  <button id="btn-editor-folder" class="btn-glass small" type="button">📁 بدون مجلد</button>
+                  <span id="save-status-badge" class="save-badge">✓ محفوظ تلقائياً</span>
+                </div>
+                <div class="editor-top-left">
+                  <button id="btn-editor-pin" class="icon-pill" title="تثبيت" type="button">📌</button>
+                  <button id="btn-editor-fav" class="icon-pill" title="مفضلة" type="button">⭐</button>
+                  <button id="btn-editor-export" class="icon-pill" title="تصدير Markdown" type="button">📤</button>
+                  <button id="btn-editor-zen" class="icon-pill" title="وضع التركيز (F11)" type="button">⛶</button>
+                  <button id="btn-editor-delete" class="icon-pill danger" title="نقل للسلة" type="button">🗑️</button>
+                </div>
+              </div>
+
+              <div id="editor-parent-chip-row" class="parent-chip-row hidden">
+                <button id="btn-jump-parent-note" class="parent-chip" type="button"></button>
+              </div>
+
+              <input id="editor-title-input" class="editor-title-input" type="text" placeholder="عنوان الملاحظة (اختياري — يُستنتج تلقائياً من أول سطر)..." />
+
+              <textarea id="editor-body-input" class="editor-body-input" placeholder="اكتب بحرية هنا... (يدعم [[الروابط المعرفية]] و #الوسوم)"></textarea>
+
+              <div id="editor-reading-view" class="editor-reading hidden"></div>
+
+              <div class="editor-statusbar">
+                <span id="editor-word-count">0 كلمة</span>
+                <span>·</span>
+                <span id="editor-read-time">1 د قراءة</span>
+                <span>·</span>
+                <span id="editor-links-count">0 رابط</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: IDEA FOREST STUDIO v6 (4 SHAPES + DRAG PLACEMENT + NODE IMAGES + UNLIMITED TREES) -->
+      <section id="view-forest" class="view">
+        <div class="studio-shell">
+          <div class="studio-header glass-panel">
+            <div>
+              <h2>غابة الأفكار · Studio v6</h2>
+              <span class="muted small-txt">أشجار غير محدودة · 4 أشكال بصرية · صور على العقد · تحديد موضع بالسحب الحر</span>
+            </div>
+            <div class="header-actions">
+              <button id="btn-new-tree" class="btn-primary" type="button">+ شجرة جديدة</button>
+            </div>
+          </div>
+
+          <div id="forest-tree-switcher" class="folder-rail"></div>
+
+          <div id="forest-empty" class="glass-panel empty-state hidden">
+            <div class="empty-orb">🌱</div>
+            <h3>ازرع أول شجرة فكرة الآن</h3>
+            <p class="muted">أنشئ عدداً غير محدود من الأشجار، اختر شكلها (شجرة عضوية، فطيرة، هرم مقلوب، أو كرة 3D)، ضع ملاحظاتك في المكان الذي تريده، وأضف صوراً مباشرة على أغصانها.</p>
+            <button id="btn-forest-empty-plant" class="btn-primary" type="button">🌱 زراعة أول شجرة</button>
+          </div>
+
+          <div id="forest-workspace" class="forest-grid hidden">
+            <div class="forest-canvas-card glass-panel">
+              <div class="forest-controls-bar">
+                <div id="forest-shape-pills" class="pill-group">
+                  <button class="pill-btn active" data-shape="ORGANIC_TREE" type="button">🌳 شجرة عضوية</button>
+                  <button class="pill-btn" data-shape="PIE_SUNBURST" type="button">🥧 فطيرة دائرية</button>
+                  <button class="pill-btn" data-shape="INVERTED_PYRAMID" type="button">🔻 هرم مقلوب</button>
+                  <button class="pill-btn" data-shape="SPHERE_3D" type="button">🌐 كرة 3D</button>
+                </div>
+                <div class="pill-group">
+                  <button id="btn-toggle-drag-place" class="pill-btn" type="button">✋ سحب حر للعقد</button>
+                  <button id="btn-reset-node-pos" class="pill-btn" type="button">↺ تلقائي</button>
+                </div>
+              </div>
+
+              <div class="canvas-stage">
+                <canvas id="forest-canvas"></canvas>
+              </div>
+
+              <div id="forest-selected-bar" class="selected-node-bar hidden">
+                <div class="selected-info">
+                  <strong id="sel-node-title">—</strong>
+                  <span id="sel-node-meta" class="muted small-txt">0 كلمة</span>
+                </div>
+                <div class="pill-group">
+                  <button id="btn-sel-open" class="btn-primary small" type="button">فتح</button>
+                  <button id="btn-sel-branch" class="btn-glass small" type="button">+ وضع ملاحظة هنا</button>
+                  <button id="btn-sel-photo" class="btn-glass small" type="button">🖼️ صورة للعقدة</button>
+                  <button id="btn-sel-clear-photo" class="btn-glass small hidden" type="button">إزالة الصورة</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="forest-side-card glass-panel">
+              <div class="pane-header">
+                <div>
+                  <h3 id="forest-active-title">الشجرة</h3>
+                  <span id="forest-stage-badge" class="save-badge">🌱 بذرة</span>
+                </div>
+                <button id="btn-add-root-branch" class="btn-glass small" type="button">+ غصن</button>
+              </div>
+              <div class="progress-track"><div id="forest-progress-fill" class="progress-fill"></div></div>
+              <p id="forest-guidance-text" class="muted small-txt" style="margin:8px 0 12px;"></p>
+              <div id="forest-nodes-list" class="nodes-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: 3D KNOWLEDGE PLANET -->
+      <section id="view-planet" class="view">
+        <div class="studio-shell">
+          <div class="studio-header glass-panel">
+            <div>
+              <h2>كوكب المعرفة 3D</h2>
+              <span id="planet-meta-label" class="muted small-txt">حرّك الكوكب بالماوس واضغط أي عقدة لفتحها</span>
+            </div>
+            <button id="btn-planet-reset" class="btn-glass small" type="button">↺ إعادة التوسيط</button>
+          </div>
+          <div class="planet-canvas-card glass-panel">
+            <canvas id="planet-canvas"></canvas>
+            <div id="planet-waypoints" class="folder-rail planet-waypoints"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: STRICT FOCUS TIMER & DAILY WORD GOAL -->
+      <section id="view-focus" class="view">
+        <div class="studio-shell narrow">
+          <div class="glass-panel card-pad">
+            <h2>⏱️ مؤقت التركيز والهدف اليومي</h2>
+            <p class="muted">حدّد هدفك اليومي للكلمات واكتب رسالتك الشخصية التحفيزية أثناء جلسة الكتابة.</p>
+            <div class="focus-clock" id="focus-clock-display">25:00</div>
+            <div class="pill-group center">
+              <button class="pill-btn" data-focus-min="15" type="button">15 د</button>
+              <button class="pill-btn active" data-focus-min="25" type="button">25 د</button>
+              <button class="pill-btn" data-focus-min="45" type="button">45 د</button>
+              <button class="pill-btn" data-focus-min="60" type="button">60 د</button>
+            </div>
+            <div class="center-row">
+              <button id="btn-focus-start" class="btn-primary" type="button">▶ بدء جلسة التركيز</button>
+              <button id="btn-focus-reset" class="btn-glass" type="button">↺ إعادة</button>
+            </div>
+            <hr class="glass-divider" />
+            <div class="form-row">
+              <label>هدف الكلمات اليومي</label>
+              <input id="input-daily-goal" class="glass-input" type="number" min="50" max="20000" step="50" />
+            </div>
+            <div class="form-row">
+              <label>رسالتك التحفيزية لنفسك</label>
+              <input id="input-focus-msg" class="glass-input" type="text" placeholder="تذكّر لماذا بدأت — أضف 50 كلمة الآن!" />
+            </div>
+            <button id="btn-save-focus-settings" class="btn-primary" type="button">حفظ إعدادات الهدف</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CALM ACHIEVEMENTS HUB -->
+      <section id="view-achievements" class="view">
+        <div class="studio-shell narrow">
+          <div class="glass-panel card-pad">
+            <div class="pane-header">
+              <div>
+                <h2>🏆 صالة الإنجازات الهادئة</h2>
+                <span id="ach-summary-sub" class="muted small-txt">تُفتح الإنجازات بصمت بلا مقاطعة أثناء الكتابة</span>
+              </div>
+              <span id="ach-level-badge" class="save-badge">المستوى 1</span>
+            </div>
+            <div id="milestones-grid" class="milestones-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: TRASH -->
+      <section id="view-trash" class="view">
+        <div class="studio-shell narrow">
+          <div class="glass-panel card-pad">
+            <div class="pane-header">
+              <h2>🗑️ سلة المحذوفات</h2>
+              <button id="btn-empty-trash" class="btn-glass small danger" type="button">إفراغ السلة</button>
+            </div>
+            <div id="trash-list" class="notes-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SETTINGS, SECURITY, CROSS-PLATFORM BACKUP & CREDITS -->
+      <section id="view-settings" class="view">
+        <div class="studio-shell narrow">
+          <div class="glass-panel card-pad">
+            <h2>⚙️ الهوية والمظهر (`Mori Glass`)</h2>
+            <div class="form-row">
+              <label>اسم الخزنة</label>
+              <div class="inline-row">
+                <input id="input-vault-name" class="glass-input" type="text" />
+                <button id="btn-save-vault-name" class="btn-primary small" type="button">حفظ</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>اختر المظهر</label>
+              <div id="settings-theme-grid" class="pill-group">
+                <button class="pill-btn" data-theme-choice="MORI_GLASS" type="button">🧊 موري غلاس (Liquid Glass)</button>
+                <button class="pill-btn" data-theme-choice="DARK" type="button">🕯️ حبر الليل والعنبر</button>
+                <button class="pill-btn" data-theme-choice="OBSIDIAN_VIOLET" type="button">💜 بنفسجي أوبسيديان</button>
+                <button class="pill-btn" data-theme-choice="LIGHT" type="button">📄 ورق الاستوديو</button>
+                <button class="pill-btn" data-theme-choice="AMOLED" type="button">🌑 ليل حالك AMOLED</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>إنجازات هادئة بلا مقاطعة</strong>
+                <div class="muted small-txt">تفتح الإنجازات بصمت في صالة الإنجازات دون نوافذ منبثقة</div>
+              </div>
+              <input id="toggle-quiet-ach" type="checkbox" checked />
+            </div>
+          </div>
+
+          <div class="glass-panel card-pad">
+            <h2>🔐 النسخ الاحتياطي المشفّر (متوافق `100%` مع أندرويد)</h2>
+            <p class="muted small-txt">تشفير <code>MYV2 · PBKDF2-SHA256 (120k) + AES-256-GCM</code> متطابق تماماً مع نسخة أندرويد — صدّر من هاتفك واستعد على ويندوز والعكس!</p>
+            <div class="form-row">
+              <label>كلمة مرور التشفير (اختيارية لـ JSON العادي، مطلوبة لـ .mori المشفّر)</label>
+              <input id="input-backup-pass" class="glass-input" type="password" placeholder="أدخل كلمة مرور قوية للتشفير..." />
+            </div>
+            <div class="pill-group">
+              <button id="btn-export-backup" class="btn-primary small" type="button">💾 تصدير نسخة احتياطية</button>
+              <button id="btn-import-backup" class="btn-glass small" type="button">📂 استعادة نسخة (أندرويد/ويندوز)</button>
+              <button id="btn-export-zip" class="btn-glass small" type="button">📦 تصدير Obsidian ZIP</button>
+            </div>
+            <hr class="glass-divider" />
+            <h3>قفل الخزنة برمز سري (`PIN`)</h3>
+            <div class="inline-row">
+              <input id="input-pin-setup" class="glass-input" type="password" placeholder="رمز سري (4 خانات فأكثر)..." />
+              <button id="btn-set-pin" class="btn-glass small" type="button">تفعيل القفل</button>
+              <button id="btn-disable-pin" class="btn-glass small danger" type="button">إلغاء القفل</button>
+            </div>
+          </div>
+
+          <div class="glass-panel card-pad credits-card">
+            <div class="pane-header">
+              <h2>💖 عن موريومي والمساهمين</h2>
+              <span class="save-badge">v6.0.0 «ريماي» · Remai</span>
+            </div>
+            <p class="muted small-txt">
+              <strong>Moriyumi v6.0.0 — «ريماي» (Remai) · Windows Edition</strong> — خزنة عقل ثانٍ عربية محلية `100%` دون إنترنت، بهوية «موري غلاس»، مجلدات فورية، غابة أفكار بـ `4` أشكال وصور وتحديد موضع، كوكب `3D`، وتوافق مشفّر كامل مع أندرويد.
+            </p>
+            <div class="credits-group-label">المساهمون في الميزات والأفكار:</div>
+            <div class="pill-group">
+              <span class="credit-chip highlight">morax21hp · مساهم ميزات «ريماي»</span>
+              <span class="credit-chip">رانيا طلحان</span>
+              <span class="credit-chip">زياد مفرح</span>
+              <span class="credit-chip">ريان فلكي</span>
+            </div>
+            <div class="credits-group-label">مكتشفو الأخطاء وتحسين الجودة:</div>
+            <div class="pill-group">
+              <span class="credit-chip">محمد أمين</span>
+              <span class="credit-chip">موسى علي</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL OVERLAY (Create Folder / Move Note / Plant Tree / Add Branch / Confirm Delete) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box">
+      <h3 id="modal-title"></h3>
+      <div id="modal-body"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+name: Moriyumi Windows Desktop CI (.NET 8 + WebView2)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "desktop-windows/**"
+      - ".github/workflows/windows-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    name: xUnit Tests & Standalone Portable Windows x64 Build
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Run Moriyumi.Core xUnit Tests
+        working-directory: desktop-windows
+        run: dotnet test MoriyumiDesktop.sln -c Release --verbosity normal
+
+      - name: Publish Self-Contained Windows x64 Portable App
+        working-directory: desktop-windows
+        run: |
+          dotnet publish Moriyumi.Desktop\Moriyumi.Desktop.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o publish\Moriyumi-v6.0.0-Remai-Windows-x64
+
+      - name: Package Portable ZIP & Print SHA-256
+        working-directory: desktop-windows
+        run: |
+          Compress-Archive -Path "publish\Moriyumi-v6.0.0-Remai-Windows-x64\*" -DestinationPath "publish\moriyumi-v6.0.0-windows-x64-standalone.zip" -Force
+          $item = Get-Item "publish\moriyumi-v6.0.0-windows-x64-standalone.zip"
+          $hash = (Get-FileHash -Algorithm SHA256 $item.FullName).Hash.ToLower()
+          Write-Host "ZIP: $($item.Name) ($($item.Length) bytes)"
+          Write-Host "SHA256: $hash"
+
+      - name: Upload Windows Portable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: moriyumi-v6-windows-x64-standalone
+          path: desktop-windows/publish/moriyumi-v6.0.0-windows-x64-standalone.zip
+          if-no-files-found: error
