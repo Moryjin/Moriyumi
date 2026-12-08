@@ -37,11 +37,11 @@ class MoriyumiStorage(context: Context) {
     private val dataStore = appContext.moriyumiDataStore
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    val settings: Flow<MoriyumiSettings> = dataStore.data.map { p ->
+    private fun decodeSettings(p: Preferences): MoriyumiSettings {
         val openTabs = runCatching {
             json.decodeFromString<List<String>>(p[KEY_OPEN_TABS] ?: "[]")
         }.getOrDefault(emptyList())
-        MoriyumiSettings(
+        return MoriyumiSettings(
             themeMode = runCatching {
                 MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.DARK.name)
             }.getOrDefault(MoriyumiThemeMode.DARK),
@@ -56,15 +56,18 @@ class MoriyumiStorage(context: Context) {
             pinHashHex = p[KEY_PIN_HASH].orEmpty(),
             openTabIds = openTabs,
             lastDriveBackupAtMs = p[KEY_LAST_DRIVE_BACKUP] ?: 0L,
+            focusLeaveGraceMinutes = (p[KEY_FOCUS_GRACE_MIN] ?: 2).coerceIn(1, 30),
+            focusRepeatWarningMinutes = (p[KEY_FOCUS_REPEAT_MIN] ?: 2).coerceIn(1, 30),
+            focusCustomReturnMessage = p[KEY_FOCUS_CUSTOM_MSG].orEmpty(),
+            hasCompletedOnboardingTour = p[KEY_TOUR_COMPLETED] ?: false,
         )
     }
 
-    val gamification: Flow<GamificationState> = dataStore.data.map { p ->
-        val stickersRaw = p[KEY_STICKERS_JSON] ?: "[]"
-        val stickers = runCatching { json.decodeFromString<List<String>>(stickersRaw) }.getOrDefault(emptyList())
-        val treesRaw = p[KEY_COMPLETED_TREES_JSON] ?: "[]"
-        val completedTrees = runCatching { json.decodeFromString<List<String>>(treesRaw) }.getOrDefault(emptyList())
-        GamificationState(
+    private fun decodeGamification(p: Preferences): GamificationState {
+        val stickers = runCatching { json.decodeFromString<List<String>>(p[KEY_STICKERS_JSON] ?: "[]") }.getOrDefault(emptyList())
+        val completedTrees = runCatching { json.decodeFromString<List<String>>(p[KEY_COMPLETED_TREES_JSON] ?: "[]") }.getOrDefault(emptyList())
+        val history = runCatching { json.decodeFromString<Map<String, Int>>(p[KEY_DAILY_WORDS_HISTORY_JSON] ?: "{}") }.getOrDefault(emptyMap())
+        return GamificationState(
             totalXp = p[KEY_XP] ?: 0,
             totalWords = p[KEY_TOTAL_WORDS] ?: 0,
             currentStreak = p[KEY_CUR_STREAK] ?: 0,
@@ -72,8 +75,23 @@ class MoriyumiStorage(context: Context) {
             lastActiveDate = p[KEY_LAST_ACTIVE].orEmpty(),
             unlockedStickerIds = stickers,
             completedTreeIds = completedTrees,
+            dailyWordGoal = (p[KEY_DAILY_WORD_GOAL] ?: 500).coerceIn(50, 20_000),
+            autoIncreaseGoalEnabled = p[KEY_AUTO_INC_GOAL] ?: true,
+            goalIncreaseStep = (p[KEY_GOAL_INC_STEP] ?: 50).coerceIn(10, 2_000),
+            goalIncreaseEveryDays = (p[KEY_GOAL_INC_DAYS] ?: 7).coerceIn(1, 90),
+            dailyWordsToday = (p[KEY_DAILY_WORDS_TODAY] ?: 0).coerceAtLeast(0),
+            dailyWordsDate = p[KEY_DAILY_WORDS_DATE].orEmpty(),
+            dailyGoalStreak = (p[KEY_DAILY_GOAL_STREAK] ?: 0).coerceAtLeast(0),
+            longestDailyGoalStreak = (p[KEY_LONGEST_DAILY_GOAL_STREAK] ?: 0).coerceAtLeast(0),
+            dailyGoalLastMetDate = p[KEY_DAILY_GOAL_LAST_MET].orEmpty(),
+            totalGoalDaysCompleted = (p[KEY_TOTAL_GOAL_DAYS] ?: 0).coerceAtLeast(0),
+            dailyWordsHistory = history,
         )
     }
+
+    val settings: Flow<MoriyumiSettings> = dataStore.data.map { p -> decodeSettings(p) }
+
+    val gamification: Flow<GamificationState> = dataStore.data.map { p -> decodeGamification(p) }
 
     val activeNotes: Flow<List<NoteItem>> = db.noteDao().observeActiveNotes().map { list -> list.map { it.toModel() } }
     val activeSummaries: Flow<List<NoteSummary>> = db.noteDao().observeActiveSummaries().map { list ->
@@ -139,23 +157,7 @@ class MoriyumiStorage(context: Context) {
 
     suspend fun updateSettings(transform: (MoriyumiSettings) -> MoriyumiSettings) {
         dataStore.edit { p ->
-            val openTabs = runCatching {
-                json.decodeFromString<List<String>>(p[KEY_OPEN_TABS] ?: "[]")
-            }.getOrDefault(emptyList())
-            val cur = MoriyumiSettings(
-                themeMode = runCatching { MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.DARK.name) }.getOrDefault(MoriyumiThemeMode.DARK),
-                fontSizeSp = p[KEY_FONT_SIZE] ?: 17f,
-                vaultName = (p[KEY_VAULT_NAME] ?: "خزنة موريومي").ifBlank { "خزنة موريومي" },
-                pinnedEmblemId = p[KEY_PINNED_EMBLEM].orEmpty(),
-                reduceMotion = p[KEY_REDUCE_MOTION] ?: false,
-                securityEnabled = p[KEY_SEC_ENABLED] ?: false,
-                biometricEnabled = p[KEY_BIO_ENABLED] ?: false,
-                autoLockMinutes = p[KEY_AUTOLOCK_MIN] ?: 5,
-                pinSaltHex = p[KEY_PIN_SALT].orEmpty(),
-                pinHashHex = p[KEY_PIN_HASH].orEmpty(),
-                openTabIds = openTabs,
-                lastDriveBackupAtMs = p[KEY_LAST_DRIVE_BACKUP] ?: 0L,
-            )
+            val cur = decodeSettings(p)
             val next = transform(cur)
             p[KEY_THEME] = next.themeMode.name
             p[KEY_FONT_SIZE] = next.fontSizeSp.coerceIn(13f, 28f)
@@ -169,23 +171,17 @@ class MoriyumiStorage(context: Context) {
             p[KEY_PIN_HASH] = next.pinHashHex
             p[KEY_OPEN_TABS] = json.encodeToString(next.openTabIds.distinct().take(6))
             p[KEY_LAST_DRIVE_BACKUP] = next.lastDriveBackupAtMs
+            p[KEY_FOCUS_GRACE_MIN] = next.focusLeaveGraceMinutes.coerceIn(1, 30)
+            p[KEY_FOCUS_REPEAT_MIN] = next.focusRepeatWarningMinutes.coerceIn(1, 30)
+            p[KEY_FOCUS_CUSTOM_MSG] = next.focusCustomReturnMessage.take(240)
+            p[KEY_TOUR_COMPLETED] = next.hasCompletedOnboardingTour
         }
     }
 
     suspend fun updateGamification(transform: (GamificationState) -> GamificationState): GamificationState {
         var result = GamificationState()
         dataStore.edit { p ->
-            val stickers = runCatching { json.decodeFromString<List<String>>(p[KEY_STICKERS_JSON] ?: "[]") }.getOrDefault(emptyList())
-            val completedTrees = runCatching { json.decodeFromString<List<String>>(p[KEY_COMPLETED_TREES_JSON] ?: "[]") }.getOrDefault(emptyList())
-            val cur = GamificationState(
-                totalXp = p[KEY_XP] ?: 0,
-                totalWords = p[KEY_TOTAL_WORDS] ?: 0,
-                currentStreak = p[KEY_CUR_STREAK] ?: 0,
-                longestStreak = p[KEY_MAX_STREAK] ?: 0,
-                lastActiveDate = p[KEY_LAST_ACTIVE].orEmpty(),
-                unlockedStickerIds = stickers,
-                completedTreeIds = completedTrees,
-            )
+            val cur = decodeGamification(p)
             val next = transform(cur)
             result = next
             p[KEY_XP] = next.totalXp
@@ -195,6 +191,17 @@ class MoriyumiStorage(context: Context) {
             p[KEY_LAST_ACTIVE] = next.lastActiveDate
             p[KEY_STICKERS_JSON] = json.encodeToString(next.unlockedStickerIds)
             p[KEY_COMPLETED_TREES_JSON] = json.encodeToString(next.completedTreeIds.distinct())
+            p[KEY_DAILY_WORD_GOAL] = next.dailyWordGoal.coerceIn(50, 20_000)
+            p[KEY_AUTO_INC_GOAL] = next.autoIncreaseGoalEnabled
+            p[KEY_GOAL_INC_STEP] = next.goalIncreaseStep.coerceIn(10, 2_000)
+            p[KEY_GOAL_INC_DAYS] = next.goalIncreaseEveryDays.coerceIn(1, 90)
+            p[KEY_DAILY_WORDS_TODAY] = next.dailyWordsToday.coerceAtLeast(0)
+            p[KEY_DAILY_WORDS_DATE] = next.dailyWordsDate
+            p[KEY_DAILY_GOAL_STREAK] = next.dailyGoalStreak.coerceAtLeast(0)
+            p[KEY_LONGEST_DAILY_GOAL_STREAK] = next.longestDailyGoalStreak.coerceAtLeast(0)
+            p[KEY_DAILY_GOAL_LAST_MET] = next.dailyGoalLastMetDate
+            p[KEY_TOTAL_GOAL_DAYS] = next.totalGoalDaysCompleted.coerceAtLeast(0)
+            p[KEY_DAILY_WORDS_HISTORY_JSON] = json.encodeToString(next.dailyWordsHistory)
         }
         return result
     }
@@ -310,6 +317,10 @@ class MoriyumiStorage(context: Context) {
         private val KEY_REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
         private val KEY_OPEN_TABS = stringPreferencesKey("open_tab_ids_json")
         private val KEY_LAST_DRIVE_BACKUP = longPreferencesKey("last_drive_backup_ms")
+        private val KEY_FOCUS_GRACE_MIN = intPreferencesKey("focus_grace_min")
+        private val KEY_FOCUS_REPEAT_MIN = intPreferencesKey("focus_repeat_min")
+        private val KEY_FOCUS_CUSTOM_MSG = stringPreferencesKey("focus_custom_msg")
+        private val KEY_TOUR_COMPLETED = booleanPreferencesKey("onboarding_tour_completed")
         private val KEY_COMPLETED_TREES_JSON = stringPreferencesKey("completed_tree_ids_json")
         private val KEY_SEC_ENABLED = booleanPreferencesKey("sec_enabled")
         private val KEY_BIO_ENABLED = booleanPreferencesKey("bio_enabled")
@@ -322,5 +333,16 @@ class MoriyumiStorage(context: Context) {
         private val KEY_MAX_STREAK = intPreferencesKey("gam_max_streak")
         private val KEY_LAST_ACTIVE = stringPreferencesKey("gam_last_date")
         private val KEY_STICKERS_JSON = stringPreferencesKey("gam_stickers_json")
+        private val KEY_DAILY_WORD_GOAL = intPreferencesKey("gam_daily_word_goal")
+        private val KEY_AUTO_INC_GOAL = booleanPreferencesKey("gam_auto_inc_goal")
+        private val KEY_GOAL_INC_STEP = intPreferencesKey("gam_goal_inc_step")
+        private val KEY_GOAL_INC_DAYS = intPreferencesKey("gam_goal_inc_days")
+        private val KEY_DAILY_WORDS_TODAY = intPreferencesKey("gam_daily_words_today")
+        private val KEY_DAILY_WORDS_DATE = stringPreferencesKey("gam_daily_words_date")
+        private val KEY_DAILY_GOAL_STREAK = intPreferencesKey("gam_daily_goal_streak")
+        private val KEY_LONGEST_DAILY_GOAL_STREAK = intPreferencesKey("gam_longest_daily_goal_streak")
+        private val KEY_DAILY_GOAL_LAST_MET = stringPreferencesKey("gam_daily_goal_last_met")
+        private val KEY_TOTAL_GOAL_DAYS = intPreferencesKey("gam_total_goal_days")
+        private val KEY_DAILY_WORDS_HISTORY_JSON = stringPreferencesKey("gam_daily_words_history_json")
     }
 }
