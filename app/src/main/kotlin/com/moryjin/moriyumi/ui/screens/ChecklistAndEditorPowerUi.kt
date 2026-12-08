@@ -482,8 +482,9 @@ fun NotePowerPropertiesDialog(
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(NoteColorPalette.ALL) { opt ->
-                            val active = note.colorHex == opt.hex
-                            val swatch = if (opt.hex == null) c.surfaceTint else parseHexColor(opt.hex, c.primary)
+                            val hexVal = opt.hex
+                            val active = note.colorHex == hexVal
+                            val swatch = if (hexVal == null) c.surfaceTint else parseHexColor(hexVal, c.primary)
                             Box(
                                 modifier = Modifier
                                     .size(34.dp)
