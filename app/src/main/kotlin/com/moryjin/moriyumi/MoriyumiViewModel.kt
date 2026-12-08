@@ -257,6 +257,18 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.updateSettings { it.copy(reduceMotion = enabled) } }
     }
 
+    fun setQuietAchievements(quiet: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(quietAchievements = quiet) } }
+    }
+
+    fun markAchievementsSeen() {
+        viewModelScope.launch {
+            storage.updateGamification { cur ->
+                if (cur.unseenAchievementsCount == 0) cur else cur.copy(unseenAchievementsCount = 0)
+            }
+        }
+    }
+
     fun openTab(noteId: String) {
         viewModelScope.launch {
             storage.updateSettings { s ->
@@ -320,15 +332,8 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             return existing.id
         }
         val journalFolder = folders.value.firstOrNull { it.name.contains("يوميات") }?.id
-        val template = MoriyumiKnowledgeEngine.BUILT_IN_TEMPLATES.first()
-        val body = MoriyumiKnowledgeEngine.expandTemplate(
-            template = template.bodyTemplate,
-            title = title,
-            dateKey = dateKey,
-            timeLabel = currentTimeLabel(),
-            dayNameAr = currentArabicDayName(),
-        )
-        return createNewNote(folderId = journalFolder, initialTitle = title, initialContent = body)
+        // v6.0 «ريماي»: Clean empty body so ghost placeholder disappears on first keystroke!
+        return createNewNote(folderId = journalFolder, initialTitle = title, initialContent = "")
     }
 
     suspend fun openOrCreateNoteByTitle(targetTitle: String, fallbackFolderId: String? = null): String {
@@ -460,7 +465,12 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             }
             val updated = note.copy(title = autoTitle, updatedAtMs = System.currentTimeMillis())
             storage.saveNote(updated)
-            MoriyumiQuickNoteWidget.refreshAll(appContext, activeNotes.value.size, gamification.value.currentStreak)
+            MoriyumiVisualWidgets.refreshAll(
+                context = appContext,
+                activeNotes = activeNotes.value,
+                claimedTreeIds = gamification.value.completedTreeIds.toSet(),
+                streakDays = gamification.value.currentStreak,
+            )
             val deltaWords = (updated.wordCount - previousWordCount).coerceAtLeast(0)
             if (deltaWords > 0) {
                 val today = dateKeyOffset(0)
@@ -493,12 +503,15 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     )
                     syncFocusPrefsWithCurrentState()
                 }
-                if (newlyUnlocked != null) {
+                val isQuiet = settings.value.quietAchievements
+                if (newlyUnlocked != null && !isQuiet) {
                     _recentUnlockedSticker.value = newlyUnlocked
                 }
-                newlyMetGoal?.let { (streakDays, metGoal) ->
-                    val escNote = escalatedGoalTo?.let { " · تم ترقية هدفك القادم تلقائياً إلى $it كلمة!" }.orEmpty()
-                    _dailyGoalBannerMessage.value = "أنجزت هدف اليوم ($metGoal كلمة)! ستريك: $streakDays يوم (+120 XP)$escNote"
+                if (!isQuiet) {
+                    newlyMetGoal?.let { (streakDays, metGoal) ->
+                        val escNote = escalatedGoalTo?.let { " · تم ترقية هدفك القادم تلقائياً إلى $it كلمة!" }.orEmpty()
+                        _dailyGoalBannerMessage.value = "أنجزت هدف اليوم ($metGoal كلمة)! ستريك: $streakDays يوم (+120 XP)$escNote"
+                    }
                 }
             }
         }
@@ -534,14 +547,37 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.emptyTrash() }
     }
 
-    fun createFolder(name: String, colorHex: String) {
+    fun createFolder(name: String, colorHex: String = "#7BE3FF") {
         val clean = name.trim()
         if (clean.isEmpty()) return
         viewModelScope.launch { storage.saveFolder(FolderItem("folder-${UUID.randomUUID()}", clean, colorHex)) }
     }
 
+    suspend fun createFolderAndReturnId(name: String, colorHex: String = "#7BE3FF"): String? {
+        val clean = name.trim()
+        if (clean.isEmpty()) return null
+        val id = "folder-${UUID.randomUUID()}"
+        storage.saveFolder(FolderItem(id, clean, colorHex))
+        return id
+    }
+
+    fun renameFolder(folder: FolderItem, newName: String, newColorHex: String = folder.colorHex) {
+        val clean = newName.trim()
+        if (clean.isEmpty()) return
+        viewModelScope.launch { storage.saveFolder(folder.copy(name = clean, colorHex = newColorHex)) }
+    }
+
+    fun moveNoteToFolder(note: NoteItem, targetFolderId: String?) {
+        viewModelScope.launch {
+            storage.saveNote(note.copy(folderId = targetFolderId, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
     fun deleteFolder(id: String) {
-        viewModelScope.launch { storage.deleteFolder(id) }
+        viewModelScope.launch {
+            if (_selectedFolderFilter.value == id) _selectedFolderFilter.value = null
+            storage.deleteFolder(id)
+        }
     }
 
     fun createTag(name: String, colorHex: String) {
@@ -554,19 +590,24 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.deleteTag(id) }
     }
 
-    // ===== Moriyumi v5.0: Seed-to-Bloom Idea Forest =====
-    suspend fun plantSeedIdea(title: String, wordGoal: Int = IdeaTreeGrowthEngine.DEFAULT_GOAL_SILVER): String {
+    // ===== Moriyumi v6.0 «ريماي»: Multi-Tree, Multi-Shape, Placed & Photo-Rich Idea Forest =====
+    suspend fun plantSeedIdea(
+        title: String,
+        wordGoal: Int = IdeaTreeGrowthEngine.DEFAULT_GOAL_SILVER,
+        visualStyle: com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle = com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.ORGANIC_TREE,
+    ): String {
         val id = "seed-${UUID.randomUUID()}"
         val now = System.currentTimeMillis()
         val cleanTitle = title.trim().ifBlank { "بذرة فكرة جديدة" }
         val note = NoteItem(
             id = id,
             title = cleanTitle,
-            content = "## $cleanTitle\n\nابدأ بكتابة جذور هذه الفكرة هنا حبة بحبة…\n",
+            content = "",
             folderId = _selectedFolderFilter.value,
             treeId = id,
             parentNoteId = null,
             treeWordGoal = wordGoal.coerceIn(500, 1000),
+            treeVisualStyle = visualStyle.name,
             createdAtMs = now,
             updatedAtMs = now,
         )
@@ -575,7 +616,11 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         return id
     }
 
-    fun convertNoteToSeedTree(note: NoteItem, wordGoal: Int = IdeaTreeGrowthEngine.DEFAULT_GOAL_SILVER) {
+    fun convertNoteToSeedTree(
+        note: NoteItem,
+        wordGoal: Int = IdeaTreeGrowthEngine.DEFAULT_GOAL_SILVER,
+        visualStyle: com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle = com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.ORGANIC_TREE,
+    ) {
         viewModelScope.launch {
             if (!note.treeId.isNullOrBlank()) return@launch
             storage.saveNote(
@@ -583,13 +628,18 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     treeId = note.id,
                     parentNoteId = null,
                     treeWordGoal = wordGoal.coerceIn(500, 1000),
+                    treeVisualStyle = visualStyle.name,
                     updatedAtMs = System.currentTimeMillis(),
                 ),
             )
         }
     }
 
-    suspend fun growBranchNote(parentNote: NoteItem, branchTitle: String): String {
+    suspend fun growBranchNote(
+        parentNote: NoteItem,
+        branchTitle: String,
+        slotIndex: Int = -1,
+    ): String {
         val tid = parentNote.treeId ?: parentNote.id
         if (parentNote.treeId == null) {
             storage.saveNote(parentNote.copy(treeId = tid, parentNoteId = null))
@@ -597,27 +647,100 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val cleanTitle = branchTitle.trim().ifBlank { "غصن فكرة جديد" }
         val branchId = "branch-${UUID.randomUUID()}"
         val now = System.currentTimeMillis()
-        val parentDisplay = deriveDisplayTitle(parentNote.title, parentNote.content)
         val branchNote = NoteItem(
             id = branchId,
             title = cleanTitle,
-            content = "## $cleanTitle\n\nمتفرّع من [[$parentDisplay]]\n\n",
+            content = "",
             folderId = parentNote.folderId,
             treeId = tid,
             parentNoteId = parentNote.id,
             treeWordGoal = parentNote.treeWordGoal,
+            treeVisualStyle = parentNote.treeVisualStyle,
+            treeNodeSlot = slotIndex,
             createdAtMs = now,
             updatedAtMs = now,
         )
         storage.saveNote(branchNote)
-        // Cross-link child branch in parent note for 3D Knowledge Globe connectivity
-        val linkToken = "[[$cleanTitle]]"
-        if (!parentNote.content.contains(linkToken)) {
-            val appended = "${parentNote.content.trimEnd()}\n\n- 🌿 غصن متفرّع: $linkToken"
-            storage.saveNote(parentNote.copy(treeId = tid, content = appended, updatedAtMs = now))
-        }
         openTab(branchId)
         return branchId
+    }
+
+    fun attachExistingNoteToTree(
+        note: NoteItem,
+        treeId: String,
+        parentNoteId: String,
+        slotIndex: Int = -1,
+    ) {
+        viewModelScope.launch {
+            if (note.id == parentNoteId) return@launch
+            storage.saveNote(
+                note.copy(
+                    treeId = treeId,
+                    parentNoteId = parentNoteId,
+                    treeNodeSlot = slotIndex,
+                    treeNodePosX = null,
+                    treeNodePosY = null,
+                    updatedAtMs = System.currentTimeMillis(),
+                ),
+            )
+        }
+    }
+
+    fun updateTreeVisualStyle(treeId: String, style: com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle) {
+        viewModelScope.launch {
+            val members = activeNotes.value.filter { it.treeId == treeId }
+            val root = members.firstOrNull { it.parentNoteId == null } ?: members.firstOrNull() ?: return@launch
+            val updatedRoot = root.copy(treeVisualStyle = style.name, updatedAtMs = System.currentTimeMillis())
+            storage.saveNote(updatedRoot)
+            val refreshedNotes = activeNotes.value.map { if (it.id == updatedRoot.id) updatedRoot else it }
+            MoriyumiVisualWidgets.refreshAll(appContext, refreshedNotes, gamification.value.completedTreeIds.toSet(), gamification.value.currentStreak)
+        }
+    }
+
+    fun updateTreeNodePlacement(
+        noteId: String,
+        newParentNoteId: String?,
+        slotIndex: Int = -1,
+        posX: Float? = null,
+        posY: Float? = null,
+    ) {
+        viewModelScope.launch {
+            val current = storage.getNoteById(noteId) ?: return@launch
+            if (newParentNoteId == noteId) return@launch
+            storage.saveNote(
+                current.copy(
+                    parentNoteId = newParentNoteId,
+                    treeNodeSlot = slotIndex,
+                    treeNodePosX = posX?.coerceIn(0.06f, 0.94f),
+                    treeNodePosY = posY?.coerceIn(0.08f, 0.92f),
+                    updatedAtMs = System.currentTimeMillis(),
+                ),
+            )
+        }
+    }
+
+    fun updateTreeNodeImage(noteId: String, imageUri: String?) {
+        viewModelScope.launch {
+            val current = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(current.copy(treeNodeImageUri = imageUri, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
+    fun removeNoteFromTree(noteId: String) {
+        viewModelScope.launch {
+            val current = storage.getNoteById(noteId) ?: return@launch
+            if (current.parentNoteId == null) return@launch
+            storage.saveNote(
+                current.copy(
+                    treeId = null,
+                    parentNoteId = null,
+                    treeNodeSlot = -1,
+                    treeNodePosX = null,
+                    treeNodePosY = null,
+                    updatedAtMs = System.currentTimeMillis(),
+                ),
+            )
+        }
     }
 
     suspend fun claimIdeaTreeReward(status: IdeaTreeStatus): StickerDef? {

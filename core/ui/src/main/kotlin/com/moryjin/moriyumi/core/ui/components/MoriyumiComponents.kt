@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +62,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.widthIn
 import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 
@@ -95,6 +97,18 @@ fun AtelierCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val c = MoriyumiTheme.colors
+    if (c.isGlass) {
+        MoriGlassCard(
+            modifier = modifier,
+            containerColor = containerColor,
+            accentColor = if (borderColor == c.border) c.primary else borderColor,
+            contentPadding = contentPadding,
+            onClick = onClick,
+            content = content,
+        )
+        return
+    }
     val interaction = remember { MutableInteractionSource() }
     Surface(
         modifier = modifier
@@ -240,7 +254,7 @@ fun AtelierEmptyState(
 }
 
 enum class MoriyumiTab(val route: String, val label: String, val icon: ImageVector) {
-    NOTES("notes", "الخزنة", Icons.Rounded.Description),
+    NOTES("notes", "الملاحظات", Icons.Rounded.Description),
     FOREST("forest", "الشجرة", Icons.Rounded.Park),
     DIAGRAMS("diagrams", "الخطاطات", Icons.Rounded.AccountTree),
     GRAPH("graph", "الكوكب", Icons.Rounded.Hub),
@@ -248,12 +262,11 @@ enum class MoriyumiTab(val route: String, val label: String, val icon: ImageVect
     SETTINGS("settings", "الإعدادات", Icons.Rounded.Settings),
 }
 
+// Moriyumi v6.0 «ريماي» Minimum Standard: 3 crisp primary tabs on phone; power tools live in the Glass Side Drawer.
 val PHONE_PRIMARY_TABS: List<MoriyumiTab> = listOf(
     MoriyumiTab.NOTES,
     MoriyumiTab.FOREST,
-    MoriyumiTab.DIAGRAMS,
     MoriyumiTab.GRAPH,
-    MoriyumiTab.SETTINGS,
 )
 
 /**
@@ -368,20 +381,23 @@ fun AtelierFloatingBottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 24.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(28.dp),
-            color = c.surface.copy(alpha = 0.96f),
-            border = BorderStroke(1.dp, c.primary.copy(alpha = 0.24f)),
-            shadowElevation = 12.dp,
+        MoriGlassSurface(
+            modifier = Modifier
+                .widthIn(max = 320.dp)
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(32.dp),
+            containerColor = c.surface,
+            accentColor = c.primary,
+            shadowElevation = 16.dp,
         ) {
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
-                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                    .height(62.dp)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
             ) {
                 val tabWidth = maxWidth / tabs.size
                 val pillOffset by animateDpAsState(
@@ -390,15 +406,16 @@ fun AtelierFloatingBottomBar(
                     label = "slidingPillOffset",
                 )
 
-                // Liquid sliding active capsule
+                // Liquid Glass active refractive capsule
                 Box(
                     modifier = Modifier
                         .offset(x = pillOffset)
                         .width(tabWidth)
                         .fillMaxHeight()
                         .padding(horizontal = 3.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(c.surfaceTint),
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(c.primary.copy(alpha = if (c.isGlass) 0.22f else 0.16f))
+                        .border(BorderStroke(1.dp, c.primary.copy(alpha = if (c.isGlass) 0.48f else 0.30f)), RoundedCornerShape(24.dp)),
                 )
 
                 Row(

@@ -39,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moryjin.moriyumi.MoriyumiViewModel
 import com.moryjin.moriyumi.core.data.HeatmapCell
+import com.moryjin.moriyumi.core.data.MoriyumiGamificationEngine
 import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
 import com.moryjin.moriyumi.core.model.MORIYUMI_STICKERS_POOL
 import com.moryjin.moriyumi.core.model.StickerRarity
@@ -109,6 +111,11 @@ fun GamificationScreen(
     var selectedCell by remember { mutableStateOf<HeatmapCell?>(null) }
     var albumFilter by remember { mutableStateOf(StickerAlbumFilter.ALL) }
     val todayKey = remember { vm.todayDateKey() }
+    val milestones = remember(gam) { MoriyumiGamificationEngine.milestoneProgressList(gam) }
+
+    LaunchedEffect(Unit) {
+        vm.markAchievementsSeen()
+    }
 
     val animatedProgress by animateFloatAsState(
         targetValue = gam.levelProgress,
@@ -138,8 +145,8 @@ fun GamificationScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
-            title = "اليوميات والألبوم (100)",
-            subtitle = "المستوى ${gam.level} · ${unlockedSet.size} / ${MORIYUMI_STICKERS_POOL.size} ملصق مفتوح",
+            title = "صالة الإنجازات والألبوم",
+            subtitle = "المستوى ${gam.level} · ${milestones.count { it.isUnlocked }}/${milestones.size} إنجاز · ${unlockedSet.size} ملصق",
             leading = {
                 Surface(
                     shape = CircleShape,
@@ -192,6 +199,63 @@ fun GamificationScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                             ) {
                                 Text("افتح اليوم")
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Calm Real Milestones Hub (v6.0 «ريماي» — zero spam, clear progress!)
+            item {
+                StaggeredReveal(index = 1) {
+                    AtelierCard(borderColor = c.primary.copy(alpha = 0.35f)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("محطات الإنجاز (${milestones.count { it.isUnlocked }} / ${milestones.size})", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            AtelierChip(
+                                label = if (settings.quietAchievements) "هادئ بلا مقاطعة" else "تنبيه فوري",
+                                containerColor = c.secondarySoft,
+                                contentColor = c.secondary,
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            milestones.take(8).forEach { mp ->
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                            Icon(
+                                                imageVector = if (mp.isUnlocked) Icons.Rounded.CheckCircle else Icons.Rounded.Lock,
+                                                contentDescription = null,
+                                                tint = if (mp.isUnlocked) c.success else c.muted,
+                                                modifier = Modifier.size(16.dp),
+                                            )
+                                            Text(
+                                                text = mp.def.titleAr,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = if (mp.isUnlocked) c.foreground else c.muted,
+                                            )
+                                        }
+                                        Text(
+                                            text = "${mp.currentValue.coerceAtMost(mp.def.targetValue)} / ${mp.def.targetValue}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (mp.isUnlocked) c.success else c.primary,
+                                        )
+                                    }
+                                    LinearProgressIndicator(
+                                        progress = { mp.progress },
+                                        modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)),
+                                        color = if (mp.isUnlocked) c.success else c.primary,
+                                        trackColor = c.border,
+                                    )
+                                }
                             }
                         }
                     }

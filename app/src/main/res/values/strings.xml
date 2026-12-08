@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Moriyumi</string>
+    <string name="widget_quick_label">موريومي · ملاحظة سريعة</string>
+    <string name="widget_tree_label">موريومي · شجرة الأفكار</string>
+    <string name="widget_planet_label">موريومي · كوكب المعرفة 3D</string>
 </resources>

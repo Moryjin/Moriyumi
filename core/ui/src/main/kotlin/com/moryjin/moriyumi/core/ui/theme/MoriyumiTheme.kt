@@ -50,6 +50,28 @@ data class MoriyumiPalette(
     val success: Color,
     val error: Color,
     val isDark: Boolean,
+    val isGlass: Boolean = false,
+)
+
+/**
+ * Moriyumi v6.0 «ريماي» Signature Liquid Glass — "موري غلاس" (Mori Glass).
+ */
+private val MoriGlass = MoriyumiPalette(
+    background = Color(0xFF070C18),
+    surface = Color(0xB8141E33),
+    surfaceElevated = Color(0xCC1C2A45),
+    surfaceTint = Color(0xCC172C42),
+    primary = Color(0xFF7BE3FF),
+    onPrimary = Color(0xFF041A24),
+    secondary = Color(0xFFF5C469),
+    secondarySoft = Color(0x402C2415),
+    foreground = Color(0xFFF4F8FF),
+    muted = Color(0xFFA7B7D4),
+    border = Color(0x559FD8FF),
+    success = Color(0xFF66E6B0),
+    error = Color(0xFFFF8EA1),
+    isDark = true,
+    isGlass = true,
 )
 
 /**
@@ -151,11 +173,12 @@ private fun animatedColor(target: Color, reduceMotion: Boolean): Color {
 
 @Composable
 fun MoriyumiAppTheme(
-    mode: MoriyumiThemeMode = MoriyumiThemeMode.DARK,
+    mode: MoriyumiThemeMode = MoriyumiThemeMode.MORI_GLASS,
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val target = when (mode) {
+        MoriyumiThemeMode.MORI_GLASS -> MoriGlass
         MoriyumiThemeMode.DARK -> AtelierDark
         MoriyumiThemeMode.OBSIDIAN_VIOLET -> ObsidianViolet
         MoriyumiThemeMode.LIGHT -> PaperStudioLight
@@ -177,6 +200,7 @@ fun MoriyumiAppTheme(
         success = animatedColor(target.success, reduceMotion),
         error = animatedColor(target.error, reduceMotion),
         isDark = target.isDark,
+        isGlass = target.isGlass,
     )
 
     val scheme = if (palette.isDark) {

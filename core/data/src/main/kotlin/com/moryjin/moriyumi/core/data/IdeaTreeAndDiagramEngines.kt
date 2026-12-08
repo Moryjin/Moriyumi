@@ -8,6 +8,7 @@ import com.moryjin.moriyumi.core.model.IdeaTreeBranchNode
 import com.moryjin.moriyumi.core.model.IdeaTreeRewardTier
 import com.moryjin.moriyumi.core.model.IdeaTreeStage
 import com.moryjin.moriyumi.core.model.IdeaTreeStatus
+import com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import kotlinx.serialization.encodeToString
@@ -109,8 +110,16 @@ object IdeaTreeGrowthEngine {
                 depth = depthMap[n.id] ?: 1,
                 substantiveWords = countSubstantiveWords(n.content),
                 rawWords = n.wordCount,
+                slotIndex = n.treeNodeSlot,
+                posX = n.treeNodePosX,
+                posY = n.treeNodePosY,
+                imageUri = n.treeNodeImageUri,
             )
-        }.sortedWith(compareBy<IdeaTreeBranchNode> { it.depth }.thenByDescending { it.substantiveWords })
+        }.sortedWith(
+            compareBy<IdeaTreeBranchNode> { it.depth }
+                .thenBy { if (it.slotIndex >= 0) it.slotIndex else Int.MAX_VALUE }
+                .thenByDescending { it.substantiveWords },
+        )
 
         val rootWords = branchNodes.firstOrNull { it.noteId == root.id }?.substantiveWords ?: 0
         val primaryBranches = branchNodes.filter { it.depth == 1 }
@@ -179,6 +188,8 @@ object IdeaTreeGrowthEngine {
             rootTitle = deriveDisplayTitle(root.title, root.content),
             wordGoal = goal,
             stage = stage,
+            visualStyle = IdeaTreeVisualStyle.fromStored(root.treeVisualStyle),
+            rootImageUri = root.treeNodeImageUri,
             rootSubstantiveWords = rootWords,
             totalSubstantiveWords = totalWords,
             primaryBranchCount = primaryBranches.size,
