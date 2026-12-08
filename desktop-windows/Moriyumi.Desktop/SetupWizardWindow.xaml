@@ -507,11 +507,19 @@
                                         <Border.Effect>
                                             <DropShadowEffect Color="#38BDF8" BlurRadius="22" ShadowDepth="0" Opacity="0.45"/>
                                         </Border.Effect>
-                                        <Image Source="pack://application:,,,/app.ico"
-                                               Width="58" Height="58"
-                                               RenderOptions.BitmapScalingMode="HighQuality"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"/>
+                                        <Border Width="62" Height="62" CornerRadius="16" ClipToBounds="True" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Border.OpacityMask>
+                                                <VisualBrush>
+                                                    <VisualBrush.Visual>
+                                                        <Border Width="62" Height="62" CornerRadius="16" Background="Black"/>
+                                                    </VisualBrush.Visual>
+                                                </VisualBrush>
+                                            </Border.OpacityMask>
+                                            <Image Source="pack://application:,,,/app.ico"
+                                                   Width="62" Height="62"
+                                                   Stretch="UniformToFill"
+                                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        </Border>
                                     </Border>
                                     <TextBlock Text="Moriyumi"
                                                Foreground="{StaticResource FgPrimary}"
@@ -748,10 +756,14 @@
 
                                 <!-- Luminous Mori Glass Progress Bar -->
                                 <StackPanel Grid.Row="1" Margin="0,0,0,20">
-                                    <DockPanel Margin="0,0,0,8">
-                                        <TextBlock Text="تقدّم التثبيت" Foreground="{StaticResource FgMuted}" FontSize="12" DockPanel.Dock="Left"/>
-                                        <TextBlock x:Name="ProgressPercentText" Text="0%" Foreground="#F8D892" FontWeight="Bold" FontSize="14" DockPanel.Dock="Right"/>
-                                    </DockPanel>
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="تقدّم التثبيت" Foreground="{StaticResource FgMuted}" FontSize="12.5" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="ProgressPercentText" Grid.Column="1" Text="0%" Foreground="#F8D892" FontWeight="Bold" FontSize="14.5" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
                                     <Border x:Name="ProgressTrack"
                                             Height="15"
                                             CornerRadius="7.5"
