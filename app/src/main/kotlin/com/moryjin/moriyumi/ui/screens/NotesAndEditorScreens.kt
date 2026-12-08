@@ -95,6 +95,7 @@ import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.ViewList
@@ -230,6 +231,7 @@ fun NotesStudioScreen(
     onOpenNote: (String) -> Unit,
     onOpenFolders: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenFocusTimer: () -> Unit = {},
     enableSharedTransitions: Boolean = true,
 ) {
     val c = MoriyumiTheme.colors
@@ -361,11 +363,15 @@ fun NotesStudioScreen(
                 }
             }
 
-            // Search + Obsidian Filter Strip
+            // Search + Obsidian Filter Strip + Daily Goal & Focus Timer Strip
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                DailyGoalAndFocusStrip(
+                    vm = vm,
+                    onOpenStudioSheet = onOpenFocusTimer,
+                )
                 AtelierSearchBar(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
@@ -652,6 +658,7 @@ fun NoteEditorScreen(
     animatedVisibilityScope: AnimatedVisibilityScope,
     onBack: () -> Unit,
     onOpenNote: (String) -> Unit,
+    onOpenFocusTimer: () -> Unit = {},
     enableSharedTransitions: Boolean = true,
 ) {
     val c = MoriyumiTheme.colors
@@ -660,6 +667,7 @@ fun NoteEditorScreen(
     val scope = rememberCoroutineScope()
 
     val settings by vm.settings.collectAsState()
+    val focusSession by vm.focusSession.collectAsState()
     val allNotes by vm.activeNotes.collectAsState()
     val folders by vm.folders.collectAsState()
     val snapshots by vm.observeSnapshots(noteId).collectAsState(initial = emptyList())
@@ -1124,6 +1132,14 @@ fun NoteEditorScreen(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!isZenMode) {
+                    IconButton(onClick = onOpenFocusTimer, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            imageVector = Icons.Rounded.Timer,
+                            contentDescription = "مؤقت الكتابة الصارم والهدف اليومي",
+                            tint = if (focusSession.isActive) c.primary else c.secondary,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
                     IconButton(onClick = { showExportSheet = true }, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Rounded.Share, contentDescription = "استخراج PDF / Word / TXT", tint = c.primary, modifier = Modifier.size(19.dp))
                     }

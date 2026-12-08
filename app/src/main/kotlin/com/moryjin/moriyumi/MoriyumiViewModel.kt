@@ -36,6 +36,8 @@ import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
 import com.moryjin.moriyumi.media.MoriyumiTtsEngine
 import com.moryjin.moriyumi.media.VoiceNoteRecorderPlayer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -86,6 +88,9 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     private val _isLocked = MutableStateFlow(false)
     val isLocked: StateFlow<Boolean> = _isLocked.asStateFlow()
 
+    private val _isSettingsLoaded = MutableStateFlow(false)
+    val isSettingsLoaded: StateFlow<Boolean> = _isSettingsLoaded.asStateFlow()
+
     private val _recentUnlockedSticker = MutableStateFlow<StickerDef?>(null)
     val recentUnlockedSticker: StateFlow<StickerDef?> = _recentUnlockedSticker.asStateFlow()
 
@@ -95,11 +100,29 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     private val _selectedInlineTagFilter = MutableStateFlow<String?>(null)
     val selectedInlineTagFilter: StateFlow<String?> = _selectedInlineTagFilter.asStateFlow()
 
+    // v5.1 Strict Focus Writing Timer & Daily Goal Celebrations
+    data class FocusSessionUiState(
+        val isActive: Boolean = false,
+        val startedAtMs: Long = 0L,
+        val elapsedSeconds: Long = 0L,
+        val sessionWordsWritten: Int = 0,
+        val lastReturnWarningsCount: Int = 0,
+    )
+
+    private val _focusSession = MutableStateFlow(FocusSessionUiState())
+    val focusSession: StateFlow<FocusSessionUiState> = _focusSession.asStateFlow()
+
+    private val _dailyGoalBannerMessage = MutableStateFlow<String?>(null)
+    val dailyGoalBannerMessage: StateFlow<String?> = _dailyGoalBannerMessage.asStateFlow()
+
+    private var focusTickerJob: Job? = null
+
     private var lastInteractionMs: Long = System.currentTimeMillis()
 
     init {
         viewModelScope.launch {
             val initialSettings = storage.settings.first()
+            _isSettingsLoaded.value = true
             if (initialSettings.securityEnabled) {
                 _isLocked.value = true
             }
@@ -497,9 +520,19 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 val today = dateKeyOffset(0)
                 val yesterday = dateKeyOffset(-1)
                 var newlyUnlocked: StickerDef? = null
+                var newlyMetGoal: Pair<Int, Int>? = null
+                var escalatedGoalTo: Int? = null
                 storage.updateGamification { cur ->
+                    val wasMetBefore = cur.dailyGoalLastMetDate == today
+                    val oldGoal = cur.dailyWordGoal
                     val (nextState, unlocked) = MoriyumiGamificationEngine.recordWritingSession(cur, deltaWords, today, yesterday)
                     newlyUnlocked = unlocked
+                    if (!wasMetBefore && nextState.dailyGoalLastMetDate == today) {
+                        newlyMetGoal = nextState.dailyGoalStreak to oldGoal
+                        if (nextState.dailyWordGoal > oldGoal) {
+                            escalatedGoalTo = nextState.dailyWordGoal
+                        }
+                    }
                     if (previousWordCount < 1000 && updated.wordCount >= 1000 && newlyUnlocked == null) {
                         val (epicState, epicSticker) = MoriyumiGamificationEngine.unlockMilestoneSticker(nextState, StickerRarity.EPIC)
                         newlyUnlocked = epicSticker
@@ -508,8 +541,18 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                         nextState
                     }
                 }
+                if (_focusSession.value.isActive) {
+                    _focusSession.value = _focusSession.value.copy(
+                        sessionWordsWritten = _focusSession.value.sessionWordsWritten + deltaWords,
+                    )
+                    syncFocusPrefsWithCurrentState()
+                }
                 if (newlyUnlocked != null) {
                     _recentUnlockedSticker.value = newlyUnlocked
+                }
+                newlyMetGoal?.let { (streakDays, metGoal) ->
+                    val escNote = escalatedGoalTo?.let { " · تم ترقية هدفك القادم تلقائياً إلى $it كلمة!" }.orEmpty()
+                    _dailyGoalBannerMessage.value = "أنجزت هدف اليوم ($metGoal كلمة)! ستريك: $streakDays يوم (+120 XP)$escNote"
                 }
             }
         }
@@ -669,6 +712,154 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             storage.updateSettings { it.copy(lastDriveBackupAtMs = System.currentTimeMillis()) }
         }
+    }
+
+    // ===== Moriyumi v5.1: Strict Focus Writing Timer, Daily Word Goal & Guided Tour =====
+    fun dismissDailyGoalBanner() {
+        _dailyGoalBannerMessage.value = null
+    }
+
+    fun startFocusWritingSession() {
+        val now = System.currentTimeMillis()
+        val s = settings.value
+        val g = gamification.value
+        val todayWords = g.wordsWrittenOn(todayDateKey())
+        WritingFocusAlarmScheduler.startSession(
+            context = appContext,
+            graceMinutes = s.focusLeaveGraceMinutes,
+            repeatMinutes = s.focusRepeatWarningMinutes,
+            customMessage = s.focusCustomReturnMessage,
+            todayWords = todayWords,
+            dailyGoal = g.dailyWordGoal,
+        )
+        _focusSession.value = FocusSessionUiState(
+            isActive = true,
+            startedAtMs = now,
+            elapsedSeconds = 0L,
+            sessionWordsWritten = 0,
+            lastReturnWarningsCount = 0,
+        )
+        startFocusTicker(now)
+    }
+
+    fun stopFocusWritingSession() {
+        focusTickerJob?.cancel()
+        focusTickerJob = null
+        WritingFocusAlarmScheduler.stopSession(appContext)
+        _focusSession.value = FocusSessionUiState(isActive = false)
+    }
+
+    fun onAppMovedToBackground() {
+        if (!_focusSession.value.isActive) return
+        val s = settings.value
+        val g = gamification.value
+        WritingFocusAlarmScheduler.onAppMovedToBackground(
+            context = appContext,
+            graceMinutes = s.focusLeaveGraceMinutes,
+            repeatMinutes = s.focusRepeatWarningMinutes,
+            customMessage = s.focusCustomReturnMessage,
+            todayWords = g.wordsWrittenOn(todayDateKey()),
+            dailyGoal = g.dailyWordGoal,
+        )
+    }
+
+    fun onAppReturnedToForeground() {
+        val persistedActive = WritingFocusAlarmScheduler.isPersistedSessionActive(appContext)
+        val warningsFired = WritingFocusAlarmScheduler.onAppReturnedToForeground(appContext)
+        if (_focusSession.value.isActive && !persistedActive) {
+            // User tapped "إيقاف المؤقت" directly from the notification action
+            stopFocusWritingSession()
+        } else if (_focusSession.value.isActive && warningsFired > 0) {
+            _focusSession.value = _focusSession.value.copy(lastReturnWarningsCount = warningsFired)
+        }
+    }
+
+    fun updateFocusTimerSettings(
+        graceMinutes: Int,
+        repeatMinutes: Int,
+        customReturnMessage: String,
+    ) {
+        val safeGrace = graceMinutes.coerceIn(1, 30)
+        val safeRepeat = repeatMinutes.coerceIn(1, 30)
+        val cleanMsg = customReturnMessage.trim().take(240)
+        viewModelScope.launch {
+            storage.updateSettings {
+                it.copy(
+                    focusLeaveGraceMinutes = safeGrace,
+                    focusRepeatWarningMinutes = safeRepeat,
+                    focusCustomReturnMessage = cleanMsg,
+                )
+            }
+            if (_focusSession.value.isActive) {
+                val g = gamification.value
+                WritingFocusAlarmScheduler.syncSessionMetadata(
+                    context = appContext,
+                    graceMinutes = safeGrace,
+                    repeatMinutes = safeRepeat,
+                    customMessage = cleanMsg,
+                    todayWords = g.wordsWrittenOn(todayDateKey()),
+                    dailyGoal = g.dailyWordGoal,
+                )
+            }
+        }
+    }
+
+    fun updateDailyGoalSettings(
+        dailyWordGoal: Int,
+        autoIncreaseEnabled: Boolean,
+        increaseStep: Int,
+        increaseEveryDays: Int,
+    ) {
+        viewModelScope.launch {
+            storage.updateGamification { cur ->
+                MoriyumiGamificationEngine.updateDailyGoalConfig(
+                    current = cur,
+                    dailyWordGoal = dailyWordGoal,
+                    autoIncreaseEnabled = autoIncreaseEnabled,
+                    increaseStep = increaseStep,
+                    increaseEveryDays = increaseEveryDays,
+                )
+            }
+            if (_focusSession.value.isActive) {
+                syncFocusPrefsWithCurrentState()
+            }
+        }
+    }
+
+    fun completeOnboardingTour() {
+        viewModelScope.launch {
+            storage.updateSettings { it.copy(hasCompletedOnboardingTour = true) }
+        }
+    }
+
+    fun replayOnboardingTour() {
+        viewModelScope.launch {
+            storage.updateSettings { it.copy(hasCompletedOnboardingTour = false) }
+        }
+    }
+
+    private fun startFocusTicker(startedAtMs: Long) {
+        focusTickerJob?.cancel()
+        focusTickerJob = viewModelScope.launch {
+            while (_focusSession.value.isActive) {
+                val elapsed = ((System.currentTimeMillis() - startedAtMs) / 1000L).coerceAtLeast(0L)
+                _focusSession.value = _focusSession.value.copy(elapsedSeconds = elapsed)
+                delay(1_000L)
+            }
+        }
+    }
+
+    private fun syncFocusPrefsWithCurrentState() {
+        val s = settings.value
+        val g = gamification.value
+        WritingFocusAlarmScheduler.syncSessionMetadata(
+            context = appContext,
+            graceMinutes = s.focusLeaveGraceMinutes,
+            repeatMinutes = s.focusRepeatWarningMinutes,
+            customMessage = s.focusCustomReturnMessage,
+            todayWords = g.wordsWrittenOn(todayDateKey()),
+            dailyGoal = g.dailyWordGoal,
+        )
     }
 
     suspend fun exportBackupJson(passphrase: String? = null): String {
