@@ -20,12 +20,14 @@ class MoriyumiAppUnitTest {
 
     @Test
     fun stickersPoolContainsAllFiveRaritiesWith100UniqueIds() {
-        assertEquals(100, MORIYUMI_STICKERS_POOL.size)
-        assertEquals(100, MORIYUMI_STICKERS_POOL.map { it.id }.toSet().size)
+        assertEquals(105, MORIYUMI_STICKERS_POOL.size)
+        assertEquals(105, MORIYUMI_STICKERS_POOL.map { it.id }.toSet().size)
         assertEquals(5, StickerRarity.entries.size)
         StickerRarity.entries.forEach { rarity ->
             assertTrue(MORIYUMI_STICKERS_POOL.any { it.rarity == rarity })
         }
+        val txt = MoriyumiNoteTools.exportPlainText("عنوان", "## مرحباً **موريومي** [[رابط]]")
+        assertTrue(txt.contains("مرحباً موريومي رابط"))
     }
 
     @Test
