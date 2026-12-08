@@ -2,12 +2,12 @@
 
 <img src="website/assets/icon.png" alt="Moriyumi v5.1.0 Studio Icon" width="120" height="120" />
 
-<h1>Moriyumi — موريومي (<code>v5.1.0</code>)</h1>
+<h1>Moriyumi — موريومي (<code>v5.2.0</code>)</h1>
 
-<p><strong>خزنة كتابة عربية محلية 100% موقّعة رسمياً · مؤقت الكتابة الصارم بتحذيرات الخروج ورسالتك الخاصة · هدف يومي متصاعد وستريك · حفظ تلقائي ثلاثي (<code>500ms</code>) · مساعد جولة تفاعلي · غابة الأفكار النامية (<code>500–1,000</code> كلمة) · استوديو الخطاطات (<code>PNG</code>) · استخراج <code>PDF · Word · TXT · MD</code> · التابليت بشاشتين · نسخ <code>Google Drive</code> · صفر ذكاء اصطناعي وصفر أذونات إنترنت</strong></p>
+<p><strong>خزنة كتابة عربية محلية 100% موقّعة رسمياً · أنيميشن فيزيائي سلس · حذف آمن للملاحظات بتأكيد · خزنة نظيفة بلا بيانات تجريبية · مؤقت الكتابة الصارم بتحذيرات الخروج ورسالتك الخاصة · هدف يومي متصاعد وستريك · حفظ تلقائي ثلاثي (<code>500ms</code>) · مساعد جولة تفاعلي · غابة الأفكار النامية (<code>500–1,000</code> كلمة) · استوديو الخطاطات (<code>PNG</code>) · التابليت بشاشتين · نسخ <code>Google Drive</code> · صفر إنترنت</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.1.0-E8B04A?style=for-the-badge&logo=android&logoColor=0D0F14" alt="Download APK v5.1.0" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.2.0-E8B04A?style=for-the-badge&logo=android&logoColor=0D0F14" alt="Download APK v5.2.0" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-4FD1B8?style=for-the-badge&logo=githubpages&logoColor=0D0F14" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v5.1.0 الموقّع رسمياً (APK / AAB)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v5.2.0 الموقّع رسمياً (APK / AAB)</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>جرّب الموقع التفاعلي الحي</strong></a> ·
   <a href="README_EN.md"><strong>English README</strong></a> ·
   <a href="#المساهمون-في-الأفكار"><strong>المساهمون في الأفكار</strong></a>
@@ -68,6 +68,10 @@
 - **زياد مفرح (`Ziad Mofreh`)** — المساهمة في الأفكار وتطوير تجربة المستخدم.
 - **ريان فلكي (`Rayan Falaki`)** — المساهمة في الأفكار وتطوير الإبداع والخصائص.
 
+### مكتشفو الأخطاء وتحسين الجودة (`Bug Hunters & QA`)
+- **محمد أمين (`Mohamed Amine`)** — اكتشاف خطأ شريط القفز العائم في المحرّر والمساهمة في رفع جودة التطبيق.
+- **موسى علي (`Moussa Ali`)** — اكتشاف خطأ المحرّر والمساهمة في تحسين التجربة والاستقرار.
+
 ---
 
 ## المعمارية (`6` وحدات `Kotlin` محلية `100%`)
@@ -112,7 +116,7 @@ flowchart TD
 
 ## التحميل والترخيص
 
-- **أحدث إصدار موقّع رسمياً (`v5.1.0`)**: حمّل `moriyumi-v5.1.0-kotlin.apk` أو `moriyumi-v5.1.0-play.aab` مع بصمات `SHA-256` من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest).
+- **أحدث إصدار موقّع رسمياً (`v5.2.0`)**: حمّل `moriyumi-v5.2.0-kotlin.apk` أو `moriyumi-v5.2.0-play.aab` مع بصمات `SHA-256` من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest).
 - **الموقع التفاعلي**: [https://moryjin.github.io/Moriyumi/](https://moryjin.github.io/Moriyumi/)
 - **الترخيص**: مفتوح المصدر تحت رخصة [`MIT License`](LICENSE).
 

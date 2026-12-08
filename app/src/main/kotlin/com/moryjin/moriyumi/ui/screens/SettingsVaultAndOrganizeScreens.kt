@@ -591,7 +591,7 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "موريومي الإصدار 5.1 — خزنة عقل ثانٍ عربية موقّعة رسمياً تدعم غابة الأفكار النامية، الخطاطات، استخراج PDF/Word/TXT/MD، مؤقت الكتابة الصارم بتحذيرات الخروج، الهدف اليومي المتصاعد والستريك، مساعد الجولة التفاعلي، النسخ عبر Google Drive، وكوكب المعرفة 3D، بخصوصية تامة وبلا إنترنت.",
+                        text = "موريومي الإصدار 5.2 — خزنة عقل ثانٍ عربية موقّعة رسمياً تدعم غابة الأفكار النامية، الخطاطات، استخراج PDF/Word/TXT/MD، مؤقت الكتابة الصارم، الهدف اليومي المتصاعد والستريك، الحفظ التلقائي الثلاثي، مساعد الجولة التفاعلي، والنسخ عبر Google Drive، بخصوصية تامة وبلا إنترنت.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )
@@ -605,6 +605,16 @@ fun SettingsScreen(
                         AtelierChip(label = "رانيا طلحان", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
                         AtelierChip(label = "زياد مفرح", containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
                         AtelierChip(label = "ريان فلكي", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("مكتشفو الأخطاء وتحسين الجودة:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        AtelierChip(label = "محمد أمين", containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
+                        AtelierChip(label = "موسى علي", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
                     }
                 }
             }

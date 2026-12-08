@@ -836,7 +836,64 @@ code {
   }
 }
 
+/* Scroll-Triggered Staggered Waterfall Reveal + Liquid Specular Spotlight */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px) scale(0.988);
+  transition:
+    opacity 520ms var(--ease-out-quint),
+    transform 560ms var(--ease-out-quint);
+  transition-delay: var(--delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.bento-card,
+.playground-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.bento-card::before,
+.playground-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--amber) 13%, transparent),
+    transparent 62%
+  );
+  transition: opacity 280ms var(--ease-out-quint);
+}
+
+.bento-card:hover::before,
+.playground-card:hover::before {
+  opacity: 1;
+}
+
+.screen-img-wrap img.is-switching {
+  opacity: 0;
+  transform: scale(0.965) translateY(6px);
+}
+
+.contrib-group-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--amber);
+  margin: 1.15rem 0 0.45rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
   *,
   *::before,
   *::after {

@@ -7,12 +7,24 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,8 +85,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -86,6 +103,9 @@ import androidx.core.content.ContextCompat
 import com.moryjin.moriyumi.MoriyumiViewModel
 import com.moryjin.moriyumi.core.ui.components.AtelierCard
 import com.moryjin.moriyumi.core.ui.components.AtelierChip
+import com.moryjin.moriyumi.core.ui.components.MoriyumiMotion
+import com.moryjin.moriyumi.core.ui.components.tactilePressScale
+import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 
 internal fun formatStopwatch(totalSeconds: Long): String {
@@ -118,17 +138,49 @@ fun DailyGoalAndFocusStrip(
     val goal = gam.dailyWordGoal.coerceAtLeast(50)
     val progress = gam.dailyGoalProgress(todayKey)
     val goalMet = gam.isDailyGoalMet(todayKey)
+    val reduceMotion = LocalReduceMotion.current
+    val haptic = LocalHapticFeedback.current
+    val interaction = remember { MutableInteractionSource() }
+
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = if (reduceMotion) tween(0) else MoriyumiMotion.snappySpring(),
+        label = "dailyGoalProgress",
+    )
+    val stripBg by animateColorAsState(
+        targetValue = if (focus.isActive) c.primary.copy(alpha = 0.14f) else c.surface,
+        animationSpec = tween(220),
+        label = "stripBg",
+    )
+    val stripBorder by animateColorAsState(
+        targetValue = if (focus.isActive) c.primary else c.border,
+        animationSpec = tween(220),
+        label = "stripBorder",
+    )
+    val pulseAlpha = if (focus.isActive && !reduceMotion) {
+        val inf = rememberInfiniteTransition(label = "focusPulse")
+        inf.animateFloat(
+            initialValue = 0.72f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+            label = "focusPulseAlpha",
+        ).value
+    } else {
+        1f
+    }
 
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = if (focus.isActive) c.primary.copy(alpha = 0.14f) else c.surface,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (focus.isActive) c.primary else c.border,
-        ),
+        color = stripBg,
+        border = BorderStroke(width = 1.dp, color = stripBorder),
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onOpenStudioSheet),
+            .tactilePressScale(interaction, pressedScale = 0.985f)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(interactionSource = interaction, indication = null) {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onOpenStudioSheet()
+            },
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
@@ -168,7 +220,7 @@ fun DailyGoalAndFocusStrip(
                 Spacer(modifier = Modifier.width(6.dp))
                 Surface(
                     shape = RoundedCornerShape(999.dp),
-                    color = if (focus.isActive) c.primary else c.surfaceTint,
+                    color = if (focus.isActive) c.primary.copy(alpha = pulseAlpha) else c.surfaceTint,
                     border = BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)),
                 ) {
                     Row(
@@ -191,7 +243,7 @@ fun DailyGoalAndFocusStrip(
                 }
             }
             LinearProgressIndicator(
-                progress = { progress },
+                progress = { animatedProgress },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(5.dp)
@@ -806,6 +858,8 @@ fun OnboardingTourAssistantOverlay(
                     }
 
                     // Scrollable Middle Body so footer buttons NEVER clip on compact phones
+                    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                    val reduceTourMotion = LocalReduceMotion.current
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -814,7 +868,22 @@ fun OnboardingTourAssistantOverlay(
                     ) {
                         AnimatedContent(
                             targetState = stepIndex,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            transitionSpec = {
+                                if (reduceTourMotion) {
+                                    fadeIn(tween(120)) togetherWith fadeOut(tween(120))
+                                } else {
+                                    val forward = targetState > initialState
+                                    val dir = (if (forward) 1 else -1) * (if (isRtl) -1 else 1)
+                                    (slideInHorizontally(tween(240, easing = MoriyumiMotion.NavCurve)) { (it * 0.22f * dir).toInt() } +
+                                        fadeIn(tween(200)) +
+                                        scaleIn(initialScale = 0.97f, animationSpec = tween(220)))
+                                        .togetherWith(
+                                            slideOutHorizontally(tween(180, easing = MoriyumiMotion.NavCurve)) { (-it * 0.14f * dir).toInt() } +
+                                                fadeOut(tween(140)) +
+                                                scaleOut(targetScale = 0.98f, animationSpec = tween(180)),
+                                        )
+                                }
+                            },
                             label = "tourStep",
                         ) { idx ->
                             val step = steps[idx]
