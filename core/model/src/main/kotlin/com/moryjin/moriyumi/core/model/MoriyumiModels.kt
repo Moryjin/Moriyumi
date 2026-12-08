@@ -45,6 +45,9 @@ data class NoteItem(
     val attachments: List<NoteAttachment> = emptyList(),
     val createdAtMs: Long = System.currentTimeMillis(),
     val updatedAtMs: Long = System.currentTimeMillis(),
+    val treeId: String? = null,
+    val parentNoteId: String? = null,
+    val treeWordGoal: Int = 500,
 ) {
     val wordCount: Int
         get() = countWords("$title $content")
@@ -69,6 +72,8 @@ data class NoteSummary(
     val timeSpentSec: Long,
     val createdAtMs: Long,
     val updatedAtMs: Long,
+    val treeId: String? = null,
+    val parentNoteId: String? = null,
 ) {
     val displayTitle: String
         get() = deriveDisplayTitle(title, excerpt)
@@ -245,6 +250,13 @@ val MORIYUMI_STICKERS_POOL: List<StickerDef> = listOf(
     StickerDef("st_98", "كون الأفكار اللامتناهي", "OMNI", StickerRarity.MYTHIC, StickerCollection.COSMOS),
     StickerDef("st_99", "إمبراطور المخطوطات", "EMPR", StickerRarity.MYTHIC, StickerCollection.WISDOM),
     StickerDef("st_100", "الختم الخرافي الكامل", "100X", StickerRarity.MYTHIC, StickerCollection.LEGENDS),
+
+    // ===== BOTANICAL TREE COMPLETION REWARDS (v5.0 — 5 Exclusive Stickers) =====
+    StickerDef("st_tree_01", "بذرة الإلهام الأولى", "SEED", StickerRarity.RARE, StickerCollection.NATURE),
+    StickerDef("st_tree_02", "شتلة الفكر الحي", "SPROUT", StickerRarity.EPIC, StickerCollection.NATURE),
+    StickerDef("st_tree_03", "شجرة المعرفة المورقة", "TREE", StickerRarity.LEGENDARY, StickerCollection.NATURE),
+    StickerDef("st_tree_04", "إزهار الغابة الفضي", "BLSM", StickerRarity.LEGENDARY, StickerCollection.NATURE),
+    StickerDef("st_tree_05", "شجرة موريومي الذهبية الأسطورية", "GOLDT", StickerRarity.MYTHIC, StickerCollection.LEGENDS),
 )
 
 @Serializable
@@ -255,6 +267,7 @@ data class GamificationState(
     val longestStreak: Int = 0,
     val lastActiveDate: String = "",
     val unlockedStickerIds: List<String> = emptyList(),
+    val completedTreeIds: List<String> = emptyList(),
 ) {
     val level: Int
         get() = (totalXp / 200) + 1
@@ -277,15 +290,17 @@ data class MoriyumiSettings(
     val pinSaltHex: String = "",
     val pinHashHex: String = "",
     val openTabIds: List<String> = emptyList(),
+    val lastDriveBackupAtMs: Long = 0L,
 )
 
 @Serializable
 data class MoriyumiBackupBundle(
-    val version: Int = 4,
+    val version: Int = 5,
     val exportedAtMs: Long = System.currentTimeMillis(),
     val notes: List<NoteItem> = emptyList(),
     val folders: List<FolderItem> = emptyList(),
     val tags: List<TagItem> = emptyList(),
+    val diagrams: List<DiagramDocument> = emptyList(),
     val gamification: GamificationState = GamificationState(),
 )
 

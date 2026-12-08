@@ -30,10 +30,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Hub
+import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
@@ -238,9 +240,82 @@ fun AtelierEmptyState(
 
 enum class MoriyumiTab(val route: String, val label: String, val icon: ImageVector) {
     NOTES("notes", "الخزنة", Icons.Rounded.Description),
-    GRAPH("graph", "الشبكة", Icons.Rounded.Hub),
-    REWARDS("rewards", "اليوميات", Icons.Rounded.EmojiEvents),
+    FOREST("forest", "الشجرة", Icons.Rounded.Park),
+    DIAGRAMS("diagrams", "الخطاطات", Icons.Rounded.AccountTree),
+    GRAPH("graph", "الكوكب", Icons.Rounded.Hub),
+    REWARDS("rewards", "الإنجازات", Icons.Rounded.EmojiEvents),
     SETTINGS("settings", "الإعدادات", Icons.Rounded.Settings),
+}
+
+val PHONE_PRIMARY_TABS: List<MoriyumiTab> = listOf(
+    MoriyumiTab.NOTES,
+    MoriyumiTab.FOREST,
+    MoriyumiTab.DIAGRAMS,
+    MoriyumiTab.GRAPH,
+    MoriyumiTab.SETTINGS,
+)
+
+/**
+ * Adaptive Tablet Navigation Rail (>=600dp screens): displays all 6 studio workspaces cleanly.
+ */
+@Composable
+fun AtelierTabletNavigationRail(
+    currentRoute: String,
+    onSelect: (MoriyumiTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = MoriyumiTheme.colors
+    val haptic = LocalHapticFeedback.current
+    Surface(
+        modifier = modifier
+            .fillMaxHeight()
+            .width(84.dp),
+        color = c.surface,
+        border = BorderStroke(1.dp, c.border),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(vertical = 14.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            MoriyumiTab.entries.forEach { tab ->
+                val selected = tab.route == currentRoute
+                Surface(
+                    onClick = {
+                        if (!selected) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelect(tab)
+                    },
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (selected) c.surfaceTint else Color.Transparent,
+                    border = if (selected) BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)) else null,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = tab.label,
+                            tint = if (selected) c.primary else c.muted,
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Text(
+                            text = tab.label,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (selected) c.primary else c.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 /**
@@ -254,7 +329,7 @@ fun AtelierFloatingBottomBar(
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
     val haptic = LocalHapticFeedback.current
-    val tabs = MoriyumiTab.entries
+    val tabs = PHONE_PRIMARY_TABS
     val selectedIdx = tabs.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
 
     Box(

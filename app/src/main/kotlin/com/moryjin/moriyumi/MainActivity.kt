@@ -22,12 +22,14 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +37,7 @@ import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -67,13 +70,16 @@ import com.moryjin.moriyumi.MoriyumiNavTransitions.popEnterTransition
 import com.moryjin.moriyumi.MoriyumiNavTransitions.popExitTransition
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.ui.components.AtelierFloatingBottomBar
+import com.moryjin.moriyumi.core.ui.components.AtelierTabletNavigationRail
 import com.moryjin.moriyumi.core.ui.components.MoriyumiMotion
 import com.moryjin.moriyumi.core.ui.components.MoriyumiTab
 import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiAppTheme
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
+import com.moryjin.moriyumi.ui.screens.DiagramStudioScreen
 import com.moryjin.moriyumi.ui.screens.FoldersAndTagsScreen
 import com.moryjin.moriyumi.ui.screens.GamificationScreen
+import com.moryjin.moriyumi.ui.screens.IdeaForestScreen
 import com.moryjin.moriyumi.ui.screens.KnowledgeGraphScreen
 import com.moryjin.moriyumi.ui.screens.LockScreenOverlay
 import com.moryjin.moriyumi.ui.screens.NoteEditorScreen
@@ -191,9 +197,12 @@ private fun MoriyumiShell(
 
     var showQuickSwitcher by remember { mutableStateOf(false) }
     var showTemplatesDialog by remember { mutableStateOf(false) }
+    var tabletSelectedNoteId by remember { mutableStateOf<String?>(null) }
+    val allSummaries by vm.activeSummaries.collectAsState()
     val shellContext = LocalContext.current
 
     fun openNoteRoute(id: String) {
+        tabletSelectedNoteId = id
         navController.navigate("editor/$id") {
             launchSingleTop = true
         }
@@ -269,6 +278,9 @@ private fun MoriyumiShell(
                     }
                 },
                 onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
+                onOpenForest = { navigateTopTab(MoriyumiTab.FOREST) },
+                onOpenDiagrams = { navigateTopTab(MoriyumiTab.DIAGRAMS) },
+                onOpenRewards = { navigateTopTab(MoriyumiTab.REWARDS) },
                 onOpenQuickSwitcher = { showQuickSwitcher = true },
                 onOpenTemplates = { showTemplatesDialog = true },
                 onImportDocument = { launchDocumentImporter() },
@@ -286,7 +298,7 @@ private fun MoriyumiShell(
     ) {
         SharedTransitionLayout {
             val sharedScope = this
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(c.background)
@@ -297,13 +309,18 @@ private fun MoriyumiShell(
                     }
                     .clip(RoundedCornerShape((drawerFraction * 26f).dp))
                     .statusBarsPadding(),
-                contentAlignment = Alignment.TopCenter,
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .widthIn(max = 760.dp),
-                ) {
+                val isTablet = maxWidth >= 600.dp
+                val isExpandedTablet = maxWidth >= 840.dp
+
+                Row(modifier = Modifier.fillMaxSize()) {
+                    if (isTablet) {
+                        AtelierTabletNavigationRail(
+                            currentRoute = currentRoute,
+                            onSelect = { tab -> navigateTopTab(tab) },
+                        )
+                    }
+                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     NavHost(
                         navController = navController,
                         startDestination = MoriyumiTab.NOTES.route,
@@ -314,17 +331,71 @@ private fun MoriyumiShell(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         composable(MoriyumiTab.NOTES.route) {
-                            NotesStudioScreen(
+                            if (isExpandedTablet) {
+                                // True Two-Pane Master-Detail Tablet Studio!
+                                val activeSplitId = tabletSelectedNoteId
+                                    ?.takeIf { id -> allSummaries.any { it.id == id } }
+                                    ?: allSummaries.firstOrNull()?.id
+                                Row(modifier = Modifier.fillMaxSize()) {
+                                    Box(modifier = Modifier.width(360.dp).fillMaxHeight()) {
+                                        NotesStudioScreen(
+                                            vm = vm,
+                                            sharedTransitionScope = sharedScope,
+                                            animatedVisibilityScope = this@composable,
+                                            onOpenDrawer = { scope.launch { drawerState.open() } },
+                                            onOpenQuickSwitcher = { showQuickSwitcher = true },
+                                            onOpenTemplates = { showTemplatesDialog = true },
+                                            onImportDocument = { launchDocumentImporter() },
+                                            onOpenNote = { id -> tabletSelectedNoteId = id },
+                                            onOpenFolders = { navController.navigate("folders") },
+                                            onOpenTrash = { navController.navigate("trash") },
+                                        )
+                                    }
+                                    VerticalDivider(color = c.border)
+                                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                                        if (activeSplitId != null) {
+                                            NoteEditorScreen(
+                                                noteId = activeSplitId,
+                                                vm = vm,
+                                                sharedTransitionScope = sharedScope,
+                                                animatedVisibilityScope = this@composable,
+                                                onBack = { tabletSelectedNoteId = null },
+                                                onOpenNote = { targetId -> tabletSelectedNoteId = targetId },
+                                            )
+                                        } else {
+                                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                                Text("اختر ملاحظة من القائمة أو أنشئ ملاحظة جديدة", style = MaterialTheme.typography.titleMedium, color = c.muted)
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                NotesStudioScreen(
+                                    vm = vm,
+                                    sharedTransitionScope = sharedScope,
+                                    animatedVisibilityScope = this,
+                                    onOpenDrawer = { scope.launch { drawerState.open() } },
+                                    onOpenQuickSwitcher = { showQuickSwitcher = true },
+                                    onOpenTemplates = { showTemplatesDialog = true },
+                                    onImportDocument = { launchDocumentImporter() },
+                                    onOpenNote = { id -> openNoteRoute(id) },
+                                    onOpenFolders = { navController.navigate("folders") },
+                                    onOpenTrash = { navController.navigate("trash") },
+                                )
+                            }
+                        }
+
+                        composable(MoriyumiTab.FOREST.route) {
+                            IdeaForestScreen(
                                 vm = vm,
-                                sharedTransitionScope = sharedScope,
-                                animatedVisibilityScope = this,
-                                onOpenDrawer = { scope.launch { drawerState.open() } },
-                                onOpenQuickSwitcher = { showQuickSwitcher = true },
-                                onOpenTemplates = { showTemplatesDialog = true },
-                                onImportDocument = { launchDocumentImporter() },
                                 onOpenNote = { id -> openNoteRoute(id) },
-                                onOpenFolders = { navController.navigate("folders") },
-                                onOpenTrash = { navController.navigate("trash") },
+                            )
+                        }
+
+                        composable(MoriyumiTab.DIAGRAMS.route) {
+                            DiagramStudioScreen(
+                                vm = vm,
+                                onOpenNote = { id -> openNoteRoute(id) },
                             )
                         }
 
@@ -409,7 +480,7 @@ private fun MoriyumiShell(
                     }
 
                     AnimatedVisibility(
-                        visible = currentRoute in topRoutes,
+                        visible = !isTablet && currentRoute in topRoutes,
                         modifier = Modifier.align(Alignment.BottomCenter),
                         enter = slideInVertically(tween(220, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
                         exit = slideOutVertically(tween(160, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
@@ -418,6 +489,7 @@ private fun MoriyumiShell(
                             currentRoute = currentRoute,
                             onSelect = { tab -> navigateTopTab(tab) },
                         )
+                    }
                     }
                 }
             }

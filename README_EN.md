@@ -1,24 +1,25 @@
 <div align="center">
 
-<img src="website/assets/icon.png" alt="Moriyumi v4.0.0 Obsidian Vault Icon" width="124" height="124" />
+<img src="website/assets/icon.png" alt="Moriyumi v5.0.0 Knowledge Tree Icon" width="124" height="124" />
 
-<h1>Moriyumi — The Generational Leap (<code>v4.0.0</code>)</h1>
+<h1>Moriyumi — Knowledge Forest, Diagrams &amp; Tablet Studio (<code>v5.0.0</code>)</h1>
 
-<p><strong>Arabic-First Second-Brain Vault: Pure No-Title Writing Canvas · Black Ops II-Inspired 3D Rotating Knowledge Globe · 100,000+ Word Book Engine · 100 Collectible Stickers · Native Offline <code>MD · Word (.docx) · PDF</code></strong></p>
+<p><strong>Arabic-First Second-Brain Vault: Seed-to-Bloom Idea Tree (`500–1,000w` Rewards) · Interactive Flowchart Studio (`PNG` Export) · In-Note `PDF · Word (.docx) · TXT · MD` Export &amp; Floating Quick-Jump · Adaptive Two-Pane Tablet Studio · Native Google Drive Backup · 3D Knowledge Globe · `0` Network Permissions</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v4.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v4.0.0" /></a>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_3D_Globe-Interactive_Site-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Interactive Website" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v5.0.0" /></a>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Showcase-3D_Globe_%2B_Tree-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
-  <img src="https://img.shields.io/badge/Stickers-100_Across_5_Tiers-F2B84B?style=for-the-badge" alt="100 Stickers" />
+  <img src="https://img.shields.io/badge/Stickers-105_(5_Tree_Rewards)-F2B84B?style=for-the-badge" alt="105 Stickers" />
+  <img src="https://img.shields.io/badge/Tablet-Two--Pane_Studio-38BDF8?style=for-the-badge" alt="Tablet Two-Pane Studio" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p>
   <a href="README.md"><strong>اقرأ بالعربية</strong></a> ·
-  <a href="https://moryjin.github.io/Moriyumi/"><strong>Try the 3D Knowledge Globe Live</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download APK / AAB (v4.0.0)</strong></a> ·
+  <a href="https://moryjin.github.io/Moriyumi/"><strong>Try Idea Forest &amp; 3D Globe Live</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download APK / AAB (v5.0.0)</strong></a> ·
   <a href="#idea-contributors"><strong>Idea Contributors</strong></a>
 </p>
 
@@ -32,7 +33,18 @@
 
 <p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
 
-## What Ships in **`Moriyumi v4.0.0`**
+## What's New in **`Moriyumi v5.0.0`**
+
+- **Seed-to-Bloom Idea Forest (`Seed -> Sapling -> Branching Tree -> Blooming Reward`)**: Write one core Seed idea until it sprouts into a Sapling, pause until you branch real child ideas, expand sub-branches on a live 60fps Botanical Canvas, and claim Silver (`500+` substantive words, `+300 XP`) or Golden Mythic (`1,000+` words, `+650 XP` + exclusive botanical stickers) completion rewards with built-in anti-spam word verification!
+- **Interactive Flowchart & Diagram Studio**: Infinite pan/zoom dot-grid canvas with 5 geometric node shapes, free dragging with snap-to-grid, labeled directional arrows, Room `v4` persistence (`MIGRATION_3_4`), and high-res `PNG` export.
+- **4-Format In-Note Export (`PDF · Word .docx · TXT · MD`) & Floating Quick-Jump**: One-tap export sheet directly inside any open note + smooth floating Top/Outline/Bottom navigator pill.
+- **Adaptive Tablet Two-Pane Studio (`>= 600dp` & `>= 840dp`)**: Persistent `NavigationRail` on medium tablets and full Master-Detail Split-Screen (Vault List + Live Editor side by side) on large tablets & foldables.
+- **Native Google Drive Backup & Restore (Zero Network Permissions)**: Export/restore complete encrypted or plain vault bundles (notes + trees + diagrams + stickers) straight to Google Drive via Android `FileProvider` & `SAF`.
+- **New `v5.0.0` Studio App Icon**: Redesigned golden-emerald Knowledge Tree & Seed Crystal emblem.
+
+---
+
+## Core Capabilities (`v4.0`–`v5.0`)
 
 | Pillar | Concrete Capability |
 | :--- | :--- |
@@ -49,6 +61,8 @@
 
 Special thanks and appreciation to everyone who helped shape Moriyumi's vision and user experience:
 - **Rania Talhan (رانيا طلحان)** — Idea & Experience Contributor.
+- **Ziad Mofreh (زياد مفرح)** — Idea & UX Contributor.
+- **Rayan Falaki (ريان فلكي)** — Idea & Creative Feature Contributor.
 
 <p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
 
@@ -63,5 +77,5 @@ Requires **JDK 17** and **Android SDK (API 35)**:
 
 ## Releases & License
 
-- **Latest Release (`v4.0.0`)**: Download `moriyumi-v4.0.0-kotlin.apk` or `moriyumi-v4.0.0-play.aab` with verified `SHA-256` checksums on the [Releases Page](https://github.com/Moryjin/Moriyumi/releases/latest).
+- **Latest Release (`v5.0.0`)**: Download `moriyumi-v5.0.0-kotlin.apk` or `moriyumi-v5.0.0-play.aab` with verified `SHA-256` checksums on the [Releases Page](https://github.com/Moryjin/Moriyumi/releases/latest).
 - **License**: Released under the [MIT License](LICENSE).

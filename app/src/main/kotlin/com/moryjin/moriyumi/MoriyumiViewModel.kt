@@ -5,7 +5,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.moryjin.moriyumi.core.data.IdeaTreeGrowthEngine
 import com.moryjin.moriyumi.core.data.MoriyumiBackupEngine
+import com.moryjin.moriyumi.core.data.MoriyumiDiagramEngine
 import com.moryjin.moriyumi.core.data.MoriyumiDocxEngine
 import com.moryjin.moriyumi.core.data.MoriyumiGamificationEngine
 import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
@@ -13,8 +15,12 @@ import com.moryjin.moriyumi.core.data.MoriyumiMarkdownVaultEngine
 import com.moryjin.moriyumi.core.data.NoteTemplate
 import com.moryjin.moriyumi.core.database.MoriyumiStorage
 import com.moryjin.moriyumi.core.model.AttachmentType
+import com.moryjin.moriyumi.core.model.DiagramDocument
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.GamificationState
+import com.moryjin.moriyumi.core.model.IdeaTreeRewardTier
+import com.moryjin.moriyumi.core.model.IdeaTreeStatus
+import com.moryjin.moriyumi.core.model.MORIYUMI_STICKERS_POOL
 import com.moryjin.moriyumi.core.model.MoriyumiBackupBundle
 import com.moryjin.moriyumi.core.model.MoriyumiSettings
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
@@ -71,6 +77,9 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
     )
     val tags: StateFlow<List<TagItem>> = storage.tags.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
+    )
+    val diagrams: StateFlow<List<DiagramDocument>> = storage.diagrams.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
     )
 
@@ -556,10 +565,126 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.deleteTag(id) }
     }
 
+    // ===== Moriyumi v5.0: Seed-to-Bloom Idea Forest =====
+    suspend fun plantSeedIdea(title: String, wordGoal: Int = IdeaTreeGrowthEngine.DEFAULT_GOAL_SILVER): String {
+        val id = "seed-${UUID.randomUUID()}"
+        val now = System.currentTimeMillis()
+        val cleanTitle = title.trim().ifBlank { "بذرة فكرة جديدة" }
+        val note = NoteItem(
+            id = id,
+            title = cleanTitle,
+            content = "## $cleanTitle\n\nابدأ بكتابة جذور هذه الفكرة هنا حبة بحبة…\n",
+            folderId = _selectedFolderFilter.value,
+            treeId = id,
+            parentNoteId = null,
+            treeWordGoal = wordGoal.coerceIn(500, 1000),
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        storage.saveNote(note)
+        openTab(id)
+        return id
+    }
+
+    fun convertNoteToSeedTree(note: NoteItem, wordGoal: Int = IdeaTreeGrowthEngine.DEFAULT_GOAL_SILVER) {
+        viewModelScope.launch {
+            if (!note.treeId.isNullOrBlank()) return@launch
+            storage.saveNote(
+                note.copy(
+                    treeId = note.id,
+                    parentNoteId = null,
+                    treeWordGoal = wordGoal.coerceIn(500, 1000),
+                    updatedAtMs = System.currentTimeMillis(),
+                ),
+            )
+        }
+    }
+
+    suspend fun growBranchNote(parentNote: NoteItem, branchTitle: String): String {
+        val tid = parentNote.treeId ?: parentNote.id
+        if (parentNote.treeId == null) {
+            storage.saveNote(parentNote.copy(treeId = tid, parentNoteId = null))
+        }
+        val cleanTitle = branchTitle.trim().ifBlank { "غصن فكرة جديد" }
+        val branchId = "branch-${UUID.randomUUID()}"
+        val now = System.currentTimeMillis()
+        val parentDisplay = deriveDisplayTitle(parentNote.title, parentNote.content)
+        val branchNote = NoteItem(
+            id = branchId,
+            title = cleanTitle,
+            content = "## $cleanTitle\n\nمتفرّع من [[$parentDisplay]]\n\n",
+            folderId = parentNote.folderId,
+            treeId = tid,
+            parentNoteId = parentNote.id,
+            treeWordGoal = parentNote.treeWordGoal,
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        storage.saveNote(branchNote)
+        // Cross-link child branch in parent note for 3D Knowledge Globe connectivity
+        val linkToken = "[[$cleanTitle]]"
+        if (!parentNote.content.contains(linkToken)) {
+            val appended = "${parentNote.content.trimEnd()}\n\n- 🌿 غصن متفرّع: $linkToken"
+            storage.saveNote(parentNote.copy(treeId = tid, content = appended, updatedAtMs = now))
+        }
+        openTab(branchId)
+        return branchId
+    }
+
+    suspend fun claimIdeaTreeReward(status: IdeaTreeStatus): StickerDef? {
+        if (!status.canClaimReward) return null
+        var awardedSticker: StickerDef? = null
+        storage.updateGamification { cur ->
+            if (status.treeId in cur.completedTreeIds) return@updateGamification cur
+            val isGold = status.rewardTier == IdeaTreeRewardTier.GOLD_1000
+            val stickerId = IdeaTreeGrowthEngine.pickRewardStickerId(cur.completedTreeIds.size, isGold)
+            awardedSticker = MORIYUMI_STICKERS_POOL.firstOrNull { it.id == stickerId }
+            val nextStickers = if (stickerId in cur.unlockedStickerIds) cur.unlockedStickerIds else cur.unlockedStickerIds + stickerId
+            cur.copy(
+                totalXp = cur.totalXp + status.rewardTier.xpBonus,
+                unlockedStickerIds = nextStickers,
+                completedTreeIds = cur.completedTreeIds + status.treeId,
+            )
+        }
+        awardedSticker?.let { _recentUnlockedSticker.value = it }
+        return awardedSticker
+    }
+
+    // ===== Moriyumi v5.0: Diagram & Flowchart Studio =====
+    suspend fun createNewDiagram(title: String): String {
+        val doc = MoriyumiDiagramEngine.createStarterDiagram(title)
+        storage.saveDiagram(doc)
+        return doc.id
+    }
+
+    fun saveDiagram(diagram: DiagramDocument) {
+        viewModelScope.launch { storage.saveDiagram(diagram.copy(updatedAtMs = System.currentTimeMillis())) }
+    }
+
+    fun deleteDiagram(id: String) {
+        viewModelScope.launch { storage.deleteDiagram(id) }
+    }
+
+    fun recordDriveBackupSuccess() {
+        viewModelScope.launch {
+            storage.updateSettings { it.copy(lastDriveBackupAtMs = System.currentTimeMillis()) }
+        }
+    }
+
     suspend fun exportBackupJson(passphrase: String? = null): String {
         val (notes, flds, tgs) = storage.snapshotAllForBackup()
         val gam = storage.currentGamificationOnce()
-        val raw = MoriyumiBackupEngine.encode(MoriyumiBackupBundle(notes = notes, folders = flds, tags = tgs, gamification = gam))
+        val allDiagrams = storage.getAllDiagramsOnce()
+        val raw = MoriyumiBackupEngine.encode(
+            MoriyumiBackupBundle(
+                version = 5,
+                notes = notes,
+                folders = flds,
+                tags = tgs,
+                diagrams = allDiagrams,
+                gamification = gam,
+            ),
+        )
         return if (!passphrase.isNullOrBlank()) MoriyumiSecurityEngine.encryptAesGcmHex(raw, passphrase) else raw
     }
 
@@ -571,7 +696,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             payload
         }
         val bundle = MoriyumiBackupEngine.decode(plain).getOrThrow()
-        storage.restoreFromBackup(bundle.notes, bundle.folders, bundle.tags, bundle.gamification)
+        storage.restoreFromBackup(bundle.notes, bundle.folders, bundle.tags, bundle.gamification, bundle.diagrams)
         bundle.notes.size
     }
 

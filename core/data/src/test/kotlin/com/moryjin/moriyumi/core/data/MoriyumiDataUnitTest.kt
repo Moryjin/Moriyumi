@@ -187,4 +187,71 @@ class MoriyumiDataUnitTest {
         val legacyJson = """{"version":2,"legacyAiFlag":true,"notes":[{"id":"old1","title":"قديمة","content":"نص"}],"folders":[],"tags":[]}"""
         assertEquals("قديمة", MoriyumiBackupEngine.decode(legacyJson).getOrThrow().notes.first().title)
     }
+
+    @Test
+    fun ideaTreeGrowthEnforcesSeedSaplingBranchingAnd500To1000WordRewards() {
+        fun prose(seed: String, wordCount: Int): String =
+            (1..wordCount).joinToString(" ") { idx -> "${seed}_فكرة_$idx" }
+
+        val treeId = "tree-root-1"
+        // 1. Seed with < 120 words stays SEED
+        val seedSmall = NoteItem(id = treeId, title = "بذرة المشروع", content = prose("أ", 80), treeId = treeId, parentNoteId = null, treeWordGoal = 500)
+        val st1 = IdeaTreeGrowthEngine.evaluateTree(treeId, listOf(seedSmall), emptySet())!!
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeStage.SEED, st1.stage)
+        assertEquals(false, st1.canClaimReward)
+
+        // 2. Seed >= 120 words stalls at SAPLING_NEEDS_BRANCHES until >=2 branches exist
+        val seedReady = seedSmall.copy(content = prose("جذر", 160))
+        val st2 = IdeaTreeGrowthEngine.evaluateTree(treeId, listOf(seedReady), emptySet())!!
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeStage.SAPLING_NEEDS_BRANCHES, st2.stage)
+        assertEquals(false, st2.canClaimReward)
+
+        // 3. Adding 2 qualified branches moves to YOUNG_TREE (needs 500 words + sub-branch/3rd branch)
+        val b1 = NoteItem(id = "b1", title = "فرع أول", content = prose("فرع1", 120), treeId = treeId, parentNoteId = treeId)
+        val b2 = NoteItem(id = "b2", title = "فرع ثاني", content = prose("فرع2", 120), treeId = treeId, parentNoteId = treeId)
+        val st3 = IdeaTreeGrowthEngine.evaluateTree(treeId, listOf(seedReady, b1, b2), emptySet())!!
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeStage.YOUNG_TREE, st3.stage)
+        assertEquals(false, st3.canClaimReward)
+
+        // 4. Adding a sub-branch reaching >= 500 substantive words unlocks BLOOMING_SILVER reward!
+        val sub1 = NoteItem(id = "s1", title = "غصن ثانوي", content = prose("ثانوي", 140), treeId = treeId, parentNoteId = "b1")
+        val st4 = IdeaTreeGrowthEngine.evaluateTree(treeId, listOf(seedReady, b1, b2, sub1), emptySet())!!
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeStage.BLOOMING_SILVER, st4.stage)
+        assertTrue(st4.canClaimReward)
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeRewardTier.SILVER_500, st4.rewardTier)
+
+        // 5. Reaching >= 1,000 substantive words unlocks BLOOMING_GOLD reward!
+        val sub2 = NoteItem(id = "s2", title = "توسع ذهبي", content = prose("ذهبي", 500), treeId = treeId, parentNoteId = "b2")
+        val st5 = IdeaTreeGrowthEngine.evaluateTree(treeId, listOf(seedReady, b1, b2, sub1, sub2), emptySet())!!
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeStage.BLOOMING_GOLD, st5.stage)
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeRewardTier.GOLD_1000, st5.rewardTier)
+
+        // 6. Spam repetition dampening prevents gaming word counts with copy-pasted words
+        val spamText = List(600) { "كلمة" }.joinToString(" ")
+        assertTrue(IdeaTreeGrowthEngine.countSubstantiveWords(spamText) < 20)
+    }
+
+    @Test
+    fun diagramEngineHandlesNodesEdgesCascadeDeleteAndJson() {
+        var doc = MoriyumiDiagramEngine.createStarterDiagram("خطة التطبيق")
+        assertEquals(4, doc.nodes.size)
+        assertEquals(4, doc.edges.size)
+
+        doc = MoriyumiDiagramEngine.addNode(doc, "خطوة إضافية", com.moryjin.moriyumi.core.model.DiagramNodeShape.NOTE_CARD, 45f, 95f, "#F2B84B")
+        val newNode = doc.nodes.last()
+        doc = MoriyumiDiagramEngine.connectNodes(doc, "n1", newNode.id, "تفريع")
+        assertEquals(5, doc.edges.size)
+
+        // Self-loop ignored
+        doc = MoriyumiDiagramEngine.connectNodes(doc, newNode.id, newNode.id)
+        assertEquals(5, doc.edges.size)
+
+        // Deleting node cascades edge deletion
+        doc = MoriyumiDiagramEngine.deleteNode(doc, newNode.id)
+        assertEquals(4, doc.nodes.size)
+        assertEquals(4, doc.edges.size)
+
+        val roundTripNodes = MoriyumiDiagramEngine.parseNodes(MoriyumiDiagramEngine.serializeNodes(doc.nodes))
+        assertEquals(doc.nodes.size, roundTripNodes.size)
+    }
 }

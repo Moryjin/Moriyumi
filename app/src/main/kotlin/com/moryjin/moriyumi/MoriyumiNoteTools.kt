@@ -1,13 +1,27 @@
 package com.moryjin.moriyumi
 
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
+import androidx.core.content.FileProvider
+import com.moryjin.moriyumi.core.model.DiagramDocument
+import com.moryjin.moriyumi.core.model.DiagramNodeShape
+import java.io.File
+import java.io.FileOutputStream
 import java.io.OutputStream
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 
 data class ChecklistLineItem(
     val lineIndex: Int,
@@ -47,6 +61,201 @@ object MoriyumiNoteTools {
     fun exportMarkdown(title: String, content: String): String {
         val cleanTitle = title.trim().ifEmpty { "ملاحظة بدون عنوان" }
         return "# $cleanTitle\n\n${content.trim()}\n"
+    }
+
+    /**
+     * Strips Markdown syntax cleanly while preserving Arabic RTL prose, headings, and lists for .txt export.
+     */
+    fun exportPlainText(title: String, content: String): String {
+        val cleanTitle = title.trim().ifEmpty { "ملاحظة بدون عنوان" }
+        val stripped = content
+            .replace("\r\n", "\n")
+            .lines()
+            .joinToString("\n") { line ->
+                line
+                    .replace(Regex("""^#{1,6}\s+"""), "")
+                    .replace(Regex("""\*\*(.+?)\*\*"""), "$1")
+                    .replace(Regex("""__(.+?)__"""), "$1")
+                    .replace(Regex("""~~(.+?)~~"""), "$1")
+                    .replace(Regex("""`([^`]+)`"""), "$1")
+                    .replace(Regex("""\[\[([^\]|]+)\|([^\]]+)]]"""), "$2")
+                    .replace(Regex("""\[\[([^\]]+)]]"""), "$1")
+            }
+            .trim()
+        return "$cleanTitle\n${"─".repeat(24)}\n\n$stripped\n"
+    }
+
+    /**
+     * Shares a generated cache file (PDF / DOCX / TXT / MD / PNG / Google Drive Backup) securely via FileProvider.
+     */
+    fun shareCacheFile(
+        context: Context,
+        file: File,
+        mimeType: String,
+        chooserTitle: String,
+        targetPackage: String? = null,
+    ): Result<Unit> = runCatching {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val baseIntent = Intent(Intent.ACTION_SEND).apply {
+            type = mimeType
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, file.name)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (!targetPackage.isNullOrBlank()) {
+                setPackage(targetPackage)
+            }
+        }
+        val canDirectTarget = !targetPackage.isNullOrBlank() &&
+            baseIntent.resolveActivity(context.packageManager) != null
+        if (canDirectTarget) {
+            context.startActivity(baseIntent)
+        } else {
+            baseIntent.setPackage(null)
+            context.startActivity(Intent.createChooser(baseIntent, chooserTitle))
+        }
+    }
+
+    /**
+     * Saves a complete JSON vault backup to cache and hands it directly to Google Drive (com.google.android.apps.docs)
+     * with automatic fallback to system share sheet — zero network permissions inside Moriyumi!
+     */
+    fun shareBackupToGoogleDrive(context: Context, jsonPayload: String, dateKey: String): Result<Unit> = runCatching {
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val file = File(dir, "Moriyumi_Backup_$dateKey.json")
+        file.writeText(jsonPayload, Charsets.UTF_8)
+        shareCacheFile(
+            context = context,
+            file = file,
+            mimeType = "application/json",
+            chooserTitle = "حفظ النسخة الاحتياطية في Google Drive",
+            targetPackage = "com.google.android.apps.docs",
+        ).getOrThrow()
+    }
+
+    /**
+     * Renders a DiagramDocument into a crisp 1600x1200 high-resolution PNG for sharing or saving.
+     */
+    fun exportDiagramToPngFile(context: Context, diagram: DiagramDocument): Result<File> = runCatching {
+        val w = 1600
+        val h = 1200
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(Color.parseColor("#0D1022"))
+
+        // Subtle studio dot grid
+        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#242B47") }
+        var gx = 40f
+        while (gx < w) {
+            var gy = 40f
+            while (gy < h) {
+                canvas.drawCircle(gx, gy, 2.2f, dotPaint)
+                gy += 48f
+            }
+            gx += 48f
+        }
+
+        val cx = w / 2f
+        val cy = h / 2f
+        val scale = 1.45f
+        val nodeById = diagram.nodes.associateBy { it.id }
+
+        val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#9AA6C8")
+            style = Paint.Style.STROKE
+            strokeWidth = 4f
+        }
+        val arrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#F2B84B")
+            style = Paint.Style.FILL
+        }
+        val edgeTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#F2B84B")
+            textSize = 24f
+            textAlign = Paint.Align.CENTER
+        }
+
+        diagram.edges.forEach { edge ->
+            val from = nodeById[edge.fromNodeId] ?: return@forEach
+            val to = nodeById[edge.toNodeId] ?: return@forEach
+            val x1 = cx + from.x * scale
+            val y1 = cy + from.y * scale
+            val x2 = cx + to.x * scale
+            val y2 = cy + to.y * scale
+            canvas.drawLine(x1, y1, x2, y2, edgePaint)
+            val angle = atan2((y2 - y1).toDouble(), (x2 - x1).toDouble())
+            val mx = (x1 + x2) / 2f
+            val my = (y1 + y2) / 2f
+            val arrowLen = 18f
+            val path = Path().apply {
+                moveTo(mx + (cos(angle) * arrowLen).toFloat(), my + (sin(angle) * arrowLen).toFloat())
+                lineTo(mx + (cos(angle + 2.4) * arrowLen).toFloat(), my + (sin(angle + 2.4) * arrowLen).toFloat())
+                lineTo(mx + (cos(angle - 2.4) * arrowLen).toFloat(), my + (sin(angle - 2.4) * arrowLen).toFloat())
+                close()
+            }
+            canvas.drawPath(path, arrowPaint)
+            if (edge.label.isNotBlank()) {
+                canvas.drawText(edge.label, mx, my - 14f, edgeTextPaint)
+            }
+        }
+
+        val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.WHITE
+            textSize = 28f
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+        }
+        diagram.nodes.forEach { node ->
+            val nx = cx + node.x * scale
+            val ny = cy + node.y * scale
+            val halfW = 136f
+            val halfH = 48f
+            val accent = runCatching { Color.parseColor(node.colorHex) }.getOrDefault(Color.parseColor("#A882FF"))
+            val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#181D36") }
+            val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = accent
+                style = Paint.Style.STROKE
+                strokeWidth = 5f
+            }
+            val rect = RectF(nx - halfW, ny - halfH, nx + halfW, ny + halfH)
+            when (node.shape) {
+                DiagramNodeShape.DECISION -> {
+                    val diamond = Path().apply {
+                        moveTo(nx, ny - halfH - 18f)
+                        lineTo(nx + halfW + 14f, ny)
+                        lineTo(nx, ny + halfH + 18f)
+                        lineTo(nx - halfW - 14f, ny)
+                        close()
+                    }
+                    canvas.drawPath(diamond, fillPaint)
+                    canvas.drawPath(diamond, strokePaint)
+                }
+                DiagramNodeShape.START_END -> {
+                    canvas.drawRoundRect(rect, 48f, 48f, fillPaint)
+                    canvas.drawRoundRect(rect, 48f, 48f, strokePaint)
+                }
+                else -> {
+                    canvas.drawRoundRect(rect, 20f, 20f, fillPaint)
+                    canvas.drawRoundRect(rect, 20f, 20f, strokePaint)
+                }
+            }
+            canvas.drawText(node.label.take(24), nx, ny + 10f, textPaint)
+        }
+
+        val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#8D97B5")
+            textSize = 24f
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText("${diagram.title} · Moriyumi v5.0 Studio", w / 2f, h - 32f, brandPaint)
+
+        val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+        val file = File(dir, "moriyumi_diagram_${System.currentTimeMillis()}.png")
+        try {
+            FileOutputStream(file).use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 95, out) }
+        } finally {
+            bmp.recycle()
+        }
+        file
     }
 
     fun exportPdfToStream(title: String, content: String, out: OutputStream) {

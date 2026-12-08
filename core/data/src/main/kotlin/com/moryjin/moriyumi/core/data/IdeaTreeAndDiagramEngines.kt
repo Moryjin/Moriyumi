@@ -1,0 +1,282 @@
+package com.moryjin.moriyumi.core.data
+
+import com.moryjin.moriyumi.core.model.DiagramDocument
+import com.moryjin.moriyumi.core.model.DiagramEdge
+import com.moryjin.moriyumi.core.model.DiagramNode
+import com.moryjin.moriyumi.core.model.DiagramNodeShape
+import com.moryjin.moriyumi.core.model.IdeaTreeBranchNode
+import com.moryjin.moriyumi.core.model.IdeaTreeRewardTier
+import com.moryjin.moriyumi.core.model.IdeaTreeStage
+import com.moryjin.moriyumi.core.model.IdeaTreeStatus
+import com.moryjin.moriyumi.core.model.NoteItem
+import com.moryjin.moriyumi.core.model.deriveDisplayTitle
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.util.UUID
+import kotlin.math.roundToInt
+
+/**
+ * Pure-Kotlin Seed-to-Bloom Idea Tree Growth Engine (Moriyumi v5.0):
+ * Enforces organic progression:
+ *   Seed (write core idea) -> Sapling (stops & requires >=2 branches!) -> Young Tree -> Blooming Tree
+ *   with strict substantive word-count validation (500–1,000+ words) for completion rewards.
+ */
+object IdeaTreeGrowthEngine {
+    const val SEED_TO_SAPLING_WORDS = 120
+    const val MIN_PRIMARY_BRANCHES = 2
+    const val MIN_WORDS_PER_BRANCH = 45
+    const val DEFAULT_GOAL_SILVER = 500
+    const val GOAL_GOLD = 1000
+
+    val BOTANICAL_REWARD_STICKER_IDS: List<String> = listOf(
+        "st_tree_01",
+        "st_tree_02",
+        "st_tree_03",
+        "st_tree_04",
+        "st_tree_05",
+    )
+
+    /**
+     * Counts substantive real words and dampens obvious copy-paste spam repetition
+     * (if >70% of a >=25-word text repeats <=2 tokens, only unique diversity is credited).
+     */
+    fun countSubstantiveWords(text: String): Int {
+        val tokens = text
+            .replace(Regex("""[#*_`>\[\]()!.,،؛:؟"'«»\-—/\\]+"""), " ")
+            .trim()
+            .split(Regex("""\s+"""))
+            .filter { it.length >= 2 }
+        if (tokens.isEmpty()) return 0
+        if (tokens.size < 25) return tokens.size
+        val freq = mutableMapOf<String, Int>()
+        tokens.forEach { t ->
+            val key = t.lowercase()
+            freq[key] = (freq[key] ?: 0) + 1
+        }
+        val topTwoCount = freq.values.sortedDescending().take(2).sum()
+        val spamRatio = topTwoCount.toFloat() / tokens.size.toFloat()
+        return if (spamRatio > 0.70f) {
+            (freq.size * 3).coerceAtMost(tokens.size)
+        } else {
+            tokens.size
+        }
+    }
+
+    fun evaluateAllTrees(
+        allNotes: List<NoteItem>,
+        claimedTreeIds: Set<String>,
+    ): List<IdeaTreeStatus> {
+        val active = allNotes.filter { !it.isTrashed && !it.treeId.isNullOrBlank() }
+        val grouped = active.groupBy { it.treeId!! }
+        return grouped.mapNotNull { (tid, members) ->
+            evaluateTree(tid, members, claimedTreeIds)
+        }.sortedByDescending { it.totalSubstantiveWords }
+    }
+
+    fun evaluateTree(
+        treeId: String,
+        treeNotes: List<NoteItem>,
+        claimedTreeIds: Set<String>,
+    ): IdeaTreeStatus? {
+        val members = treeNotes.filter { !it.isTrashed && it.treeId == treeId }
+        if (members.isEmpty()) return null
+        val root = members.firstOrNull { it.parentNoteId == null } ?: members.minByOrNull { it.createdAtMs } ?: return null
+        val goal = root.treeWordGoal.coerceIn(DEFAULT_GOAL_SILVER, GOAL_GOLD)
+
+        // Compute BFS depth from root
+        val byParent = members.groupBy { it.parentNoteId }
+        val depthMap = mutableMapOf<String, Int>()
+        val queue = ArrayDeque<Pair<String, Int>>()
+        queue.add(root.id to 0)
+        depthMap[root.id] = 0
+        while (queue.isNotEmpty()) {
+            val (curId, d) = queue.removeFirst()
+            byParent[curId].orEmpty().forEach { child ->
+                if (child.id !in depthMap) {
+                    depthMap[child.id] = d + 1
+                    queue.add(child.id to (d + 1))
+                }
+            }
+        }
+        // Any orphaned node in the tree attaches to depth 1
+        members.forEach { m -> if (m.id !in depthMap) depthMap[m.id] = 1 }
+
+        val branchNodes = members.map { n ->
+            IdeaTreeBranchNode(
+                noteId = n.id,
+                displayTitle = deriveDisplayTitle(n.title, n.content),
+                parentNoteId = if (n.id == root.id) null else (n.parentNoteId ?: root.id),
+                depth = depthMap[n.id] ?: 1,
+                substantiveWords = countSubstantiveWords(n.content),
+                rawWords = n.wordCount,
+            )
+        }.sortedWith(compareBy<IdeaTreeBranchNode> { it.depth }.thenByDescending { it.substantiveWords })
+
+        val rootWords = branchNodes.firstOrNull { it.noteId == root.id }?.substantiveWords ?: 0
+        val primaryBranches = branchNodes.filter { it.depth == 1 }
+        val qualifiedPrimary = primaryBranches.count { it.substantiveWords >= MIN_WORDS_PER_BRANCH }
+        val subBranches = branchNodes.filter { it.depth >= 2 }
+        val qualifiedSub = subBranches.count { it.substantiveWords >= MIN_WORDS_PER_BRANCH }
+        val totalWords = branchNodes.sumOf { it.substantiveWords }
+
+        val isWellStructured = rootWords >= SEED_TO_SAPLING_WORDS &&
+            qualifiedPrimary >= MIN_PRIMARY_BRANCHES &&
+            (qualifiedSub >= 1 || qualifiedPrimary >= 3)
+
+        val stage: IdeaTreeStage
+        val rewardTier: IdeaTreeRewardTier
+        val hint: String
+
+        when {
+            rootWords < SEED_TO_SAPLING_WORDS -> {
+                stage = IdeaTreeStage.SEED
+                rewardTier = IdeaTreeRewardTier.NONE
+                val left = SEED_TO_SAPLING_WORDS - rootWords
+                hint = "اكتب $left كلمة إضافية في البذرة الأساسية لتنبت وتتحول إلى شتلة 🌿"
+            }
+            qualifiedPrimary < MIN_PRIMARY_BRANCHES -> {
+                stage = IdeaTreeStage.SAPLING_NEEDS_BRANCHES
+                rewardTier = IdeaTreeRewardTier.NONE
+                val missing = MIN_PRIMARY_BRANCHES - qualifiedPrimary
+                hint = "توقفت الشتلة عند حدها! فرّع منها $missing غصن رئيسي ($MIN_WORDS_PER_BRANCH+ كلمة لكل غصن) لتنمو شجرة 🌳"
+            }
+            !isWellStructured || totalWords < goal -> {
+                stage = IdeaTreeStage.YOUNG_TREE
+                rewardTier = IdeaTreeRewardTier.NONE
+                val wordsLeft = (goal - totalWords).coerceAtLeast(0)
+                hint = when {
+                    qualifiedSub == 0 && qualifiedPrimary < 3 ->
+                        "أضف غصناً ثانوياً متفرعاً (أو فرعاً رئيسياً ثالثاً بـ $MIN_WORDS_PER_BRANCH+ كلمة) لتنسيق الشجرة"
+                    wordsLeft > 0 ->
+                        "تبقّى $wordsLeft كلمة حقيقية عبر فروع الشجرة لتزهر بالكامل وتستلم مكافأتك ($goal كلمة) 🌸"
+                    else ->
+                        "شجرتك جاهزة للإزهار الكامل!"
+                }
+            }
+            totalWords >= GOAL_GOLD -> {
+                stage = IdeaTreeStage.BLOOMING_GOLD
+                rewardTier = IdeaTreeRewardTier.GOLD_1000
+                hint = "شجرة ذهبية مكتملة ومنسّقة ($totalWords كلمة) — مؤهلة للمكافأة الأسطورية! 🏆"
+            }
+            else -> {
+                stage = IdeaTreeStage.BLOOMING_SILVER
+                rewardTier = IdeaTreeRewardTier.SILVER_500
+                hint = "شجرة مزهرة مكتملة ($totalWords كلمة) — استلم مكافأتك أو طوّرها إلى 1,000 كلمة للإزهار الذهبي 🌸"
+            }
+        }
+
+        val claimed = treeId in claimedTreeIds
+        val progress = when (stage) {
+            IdeaTreeStage.SEED -> (rootWords.toFloat() / SEED_TO_SAPLING_WORDS.toFloat()).coerceIn(0f, 1f) * 0.25f
+            IdeaTreeStage.SAPLING_NEEDS_BRANCHES -> 0.25f + (qualifiedPrimary.toFloat() / MIN_PRIMARY_BRANCHES.toFloat()).coerceIn(0f, 1f) * 0.25f
+            IdeaTreeStage.YOUNG_TREE -> 0.50f + (totalWords.toFloat() / goal.toFloat()).coerceIn(0f, 1f) * 0.48f
+            IdeaTreeStage.BLOOMING_SILVER, IdeaTreeStage.BLOOMING_GOLD -> 1f
+        }
+
+        return IdeaTreeStatus(
+            treeId = treeId,
+            rootNoteId = root.id,
+            rootTitle = deriveDisplayTitle(root.title, root.content),
+            wordGoal = goal,
+            stage = stage,
+            rootSubstantiveWords = rootWords,
+            totalSubstantiveWords = totalWords,
+            primaryBranchCount = primaryBranches.size,
+            qualifiedPrimaryBranches = qualifiedPrimary,
+            subBranchCount = subBranches.size,
+            nodes = branchNodes,
+            overallProgress = progress.coerceIn(0f, 1f),
+            rewardTier = rewardTier,
+            rewardAlreadyClaimed = claimed,
+            canClaimReward = rewardTier != IdeaTreeRewardTier.NONE && !claimed,
+            nextMilestoneHintAr = hint,
+        )
+    }
+
+    fun pickRewardStickerId(completedCount: Int, isGold: Boolean): String {
+        if (isGold) return BOTANICAL_REWARD_STICKER_IDS.last()
+        val idx = completedCount.coerceAtLeast(0) % (BOTANICAL_REWARD_STICKER_IDS.size - 1)
+        return BOTANICAL_REWARD_STICKER_IDS[idx]
+    }
+}
+
+/**
+ * Pure-Kotlin Flowchart & Diagram Studio Engine (Excalidraw / Obsidian Canvas style).
+ */
+object MoriyumiDiagramEngine {
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    fun createStarterDiagram(title: String = "خطاطة جديدة"): DiagramDocument {
+        val n1 = DiagramNode(id = "n1", label = "الفكرة الأساسية", shape = DiagramNodeShape.START_END, x = 0f, y = -180f, colorHex = "#F2B84B")
+        val n2 = DiagramNode(id = "n2", label = "التحليل والخطوة الأولى", shape = DiagramNodeShape.PROCESS, x = -150f, y = 20f, colorHex = "#5CD6C0")
+        val n3 = DiagramNode(id = "n3", label = "قرار محوري؟", shape = DiagramNodeShape.DECISION, x = 150f, y = 20f, colorHex = "#A882FF")
+        val n4 = DiagramNode(id = "n4", label = "النتيجة النهائية", shape = DiagramNodeShape.START_END, x = 0f, y = 220f, colorHex = "#34D399")
+        return DiagramDocument(
+            id = UUID.randomUUID().toString(),
+            title = title.trim().ifBlank { "خطاطة جديدة" },
+            nodes = listOf(n1, n2, n3, n4),
+            edges = listOf(
+                DiagramEdge(id = "e1", fromNodeId = "n1", toNodeId = "n2", label = "مسار أ"),
+                DiagramEdge(id = "e2", fromNodeId = "n1", toNodeId = "n3", label = "مسار ب"),
+                DiagramEdge(id = "e3", fromNodeId = "n2", toNodeId = "n4"),
+                DiagramEdge(id = "e4", fromNodeId = "n3", toNodeId = "n4", label = "نعم"),
+            ),
+        )
+    }
+
+    fun addNode(
+        doc: DiagramDocument,
+        label: String,
+        shape: DiagramNodeShape,
+        x: Float,
+        y: Float,
+        colorHex: String,
+        linkedNoteId: String? = null,
+    ): DiagramDocument {
+        val node = DiagramNode(
+            id = UUID.randomUUID().toString().take(8),
+            label = label.trim().ifBlank { shape.labelAr },
+            shape = shape,
+            x = snap(x),
+            y = snap(y),
+            colorHex = colorHex,
+            linkedNoteId = linkedNoteId,
+        )
+        return doc.copy(nodes = doc.nodes + node, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun moveNode(doc: DiagramDocument, nodeId: String, newX: Float, newY: Float, snapToGrid: Boolean = false): DiagramDocument {
+        val fx = if (snapToGrid) snap(newX) else newX
+        val fy = if (snapToGrid) snap(newY) else newY
+        return doc.copy(
+            nodes = doc.nodes.map { if (it.id == nodeId) it.copy(x = fx, y = fy) else it },
+            updatedAtMs = System.currentTimeMillis(),
+        )
+    }
+
+    fun connectNodes(doc: DiagramDocument, fromId: String, toId: String, label: String = ""): DiagramDocument {
+        if (fromId == toId) return doc
+        if (doc.nodes.none { it.id == fromId } || doc.nodes.none { it.id == toId }) return doc
+        if (doc.edges.any { it.fromNodeId == fromId && it.toNodeId == toId }) return doc
+        val edge = DiagramEdge(
+            id = UUID.randomUUID().toString().take(8),
+            fromNodeId = fromId,
+            toNodeId = toId,
+            label = label.trim(),
+        )
+        return doc.copy(edges = doc.edges + edge, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun deleteNode(doc: DiagramDocument, nodeId: String): DiagramDocument = doc.copy(
+        nodes = doc.nodes.filterNot { it.id == nodeId },
+        edges = doc.edges.filterNot { it.fromNodeId == nodeId || it.toNodeId == nodeId },
+        updatedAtMs = System.currentTimeMillis(),
+    )
+
+    fun serializeNodes(nodes: List<DiagramNode>): String = json.encodeToString(nodes)
+    fun serializeEdges(edges: List<DiagramEdge>): String = json.encodeToString(edges)
+    fun parseNodes(raw: String): List<DiagramNode> = runCatching { json.decodeFromString<List<DiagramNode>>(raw) }.getOrDefault(emptyList())
+    fun parseEdges(raw: String): List<DiagramEdge> = runCatching { json.decodeFromString<List<DiagramEdge>>(raw) }.getOrDefault(emptyList())
+
+    private fun snap(value: Float, grid: Float = 24f): Float = (value / grid).roundToInt() * grid
+}
