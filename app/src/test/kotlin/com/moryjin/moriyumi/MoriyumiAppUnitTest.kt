@@ -50,8 +50,8 @@ class MoriyumiAppUnitTest {
 
     @Test
     fun renV7ReleaseMetadataMoriGlassAndTreeVisualStylesAreConsistent() {
-        assertEquals("7.0.0", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME)
-        assertEquals(70000, com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE)
+        assertEquals("7.0.1", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME)
+        assertEquals(70001, com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE)
         assertEquals("رين", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_AR)
         assertEquals("Ren", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_EN)
         assertTrue(com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_AR.contains("عبدالعظيم الشريقي"))

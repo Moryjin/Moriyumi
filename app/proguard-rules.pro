@@ -8,6 +8,8 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 -keep class androidx.room.** { *; }
+-keep class com.moryjin.moriyumi.core.database.** { *; }
+-keep class com.moryjin.moriyumi.core.model.** { *; }
 
 # PDFBox-Android optional JPEG-2000 & crypto references
 -dontwarn com.gemalto.jp2.**
