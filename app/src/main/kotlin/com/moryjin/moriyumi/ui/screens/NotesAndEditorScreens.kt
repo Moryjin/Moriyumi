@@ -1722,8 +1722,8 @@ fun NoteEditorScreen(
                     border = BorderStroke(1.dp, c.primary.copy(alpha = 0.35f)),
                     shadowElevation = 6.dp,
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = 14.dp, bottom = 14.dp),
+                        .align(Alignment.End)
+                        .padding(end = 14.dp, bottom = 6.dp),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
