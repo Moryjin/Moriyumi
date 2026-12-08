@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -332,12 +333,12 @@ private fun MoriyumiShell(
                     ) {
                         composable(MoriyumiTab.NOTES.route) {
                             if (isExpandedTablet) {
-                                // True Two-Pane Master-Detail Tablet Studio!
+                                // True Two-Pane Master-Detail Tablet Studio (sharedBounds disabled to prevent cross-pane teleportation!)
                                 val activeSplitId = tabletSelectedNoteId
                                     ?.takeIf { id -> allSummaries.any { it.id == id } }
                                     ?: allSummaries.firstOrNull()?.id
                                 Row(modifier = Modifier.fillMaxSize()) {
-                                    Box(modifier = Modifier.width(360.dp).fillMaxHeight()) {
+                                    Box(modifier = Modifier.width(360.dp).fillMaxHeight().clipToBounds()) {
                                         NotesStudioScreen(
                                             vm = vm,
                                             sharedTransitionScope = sharedScope,
@@ -349,10 +350,11 @@ private fun MoriyumiShell(
                                             onOpenNote = { id -> tabletSelectedNoteId = id },
                                             onOpenFolders = { navController.navigate("folders") },
                                             onOpenTrash = { navController.navigate("trash") },
+                                            enableSharedTransitions = false,
                                         )
                                     }
                                     VerticalDivider(color = c.border)
-                                    Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
+                                    Box(modifier = Modifier.weight(1f).fillMaxHeight().clipToBounds()) {
                                         if (activeSplitId != null) {
                                             NoteEditorScreen(
                                                 noteId = activeSplitId,
@@ -361,6 +363,7 @@ private fun MoriyumiShell(
                                                 animatedVisibilityScope = this@composable,
                                                 onBack = { tabletSelectedNoteId = null },
                                                 onOpenNote = { targetId -> tabletSelectedNoteId = targetId },
+                                                enableSharedTransitions = false,
                                             )
                                         } else {
                                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

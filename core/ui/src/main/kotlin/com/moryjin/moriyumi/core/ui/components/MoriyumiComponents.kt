@@ -155,6 +155,7 @@ fun AtelierTopBar(
                 Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+        Spacer(modifier = Modifier.width(8.dp))
         actions()
     }
 }
@@ -276,6 +277,7 @@ fun AtelierTabletNavigationRail(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .navigationBarsPadding()
                 .padding(vertical = 14.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
