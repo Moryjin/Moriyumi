@@ -168,6 +168,7 @@ object MoriyumiVisualWidgets {
                 .apply()
 
             MoriyumiQuickNoteWidget.refreshAll(context, activeNotes.size, streakDays)
+            MoriyumiStickyNoteWidget.refreshFromNotes(context, activeNotes)
             broadcastUpdate(context, MoriyumiTreeWidget::class.java)
             broadcastUpdate(context, MoriyumiPlanetWidget::class.java)
         }
@@ -209,6 +210,33 @@ object MoriyumiVisualWidgetRenderer {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
 
         when (style) {
+            IdeaTreeVisualStyle.SKILL_TREE_RPG -> {
+                // RPG Skill Tree Constellation preview for Home Screen Widget
+                val count = nodeCount.coerceIn(1, 8)
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = 3f
+                p.color = Color.parseColor("#557BE3FF")
+                canvas.drawCircle(cx, cy, min(width, height) * 0.34f, p)
+                for (i in 0 until count) {
+                    val angle = (-PI / 2.0) + (i.toDouble() / count) * 2.0 * PI
+                    val nx = cx + (cos(angle) * width * 0.28f).toFloat()
+                    val ny = cy + (sin(angle) * height * 0.31f).toFloat()
+                    p.style = Paint.Style.STROKE
+                    p.strokeWidth = 4f
+                    p.color = if (progress > 0.6f) Color.parseColor("#CCF5C469") else Color.parseColor("#AA7BE3FF")
+                    canvas.drawLine(cx, cy, nx, ny, p)
+                    p.style = Paint.Style.FILL
+                    p.color = nodePalette[i % nodePalette.size]
+                    canvas.drawCircle(nx, ny, 12f, p)
+                }
+                // Keystone Center Diamond
+                val kd = Path().apply {
+                    moveTo(cx, cy - 22f); lineTo(cx + 22f, cy); lineTo(cx, cy + 22f); lineTo(cx - 22f, cy); close()
+                }
+                p.style = Paint.Style.FILL
+                p.color = Color.parseColor("#F5C469")
+                canvas.drawPath(kd, p)
+            }
             IdeaTreeVisualStyle.ORGANIC_TREE -> {
                 val groundY = height * 0.86f
                 // Soil glow

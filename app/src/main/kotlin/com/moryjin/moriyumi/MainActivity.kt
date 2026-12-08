@@ -77,10 +77,13 @@ import com.moryjin.moriyumi.core.ui.components.MoriyumiTab
 import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiAppTheme
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
+import com.moryjin.moriyumi.ui.screens.CalendarAndJournalScreen
 import com.moryjin.moriyumi.ui.screens.DiagramStudioScreen
+import com.moryjin.moriyumi.ui.screens.FlashcardsStudyScreen
 import com.moryjin.moriyumi.ui.screens.FoldersAndTagsScreen
 import com.moryjin.moriyumi.ui.screens.GamificationScreen
 import com.moryjin.moriyumi.ui.screens.IdeaForestScreen
+import com.moryjin.moriyumi.ui.screens.InkNotebooksHubScreen
 import com.moryjin.moriyumi.ui.screens.KnowledgeGraphScreen
 import com.moryjin.moriyumi.ui.screens.LockScreenOverlay
 import com.moryjin.moriyumi.ui.screens.NoteEditorScreen
@@ -98,7 +101,11 @@ import kotlin.math.abs
 class MainActivity : FragmentActivity() {
     private lateinit var vm: MoriyumiViewModel
     private var openNewNoteTrigger by mutableStateOf(0)
+    private var openNewChecklistTrigger by mutableStateOf(0)
     private var deepLinkTabTrigger by mutableStateOf<Pair<Int, String>?>(null)
+    private var directNoteOpenTrigger by mutableStateOf<Pair<Int, String>?>(null)
+    private var pendingSharedTextTrigger by mutableStateOf<Pair<Int, Pair<String, String?>>?>(null)
+    private var pendingSharedImageTrigger by mutableStateOf<Pair<Int, android.net.Uri>?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -133,7 +140,11 @@ class MainActivity : FragmentActivity() {
                     MoriyumiShell(
                         vm = vm,
                         quickNewNoteTrigger = openNewNoteTrigger,
+                        quickNewChecklistTrigger = openNewChecklistTrigger,
                         deepLinkTabTrigger = deepLinkTabTrigger,
+                        directNoteOpenTrigger = directNoteOpenTrigger,
+                        pendingSharedTextTrigger = pendingSharedTextTrigger,
+                        pendingSharedImageTrigger = pendingSharedImageTrigger,
                     )
                 }
             }
@@ -146,16 +157,47 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun handleWidgetIntent(incoming: Intent?) {
-        when (incoming?.action) {
+        if (incoming == null) return
+        when (incoming.action) {
             MoriyumiQuickNoteWidget.ACTION_QUICK_NEW_NOTE -> openNewNoteTrigger += 1
+            ACTION_NEW_CHECKLIST -> openNewChecklistTrigger += 1
             ACTION_OPEN_FOREST -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to MoriyumiTab.FOREST.route
             ACTION_OPEN_GRAPH -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to MoriyumiTab.GRAPH.route
+            ACTION_OPEN_CALENDAR -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to "calendar"
+            ACTION_OPEN_INK -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to "ink_notebooks"
+            ACTION_OPEN_NOTE -> {
+                val targetId = incoming.getStringExtra(EXTRA_OPEN_NOTE_ID)
+                if (!targetId.isNullOrBlank()) {
+                    directNoteOpenTrigger = ((directNoteOpenTrigger?.first ?: 0) + 1) to targetId
+                }
+            }
+            Intent.ACTION_SEND -> {
+                val mime = incoming.type.orEmpty()
+                if (mime.startsWith("text/")) {
+                    val text = incoming.getStringExtra(Intent.EXTRA_TEXT)
+                    val subject = incoming.getStringExtra(Intent.EXTRA_SUBJECT)
+                    if (!text.isNullOrBlank()) {
+                        pendingSharedTextTrigger = ((pendingSharedTextTrigger?.first ?: 0) + 1) to (text to subject)
+                    }
+                } else if (mime.startsWith("image/")) {
+                    @Suppress("DEPRECATION")
+                    val imgUri = incoming.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)
+                    if (imgUri != null) {
+                        pendingSharedImageTrigger = ((pendingSharedImageTrigger?.first ?: 0) + 1) to imgUri
+                    }
+                }
+            }
         }
     }
 
     companion object {
         const val ACTION_OPEN_FOREST = "com.moryjin.moriyumi.ACTION_OPEN_FOREST"
         const val ACTION_OPEN_GRAPH = "com.moryjin.moriyumi.ACTION_OPEN_GRAPH"
+        const val ACTION_OPEN_NOTE = "com.moryjin.moriyumi.ACTION_OPEN_NOTE"
+        const val EXTRA_OPEN_NOTE_ID = "extra_open_note_id"
+        const val ACTION_NEW_CHECKLIST = "com.moryjin.moriyumi.ACTION_NEW_CHECKLIST"
+        const val ACTION_OPEN_INK = "com.moryjin.moriyumi.ACTION_OPEN_INK"
+        const val ACTION_OPEN_CALENDAR = "com.moryjin.moriyumi.ACTION_OPEN_CALENDAR"
     }
 
     override fun onStart() {
@@ -207,7 +249,11 @@ class MainActivity : FragmentActivity() {
 private fun MoriyumiShell(
     vm: MoriyumiViewModel,
     quickNewNoteTrigger: Int = 0,
+    quickNewChecklistTrigger: Int = 0,
     deepLinkTabTrigger: Pair<Int, String>? = null,
+    directNoteOpenTrigger: Pair<Int, String>? = null,
+    pendingSharedTextTrigger: Pair<Int, Pair<String, String?>>? = null,
+    pendingSharedImageTrigger: Pair<Int, android.net.Uri>? = null,
 ) {
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
@@ -282,10 +328,42 @@ private fun MoriyumiShell(
         }
     }
 
+    LaunchedEffect(quickNewChecklistTrigger) {
+        if (quickNewChecklistTrigger > 0) {
+            val id = vm.createChecklistNote()
+            openNoteRoute(id)
+        }
+    }
+
+    LaunchedEffect(directNoteOpenTrigger) {
+        val targetId = directNoteOpenTrigger?.second ?: return@LaunchedEffect
+        openNoteRoute(targetId)
+    }
+
+    LaunchedEffect(pendingSharedTextTrigger) {
+        val payload = pendingSharedTextTrigger?.second ?: return@LaunchedEffect
+        val id = vm.createNoteFromSharedText(payload.first, payload.second)
+        Toast.makeText(shellContext, "تم التقاط النص المشترك داخل موريومي", Toast.LENGTH_SHORT).show()
+        openNoteRoute(id)
+    }
+
+    LaunchedEffect(pendingSharedImageTrigger) {
+        val imgUri = pendingSharedImageTrigger?.second ?: return@LaunchedEffect
+        val id = vm.createOrAttachSharedImage(imgUri)
+        if (id != null) {
+            Toast.makeText(shellContext, "تم حفظ الصورة محلياً داخل ملاحظة جديدة", Toast.LENGTH_SHORT).show()
+            openNoteRoute(id)
+        }
+    }
+
     LaunchedEffect(deepLinkTabTrigger) {
         val targetRoute = deepLinkTabTrigger?.second ?: return@LaunchedEffect
-        val tab = MoriyumiTab.entries.firstOrNull { it.route == targetRoute } ?: return@LaunchedEffect
-        navigateTopTab(tab)
+        val tab = MoriyumiTab.entries.firstOrNull { it.route == targetRoute }
+        if (tab != null) {
+            navigateTopTab(tab)
+        } else {
+            navController.navigate(targetRoute) { launchSingleTop = true }
+        }
     }
 
     // Parallax scale & rounded corners coupled live to the Obsidian Drawer glide
@@ -316,6 +394,9 @@ private fun MoriyumiShell(
                 onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
                 onOpenForest = { navigateTopTab(MoriyumiTab.FOREST) },
                 onOpenDiagrams = { navigateTopTab(MoriyumiTab.DIAGRAMS) },
+                onOpenCalendar = { navController.navigate("calendar") { launchSingleTop = true } },
+                onOpenInkNotebooks = { navController.navigate("ink_notebooks") { launchSingleTop = true } },
+                onOpenFlashcards = { navController.navigate("flashcards") { launchSingleTop = true } },
                 onOpenRewards = { navigateTopTab(MoriyumiTab.REWARDS) },
                 onOpenQuickSwitcher = { showQuickSwitcher = true },
                 onOpenTemplates = { showTemplatesDialog = true },
@@ -387,6 +468,7 @@ private fun MoriyumiShell(
                                             onOpenFolders = { navController.navigate("folders") },
                                             onOpenTrash = { navController.navigate("trash") },
                                             onOpenFocusTimer = { showFocusGoalSheet = true },
+                                            onOpenInkNotebooks = { navController.navigate("ink_notebooks") { launchSingleTop = true } },
                                             enableSharedTransitions = false,
                                         )
                                     }
@@ -423,6 +505,7 @@ private fun MoriyumiShell(
                                     onOpenFolders = { navController.navigate("folders") },
                                     onOpenTrash = { navController.navigate("trash") },
                                     onOpenFocusTimer = { showFocusGoalSheet = true },
+                                    onOpenInkNotebooks = { navController.navigate("ink_notebooks") { launchSingleTop = true } },
                                 )
                             }
                         }
@@ -492,6 +575,28 @@ private fun MoriyumiShell(
 
                         composable("trash") {
                             TrashScreen(vm = vm, onBack = { navController.popBackStack() })
+                        }
+
+                        composable("calendar") {
+                            CalendarAndJournalScreen(
+                                vm = vm,
+                                onBack = { navController.popBackStack() },
+                                onOpenNote = { id -> openNoteRoute(id) },
+                            )
+                        }
+
+                        composable("ink_notebooks") {
+                            InkNotebooksHubScreen(
+                                vm = vm,
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+
+                        composable("flashcards") {
+                            FlashcardsStudyScreen(
+                                vm = vm,
+                                onBack = { navController.popBackStack() },
+                            )
                         }
                     }
 
