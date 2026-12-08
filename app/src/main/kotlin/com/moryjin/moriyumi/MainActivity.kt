@@ -479,7 +479,7 @@ private fun MoriyumiShell(
                         }
                     }
 
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = !isTablet && currentRoute in topRoutes,
                         modifier = Modifier.align(Alignment.BottomCenter),
                         enter = slideInVertically(tween(220, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
