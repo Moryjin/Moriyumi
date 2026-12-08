@@ -49,13 +49,16 @@ jobs:
             --stacktrace
 
       - name: Decode Permanent Release Signing Keystore
-        if: ${{ secrets.MORIYUMI_KEYSTORE_BASE64 != '' }}
         env:
           MORIYUMI_KEYSTORE_BASE64: ${{ secrets.MORIYUMI_KEYSTORE_BASE64 }}
         run: |
-          printf '%s' "$MORIYUMI_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/moriyumi-release.p12"
-          echo "MORIYUMI_KEYSTORE_PATH=$RUNNER_TEMP/moriyumi-release.p12" >> "$GITHUB_ENV"
-          echo "Permanent release keystore decoded cleanly into RUNNER_TEMP."
+          if [ -n "$MORIYUMI_KEYSTORE_BASE64" ]; then
+            printf '%s' "$MORIYUMI_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/moriyumi-release.p12"
+            echo "MORIYUMI_KEYSTORE_PATH=$RUNNER_TEMP/moriyumi-release.p12" >> "$GITHUB_ENV"
+            echo "Permanent release keystore decoded cleanly into RUNNER_TEMP."
+          else
+            echo "No release keystore secret provided; falling back to debug signing."
+          fi
 
       - name: Build Signed/Aligned Release APK & Play Store AAB
         env:
