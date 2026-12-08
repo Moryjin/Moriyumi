@@ -76,6 +76,7 @@ public partial class MainWindow : Window
             core.Settings.IsStatusBarEnabled = false;
             core.Settings.IsZoomControlEnabled = false;
 
+            WindowsPortableIntegrator.EnsureWebAssetsPresent(AppContext.BaseDirectory);
             var wwwDir = Path.Combine(AppContext.BaseDirectory, "www");
             core.SetVirtualHostNameToFolderMapping(
                 "app.moriyumi.local",
