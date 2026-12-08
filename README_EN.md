@@ -7,7 +7,8 @@
 
 <p>
   <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/moriyumi-v6.0.0-kotlin.apk"><img src="https://img.shields.io/badge/Android_APK-v6.0.0_Remai-7BE3FF?style=for-the-badge&logo=android&logoColor=041A24" alt="Download APK v6.0.0 Remai" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/moriyumi-v6.0.0-windows-x64-portable.zip"><img src="https://img.shields.io/badge/Windows_Portable-v6.0.0_Remai_(63.9MB_Standalone)-38BDF8?style=for-the-badge&logo=windows&logoColor=041A24" alt="Download Windows Portable v6.0.0 Remai" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/Moriyumi-v6.0.0-Remai-Setup.exe"><img src="https://img.shields.io/badge/Windows_Setup-v6.0.0_Remai_(Mori_Glass_Wizard)-38BDF8?style=for-the-badge&logo=windows&logoColor=041A24" alt="Download Windows Setup EXE v6.0.0 Remai" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/moriyumi-v6.0.0-windows-x64-portable.zip"><img src="https://img.shields.io/badge/Windows_Portable-v6.0.0_Remai_(63.9MB)-66E6B0?style=for-the-badge&logo=windows&logoColor=041A24" alt="Download Windows Portable v6.0.0 Remai" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-F5C469?style=for-the-badge&logo=githubpages&logoColor=070C18" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/UI-Mori_Glass_(Liquid_Glass)-38BDF8?style=for-the-badge" alt="Mori Glass Liquid Glass UI" />
@@ -18,7 +19,7 @@
 
 <p>
   <a href="README.md"><strong>🇸🇦 اقرأ بالعربية</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0"><strong>⬇️ Download v6.0.0 Remai (Android APK/AAB + Standalone Windows Portable)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0"><strong>⬇️ Download v6.0.0 Remai (Android APK/AAB + Windows Setup EXE &amp; Portable)</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>🌐 Interactive Showcase</strong></a> ·
   <a href="#contributors--bug-hunters"><strong>🏆 Contributors</strong></a>
 </p>
@@ -51,8 +52,10 @@
   `SHA-256: d09d7308d77f3320b43a44d9ef8d8f46af68ecadb6dfe37bafecaf61f12108d0`
 - **`moriyumi-v6.0.0-play.aab`** (`13,941,339` bytes · `13.30 MB`):  
   `SHA-256: 417e2987dcc5b4120c5c15de00279ed8ef2845a5335883622a16ffdc1e783c77`
-- **`moriyumi-v6.0.0-windows-x64-portable.zip`** (`67,050,732` bytes · `63.94 MB` · **Standalone Self-Contained Portable x64** for Windows 10/11 — zero `.NET` runtime installation required, zero-admin Portable-Only installer & Windows integration via `Install-Portable.cmd` / `Uninstall-Integration.cmd`, `portable.flag` + `MoriyumiData\`, Desktop & Start Menu shortcuts, `.mori` file association, and 100% parity with Android `MYV2` encrypted backups):  
-  `SHA-256: f82bcb40b5101809ee64c5bd01db358a7cb569e2b78551f56e9b8d4f59653cc8`
+- **`Moriyumi-v6.0.0-Remai-Setup.exe`** (`72,340,309` bytes · `68.99 MB` · **Mori Glass Native WPF Setup &amp; Uninstall Wizard** for Windows 10/11 — zero `.NET` runtime required, zero-admin per-user installation, Standard Apps &amp; Features mode or Portable USB mode, Desktop/Start Menu shortcuts, and `.mori` file association):  
+  `SHA-256: cf5e79eed81159528ab098aa826ba474ca7a17e6fc661f558cc159c23cdeace4`
+- **`moriyumi-v6.0.0-windows-x64-portable.zip`** (`66,967,871` bytes · `63.87 MB` · **Standalone Self-Contained Portable x64** — extract &amp; run anywhere with `portable.flag` + `MoriyumiData\`, `Install-Portable.cmd` / `Uninstall-Integration.cmd`, and 100% parity with Android `MYV2` encrypted backups):  
+  `SHA-256: eef9d01cf0439773e7616b6cd118e21ada186b3ff98657196799bb7ae9f315be`
 
 ---
 
