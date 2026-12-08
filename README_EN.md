@@ -7,7 +7,7 @@
 
 <p>
   <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/moriyumi-v6.0.0-kotlin.apk"><img src="https://img.shields.io/badge/Android_APK-v6.0.0_Remai-7BE3FF?style=for-the-badge&logo=android&logoColor=041A24" alt="Download APK v6.0.0 Remai" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/moriyumi-v6.0.0-windows-x64.zip"><img src="https://img.shields.io/badge/Windows_x64-v6.0.0_Remai_(890KB)-38BDF8?style=for-the-badge&logo=windows&logoColor=041A24" alt="Download Windows v6.0.0 Remai" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/moriyumi-v6.0.0-windows-x64-portable.zip"><img src="https://img.shields.io/badge/Windows_Portable-v6.0.0_Remai_(63.9MB_Standalone)-38BDF8?style=for-the-badge&logo=windows&logoColor=041A24" alt="Download Windows Portable v6.0.0 Remai" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-F5C469?style=for-the-badge&logo=githubpages&logoColor=070C18" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/UI-Mori_Glass_(Liquid_Glass)-38BDF8?style=for-the-badge" alt="Mori Glass Liquid Glass UI" />
@@ -18,7 +18,7 @@
 
 <p>
   <a href="README.md"><strong>🇸🇦 اقرأ بالعربية</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0"><strong>⬇️ Download Official Signed APK / AAB (v6.0.0 Remai)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0"><strong>⬇️ Download v6.0.0 Remai (Android APK/AAB + Standalone Windows Portable)</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>🌐 Interactive Showcase</strong></a> ·
   <a href="#contributors--bug-hunters"><strong>🏆 Contributors</strong></a>
 </p>
@@ -51,8 +51,8 @@
   `SHA-256: d09d7308d77f3320b43a44d9ef8d8f46af68ecadb6dfe37bafecaf61f12108d0`
 - **`moriyumi-v6.0.0-play.aab`** (`13,941,339` bytes · `13.30 MB`):  
   `SHA-256: 417e2987dcc5b4120c5c15de00279ed8ef2845a5335883622a16ffdc1e783c77`
-- **`moriyumi-v6.0.0-windows-x64.zip`** (`911,387` bytes · Windows 10/11 `.NET 8 + WebView2`, 100% compatible with Android `MYV2` encrypted backups):  
-  `SHA-256: ea7c4834982faab48c2e62c11f7c43522fb9392644de23ae36652c26f769ce70`
+- **`moriyumi-v6.0.0-windows-x64-portable.zip`** (`67,050,732` bytes · `63.94 MB` · **Standalone Self-Contained Portable x64** for Windows 10/11 — zero `.NET` runtime installation required, zero-admin Portable-Only installer & Windows integration via `Install-Portable.cmd` / `Uninstall-Integration.cmd`, `portable.flag` + `MoriyumiData\`, Desktop & Start Menu shortcuts, `.mori` file association, and 100% parity with Android `MYV2` encrypted backups):  
+  `SHA-256: f82bcb40b5101809ee64c5bd01db358a7cb569e2b78551f56e9b8d4f59653cc8`
 
 ---
 
