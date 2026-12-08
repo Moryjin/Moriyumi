@@ -767,11 +767,10 @@ fun OnboardingTourAssistantOverlay(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
                         .padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    // Header: badge + Skip button
+                    // Pinned Header: badge + Skip button
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -790,7 +789,7 @@ fun OnboardingTourAssistantOverlay(
                         }
                     }
 
-                    // Progress pills
+                    // Pinned Progress pills
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -806,103 +805,115 @@ fun OnboardingTourAssistantOverlay(
                         }
                     }
 
-                    // Animated step content
-                    AnimatedContent(
-                        targetState = stepIndex,
-                        transitionSpec = { fadeIn() togetherWith fadeOut() },
-                        label = "tourStep",
-                    ) { idx ->
-                        val step = steps[idx]
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Box(
-                                modifier = Modifier
-                                    .size(58.dp)
-                                    .clip(CircleShape)
-                                    .background(c.primary.copy(alpha = 0.16f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    imageVector = step.icon,
-                                    contentDescription = null,
-                                    tint = c.primary,
-                                    modifier = Modifier.size(30.dp),
-                                )
-                            }
-
-                            Text(
-                                text = step.title,
-                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                                color = c.foreground,
-                            )
-                            Text(
-                                text = step.body,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = c.muted,
-                            )
-
-                            if (step.bullets.isNotEmpty()) {
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    step.bullets.forEach { line ->
-                                        Row(
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            verticalAlignment = Alignment.Top,
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Shield,
-                                                contentDescription = null,
-                                                tint = c.secondary,
-                                                modifier = Modifier.padding(top = 3.dp).size(15.dp),
-                                            )
-                                            Text(
-                                                text = line,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = c.foreground,
-                                            )
-                                        }
-                                    }
+                    // Scrollable Middle Body so footer buttons NEVER clip on compact phones
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        AnimatedContent(
+                            targetState = stepIndex,
+                            transitionSpec = { fadeIn() togetherWith fadeOut() },
+                            label = "tourStep",
+                        ) { idx ->
+                            val step = steps[idx]
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(52.dp)
+                                        .clip(CircleShape)
+                                        .background(c.primary.copy(alpha = 0.16f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        imageVector = step.icon,
+                                        contentDescription = null,
+                                        tint = c.primary,
+                                        modifier = Modifier.size(28.dp),
+                                    )
                                 }
-                            }
 
-                            // Interactive setup inside Step 4 (idx == 3)
-                            if (idx == 3) {
                                 Text(
-                                    text = "هدفك اليومي المبدئي:",
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                    text = step.title,
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                     color = c.foreground,
                                 )
-                                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    items(listOf(250, 500, 750, 1000)) { goalOpt ->
-                                        val isSel = selectedGoal == goalOpt
-                                        Surface(
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = if (isSel) c.primary else c.background,
-                                            border = BorderStroke(1.dp, if (isSel) c.primary else c.border),
-                                            modifier = Modifier.clickable { selectedGoal = goalOpt },
-                                        ) {
-                                            Text(
-                                                text = "$goalOpt كلمة",
-                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                                color = if (isSel) c.onPrimary else c.foreground,
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                            )
+                                Text(
+                                    text = step.body,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.muted,
+                                )
+
+                                if (step.bullets.isNotEmpty()) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                        step.bullets.forEach { line ->
+                                            Row(
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                verticalAlignment = Alignment.Top,
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Shield,
+                                                    contentDescription = null,
+                                                    tint = c.secondary,
+                                                    modifier = Modifier.padding(top = 3.dp).size(15.dp),
+                                                )
+                                                Text(
+                                                    text = line,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = c.foreground,
+                                                )
+                                            }
                                         }
                                     }
                                 }
 
-                                OutlinedTextField(
-                                    value = personalMsg,
-                                    onValueChange = { personalMsg = it.take(200) },
-                                    label = { Text("رسالتك لنفسك (اختياري)") },
-                                    placeholder = { Text("مثال: ارجع لكتابتك الآن وحافظ على الستريك!") },
-                                    minLines = 2,
-                                    maxLines = 2,
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
+                                // Interactive setup inside Step 4 (idx == 3) — Equal-width 4-chip Row (ZERO clipping!)
+                                if (idx == 3) {
+                                    Text(
+                                        text = "هدفك اليومي المبدئي (كلمة / يوم):",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                        color = c.foreground,
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        listOf(250, 500, 750, 1000).forEach { goalOpt ->
+                                            val isSel = selectedGoal == goalOpt
+                                            Surface(
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = if (isSel) c.primary else c.background,
+                                                border = BorderStroke(1.dp, if (isSel) c.primary else c.border),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .clickable { selectedGoal = goalOpt },
+                                            ) {
+                                                Text(
+                                                    text = "$goalOpt",
+                                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                                    color = if (isSel) c.onPrimary else c.foreground,
+                                                    textAlign = TextAlign.Center,
+                                                    modifier = Modifier.padding(vertical = 9.dp),
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    OutlinedTextField(
+                                        value = personalMsg,
+                                        onValueChange = { personalMsg = it.take(200) },
+                                        label = { Text("رسالتك لنفسك عند الخروج (اختياري)") },
+                                        placeholder = { Text("مثال: ارجع لكتابتك الآن وحافظ على الستريك!") },
+                                        singleLine = true,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
                             }
                         }
                     }
 
-                    // Bottom Navigation Row
+                    // Pinned Bottom Navigation Row (ALWAYS visible, NEVER clipped!)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
