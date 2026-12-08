@@ -1,0 +1,60 @@
+name: Publish Signed Android Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "CI run ID containing moriyumi-v2-kotlin-apk and moriyumi-v2-release-bundle"
+        required: true
+        type: string
+      tag:
+        description: "Release tag (e.g. v7.0.0)"
+        required: true
+        type: string
+      apk_name:
+        description: "Output APK asset filename"
+        required: true
+        default: "moriyumi-v7.0.0-kotlin.apk"
+        type: string
+      aab_name:
+        description: "Output AAB asset filename"
+        required: true
+        default: "moriyumi-v7.0.0-play.aab"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  upload-release-assets:
+    name: Download CI Artifacts & Upload to GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download signed APK and AAB from CI run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p dist_release
+          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" --dir dist_release
+          APK_SRC=$(find dist_release -name "*.apk" | head -n 1)
+          AAB_SRC=$(find dist_release -name "*.aab" | head -n 1)
+          cp "$APK_SRC" "dist_release/${{ inputs.apk_name }}"
+          cp "$AAB_SRC" "dist_release/${{ inputs.aab_name }}"
+          (
+            cd dist_release
+            sha256sum "${{ inputs.apk_name }}" "${{ inputs.aab_name }}" > SHA256SUMS.txt
+          )
+          cat dist_release/SHA256SUMS.txt
+          ls -lh "dist_release/${{ inputs.apk_name }}" "dist_release/${{ inputs.aab_name }}"
+
+      - name: Upload assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ inputs.tag }}" \
+            "dist_release/${{ inputs.apk_name }}" \
+            "dist_release/${{ inputs.aab_name }}" \
+            "dist_release/SHA256SUMS.txt" \
+            --repo "${{ github.repository }}" \
+            --clobber
