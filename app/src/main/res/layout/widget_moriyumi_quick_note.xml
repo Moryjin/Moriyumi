@@ -3,7 +3,7 @@
     android:id="@+id/widget_moriyumi_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_moriyumi_bg"
+    android:background="@drawable/bg_mori_glass_widget"
     android:gravity="center_vertical"
     android:orientation="vertical"
     android:padding="14dp">
@@ -11,8 +11,8 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Moriyumi · موريومي"
-        android:textColor="#F2B84B"
+        android:text="Moriyumi · «ريماي»"
+        android:textColor="#7BE3FF"
         android:textSize="15sp"
         android:textStyle="bold" />
 
@@ -21,8 +21,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
-        android:text="مرسم الملاحظات جاهز"
-        android:textColor="#C9CEDB"
+        android:text="خزنتك جاهزة للكتابة"
+        android:textColor="#D7E4F8"
         android:textSize="12sp" />
 
     <TextView
@@ -30,11 +30,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:background="#F2B84B"
+        android:background="@drawable/bg_mori_glass_pill_btn"
         android:gravity="center"
         android:padding="8dp"
         android:text="+ ملاحظة جديدة"
-        android:textColor="#0D0E12"
+        android:textColor="#041A24"
         android:textSize="13sp"
         android:textStyle="bold" />
 

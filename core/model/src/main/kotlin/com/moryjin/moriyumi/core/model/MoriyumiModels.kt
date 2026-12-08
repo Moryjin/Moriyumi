@@ -2,8 +2,21 @@ package com.moryjin.moriyumi.core.model
 
 import kotlinx.serialization.Serializable
 
+/**
+ * Moriyumi v6.0 «ريماي» (Remai) — Official Release Registry & Models.
+ */
+object MoriyumiReleaseInfo {
+    const val VERSION_NAME: String = "6.0.0"
+    const val VERSION_CODE: Int = 60000
+    const val CODENAME_AR: String = "ريماي"
+    const val CODENAME_EN: String = "Remai"
+    const val DISPLAY_TAG_AR: String = "v6.0.0 «ريماي»"
+    const val DISPLAY_TAG_FULL: String = "Moriyumi v6.0.0 — ريماي (Remai)"
+}
+
 @Serializable
 enum class MoriyumiThemeMode(val labelAr: String, val subtitleAr: String) {
+    MORI_GLASS("موري غلاس", "زجاج سائل شفاف بلمعان وانكسار ضوئي"),
     DARK("حبر الليل والعنبر", "داكن دافئ متوازن للكتابة الطويلة"),
     OBSIDIAN_VIOLET("بنفسجي أوبسيديان", "غرافيت داكن مع وميض بنفسجي معرفي"),
     LIGHT("ورق الاستوديو", "نهاري ناعم عالي الوضوح"),
@@ -48,6 +61,11 @@ data class NoteItem(
     val treeId: String? = null,
     val parentNoteId: String? = null,
     val treeWordGoal: Int = 500,
+    val treeVisualStyle: String = IdeaTreeVisualStyle.ORGANIC_TREE.name,
+    val treeNodeSlot: Int = -1,
+    val treeNodePosX: Float? = null,
+    val treeNodePosY: Float? = null,
+    val treeNodeImageUri: String? = null,
 ) {
     val wordCount: Int
         get() = countWords("$title $content")
@@ -74,6 +92,7 @@ data class NoteSummary(
     val updatedAtMs: Long,
     val treeId: String? = null,
     val parentNoteId: String? = null,
+    val treeNodeImageUri: String? = null,
 ) {
     val displayTitle: String
         get() = deriveDisplayTitle(title, excerpt)
@@ -280,6 +299,9 @@ data class GamificationState(
     val dailyGoalLastMetDate: String = "",
     val totalGoalDaysCompleted: Int = 0,
     val dailyWordsHistory: Map<String, Int> = emptyMap(),
+    // v6.0 «ريماي» Calm Milestones & Unseen Achievements Badge
+    val unseenAchievementsCount: Int = 0,
+    val unlockedMilestones: List<String> = emptyList(),
 ) {
     val level: Int
         get() = (totalXp / 200) + 1
@@ -302,7 +324,7 @@ data class GamificationState(
 
 @Serializable
 data class MoriyumiSettings(
-    val themeMode: MoriyumiThemeMode = MoriyumiThemeMode.DARK,
+    val themeMode: MoriyumiThemeMode = MoriyumiThemeMode.MORI_GLASS,
     val fontSizeSp: Float = 17f,
     val vaultName: String = "خزنة موريومي",
     val pinnedEmblemId: String = "",
@@ -319,11 +341,13 @@ data class MoriyumiSettings(
     val focusRepeatWarningMinutes: Int = 2,
     val focusCustomReturnMessage: String = "",
     val hasCompletedOnboardingTour: Boolean = false,
+    // v6.0 «ريماي» Quiet Achievements (silent unlock + subtle drawer badge, zero interruptions)
+    val quietAchievements: Boolean = true,
 )
 
 @Serializable
 data class MoriyumiBackupBundle(
-    val version: Int = 5,
+    val version: Int = 6,
     val exportedAtMs: Long = System.currentTimeMillis(),
     val notes: List<NoteItem> = emptyList(),
     val folders: List<FolderItem> = emptyList(),

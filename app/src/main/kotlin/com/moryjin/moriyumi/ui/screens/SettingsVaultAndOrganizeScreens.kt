@@ -232,14 +232,54 @@ fun SettingsScreen(
                         Text("اختر المظهر (مع انتقال لوني سلس)", style = MaterialTheme.typography.labelMedium, color = c.muted)
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        val themeSwatches = listOf(
+                        val classicSwatches = listOf(
                             Triple(MoriyumiThemeMode.DARK, Color(0xFF161820), Color(0xFFF2B84B)),
                             Triple(MoriyumiThemeMode.OBSIDIAN_VIOLET, Color(0xFF1B1B25), Color(0xFFA882FF)),
                             Triple(MoriyumiThemeMode.LIGHT, Color(0xFFF8F5EE), Color(0xFFB57414)),
                             Triple(MoriyumiThemeMode.AMOLED, Color(0xFF040507), Color(0xFFF2B84B)),
                         )
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            themeSwatches.chunked(2).forEach { pair ->
+                            // Featured Mori Glass (Liquid Glass) Theme Hero Swatch
+                            val glassActive = settings.themeMode == MoriyumiThemeMode.MORI_GLASS
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = if (glassActive) c.surfaceTint else c.background.copy(alpha = 0.6f),
+                                border = BorderStroke(if (glassActive) 2.dp else 1.dp, if (glassActive) c.primary else c.border),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .clickable { vm.setThemeMode(MoriyumiThemeMode.MORI_GLASS) },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier.size(30.dp).clip(CircleShape).background(Color(0xFF0E1B33)),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(modifier = Modifier.size(13.dp).clip(CircleShape).background(Color(0xFF7BE3FF)))
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "${MoriyumiThemeMode.MORI_GLASS.labelAr} · Liquid Glass ✨",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (glassActive) c.primary else c.foreground,
+                                        )
+                                        Text(
+                                            text = MoriyumiThemeMode.MORI_GLASS.subtitleAr,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = c.muted,
+                                        )
+                                    }
+                                    if (glassActive) {
+                                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
+                            classicSwatches.chunked(2).forEach { pair ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     pair.forEach { (mode, bgPreview, accentPreview) ->
                                         val active = settings.themeMode == mode
@@ -319,6 +359,30 @@ fun SettingsScreen(
                             Switch(
                                 checked = settings.reduceMotion,
                                 onCheckedChange = { vm.setReduceMotion(it) },
+                                colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
+                                Column {
+                                    Text("إنجازات هادئة بلا مقاطعة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                                    Text("تفتح الإنجازات بصمت في صالة الإنجازات دون تنبيهات أثناء الكتابة", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                }
+                            }
+                            Switch(
+                                checked = settings.quietAchievements,
+                                onCheckedChange = { vm.setQuietAchievements(it) },
                                 colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
                             )
                         }
@@ -582,26 +646,38 @@ fun SettingsScreen(
                 }
             }
 
-            // About & Idea Contributors Credit Card
+            // About & Contributors Credit Card (v6.0.0 «ريماي» / Remai)
             item {
-                AtelierCard(containerColor = c.surfaceTint.copy(alpha = 0.72f), borderColor = c.primary.copy(alpha = 0.3f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.Favorite, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
-                        Text("عن موريومي والمساهمين في الأفكار", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                AtelierCard(containerColor = c.surfaceTint.copy(alpha = 0.72f), borderColor = c.primary.copy(alpha = 0.35f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.Favorite, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
+                            Text("عن موريومي والمساهمين", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                        }
+                        AtelierChip(
+                            label = com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR,
+                            containerColor = c.primary.copy(alpha = 0.18f),
+                            contentColor = c.primary,
+                        )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "موريومي الإصدار 5.2 — خزنة عقل ثانٍ عربية موقّعة رسمياً تدعم غابة الأفكار النامية، الخطاطات، استخراج PDF/Word/TXT/MD، مؤقت الكتابة الصارم، الهدف اليومي المتصاعد والستريك، الحفظ التلقائي الثلاثي، مساعد الجولة التفاعلي، والنسخ عبر Google Drive، بخصوصية تامة وبلا إنترنت.",
+                        text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_FULL} — هوية «موري غلاس» (الزجاج السائل)، واجهة رئيسية نقية بمعيار Minimum، مجلدات فورية، غابة أفكار متعددة الأشجار والأشكال (شجرة، فطيرة، هرم مقلوب، كرة 3D) مع الصور وتحديد الموضع، إنجازات هادئة، وودجات الشجرة والكوكب للشاشة الرئيسية، بخصوصية تامة 100% دون إنترنت.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text("المساهمون في الأفكار:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Text("المساهمون في الميزات والأفكار:", style = MaterialTheme.typography.labelMedium, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
+                        AtelierChip(label = "morax21hp", containerColor = c.secondary.copy(alpha = 0.24f), contentColor = c.secondary)
                         AtelierChip(label = "رانيا طلحان", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
                         AtelierChip(label = "زياد مفرح", containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
                         AtelierChip(label = "ريان فلكي", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)

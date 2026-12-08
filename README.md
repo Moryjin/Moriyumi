@@ -2,12 +2,12 @@
 
 <img src="website/assets/icon.png" alt="Moriyumi v5.1.0 Studio Icon" width="120" height="120" />
 
-<h1>Moriyumi — موريومي (<code>v5.2.0</code>)</h1>
+<h1>Moriyumi — موريومي (<code>v6.0.0 «ريماي» · Remai</code>)</h1>
 
-<p><strong>خزنة كتابة عربية محلية 100% موقّعة رسمياً · أنيميشن فيزيائي سلس · حذف آمن للملاحظات بتأكيد · خزنة نظيفة بلا بيانات تجريبية · مؤقت الكتابة الصارم بتحذيرات الخروج ورسالتك الخاصة · هدف يومي متصاعد وستريك · حفظ تلقائي ثلاثي (<code>500ms</code>) · مساعد جولة تفاعلي · غابة الأفكار النامية (<code>500–1,000</code> كلمة) · استوديو الخطاطات (<code>PNG</code>) · التابليت بشاشتين · نسخ <code>Google Drive</code> · صفر إنترنت</strong></p>
+<p><strong>تحديث «ريماي» (<code>Remai</code>): هوية «موري غلاس» (<code>Liquid Glass</code>) · واجهة رئيسية نقية بمعيار <code>Minimum</code> (3 تبويبات + قائمة جانبية زجاجية شاملة) · مجلدات فورية وتصنيف بلمسة واحدة · نصوص توضيحية وهمية حقيقية تختفي مع أول حرف · غابة أفكار متعددة الأشجار بـ 4 أشكال (شجرة، فطيرة، هرم مقلوب، كرة 3D) مع تحديد موضع الملاحظة وإضافة الصور · إنجازات هادئة بلا مقاطعة + صالة إنجازات · ودجات الشجرة والكوكب للشاشة الرئيسية · صفر إنترنت</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.2.0-E8B04A?style=for-the-badge&logo=android&logoColor=0D0F14" alt="Download APK v5.2.0" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v6.0.0_Remai-7BE3FF?style=for-the-badge&logo=android&logoColor=041A24" alt="Download APK v6.0.0 Remai" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-4FD1B8?style=for-the-badge&logo=githubpages&logoColor=0D0F14" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v5.2.0 الموقّع رسمياً (APK / AAB)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v6.0.0 «ريماي» الموقّع رسمياً (APK / AAB)</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>جرّب الموقع التفاعلي الحي</strong></a> ·
   <a href="README_EN.md"><strong>English README</strong></a> ·
   <a href="#المساهمون-في-الأفكار"><strong>المساهمون في الأفكار</strong></a>
@@ -61,9 +61,10 @@
 
 ---
 
-## المساهمون في الأفكار
+## المساهمون في الميزات والأفكار
 
-شكر وتقدير لكل من ساهم بأفكاره وملاحظاته في تطوير تجربة **موريومي**:
+شكر وتقدير لكل من ساهم بميزاته وأفكاره وملاحظاته في تطوير تجربة **موريومي**:
+- **`morax21hp`** — المساهمة في ميزات وتصميم تحديث **`v6.0.0 «ريماي» (Remai)`** (النصوص التوضيحية الوهمية، المجلدات، ترقية الشجرة والأشكال والصور وتعدد الأشجار، تهدئة الإنجازات، ودجات الشجرة والكوكب، ومعيار `Minimum`).
 - **رانيا طلحان (`Rania Talhan`)** — المساهمة في الأفكار وتطوير الرؤية والتجربة.
 - **زياد مفرح (`Ziad Mofreh`)** — المساهمة في الأفكار وتطوير تجربة المستخدم.
 - **ريان فلكي (`Rayan Falaki`)** — المساهمة في الأفكار وتطوير الإبداع والخصائص.

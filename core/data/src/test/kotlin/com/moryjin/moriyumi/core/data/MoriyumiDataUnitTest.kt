@@ -36,8 +36,9 @@ class MoriyumiDataUnitTest {
     }
 
     @Test
-    fun gamificationPreservesStreakUnlocksMythicAndMilestoneStickers() {
-        val initial = GamificationState(totalXp = 50, totalWords = 30, currentStreak = 3, longestStreak = 3, lastActiveDate = "2026-12-06")
+    fun gamificationUsesCalmSpacedMilestonesWithoutPer40WordSpam() {
+        val initial = GamificationState(totalXp = 50, totalWords = 80, currentStreak = 3, longestStreak = 3, lastActiveDate = "2026-12-06")
+        // Crossing 100-word milestone unlocks once cleanly
         val (next, sticker) = MoriyumiGamificationEngine.recordWritingSession(
             current = initial,
             addedWords = 25,
@@ -47,15 +48,72 @@ class MoriyumiDataUnitTest {
         )
         assertEquals(4, next.currentStreak)
         assertEquals(4, next.longestStreak)
-        assertEquals(55, next.totalWords)
+        assertEquals(105, next.totalWords)
         assertNotNull(sticker)
         assertEquals(StickerRarity.MYTHIC, sticker?.rarity)
+        assertEquals(1, next.unseenAchievementsCount)
         assertTrue(next.unlockedStickerIds.contains(sticker?.id))
 
-        val (afterMilestone, epicSt) = MoriyumiGamificationEngine.unlockMilestoneSticker(next, StickerRarity.EPIC, roll = 0.3)
+        // Writing another 50 words (105 -> 155) must NOT spam another sticker!
+        val (afterBurst, burstSticker) = MoriyumiGamificationEngine.recordWritingSession(
+            current = next,
+            addedWords = 50,
+            todayKey = "2026-12-07",
+            yesterdayKey = "2026-12-06",
+            roll = 0.2,
+        )
+        assertNull(burstSticker)
+        assertEquals(1, afterBurst.unseenAchievementsCount)
+
+        val (afterMilestone, epicSt) = MoriyumiGamificationEngine.unlockMilestoneSticker(afterBurst, StickerRarity.EPIC, roll = 0.3)
         assertNotNull(epicSt)
         assertEquals(StickerRarity.EPIC, epicSt?.rarity)
         assertEquals(2, afterMilestone.unlockedStickerIds.size)
+        assertEquals(2, afterMilestone.unseenAchievementsCount)
+    }
+
+    @Test
+    fun ideaForestSupportsMultipleIndependentTreesWithCustomVisualStylesPositionsAndImages() {
+        val t1Root = NoteItem(
+            id = "t1",
+            title = "رواية الفجر",
+            content = "كلمات كافية للبذرة الأولى",
+            treeId = "t1",
+            parentNoteId = null,
+            treeVisualStyle = com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.PIE_SUNBURST.name,
+            treeNodeImageUri = "content://img/root1",
+        )
+        val t1Branch = NoteItem(
+            id = "t1b",
+            title = "شخصية رئيسية",
+            content = "تفاصيل الشخصية",
+            treeId = "t1",
+            parentNoteId = "t1",
+            treeNodeSlot = 2,
+            treeNodePosX = 0.72f,
+            treeNodePosY = 0.34f,
+            treeNodeImageUri = "content://img/b1",
+        )
+        val t2Root = NoteItem(
+            id = "t2",
+            title = "خطة عمل",
+            content = "ملخص الخطة",
+            treeId = "t2",
+            parentNoteId = null,
+            treeVisualStyle = com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.INVERTED_PYRAMID.name,
+        )
+        val allTrees = IdeaTreeGrowthEngine.evaluateAllTrees(listOf(t1Root, t1Branch, t2Root), emptySet())
+        assertEquals(2, allTrees.size)
+        val first = allTrees.first { it.treeId == "t1" }
+        val second = allTrees.first { it.treeId == "t2" }
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.PIE_SUNBURST, first.visualStyle)
+        assertEquals("content://img/root1", first.rootImageUri)
+        val branch = first.nodes.first { it.noteId == "t1b" }
+        assertEquals(2, branch.slotIndex)
+        assertEquals(0.72f, branch.posX)
+        assertEquals(0.34f, branch.posY)
+        assertEquals("content://img/b1", branch.imageUri)
+        assertEquals(com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.INVERTED_PYRAMID, second.visualStyle)
     }
 
     @Test

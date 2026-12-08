@@ -9,11 +9,58 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.random.Random
 
+data class AchievementMilestoneDef(
+    val id: String,
+    val titleAr: String,
+    val subtitleAr: String,
+    val targetValue: Int,
+    val isStreak: Boolean = false,
+    val rarity: StickerRarity = StickerRarity.COMMON,
+)
+
+data class AchievementMilestoneProgress(
+    val def: AchievementMilestoneDef,
+    val currentValue: Int,
+    val isUnlocked: Boolean,
+) {
+    val progress: Float
+        get() = (currentValue.toFloat() / def.targetValue.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+}
+
 /**
- * Moriyumi v4.0 Pure Offline Gamification Engine supporting 100 collectible stickers
- * across 5 rarity tiers (Common, Rare, Epic, Legendary, Mythic) plus milestone unlocks.
+ * Moriyumi v6.0 «ريماي» Pure Offline Calm Gamification Engine.
+ * Replaces noisy per-40-word popups with genuine, well-paced milestones + silent unseen counter.
  */
 object MoriyumiGamificationEngine {
+    val MILESTONES: List<AchievementMilestoneDef> = listOf(
+        AchievementMilestoneDef("ms_words_100", "الشرارة الأولى", "اكتب 100 كلمة في خزنتك", 100, false, StickerRarity.COMMON),
+        AchievementMilestoneDef("ms_words_500", "بداية كاتب", "اكتب 500 كلمة إجمالية", 500, false, StickerRarity.COMMON),
+        AchievementMilestoneDef("ms_words_1000", "نادي الألف كلمة", "اكتب 1,000 كلمة إجمالية", 1_000, false, StickerRarity.RARE),
+        AchievementMilestoneDef("ms_words_2500", "حبر متدفق", "اكتب 2,500 كلمة إجمالية", 2_500, false, StickerRarity.RARE),
+        AchievementMilestoneDef("ms_words_5000", "مؤلّف واثق", "اكتب 5,000 كلمة إجمالية", 5_000, false, StickerRarity.EPIC),
+        AchievementMilestoneDef("ms_words_10000", "عشرة آلاف كلمة", "اكتب 10,000 كلمة إجمالية", 10_000, false, StickerRarity.EPIC),
+        AchievementMilestoneDef("ms_words_25000", "مخطوطة كاملة", "اكتب 25,000 كلمة إجمالية", 25_000, false, StickerRarity.LEGENDARY),
+        AchievementMilestoneDef("ms_words_50000", "روائي موريومي", "اكتب 50,000 كلمة إجمالية", 50_000, false, StickerRarity.LEGENDARY),
+        AchievementMilestoneDef("ms_words_100000", "أسطورة الكلمات", "اكتب 100,000 كلمة إجمالية", 100_000, false, StickerRarity.MYTHIC),
+        AchievementMilestoneDef("ms_streak_3", "إيقاع هادئ", "حافظ على سلسلة كتابة 3 أيام", 3, true, StickerRarity.COMMON),
+        AchievementMilestoneDef("ms_streak_7", "أسبوع التزام", "حافظ على سلسلة كتابة 7 أيام", 7, true, StickerRarity.RARE),
+        AchievementMilestoneDef("ms_streak_14", "عادة راسخة", "حافظ على سلسلة كتابة 14 يوماً", 14, true, StickerRarity.EPIC),
+        AchievementMilestoneDef("ms_streak_30", "شهر من الإبداع", "حافظ على سلسلة كتابة 30 يوماً", 30, true, StickerRarity.LEGENDARY),
+        AchievementMilestoneDef("ms_streak_100", "مائة يوم مضيء", "حافظ على سلسلة كتابة 100 يوم", 100, true, StickerRarity.MYTHIC),
+    )
+
+    fun milestoneProgressList(state: GamificationState): List<AchievementMilestoneProgress> {
+        val unlockedIds = state.unlockedMilestones.toSet()
+        return MILESTONES.map { def ->
+            val current = if (def.isStreak) maxOf(state.currentStreak, state.longestStreak) else state.totalWords
+            AchievementMilestoneProgress(
+                def = def,
+                currentValue = current,
+                isUnlocked = def.id in unlockedIds || current >= def.targetValue,
+            )
+        }
+    }
+
     fun recordWritingSession(
         current: GamificationState,
         addedWords: Int,
@@ -32,24 +79,33 @@ object MoriyumiGamificationEngine {
 
         var unlocked: StickerDef? = null
         val unlockedSet = current.unlockedStickerIds.toMutableSet()
-        val prevBucket = current.totalWords / 40
-        val newTotalWords = current.totalWords + safeWords
-        val nextBucket = newTotalWords / 40
+        val unlockedMilestones = current.unlockedMilestones.toMutableSet()
+        val prevWords = current.totalWords
+        val newTotalWords = prevWords + safeWords
 
-        if (nextBucket > prevBucket && unlockedSet.size < MORIYUMI_STICKERS_POOL.size) {
-            val rarity = when {
-                roll < 0.02 -> StickerRarity.MYTHIC
-                roll < 0.09 -> StickerRarity.LEGENDARY
-                roll < 0.25 -> StickerRarity.EPIC
-                roll < 0.55 -> StickerRarity.RARE
-                else -> StickerRarity.COMMON
+        // Calm milestone detection: at most ONE meaningful milestone award per write save — zero spam!
+        val newlyCrossedMilestone = MILESTONES.firstOrNull { ms ->
+            if (ms.id in unlockedMilestones) return@firstOrNull false
+            if (ms.isStreak) {
+                nextLongest >= ms.targetValue && current.longestStreak < ms.targetValue
+            } else {
+                newTotalWords >= ms.targetValue && prevWords < ms.targetValue
             }
-            val candidates = MORIYUMI_STICKERS_POOL.filter { it.rarity == rarity && it.id !in unlockedSet }
-                .ifEmpty { MORIYUMI_STICKERS_POOL.filter { it.id !in unlockedSet } }
-            if (candidates.isNotEmpty()) {
-                val chosen = candidates[(roll * 1000).toInt().coerceAtLeast(0) % candidates.size]
-                unlocked = chosen
-                unlockedSet.add(chosen.id)
+        }
+
+        var unseenDelta = 0
+        if (newlyCrossedMilestone != null) {
+            unlockedMilestones.add(newlyCrossedMilestone.id)
+            unseenDelta += 1
+            if (unlockedSet.size < MORIYUMI_STICKERS_POOL.size) {
+                val targetRarity = if (roll < 0.03) StickerRarity.MYTHIC else newlyCrossedMilestone.rarity
+                val candidates = MORIYUMI_STICKERS_POOL.filter { it.rarity == targetRarity && it.id !in unlockedSet }
+                    .ifEmpty { MORIYUMI_STICKERS_POOL.filter { it.id !in unlockedSet } }
+                if (candidates.isNotEmpty()) {
+                    val chosen = candidates[(roll * 1000).toInt().coerceAtLeast(0) % candidates.size]
+                    unlocked = chosen
+                    unlockedSet.add(chosen.id)
+                }
             }
         }
 
@@ -109,6 +165,8 @@ object MoriyumiGamificationEngine {
             dailyGoalLastMetDate = nextGoalLastMetDate,
             totalGoalDaysCompleted = nextTotalGoalDays,
             dailyWordsHistory = updatedHistory,
+            unseenAchievementsCount = current.unseenAchievementsCount + unseenDelta,
+            unlockedMilestones = unlockedMilestones.toList(),
         )
         return nextState to unlocked
     }
@@ -146,6 +204,7 @@ object MoriyumiGamificationEngine {
         val nextState = current.copy(
             totalXp = current.totalXp + chosen.rarity.xpBonus,
             unlockedStickerIds = unlockedSet.toList(),
+            unseenAchievementsCount = current.unseenAchievementsCount + 1,
         )
         return nextState to chosen
     }

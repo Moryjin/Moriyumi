@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tag
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -109,10 +110,12 @@ fun ObsidianVaultDrawerContent(
     onOpenFolders: () -> Unit,
     onOpenTrash: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenFocusTimer: () -> Unit = {},
     onCreateNote: () -> Unit,
 ) {
     val c = MoriyumiTheme.colors
     val settings by vm.settings.collectAsState()
+    val gam by vm.gamification.collectAsState()
     val notes by vm.activeNotes.collectAsState()
     val folders by vm.folders.collectAsState()
     val selectedFolderId by vm.selectedFolderFilter.collectAsState()
@@ -131,7 +134,7 @@ fun ObsidianVaultDrawerContent(
         modifier = Modifier
             .width(316.dp)
             .fillMaxHeight(),
-        drawerContainerColor = c.surface,
+        drawerContainerColor = if (c.isGlass) c.background.copy(alpha = 0.94f) else c.surface,
         drawerContentColor = c.foreground,
         drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
     ) {
@@ -184,7 +187,7 @@ fun ObsidianVaultDrawerContent(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "محلي 100% · ${settings.themeMode.labelAr}",
+                                text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR} · ${settings.themeMode.labelAr}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = c.primary,
                                 maxLines = 1,
@@ -266,12 +269,13 @@ fun ObsidianVaultDrawerContent(
                     }
                 }
 
-                // Moriyumi v5.0 Workspaces: Idea Forest, Diagram Studio & Rewards
+                // Moriyumi v6.0 «ريماي» — Power Studios, Focus Timer & Calm Achievements Hub
+                item { DrawerSectionHeader("الاستوديوهات والأدوات") }
                 item {
                     DrawerRowItem(
                         icon = Icons.Rounded.Park,
                         iconTint = c.secondary,
-                        label = "غابة الأفكار (بذرة ← شجرة)",
+                        label = "غابة الأفكار والأشكال",
                         onClick = {
                             onCloseDrawer()
                             onOpenForest()
@@ -291,9 +295,23 @@ fun ObsidianVaultDrawerContent(
                 }
                 item {
                     DrawerRowItem(
+                        icon = Icons.Rounded.Timer,
+                        iconTint = c.secondary,
+                        label = "مؤقت التركيز والهدف اليومي",
+                        badge = "${gam.dailyWordGoal}",
+                        onClick = {
+                            onCloseDrawer()
+                            onOpenFocusTimer()
+                        },
+                    )
+                }
+                item {
+                    DrawerRowItem(
                         icon = Icons.Rounded.EmojiEvents,
                         iconTint = c.primary,
-                        label = "اليوميات والإنجازات (105 ملصق)",
+                        label = "صالة الإنجازات",
+                        badge = if (gam.unseenAchievementsCount > 0) "+${gam.unseenAchievementsCount}" else "${gam.unlockedStickerIds.size}",
+                        selected = gam.unseenAchievementsCount > 0,
                         onClick = {
                             onCloseDrawer()
                             onOpenRewards()

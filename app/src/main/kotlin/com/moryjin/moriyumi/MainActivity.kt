@@ -98,13 +98,12 @@ import kotlin.math.abs
 class MainActivity : FragmentActivity() {
     private lateinit var vm: MoriyumiViewModel
     private var openNewNoteTrigger by mutableStateOf(0)
+    private var deepLinkTabTrigger by mutableStateOf<Pair<Int, String>?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vm = ViewModelProvider(this)[MoriyumiViewModel::class.java]
-        if (intent?.action == MoriyumiQuickNoteWidget.ACTION_QUICK_NEW_NOTE) {
-            openNewNoteTrigger += 1
-        }
+        handleWidgetIntent(intent)
         enableEdgeToEdge()
         setContent {
             val settings by vm.settings.collectAsState()
@@ -134,6 +133,7 @@ class MainActivity : FragmentActivity() {
                     MoriyumiShell(
                         vm = vm,
                         quickNewNoteTrigger = openNewNoteTrigger,
+                        deepLinkTabTrigger = deepLinkTabTrigger,
                     )
                 }
             }
@@ -142,9 +142,20 @@ class MainActivity : FragmentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.action == MoriyumiQuickNoteWidget.ACTION_QUICK_NEW_NOTE) {
-            openNewNoteTrigger += 1
+        handleWidgetIntent(intent)
+    }
+
+    private fun handleWidgetIntent(incoming: Intent?) {
+        when (incoming?.action) {
+            MoriyumiQuickNoteWidget.ACTION_QUICK_NEW_NOTE -> openNewNoteTrigger += 1
+            ACTION_OPEN_FOREST -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to MoriyumiTab.FOREST.route
+            ACTION_OPEN_GRAPH -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to MoriyumiTab.GRAPH.route
         }
+    }
+
+    companion object {
+        const val ACTION_OPEN_FOREST = "com.moryjin.moriyumi.ACTION_OPEN_FOREST"
+        const val ACTION_OPEN_GRAPH = "com.moryjin.moriyumi.ACTION_OPEN_GRAPH"
     }
 
     override fun onStart() {
@@ -196,6 +207,7 @@ class MainActivity : FragmentActivity() {
 private fun MoriyumiShell(
     vm: MoriyumiViewModel,
     quickNewNoteTrigger: Int = 0,
+    deepLinkTabTrigger: Pair<Int, String>? = null,
 ) {
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
@@ -205,6 +217,7 @@ private fun MoriyumiShell(
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: MoriyumiTab.NOTES.route
     val topRoutes = MoriyumiTab.entries.map { it.route }.toSet()
+    val phoneBottomRoutes = com.moryjin.moriyumi.core.ui.components.PHONE_PRIMARY_TABS.map { it.route }.toSet()
     val isRtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
     val unlockedSticker by vm.recentUnlockedSticker.collectAsState()
     val dailyGoalBanner by vm.dailyGoalBannerMessage.collectAsState()
@@ -269,6 +282,12 @@ private fun MoriyumiShell(
         }
     }
 
+    LaunchedEffect(deepLinkTabTrigger) {
+        val targetRoute = deepLinkTabTrigger?.second ?: return@LaunchedEffect
+        val tab = MoriyumiTab.entries.firstOrNull { it.route == targetRoute } ?: return@LaunchedEffect
+        navigateTopTab(tab)
+    }
+
     // Parallax scale & rounded corners coupled live to the Obsidian Drawer glide
     val drawerWidthPx = with(LocalDensity.current) { 312.dp.toPx() }
     val drawerOffset = drawerState.currentOffset
@@ -304,6 +323,7 @@ private fun MoriyumiShell(
                 onOpenFolders = { navController.navigate("folders") },
                 onOpenTrash = { navController.navigate("trash") },
                 onOpenSettings = { navigateTopTab(MoriyumiTab.SETTINGS) },
+                onOpenFocusTimer = { showFocusGoalSheet = true },
                 onCreateNote = {
                     scope.launch {
                         val id = vm.createNewNote()
@@ -411,6 +431,7 @@ private fun MoriyumiShell(
                             IdeaForestScreen(
                                 vm = vm,
                                 onOpenNote = { id -> openNoteRoute(id) },
+                                onOpenDrawer = { scope.launch { drawerState.open() } },
                             )
                         }
 
@@ -418,6 +439,7 @@ private fun MoriyumiShell(
                             DiagramStudioScreen(
                                 vm = vm,
                                 onOpenNote = { id -> openNoteRoute(id) },
+                                onBack = { navigateTopTab(MoriyumiTab.NOTES) },
                             )
                         }
 
@@ -534,7 +556,7 @@ private fun MoriyumiShell(
                     }
 
                     androidx.compose.animation.AnimatedVisibility(
-                        visible = !isTablet && currentRoute in topRoutes,
+                        visible = !isTablet && currentRoute in phoneBottomRoutes,
                         modifier = Modifier.align(Alignment.BottomCenter),
                         enter = slideInVertically(tween(220, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
                         exit = slideOutVertically(tween(160, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
