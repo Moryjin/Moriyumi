@@ -2,12 +2,12 @@
 
 <img src="website/assets/icon.png" alt="Moriyumi v5.1.0 Studio Icon" width="120" height="120" />
 
-<h1>Moriyumi — Arabic Second-Brain, Focus Discipline &amp; Tablet Studio (<code>v5.1.0</code>)</h1>
+<h1>Moriyumi — Arabic Second-Brain, Focus Discipline &amp; Tablet Studio (<code>v5.2.0</code>)</h1>
 
-<p><strong>100% Offline Signed Android Vault · Strict Focus Writing Timer with Persistent Leave-App Warnings &amp; Custom Message · Adaptive Daily Word Goal &amp; Streak · 3-Layer Auto-Save (<code>500ms</code>) · First-Launch Guided Tour Assistant · Seed-to-Bloom Idea Forest (<code>500–1,000w</code>) · Flowchart Studio (<code>PNG</code>) · <code>PDF · Word · TXT · MD</code> Export · Two-Pane Tablet Studio · Google Drive Backup · <code>0</code> Network Permissions</strong></p>
+<p><strong>100% Offline Signed Android Vault · Fluid Spring Choreography · Confirmed Safe Note Deletion · Zero Demo Data · Strict Focus Writing Timer · Adaptive Daily Word Goal &amp; Streak · 3-Layer Auto-Save (<code>500ms</code>) · Guided Tour Assistant · Seed-to-Bloom Idea Forest · Flowchart Studio (<code>PNG</code>) · Two-Pane Tablet Studio · Google Drive Backup · <code>0</code> Network Permissions</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.1.0-E8B04A?style=for-the-badge&logo=android&logoColor=0D0F14" alt="Download APK v5.1.0" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.2.0-E8B04A?style=for-the-badge&logo=android&logoColor=0D0F14" alt="Download APK v5.2.0" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-4FD1B8?style=for-the-badge&logo=githubpages&logoColor=0D0F14" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
@@ -19,7 +19,7 @@
 <p>
   <a href="README.md"><strong>اقرأ بالعربية</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>Try Interactive Website Live</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download Official Signed APK / AAB (v5.1.0)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download Official Signed APK / AAB (v5.2.0)</strong></a> ·
   <a href="#idea-contributors"><strong>Idea Contributors</strong></a>
 </p>
 
@@ -49,12 +49,11 @@
 
 ---
 
-## Idea Contributors
+## Idea Contributors &amp; Bug Hunters
 
-Deep appreciation to the contributors whose ideas shaped **Moriyumi**:
-- **Rania Talhan (`رانيا طلحان`)**
-- **Ziad Mofreh (`زياد مفرح`)**
-- **Rayan Falaki (`ريان فلكي`)**
+Deep appreciation to the contributors whose ideas and bug reports shaped **Moriyumi**:
+- **Idea Contributors**: **Rania Talhan (`رانيا طلحان`)** · **Ziad Mofreh (`زياد مفرح`)** · **Rayan Falaki (`ريان فلكي`)**
+- **Bug Hunters &amp; QA**: **Mohamed Amine (`محمد أمين`)** · **Moussa Ali (`موسى علي`)**
 
 ---
 
@@ -67,6 +66,6 @@ Requires `JDK 17` and `Android SDK (API 35)`:
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
-- **Latest Official Signed Release (`v5.1.0`)**: [GitHub Releases](https://github.com/Moryjin/Moriyumi/releases/latest)
+- **Latest Official Signed Release (`v5.2.0`)**: [GitHub Releases](https://github.com/Moryjin/Moriyumi/releases/latest)
 - **Live Interactive Showcase**: [https://moryjin.github.io/Moriyumi/](https://moryjin.github.io/Moriyumi/)
 - **License**: [`MIT License`](LICENSE)

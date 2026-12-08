@@ -282,17 +282,42 @@ fun AtelierTabletNavigationRail(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            val reduceMotion = LocalReduceMotion.current
             MoriyumiTab.entries.forEach { tab ->
                 val selected = tab.route == currentRoute
+                val interaction = remember { MutableInteractionSource() }
+                val bgColor by animateColorAsState(
+                    targetValue = if (selected) c.surfaceTint else Color.Transparent,
+                    animationSpec = tween(190),
+                    label = "railBg",
+                )
+                val borderColor by animateColorAsState(
+                    targetValue = if (selected) c.primary.copy(alpha = 0.45f) else Color.Transparent,
+                    animationSpec = tween(190),
+                    label = "railBorder",
+                )
+                val tint by animateColorAsState(
+                    targetValue = if (selected) c.primary else c.muted,
+                    animationSpec = tween(190),
+                    label = "railTint",
+                )
+                val iconScale by animateFloatAsState(
+                    targetValue = if (selected && !reduceMotion) 1.10f else 1f,
+                    animationSpec = MoriyumiMotion.bouncyPillSpring(),
+                    label = "railScale",
+                )
                 Surface(
                     onClick = {
                         if (!selected) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelect(tab)
                     },
+                    interactionSource = interaction,
                     shape = RoundedCornerShape(18.dp),
-                    color = if (selected) c.surfaceTint else Color.Transparent,
-                    border = if (selected) BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)) else null,
-                    modifier = Modifier.fillMaxWidth(),
+                    color = bgColor,
+                    border = BorderStroke(1.dp, borderColor),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .tactilePressScale(interaction, pressedScale = 0.94f),
                 ) {
                     Column(
                         modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
@@ -302,14 +327,19 @@ fun AtelierTabletNavigationRail(
                         Icon(
                             imageVector = tab.icon,
                             contentDescription = tab.label,
-                            tint = if (selected) c.primary else c.muted,
-                            modifier = Modifier.size(22.dp),
+                            tint = tint,
+                            modifier = Modifier
+                                .size(22.dp)
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                },
                         )
                         Text(
                             text = tab.label,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (selected) c.primary else c.muted,
+                            color = tint,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

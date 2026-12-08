@@ -137,6 +137,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -250,6 +251,8 @@ fun NotesStudioScreen(
     var searchQuery by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(VaultNotesFilter.ALL) }
     var compactList by remember { mutableStateOf(false) }
+    var notePendingDelete by remember { mutableStateOf<NoteItem?>(null) }
+    val vaultContext = LocalContext.current
 
     val folderById = remember(folders) { folders.associateBy { it.id } }
     val totalLinks = remember(notes) { notes.sumOf { MoriyumiKnowledgeEngine.extractWikiLinks(it.content).size } }
@@ -506,7 +509,7 @@ fun NotesStudioScreen(
                             SwipeableNoteActionRow(
                                 isPinned = note.isPinned,
                                 onSwipePin = { vm.togglePin(note) },
-                                onSwipeTrash = { vm.moveToTrash(note) },
+                                onSwipeTrash = { notePendingDelete = note },
                             ) {
                                 AtelierCard(
                                     containerColor = if (note.isPinned) c.surfaceTint.copy(alpha = 0.72f) else c.surface,
@@ -538,13 +541,33 @@ fun NotesStudioScreen(
                                                 overflow = TextOverflow.Ellipsis,
                                             )
                                         }
-                                        IconButton(onClick = { vm.toggleFavorite(note) }, modifier = Modifier.size(30.dp)) {
-                                            Icon(
-                                                imageVector = if (note.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                                contentDescription = "مفضلة",
-                                                tint = if (note.isFavorite) c.primary else c.muted,
-                                                modifier = Modifier.size(18.dp),
-                                            )
+                                        val favScale by animateFloatAsState(
+                                            targetValue = if (note.isFavorite && !reduceMotion) 1.16f else 1f,
+                                            animationSpec = MoriyumiMotion.bouncyPillSpring(),
+                                            label = "favPop",
+                                        )
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            IconButton(onClick = { vm.toggleFavorite(note) }, modifier = Modifier.size(30.dp)) {
+                                                Icon(
+                                                    imageVector = if (note.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                                    contentDescription = "مفضلة",
+                                                    tint = if (note.isFavorite) c.primary else c.muted,
+                                                    modifier = Modifier
+                                                        .size(18.dp)
+                                                        .graphicsLayer {
+                                                            scaleX = favScale
+                                                            scaleY = favScale
+                                                        },
+                                                )
+                                            }
+                                            IconButton(onClick = { notePendingDelete = note }, modifier = Modifier.size(30.dp)) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Delete,
+                                                    contentDescription = "حذف الملاحظة",
+                                                    tint = c.error.copy(alpha = 0.78f),
+                                                    modifier = Modifier.size(17.dp),
+                                                )
+                                            }
                                         }
                                     }
 
@@ -639,6 +662,35 @@ fun NotesStudioScreen(
                 .tactilePressScale(fabInteraction, pressedScale = 0.9f),
         ) {
             Icon(Icons.Rounded.Add, contentDescription = "ملاحظة جديدة")
+        }
+
+        val toDelete = notePendingDelete
+        if (toDelete != null) {
+            AlertDialog(
+                onDismissRequest = { notePendingDelete = null },
+                containerColor = c.surface,
+                title = { Text("تأكيد حذف الملاحظة", color = c.foreground) },
+                text = {
+                    Text(
+                        text = "هل تريد نقل «${deriveDisplayTitle(toDelete.title, toDelete.content)}» إلى سلة المحذوفات؟ يمكنك استعادتها لاحقاً من السلة.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.muted,
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            vm.moveToTrash(toDelete)
+                            notePendingDelete = null
+                            Toast.makeText(vaultContext, "تم نقل الملاحظة إلى سلة المحذوفات", Toast.LENGTH_SHORT).show()
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.error, contentColor = Color.White),
+                    ) { Text("حذف") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { notePendingDelete = null }) { Text("إلغاء", color = c.muted) }
+                },
+            )
         }
     }
 }
@@ -881,6 +933,7 @@ fun NoteEditorScreen(
     }
 
     var showExportSheet by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
     val txtExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain"),
@@ -1198,6 +1251,9 @@ fun NoteEditorScreen(
                     }
                     IconButton(onClick = { showSnapshotsSheet = true }, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Rounded.History, contentDescription = "سجل النسخ", tint = c.muted, modifier = Modifier.size(19.dp))
+                    }
+                    IconButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Rounded.Delete, contentDescription = "حذف الملاحظة", tint = c.error.copy(alpha = 0.85f), modifier = Modifier.size(19.dp))
                     }
                     IconButton(
                         onClick = {
@@ -1947,6 +2003,38 @@ fun NoteEditorScreen(
     }
 
     // Quiet Rename Note Dialog (only when user taps "تسمية الملاحظة" in Properties)
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            containerColor = c.surface,
+            title = { Text("تأكيد حذف الملاحظة", color = c.foreground) },
+            text = {
+                Text(
+                    text = "هل تريد نقل «${deriveDisplayTitle(title, bodyField.text)}» إلى سلة المحذوفات؟ يمكنك استعادتها من السلة في أي وقت.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.muted,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val current = loadedNote
+                        showDeleteConfirm = false
+                        if (current != null) {
+                            vm.moveToTrash(current)
+                            Toast.makeText(context, "تم نقل الملاحظة إلى سلة المحذوفات", Toast.LENGTH_SHORT).show()
+                        }
+                        onBack()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = c.error, contentColor = Color.White),
+                ) { Text("حذف") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) { Text("إلغاء", color = c.muted) }
+            },
+        )
+    }
+
     if (showRenameDialog) {
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
