@@ -47,7 +47,7 @@ public static class WindowsPortableIntegrator
 {
     private const string ProgId = "Moriyumi.EncryptedVault";
     private const string ShortcutFileName = "Moriyumi.lnk";
-    private const string UninstallShortcutFileName = "إلغاء تثبيت Moriyumi.lnk";
+    private const string UninstallShortcutFileName = "Uninstall Moriyumi.lnk";
     private const string UninstallRegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Moriyumi";
 
     private static readonly (string ResourceName, string RelativePath)[] EmbeddedWebResources =
@@ -493,27 +493,82 @@ public static class WindowsPortableIntegrator
 
     private static void CreateShortcut(string shortcutPath, string targetExe, string workingDir, string arguments, string description)
     {
-        var shellType = Type.GetTypeFromProgID("WScript.Shell");
-        if (shellType == null) return;
-        dynamic? shell = Activator.CreateInstance(shellType);
-        if (shell == null) return;
+        var dir = Path.GetDirectoryName(shortcutPath);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            Directory.CreateDirectory(dir);
+        }
+
+        var shellLink = (IShellLinkW)new ShellLinkCoClass();
         try
         {
-            dynamic shortcut = shell.CreateShortcut(shortcutPath);
-            shortcut.TargetPath = targetExe;
-            shortcut.WorkingDirectory = workingDir;
+            shellLink.SetPath(targetExe);
+            shellLink.SetWorkingDirectory(workingDir);
             if (!string.IsNullOrEmpty(arguments))
             {
-                shortcut.Arguments = arguments;
+                shellLink.SetArguments(arguments);
             }
-            shortcut.IconLocation = $"{targetExe},0";
-            shortcut.Description = description;
-            shortcut.Save();
+            shellLink.SetIconLocation(targetExe, 0);
+            if (!string.IsNullOrEmpty(description))
+            {
+                shellLink.SetDescription(description);
+            }
+
+            var persistFile = (IPersistFile)shellLink;
+            persistFile.Save(shortcutPath, true);
         }
         finally
         {
-            if (Marshal.IsComObject(shell)) Marshal.ReleaseComObject(shell);
+            if (Marshal.IsComObject(shellLink))
+            {
+                Marshal.ReleaseComObject(shellLink);
+            }
         }
+    }
+
+    [ComImport]
+    [Guid("00021401-0000-0000-C000-000000000046")]
+    private class ShellLinkCoClass
+    {
+    }
+
+    [ComImport]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [Guid("000214F9-0000-0000-C000-000000000046")]
+    private interface IShellLinkW
+    {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile, int cchMaxPath, IntPtr pfd, uint fFlags);
+        void GetIDList(out IntPtr ppidl);
+        void SetIDList(IntPtr pidl);
+        void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName, int cchMaxName);
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszDir, int cchMaxPath);
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszArgs, int cchMaxPath);
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
+        void GetHotkey(out ushort pwHotkey);
+        void SetHotkey(ushort wHotkey);
+        void GetShowCmd(out int piShowCmd);
+        void SetShowCmd(int iShowCmd);
+        void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszIconPath, int cchIconPath, out int piIcon);
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
+        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszPathRel, uint dwReserved);
+        void Resolve(IntPtr hwnd, uint fFlags);
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
+    }
+
+    [ComImport]
+    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    [Guid("0000010b-0000-0000-C000-000000000046")]
+    private interface IPersistFile
+    {
+        void GetClassID(out Guid pClassID);
+        [PreserveSig]
+        int IsDirty();
+        void Load([MarshalAs(UnmanagedType.LPWStr)] string pszFileName, uint dwMode);
+        void Save([MarshalAs(UnmanagedType.LPWStr)] string pszFileName, [MarshalAs(UnmanagedType.Bool)] bool fRemember);
+        void SaveCompleted([MarshalAs(UnmanagedType.LPWStr)] string pszFileName);
+        void GetCurFile([MarshalAs(UnmanagedType.LPWStr)] out string ppszFileName);
     }
 
     private static void RegisterMoriFileAssociation(string targetExe)

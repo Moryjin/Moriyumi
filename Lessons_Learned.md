@@ -31,4 +31,14 @@
 - **السبب الجذري (`Root Cause`)**: الاعتماد على قوالب مولّدة تلقائياً (`OnSpace`) دون مراجعة أمنية أو اختبار حفظ فعلي على الجهاز.
 - **بروتوكول الوقاية (`Future Prevention Protocol`)**: فرض بوابة فحص تلقائية في `.github/workflows/ci.yml` تفشل البناء فوراً عند وجود `.env` أو حزم إعلانات، واعتماد `Room SQLite` و`PBKDF2-SHA256` و`AES-256-GCM` كمعيار إلزامي.
 
+---
+
+## 4. فشل `WScript.Shell.CreateShortcut` مع أسماء الاختصارات العربية على ويندوز
+
+- **الخطأ / الملاحظة (`Mistake`)**: فشل مثبّت `Moriyumi-v6.0.0-Remai-Setup.exe` عند نسبة `84%` برسالة `Unable to save shortcut "...\Moriyumi\????? ????? Moriyumi.lnk"`.
+- **السبب الجذري (`Root Cause`)**: تمرير اسم اختصار عربي (`إلغاء تثبيت Moriyumi.lnk`) إلى `WScript.Shell.CreateShortcut` التي تعتمد صفحة الترميز القديمة `ANSI` فتستبدل الحروف العربية بـ `?` الممنوع في أسماء ملفات `NTFS`.
+- **بروتوكول الوقاية (`Future Prevention Protocol`)**:
+  1. عدم استخدام `WScript.Shell` نهائياً لإنشاء اختصارات `.lnk`؛ الاعتماد حصراً على واجهة ويندوز الأصلية `IShellLinkW + IPersistFile` (`UTF-16 Unicode`) التي تدعم المسارات العربية (بما فيها أسماء مستخدمي ويندوز بالعربية).
+  2. تسمية ملفات `.lnk` بأسماء `ASCII` نظيفة وموحّدة (`Moriyumi.lnk` و`Uninstall Moriyumi.lnk`)، واختبار إنشاء الاختصارات فعلياً على ويندوز قبل النشر.
+
 </div>
