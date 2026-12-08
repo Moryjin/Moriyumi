@@ -41,4 +41,15 @@
   1. عدم استخدام `WScript.Shell` نهائياً لإنشاء اختصارات `.lnk`؛ الاعتماد حصراً على واجهة ويندوز الأصلية `IShellLinkW + IPersistFile` (`UTF-16 Unicode`) التي تدعم المسارات العربية (بما فيها أسماء مستخدمي ويندوز بالعربية).
   2. تسمية ملفات `.lnk` بأسماء `ASCII` نظيفة وموحّدة (`Moriyumi.lnk` و`Uninstall Moriyumi.lnk`)، واختبار إنشاء الاختصارات فعلياً على ويندوز قبل النشر.
 
+---
+
+## 5. انهيار `Room onValidateSchema` عند ترقية `v6.0.0 → v7.0.0` بسبب فهارس غير معلنة في `@Entity`
+
+- **الخطأ / الملاحظة (`Mistake`)**: عند تثبيت `Moriyumi v7.0.0` فوق `v6.0.0` على أندرويد، كانت الشاشة الرئيسية تظهر للحظة (`~300ms`) ثم يغلق التطبيق فوراً.
+- **السبب الجذري (`Root Cause`)**: نفّذت `MIGRATION_5_6` أوامر `CREATE INDEX IF NOT EXISTS idx_notes_calendar / idx_notes_planet / idx_notes_country` (ومثلها سابقاً في `MIGRATION_2_3` و`MIGRATION_3_4`) بينما لم يُعلن `@Entity(tableName = "notes")` عن أي `indices`. عند فتح القاعدة بعد الترقية، تقارن `Room` مجموعة الفهارس المتوقعة الفارغة (`indices = []`) مع الفهارس الفعلية في `SQLite` فتطرح `IllegalStateException: Migration didn't properly handle: notes(...)`.
+- **بروتوكول الوقاية (`Future Prevention Protocol`)**:
+  1. عدم تنفيذ `CREATE INDEX` داخل أي `Migration` ما لم يكن الفهرس معلناً صراحةً ومطابقاً حرفياً في `@Entity(indices = [...])`.
+  2. تنظيف أي فهارس قديمة غير معلنة عبر `DROP INDEX IF EXISTS` في الترقية.
+  3. إلزامية اختبار `MoriyumiMigrationContractTest` داخل `:core:database` الذي يفحص جميع جمل `SQL` في الهجرات ضد حقول وفهارس `@Entity` في كل تشغيل `CI`.
+
 </div>

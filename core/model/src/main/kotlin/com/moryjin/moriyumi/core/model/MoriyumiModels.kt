@@ -6,12 +6,12 @@ import kotlinx.serialization.Serializable
  * Moriyumi v7.0 «رين» (Ren) — Official Release Registry & Models.
  */
 object MoriyumiReleaseInfo {
-    const val VERSION_NAME: String = "7.0.0"
-    const val VERSION_CODE: Int = 70000
+    const val VERSION_NAME: String = "7.0.1"
+    const val VERSION_CODE: Int = 70001
     const val CODENAME_AR: String = "رين"
     const val CODENAME_EN: String = "Ren"
-    const val DISPLAY_TAG_AR: String = "v7.0.0 «رين»"
-    const val DISPLAY_TAG_FULL: String = "Moriyumi v7.0.0 — رين (Ren)"
+    const val DISPLAY_TAG_AR: String = "v7.0.1 «رين»"
+    const val DISPLAY_TAG_FULL: String = "Moriyumi v7.0.1 — رين (Ren)"
     const val DEVELOPER_AR: String = "عبدالعظيم الشريقي / موري"
     const val DEVELOPER_EN: String = "Abdelazim Al-Shuraiki / Mory"
 }

@@ -408,8 +408,6 @@ abstract class MoriyumiDatabase : RoomDatabase() {
         val MIGRATION_2_3: Migration = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE notes ADD COLUMN cachedWordCount INTEGER NOT NULL DEFAULT 0")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_active_sort ON notes(isTrashed, isPinned, updatedAtMs)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_folder ON notes(folderId)")
             }
         }
 
@@ -418,7 +416,6 @@ abstract class MoriyumiDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE notes ADD COLUMN treeId TEXT")
                 db.execSQL("ALTER TABLE notes ADD COLUMN parentNoteId TEXT")
                 db.execSQL("ALTER TABLE notes ADD COLUMN treeWordGoal INTEGER NOT NULL DEFAULT 500")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_tree ON notes(treeId)")
                 db.execSQL(
                     """
                     CREATE TABLE IF NOT EXISTS diagrams (
@@ -464,9 +461,14 @@ abstract class MoriyumiDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE notes ADD COLUMN timeCapsuleUnlockAtMs INTEGER")
                 db.execSQL("ALTER TABLE notes ADD COLUMN sourcePdfUri TEXT")
                 db.execSQL("ALTER TABLE notes ADD COLUMN sourcePdfPage INTEGER")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_calendar ON notes(calendarDateKey)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_planet ON notes(planetId)")
-                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_country ON notes(countryCode)")
+                // Room's onValidateSchema() checks TableInfo.indices strictly against @Entity(indices).
+                // Drop any undeclared legacy indices from earlier migrations so upgrades from v2..v5 never crash.
+                db.execSQL("DROP INDEX IF EXISTS idx_notes_active_sort")
+                db.execSQL("DROP INDEX IF EXISTS idx_notes_folder")
+                db.execSQL("DROP INDEX IF EXISTS idx_notes_tree")
+                db.execSQL("DROP INDEX IF EXISTS idx_notes_calendar")
+                db.execSQL("DROP INDEX IF EXISTS idx_notes_planet")
+                db.execSQL("DROP INDEX IF EXISTS idx_notes_country")
                 db.execSQL(
                     """
                     CREATE TABLE IF NOT EXISTS ink_notebooks (
