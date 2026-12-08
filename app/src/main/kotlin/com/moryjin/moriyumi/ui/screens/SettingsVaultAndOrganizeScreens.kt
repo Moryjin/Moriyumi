@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudUpload
@@ -92,6 +93,7 @@ fun SettingsScreen(
     onOpenDrawer: () -> Unit,
     onOpenFolders: () -> Unit,
     onOpenTrash: () -> Unit,
+    onOpenFocusTimer: () -> Unit = {},
 ) {
     val c = MoriyumiTheme.colors
     val context = LocalContext.current
@@ -547,6 +549,39 @@ fun SettingsScreen(
                 }
             }
 
+            // Focus Writing Timer, Daily Word Goal & Guided Tour Assistant Card (v5.1)
+            item {
+                AtelierCard(borderColor = c.primary.copy(alpha = 0.35f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
+                        Text("مؤقت الكتابة الصارم، الهدف اليومي، ومساعد الجولة", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "اضبط هدفك اليومي للكلمات والتصعيد التلقائي والستريك، وخصّص رسالة العودة للكتابة في المؤقت، أو أعد تشغيل جولة المساعد التعريفية.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.muted,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = onOpenFocusTimer,
+                            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("المؤقت والهدف اليومي", style = MaterialTheme.typography.labelMedium)
+                        }
+                        OutlinedButton(
+                            onClick = { vm.replayOnboardingTour() },
+                            border = BorderStroke(1.dp, c.secondary),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("إعادة جولة المساعد", style = MaterialTheme.typography.labelMedium, color = c.secondary)
+                        }
+                    }
+                }
+            }
+
             // About & Idea Contributors Credit Card
             item {
                 AtelierCard(containerColor = c.surfaceTint.copy(alpha = 0.72f), borderColor = c.primary.copy(alpha = 0.3f)) {
@@ -556,7 +591,7 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "موريومي الإصدار 5.0 — خزنة عقل ثانٍ عربية تدعم غابة الأفكار النامية (بذرة ← شجرة مزهرة)، استوديو الخطاطات، استخراج PDF/Word/TXT/MD، التابليت، النسخ عبر Google Drive، وكوكب المعرفة 3D، بخصوصية تامة وبلا إنترنت.",
+                        text = "موريومي الإصدار 5.1 — خزنة عقل ثانٍ عربية موقّعة رسمياً تدعم غابة الأفكار النامية، الخطاطات، استخراج PDF/Word/TXT/MD، مؤقت الكتابة الصارم بتحذيرات الخروج، الهدف اليومي المتصاعد والستريك، مساعد الجولة التفاعلي، النسخ عبر Google Drive، وكوكب المعرفة 3D، بخصوصية تامة وبلا إنترنت.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )

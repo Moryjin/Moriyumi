@@ -2,15 +2,16 @@
 
 <img src="website/assets/icon.png" alt="Moriyumi v5.0.0 Knowledge Tree Icon" width="124" height="124" />
 
-<h1>Moriyumi — Knowledge Forest, Diagrams &amp; Tablet Studio (<code>v5.0.0</code>)</h1>
+<h1>Moriyumi — Focus Discipline, Knowledge Forest &amp; Signed Studio (<code>v5.1.0</code>)</h1>
 
-<p><strong>Arabic-First Second-Brain Vault: Seed-to-Bloom Idea Tree (`500–1,000w` Rewards) · Interactive Flowchart Studio (`PNG` Export) · In-Note `PDF · Word (.docx) · TXT · MD` Export &amp; Floating Quick-Jump · Adaptive Two-Pane Tablet Studio · Native Google Drive Backup · 3D Knowledge Globe · `0` Network Permissions</strong></p>
+<p><strong>Arabic-First Second-Brain Vault: Official Permanent Release Signing · Strict Focus Writing Timer with Persistent Leave-App Warnings &amp; Custom Message · Adaptive Daily Word Goal &amp; Streak · First-Launch Interactive Guided Tour Assistant · Seed-to-Bloom Idea Tree (`500–1,000w`) · Flowchart Studio (`PNG`) · `PDF · Word · TXT · MD` Export · Tablet Two-Pane Studio · Google Drive Backup · `0` Network Permissions</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v5.0.0" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.1.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v5.1.0" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Showcase-3D_Globe_%2B_Tree-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
+  <img src="https://img.shields.io/badge/Release_Signing-Official_Permanent-F2B84B?style=for-the-badge" alt="Official Permanent Release Signing" />
   <img src="https://img.shields.io/badge/Stickers-105_(5_Tree_Rewards)-F2B84B?style=for-the-badge" alt="105 Stickers" />
   <img src="https://img.shields.io/badge/Tablet-Two--Pane_Studio-38BDF8?style=for-the-badge" alt="Tablet Two-Pane Studio" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
@@ -19,19 +20,26 @@
 <p>
   <a href="README.md"><strong>اقرأ بالعربية</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>Try Idea Forest &amp; 3D Globe Live</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download APK / AAB (v5.0.0)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download Official Signed APK / AAB (v5.1.0)</strong></a> ·
   <a href="#idea-contributors"><strong>Idea Contributors</strong></a>
 </p>
 
 <br />
 
-<img src="docs/images/moriyumi-v4-hero-banner.png" alt="Moriyumi v4.0.0 Hero Banner" width="100%" />
+<img src="docs/images/moriyumi-v4-hero-banner.png" alt="Moriyumi Hero Banner" width="100%" />
 
 </div>
 
 <br />
 
 <p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
+
+## What's New in **`Moriyumi v5.1.0`**
+
+- **Official Permanent Release Signing (`RSA-2048`)**: Every Release `APK` and Play Store `AAB` from `v5.1.0` onward is cryptographically signed with a permanent release certificate stored in CI Secrets — guaranteeing seamless in-place updates without ever losing local vault data.
+- **Strict Focus Writing Timer & Persistent Leave-App Warnings**: Start a focus session and leave the app for `1–5` minutes (configurable) — Moriyumi sends recurring local high-priority reminders until you return to writing, powered by your own **custom personal motivation message** (or crisp rotating prompts), with zero network permissions!
+- **Adaptive Daily Word Goal & Writing Streak**: Set any daily word target (e.g. `500` words/day) with full control over **progressive auto-escalation** (e.g. `+50 / +100` words every `7 / 14 / 30` completed days), live daily progress bar, Duolingo-style streak flame, and `+120 XP` daily completion reward.
+- **First-Launch Interactive Guided Tour Assistant**: Welcomes new users in 5 crisp Arabic RTL interactive steps — covering the Vault, Idea Forest, Flowchart Studio, and letting you set your initial Daily Word Goal & Personal Return Message right inside the tour (replayable anytime from Settings).
 
 ## What's New in **`Moriyumi v5.0.0`**
 

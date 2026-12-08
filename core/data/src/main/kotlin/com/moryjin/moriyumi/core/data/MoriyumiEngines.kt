@@ -54,16 +54,79 @@ object MoriyumiGamificationEngine {
         }
 
         val bonusXp = unlocked?.rarity?.xpBonus ?: 0
+
+        // v5.1 Daily Word Goal, Streak & Adaptive Progressive Escalation
+        val effectiveGoal = current.dailyWordGoal.coerceAtLeast(50)
+        val baseTodayWords = if (current.dailyWordsDate == todayKey) {
+            current.dailyWordsToday
+        } else {
+            current.dailyWordsHistory[todayKey] ?: 0
+        }
+        val newTodayWords = baseTodayWords + safeWords
+        val updatedHistory = current.dailyWordsHistory.toMutableMap().apply {
+            this[todayKey] = newTodayWords
+        }.entries
+            .sortedByDescending { it.key }
+            .take(30)
+            .associate { it.key to it.value }
+
+        var nextGoalStreak = current.dailyGoalStreak
+        var nextLongestGoalStreak = current.longestDailyGoalStreak
+        var nextGoalLastMetDate = current.dailyGoalLastMetDate
+        var nextTotalGoalDays = current.totalGoalDaysCompleted
+        var nextDailyWordGoal = effectiveGoal
+        var dailyGoalBonusXp = 0
+
+        if (newTodayWords >= effectiveGoal && current.dailyGoalLastMetDate != todayKey) {
+            nextGoalStreak = when (current.dailyGoalLastMetDate) {
+                yesterdayKey -> current.dailyGoalStreak + 1
+                else -> 1
+            }
+            nextLongestGoalStreak = maxOf(nextGoalStreak, current.longestDailyGoalStreak)
+            nextGoalLastMetDate = todayKey
+            nextTotalGoalDays = current.totalGoalDaysCompleted + 1
+            dailyGoalBonusXp = DAILY_GOAL_COMPLETION_XP
+
+            val stepPeriod = current.goalIncreaseEveryDays.coerceAtLeast(1)
+            val stepDelta = current.goalIncreaseStep.coerceAtLeast(10)
+            if (current.autoIncreaseGoalEnabled && nextTotalGoalDays % stepPeriod == 0) {
+                nextDailyWordGoal = (effectiveGoal + stepDelta).coerceAtMost(20_000)
+            }
+        }
+
         val nextState = current.copy(
-            totalXp = current.totalXp + baseXp + bonusXp,
+            totalXp = current.totalXp + baseXp + bonusXp + dailyGoalBonusXp,
             totalWords = newTotalWords,
             currentStreak = nextStreak,
             longestStreak = nextLongest,
             lastActiveDate = todayKey,
             unlockedStickerIds = unlockedSet.toList(),
+            dailyWordGoal = nextDailyWordGoal,
+            dailyWordsToday = newTodayWords,
+            dailyWordsDate = todayKey,
+            dailyGoalStreak = nextGoalStreak,
+            longestDailyGoalStreak = nextLongestGoalStreak,
+            dailyGoalLastMetDate = nextGoalLastMetDate,
+            totalGoalDaysCompleted = nextTotalGoalDays,
+            dailyWordsHistory = updatedHistory,
         )
         return nextState to unlocked
     }
+
+    const val DAILY_GOAL_COMPLETION_XP: Int = 120
+
+    fun updateDailyGoalConfig(
+        current: GamificationState,
+        dailyWordGoal: Int,
+        autoIncreaseEnabled: Boolean,
+        increaseStep: Int,
+        increaseEveryDays: Int,
+    ): GamificationState = current.copy(
+        dailyWordGoal = dailyWordGoal.coerceIn(50, 20_000),
+        autoIncreaseGoalEnabled = autoIncreaseEnabled,
+        goalIncreaseStep = increaseStep.coerceIn(10, 2_000),
+        goalIncreaseEveryDays = increaseEveryDays.coerceIn(1, 90),
+    )
 
     /**
      * Awards a guaranteed milestone sticker (e.g. first document import, 1,000+ word note,

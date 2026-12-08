@@ -2,22 +2,23 @@
 
 <img src="website/assets/icon.png" alt="Moriyumi v5.0.0 Knowledge Tree Icon" width="124" height="124" />
 
-<h1>Moriyumi — موريومي (<code>v5.0.0</code>)</h1>
+<h1>Moriyumi — موريومي (<code>v5.1.0</code>)</h1>
 
-<p><strong>إصدار «غابة الأفكار والخطاطات واستوديو التابليت» · نظام البذرة ← الشتلة ← الشجرة المزهرة (<code>500–1,000</code> كلمة + مكافآت) · استوديو صناعة الخطاطات (`PNG`) · استخراج <code>PDF · Word · TXT · MD</code> · شريط تنقّل عائم سلس · دعم التابليت المقسّم (`Two-Pane`) · نسخ احتياطي عبر <code>Google Drive</code> · صفر ذكاء اصطناعي وصفر أذونات إنترنت</strong></p>
+<p><strong>إصدار «الالتزام اليومي والانضباط الكتابي + التوقيع الرسمي الدائم» · مؤقت الكتابة الصارم بتحذيرات الخروج المتكررة ورسالتك الخاصة · الهدف اليومي المتصاعد للكلمات والستريك · مساعد جولة تفاعلي عند أول فتح · غابة الأفكار النامية (<code>500–1,000</code> كلمة) · استوديو الخطاطات (`PNG`) · استخراج <code>PDF · Word · TXT · MD</code> · التابليت المقسّم (`Two-Pane`) · نسخ احتياطي عبر <code>Google Drive</code> · صفر ذكاء اصطناعي وصفر أذونات إنترنت</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v5.0.0" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.1.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v5.1.0" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Showcase-3D_Globe_%2B_Tree-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
+  <img src="https://img.shields.io/badge/Release_Signing-Official_Permanent-F2B84B?style=for-the-badge" alt="Official Permanent Release Signing" />
   <img src="https://img.shields.io/badge/Stickers-105_(5_Tree_Rewards)-F2B84B?style=for-the-badge" alt="105 Stickers" />
   <img src="https://img.shields.io/badge/Tablet-Two--Pane_Studio-38BDF8?style=for-the-badge" alt="Tablet Two-Pane Studio" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v5.0.0 (APK / AAB)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v5.1.0 (APK / AAB موقّع رسمياً)</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>جرّب غابة الأفكار وكوكب المعرفة 3D</strong></a> ·
   <a href="README_EN.md"><strong>English README</strong></a> ·
   <a href="#المساهمون-في-الأفكار"><strong>المساهمون في الأفكار</strong></a>
@@ -25,7 +26,7 @@
 
 <br />
 
-<img src="docs/images/moriyumi-v4-hero-banner.png" alt="Moriyumi v4.0.0 Obsidian Vault and 3D Knowledge Globe" width="100%" />
+<img src="docs/images/moriyumi-v4-hero-banner.png" alt="Moriyumi Obsidian Vault and 3D Knowledge Globe" width="100%" />
 
 </div>
 
@@ -34,6 +35,15 @@
 <p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
 
 <div dir="rtl" align="right">
+
+## الجديد في **`Moriyumi v5.1.0`**
+
+| الميزة الجديدة في `v5.1.0` | ما تحصل عليه فعلياً داخل التطبيق |
+| :--- | :--- |
+| **مؤقت الكتابة الصارم بتحذيرات الخروج (`Strict Focus Timer`)** | اضغط «بدء جلسة الكتابة» — بمجرد مغادرة التطبيق لمدة من **`1` إلى `5` دقائق** (تحددها بنفسك)، يبدأ موريومي بإرسال **تنبيهات محلية متكررة** تُعيدك إلى صفحتك، مع إمكانية كتابة **رسالتك الشخصية لنفسك** التي تحفّزك على العودة فوراً! |
+| **الهدف اليومي المتصاعد للكلمات والستريك (`Daily Word Goal & Streak`)** | حدّد هدفك اليومي (مثلاً `500` كلمة يومياً أو أي رقم تريده) مع **تصعيد تلقائي تدريجي تتحكم به بالكامل** (مثلاً `+50` أو `+100` كلمة كل `7` أو `14` أو `30` يوماً منجزاً) + عدّاد ستريك حي ومكافأة `+120 XP` يومية! |
+| **مساعد الجولة التفاعلي لأول فتح (`Guided Onboarding Tour`)** | مساعد ذكي يستقبلك عند أول فتح للتطبيق في جولة عربية تفاعلية من `5` خطوات تشرح الخزنة والغابة والخطاطات وتضبط هدفك اليومي ورسالتك الخاصة في ثوانٍ (مع إمكانية إعادتها في أي وقت من الإعدادات). |
+| **توقيع رسمي دائم للتطبيق (`Permanent Release Signing`)** | جميع ملفات `APK` و`Play AAB` منذ `v5.1.0` موقّعة بشهادة إصدار دائمة وثابتة (`RSA-2048`) لتحديث التطبيق مستقبلاً بسلاسة تامة فوق النسخة السابقة دون فقدان أي ملاحظة! |
 
 ## النقلة الكبرى في **`Moriyumi v5.0.0`**
 
