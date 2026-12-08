@@ -6,8 +6,8 @@
 <br />
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.0/moriyumi-v7.0.0-kotlin.apk"><img src="https://img.shields.io/badge/Android_APK-v7.0.0_Ren-7BE3FF?style=for-the-badge&logo=android&logoColor=041A24" alt="Download APK v7.0.0 Ren" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.0/moriyumi-v7.0.0-play.aab"><img src="https://img.shields.io/badge/Play_AAB-v7.0.0_Ren-34D399?style=for-the-badge&logo=googleplay&logoColor=041A24" alt="Download AAB v7.0.0 Ren" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.1/moriyumi-v7.0.1-kotlin.apk"><img src="https://img.shields.io/badge/Android_APK-v7.0.1_Ren-7BE3FF?style=for-the-badge&logo=android&logoColor=041A24" alt="Download APK v7.0.1 Ren" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.1/moriyumi-v7.0.1-play.aab"><img src="https://img.shields.io/badge/Play_AAB-v7.0.1_Ren-34D399?style=for-the-badge&logo=googleplay&logoColor=041A24" alt="Download AAB v7.0.1 Ren" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/Moriyumi-v6.0.0-Remai-Setup.exe"><img src="https://img.shields.io/badge/Windows_Setup-v6.0.0_Remai-38BDF8?style=for-the-badge&logo=windows&logoColor=041A24" alt="Download Windows Setup EXE" /></a>
   <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-F5C469?style=for-the-badge&logo=githubpages&logoColor=070C18" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
@@ -18,7 +18,7 @@
 
 <p>
   <a href="README.md"><strong>🇸🇦 اقرأ بالعربية</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.0"><strong>⬇️ Download v7.0.0 Ren (Android APK/AAB)</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.1"><strong>⬇️ Download v7.0.1 Ren (Android APK/AAB)</strong></a> ·
   <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0"><strong>💻 Windows v6.0.0 (Setup &amp; Portable)</strong></a> ·
   <a href="https://moryjin.github.io/Moriyumi/"><strong>🌐 Interactive Showcase</strong></a> ·
   <a href="#creator--contributors"><strong>🏆 Credits</strong></a>
@@ -44,14 +44,14 @@
 
 ---
 
-## 🛡️ Official Permanent Signing (`RSA-2048`) & `v7.0.0` Checksums
+## 🛡️ Official Permanent Signing (`RSA-2048`) & `v7.0.1` Checksums
 
 - **Permanent Signing Certificate (`APK v2/v3 SHA-256`)**:  
   `19:AB:3E:7D:1B:44:A4:9F:51:D5:6B:A3:C7:C2:6D:D9:0C:B6:03:7E:19:11:34:9E:72:B5:79:0C:CA:01:70:FB`
-- **`moriyumi-v7.0.0-kotlin.apk`** (`10,380,390` bytes · `9.90 MB` · `versionCode = 70000`):  
-  `SHA-256: 5a9e94031c61c15cbba5af257885f959ed5e6a8d425046e6527a9490a4d119c6`
-- **`moriyumi-v7.0.0-play.aab`** (`14,605,143` bytes · `13.93 MB`):  
-  `SHA-256: 9999f0a60e7fc63323dadaf8bcad100fca26af178ef9ee8ee3930724e3f08818`
+- **`moriyumi-v7.0.1-kotlin.apk`** (`10,429,542` bytes · `9.95 MB` · `versionCode = 70001`):  
+  `SHA-256: ff99bbc0abf2a4eea32bc0066221574e7e34159307eeb9d3c318f643a2240152`
+- **`moriyumi-v7.0.1-play.aab`** (`14,634,052` bytes · `13.96 MB`):  
+  `SHA-256: 6a225de39edbd11253f21c239b17fa14e5f56fc453e011ae53f24ccf026947bf`
 - **Windows Desktop (`v6.0.0 Remai`, v7.0 Desktop coming next)**:
   - `Moriyumi-v6.0.0-Remai-Setup.exe` (`68.99 MB`): `SHA-256: 7cd35c32c504dc92c99c8ba8a6c4f19fedaca9623edbceeda5106cfa041c9404`
   - `moriyumi-v6.0.0-windows-x64-portable.zip` (`63.87 MB`): `SHA-256: d493c2ab5ca8ad49d08a48fa0383947c5ff6050aa852dd21bf624c1506de1ea5`
@@ -75,7 +75,7 @@ Requires `JDK 17` and `Android SDK (API 35)`:
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
-- **Latest Official Signed Release (`v7.0.0 Ren`)**: [GitHub Releases](https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.0)
+- **Latest Official Signed Release (`v7.0.1 Ren`)**: [GitHub Releases](https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.1)
 - **Live Interactive Showcase**: [https://moryjin.github.io/Moriyumi/](https://moryjin.github.io/Moriyumi/)
 - **Moryjin Hub**: [https://moryjin.github.io/](https://moryjin.github.io/)
 - **License**: [`MIT License`](LICENSE)
