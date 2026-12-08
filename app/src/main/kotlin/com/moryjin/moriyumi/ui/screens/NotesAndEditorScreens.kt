@@ -27,6 +27,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1166,7 +1167,14 @@ fun NoteEditorScreen(
                 }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 6.dp)
+                    .horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+            ) {
                 if (!isZenMode) {
                     IconButton(onClick = onOpenFocusTimer, modifier = Modifier.size(36.dp)) {
                         Icon(
@@ -1560,19 +1568,20 @@ fun NoteEditorScreen(
         }
 
         // 5. MAIN PURE CONTENT CANVAS (NO IN-NOTE TITLE! Full-screen virtualized reading OR massive-text editor!)
-        AnimatedContent(
-            targetState = isReadingMode,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            transitionSpec = {
-                if (reduceMotion) {
-                    fadeIn(tween(120)) togetherWith fadeOut(tween(120))
-                } else {
-                    (fadeIn(tween(200)) + scaleIn(tween(220, easing = MoriyumiMotion.EaseOut), initialScale = 0.985f))
-                        .togetherWith(fadeOut(tween(140)) + scaleOut(tween(140), targetScale = 0.985f))
-                }
-            },
-            label = "pureCanvasMode",
-        ) { reading ->
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            AnimatedContent(
+                targetState = isReadingMode,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    if (reduceMotion) {
+                        fadeIn(tween(120)) togetherWith fadeOut(tween(120))
+                    } else {
+                        (fadeIn(tween(200)) + scaleIn(tween(220, easing = MoriyumiMotion.EaseOut), initialScale = 0.985f))
+                            .togetherWith(fadeOut(tween(140)) + scaleOut(tween(140), targetScale = 0.985f))
+                    }
+                },
+                label = "pureCanvasMode",
+            ) { reading ->
             if (reading) {
                 // Virtualized 120fps LazyColumn Reading Engine (handles 10,000+ paragraphs effortlessly!)
                 LazyColumn(
@@ -1788,11 +1797,13 @@ fun NoteEditorScreen(
                             },
                         )
                     }
-                    Spacer(modifier = Modifier.height(44.dp))
+                    Spacer(modifier = Modifier.height(64.dp))
                 }
+            }
             }
 
             // Ultra-Smooth Floating Quick-Jump Navigator Pill (Top / Outline / Bottom)
+            // Lives in outer BoxScope (NOT inside AnimatedContent!) so it wraps tightly around its 3 icons!
             if (!isZenMode && bodyField.text.length >= 420) {
                 Surface(
                     shape = RoundedCornerShape(999.dp),
@@ -1800,8 +1811,8 @@ fun NoteEditorScreen(
                     border = BorderStroke(1.dp, c.primary.copy(alpha = 0.35f)),
                     shadowElevation = 6.dp,
                     modifier = Modifier
-                        .align(Alignment.End)
-                        .padding(end = 14.dp, bottom = 6.dp),
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 14.dp, bottom = 10.dp),
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
