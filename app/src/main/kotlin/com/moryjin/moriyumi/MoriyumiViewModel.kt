@@ -126,90 +126,36 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             if (initialSettings.securityEnabled) {
                 _isLocked.value = true
             }
-            val existing = storage.snapshotAllForBackup()
-            if (existing.first.isEmpty() && existing.second.isEmpty()) {
-                val fWork = FolderItem(id = "folder-work", name = "المشاريع والعمل", colorHex = "#F2B84B")
-                val fIdeas = FolderItem(id = "folder-ideas", name = "العقل الثاني", colorHex = "#A882FF")
-                val fJournal = FolderItem(id = "folder-journal", name = "يومياتي", colorHex = "#5CD6C0")
-                storage.saveFolder(fWork)
-                storage.saveFolder(fIdeas)
-                storage.saveFolder(fJournal)
+            // Start 100% clean with zero demo data — and auto-clean untouched legacy starter items on upgrade
+            val (existingNotes, existingFolders, existingTags) = storage.snapshotAllForBackup()
+            val legacyDemoNoteIds = setOf("welcome-note-v4", "guide-wikilinks-v4", "starter-projects-v4")
+            val legacyDemoFolderIds = setOf("folder-work", "folder-ideas", "folder-journal")
+            val legacyDemoTagIds = setOf("tag-important", "tag-knowledge")
 
-                val tPinned = TagItem(id = "tag-important", name = "مهم", colorHex = "#F2B84B")
-                val tKnowledge = TagItem(id = "tag-knowledge", name = "معرفة", colorHex = "#A882FF")
-                storage.saveTag(tPinned)
-                storage.saveTag(tKnowledge)
-
-                val now = System.currentTimeMillis()
-                storage.saveNote(
-                    NoteItem(
-                        id = "welcome-note-v4",
-                        title = "مرحباً بك في خزنة موريومي",
-                        content = """
-                            > [!tip] خزنة محلية 100% بلا إنترنت
-                            > كل أفكارك ومستنداتك وروابطك محفوظة على جهازك فقط بخصوصية مطلقة وسرعة فورية.
-
-                            ## ابدأ رحلتك هنا
-                            - [ ] افتح [[دليل الروابط المعرفية]] لتجربة القفز بين الأفكار
-                            - [ ] جرّب **كوكب الخريطة الذهنية ثلاثي الأبعاد** في تبويب الشبكة!
-                            - [ ] استورد ملف `Word (.docx)` أو `PDF` أو `Markdown (.md)` مباشرة للخزنة
-                            - [ ] اجمع `100` ملصق وعيّن ملصقك المفضّل كشعار لخزنتك
-
-                            #بداية #عقل_ثاني #موريومي
-                        """.trimIndent(),
-                        folderId = fIdeas.id,
-                        tagIds = listOf(tPinned.id, tKnowledge.id),
-                        isPinned = true,
-                        isFavorite = true,
-                        createdAtMs = now,
-                        updatedAtMs = now,
-                    ),
-                )
-                storage.saveNote(
-                    NoteItem(
-                        id = "guide-wikilinks-v4",
-                        title = "دليل الروابط المعرفية",
-                        content = """
-                            > [!note] الروابط الثنائية
-                            > اكتب `[[` داخل أي ملاحظة لتظهر قائمة إكمال تلقائي فورية تربط ملاحظاتك معاً.
-
-                            ## حيل سريعة داخل موريومي
-                            - اربط هذه الملاحظة بـ [[مرحباً بك في خزنة موريومي]] أو [[أفكار مشاريع قادمة]]
-                            - أضف وسوماً مباشرة داخل النص مثل #عقل_ثاني و #تنظيم
-                            - استخدم البحث والاستبدال والتراجع السريع في النصوص الضخمة
-
-                            > [!important] الروابط الخلفية التلقائية
-                            > في أسفل كل ملاحظة ستجد قائمة بجميع الملاحظات التي أشارت إليها، وحتى الإشارات غير المربوطة لتحويلها لرابط بضغطة واحدة!
-
-                            #عقل_ثاني #تنظيم
-                        """.trimIndent(),
-                        folderId = fIdeas.id,
-                        tagIds = listOf(tKnowledge.id),
-                        isFavorite = true,
-                        createdAtMs = now - 60_000L,
-                        updatedAtMs = now - 60_000L,
-                    ),
-                )
-                storage.saveNote(
-                    NoteItem(
-                        id = "starter-projects-v4",
-                        title = "أفكار مشاريع قادمة",
-                        content = """
-                            > [!quote] الأفكار المترابطة تصنع إبداعاً لا ينضب
-                            > كل فكرة صغيرة تصبح مشروعاً كبيراً عندما تتصل بأخواتها.
-
-                            ## خطوات أولية
-                            - [ ] مراجعة [[دليل الروابط المعرفية]]
-                            - [ ] إنشاء أول ملاحظة يومية من تبويب **اليوميات**
-                            - [x] تجهيز خزنة [[مرحباً بك في خزنة موريومي]]
-
-                            #مشاريع #تنظيم #بداية
-                        """.trimIndent(),
-                        folderId = fWork.id,
-                        createdAtMs = now - 120_000L,
-                        updatedAtMs = now - 120_000L,
-                    ),
-                )
+            val deletedDemoIds = mutableSetOf<String>()
+            existingNotes.forEach { n ->
+                if (n.id in legacyDemoNoteIds) {
+                    storage.deleteNoteForever(n.id)
+                    deletedDemoIds.add(n.id)
+                }
+            }
+            if (deletedDemoIds.isNotEmpty()) {
+                val remainingNotes = existingNotes.filterNot { it.id in deletedDemoIds }
+                val usedFolders = remainingNotes.mapNotNull { it.folderId }.toSet()
+                val usedTags = remainingNotes.flatMap { it.tagIds }.toSet()
+                existingFolders.forEach { f ->
+                    if (f.id in legacyDemoFolderIds && f.id !in usedFolders) {
+                        storage.deleteFolder(f.id)
+                    }
+                }
+                existingTags.forEach { t ->
+                    if (t.id in legacyDemoTagIds && t.id !in usedTags) {
+                        storage.deleteTag(t.id)
+                    }
+                }
+                storage.updateSettings { s ->
+                    s.copy(openTabIds = s.openTabIds.filterNot { it in deletedDemoIds })
+                }
             }
         }
     }
