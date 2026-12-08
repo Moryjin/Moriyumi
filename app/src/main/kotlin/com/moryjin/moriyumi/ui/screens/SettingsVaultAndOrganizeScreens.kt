@@ -56,6 +56,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -578,6 +579,26 @@ fun SettingsScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text("تصدير الخزنة كـ Obsidian Markdown (.zip)", color = c.secondary) }
                         Spacer(modifier = Modifier.height(6.dp))
+                        val safMirrorLauncher = rememberLauncherForActivityResult(
+                            contract = ActivityResultContracts.OpenDocumentTree(),
+                        ) { treeUri ->
+                            if (treeUri == null) return@rememberLauncherForActivityResult
+                            scope.launch {
+                                vm.mirrorVaultMarkdownToSafFolder(treeUri)
+                                    .onSuccess { cnt ->
+                                        backupFeedback = "تمت مزامنة $cnt ملف Markdown (.md) في المجلد المحلي بنجاح (جاهز لـ Syncthing / Obsidian)"
+                                    }
+                                    .onFailure { err ->
+                                        backupFeedback = "تعذرت المزامنة المحلية: ${err.message}"
+                                    }
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = { safMirrorLauncher.launch(null) },
+                            border = BorderStroke(1.dp, c.primary),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("📂 مزامنة مجلد Markdown محلي (Syncthing / Obsidian)", color = c.primary) }
+                        Spacer(modifier = Modifier.height(6.dp))
                         OutlinedButton(
                             onClick = {
                                 scope.launch {
@@ -646,7 +667,44 @@ fun SettingsScreen(
                 }
             }
 
-            // About & Contributors Credit Card (v6.0.0 «ريماي» / Remai)
+            // Zero-Permission Smart Check for Updates Card (v7.0 «رين»)
+            item {
+                AtelierCard(borderColor = c.secondary.copy(alpha = 0.45f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("🔄 التحقق من التحديثات", style = MaterialTheme.typography.titleSmall, color = c.secondary)
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "إصدارك المثبّت: ${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR} (Build ${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE}) · يتم الفحص عبر متصفحك دون إضافة أي إذن إنترنت للتطبيق.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.muted,
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            val checkUrl = "https://moryjin.github.io/Moriyumi/?check_update=${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME}&code=${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE}"
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(checkUrl)))
+                            }.onFailure {
+                                Toast.makeText(context, "تعذر فتح المتصفح للتحقق من التحديثات", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = c.background),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text("التحقق من وجود تحديث جديد الآن", fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            // About, Lead Developer & Contributors Credit Card (v7.0.0 «رين» / Ren)
             item {
                 AtelierCard(containerColor = c.surfaceTint.copy(alpha = 0.72f), borderColor = c.primary.copy(alpha = 0.35f)) {
                     Row(
@@ -656,7 +714,7 @@ fun SettingsScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Favorite, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
-                            Text("عن موريومي والمساهمين", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                            Text("عن موريومي والمطوّر والمساهمين", style = MaterialTheme.typography.titleSmall, color = c.primary)
                         }
                         AtelierChip(
                             label = com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR,
@@ -664,9 +722,25 @@ fun SettingsScreen(
                             contentColor = c.primary,
                         )
                     }
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = c.primary.copy(alpha = 0.14f),
+                        border = BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Text("👨‍💻 المطوّر ومؤسس المشروع", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            Text(
+                                text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_AR} (${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_EN})",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = c.primary,
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_FULL} — هوية «موري غلاس» (الزجاج السائل)، واجهة رئيسية نقية بمعيار Minimum، مجلدات فورية، غابة أفكار متعددة الأشجار والأشكال (شجرة، فطيرة، هرم مقلوب، كرة 3D) مع الصور وتحديد الموضع، إنجازات هادئة، وودجات الشجرة والكوكب للشاشة الرئيسية، بخصوصية تامة 100% دون إنترنت.",
+                        text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_FULL} — هوية Zen Mori Glass v7، ألوان الملاحظات والشبكة ولوحة كانبان وقوائم المهام والتقويم وذكريات اليوم والتذكيرات، دفاتر الحبر والورق وشريط المذاكرة وتعديل PDF والوضع الليلي، بطاقات الحفظ SM-2 وبطاقات الاقتباس PNG، شجرة المهارات RPG، والمجموعة الشمسية الواقعية والأقمار وتم إضافة خريطة الدول في كوكب الأرض — بخصوصية مطلقة 100% دون إذن إنترنت.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )
@@ -677,7 +751,8 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        AtelierChip(label = "morax21hp", containerColor = c.secondary.copy(alpha = 0.24f), contentColor = c.secondary)
+                        AtelierChip(label = "مروان ابلول (v7 رين)", containerColor = c.primary.copy(alpha = 0.24f), contentColor = c.primary)
+                        AtelierChip(label = "morax21hp (v6 ريماي)", containerColor = c.secondary.copy(alpha = 0.24f), contentColor = c.secondary)
                         AtelierChip(label = "رانيا طلحان", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
                         AtelierChip(label = "زياد مفرح", containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
                         AtelierChip(label = "ريان فلكي", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
@@ -751,11 +826,28 @@ fun FoldersAndTagsScreen(
                 }
             }
             items(folders, key = { it.id }) { f ->
+                val allNotes by vm.activeNotes.collectAsState()
+                val folderNotes = remember(allNotes, f.id) { allNotes.filter { it.folderId == f.id && !it.isTrashed } }
+                val ctx = LocalContext.current
+                val folderScope = rememberCoroutineScope()
                 AtelierCard(contentPadding = PaddingValues(14.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
                             Icon(Icons.Rounded.Folder, contentDescription = null, tint = parseHexColor(f.colorHex, c.primary))
-                            Text(f.name, style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                            Column {
+                                Text(f.name, style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                                Text("${folderNotes.size} فصل/ملاحظة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            }
+                        }
+                        if (folderNotes.isNotEmpty()) {
+                            TextButton(
+                                onClick = {
+                                    folderScope.launch {
+                                        vm.compileFolderOrTreeIntoBookNote(f.name, folderNotes)
+                                        Toast.makeText(ctx, "تم تجميع «${f.name}» ككتاب منسّق في ملاحظاتك!", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                            ) { Text("📚 كتاب", color = c.primary, style = MaterialTheme.typography.labelSmall) }
                         }
                         IconButton(onClick = { vm.deleteFolder(f.id) }) {
                             Icon(Icons.Rounded.Delete, contentDescription = "حذف", tint = c.error)

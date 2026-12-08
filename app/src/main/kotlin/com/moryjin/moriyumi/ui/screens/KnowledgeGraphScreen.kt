@@ -107,7 +107,8 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 private enum class MindMapViewMode(val labelAr: String) {
-    GLOBE_3D("كوكب 3D"),
+    SOLAR_SYSTEM("المجموعة الشمسية"),
+    GLOBE_3D("كوكب الروابط"),
     PHYSICS_2D("شبكة 2D"),
 }
 
@@ -144,11 +145,39 @@ fun KnowledgeGraphScreen(
 ) {
     val c = MoriyumiTheme.colors
     val notes by vm.activeNotes.collectAsState()
-    var viewMode by remember { mutableStateOf(MindMapViewMode.GLOBE_3D) }
+    var viewMode by remember { mutableStateOf(MindMapViewMode.SOLAR_SYSTEM) }
     var filter by remember { mutableStateOf(GraphFilter.ALL) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedNodeId by remember { mutableStateOf<String?>(null) }
     var resetCounter by remember { mutableIntStateOf(0) }
+
+    if (viewMode == MindMapViewMode.SOLAR_SYSTEM) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            SolarSystemAndEarthScreen(
+                vm = vm,
+                onOpenDrawer = onOpenDrawer,
+                onOpenNote = onOpenNote,
+            )
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = Color(0xBB071326),
+                border = BorderStroke(1.dp, Color(0x557BE3FF)),
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 8.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable { viewMode = MindMapViewMode.GLOBE_3D },
+            ) {
+                Text(
+                    text = "🕸️ شبكة الروابط",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color(0xFF9CEBFF),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+        return
+    }
 
     val graphData = remember(notes, filter) {
         MoriyumiKnowledgeEngine.buildGraph(notes, filter = filter)
@@ -188,7 +217,11 @@ fun KnowledgeGraphScreen(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
                             .clickable {
-                                viewMode = if (viewMode == MindMapViewMode.GLOBE_3D) MindMapViewMode.PHYSICS_2D else MindMapViewMode.GLOBE_3D
+                                viewMode = when (viewMode) {
+                                    MindMapViewMode.GLOBE_3D -> MindMapViewMode.PHYSICS_2D
+                                    MindMapViewMode.PHYSICS_2D -> MindMapViewMode.SOLAR_SYSTEM
+                                    MindMapViewMode.SOLAR_SYSTEM -> MindMapViewMode.GLOBE_3D
+                                }
                             },
                     ) {
                         Row(

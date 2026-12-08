@@ -24,6 +24,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Zero-Network Share Target: receive shared text/links or web images directly into Moriyumi -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <provider
@@ -39,6 +55,22 @@
         <receiver
             android:name=".WritingFocusReminderReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".NoteReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".MoriyumiStickyNoteWidget"
+            android:label="@string/widget_sticky_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_moriyumi_sticky_info" />
+        </receiver>
 
         <receiver
             android:name=".MoriyumiQuickNoteWidget"

@@ -2,6 +2,15 @@
 <resources>
     <string name="app_name">Moriyumi</string>
     <string name="widget_quick_label">موريومي · ملاحظة سريعة</string>
-    <string name="widget_tree_label">موريومي · شجرة الأفكار</string>
-    <string name="widget_planet_label">موريومي · كوكب المعرفة 3D</string>
+    <string name="widget_tree_label">موريومي · شجرة المهارات والأفكار</string>
+    <string name="widget_planet_label">موريومي · المجموعة الشمسية والأرض 3D</string>
+    <string name="widget_sticky_label">موريومي · ملاحظة لاصقة ملونة</string>
+    <string name="shortcut_new_note_short">ملاحظة سريعة</string>
+    <string name="shortcut_new_note_long">إنشاء ملاحظة نصية جديدة</string>
+    <string name="shortcut_checklist_short">قائمة مهام</string>
+    <string name="shortcut_checklist_long">إنشاء قائمة مهام تفاعلية</string>
+    <string name="shortcut_ink_short">دفتر حبر</string>
+    <string name="shortcut_ink_long">فتح دفتر الكتابة اليدوية والورق</string>
+    <string name="shortcut_calendar_short">التقويم</string>
+    <string name="shortcut_calendar_long">فتح تقويم الملاحظات والمهام</string>
 </resources>

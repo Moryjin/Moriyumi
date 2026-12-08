@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 enum class IdeaTreeVisualStyle(val labelAr: String, val badgeAr: String) {
+    SKILL_TREE_RPG("شجرة مهارات", "⚔️ مهارات"),
     ORGANIC_TREE("شجرة عضوية", "🌳 شجرة"),
     PIE_SUNBURST("فطيرة دائرية", "🥧 فطيرة"),
     INVERTED_PYRAMID("هرم مقلوب", "🔻 هرم مقلوب"),
@@ -15,7 +16,7 @@ enum class IdeaTreeVisualStyle(val labelAr: String, val badgeAr: String) {
 
     companion object {
         fun fromStored(raw: String?): IdeaTreeVisualStyle =
-            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: ORGANIC_TREE
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: SKILL_TREE_RPG
     }
 }
 
