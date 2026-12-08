@@ -189,6 +189,7 @@ import com.moryjin.moriyumi.core.data.UnlinkedMentionMatch
 import com.moryjin.moriyumi.core.data.WikiLinkRef
 import com.moryjin.moriyumi.core.model.AttachmentType
 import com.moryjin.moriyumi.core.model.ChecklistItem
+import com.moryjin.moriyumi.core.model.DefaultSolarSystem
 import com.moryjin.moriyumi.core.model.KanbanStatus
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteColorPalette
@@ -273,7 +274,7 @@ fun NotesStudioScreen(
     val drawerTagFilter by vm.selectedInlineTagFilter.collectAsState()
     val selectedColorFilter by vm.selectedColorFilter.collectAsState()
     val customPlanets by vm.customPlanets.collectAsState()
-    val solarPlanets = remember(customPlanets) { SolarWorldKeplerEngine.effectivePlanets(customPlanets) }
+    val solarPlanets = remember(customPlanets) { DefaultSolarSystem.mergeWithCustom(customPlanets) }
 
     var searchQuery by remember { mutableStateOf("") }
     var showSearchBar by remember { mutableStateOf(false) }
@@ -1226,7 +1227,7 @@ fun NoteEditorScreen(
 
     // Moriyumi v7.0 «رين» (Ren) Editor Power States
     val customPlanets by vm.customPlanets.collectAsState()
-    val solarPlanets = remember(customPlanets) { SolarWorldKeplerEngine.effectivePlanets(customPlanets) }
+    val solarPlanets = remember(customPlanets) { DefaultSolarSystem.mergeWithCustom(customPlanets) }
     val activeAmbientSound by vm.ambientSounds.activePreset.collectAsState()
     var showPowerProperties by remember(noteId) { mutableStateOf(false) }
     var showQuoteCardStudio by remember(noteId) { mutableStateOf(false) }
@@ -1945,11 +1946,11 @@ fun NoteEditorScreen(
                             .clip(RoundedCornerShape(12.dp))
                             .clickable {
                                 vm.voiceRecorder.playOrSeekTo(primaryAudioAttachment.uri, marker.seconds * 1000)
-                                Toast.makeText(context, "الانتقال إلى ${marker.label}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "الانتقال إلى ${marker.rawTag}", Toast.LENGTH_SHORT).show()
                             },
                     ) {
                         Text(
-                            text = "⏱ ${marker.label}",
+                            text = marker.rawTag,
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = c.primary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
@@ -2799,7 +2800,7 @@ fun NoteEditorScreen(
                     if (isRecording) {
                         item {
                             RibbonActionChip(icon = Icons.Rounded.Timer, label = "علامة وقت", highlight = true) {
-                                val marker = AudioMarkerParser.formatMarker(vm.voiceRecorder.currentRecordingElapsedSec())
+                                val marker = AudioMarkerParser.formatTag(vm.voiceRecorder.currentRecordingElapsedSec())
                                 insertAtCursor(" $marker ")
                             }
                         }
@@ -2989,7 +2990,7 @@ fun NoteEditorScreen(
     }
 
     if (showAutoToc) {
-        val headings = remember(bodyField.text) { NoteTextPowerEngine.extractToc(bodyField.text) }
+        val headings = remember(bodyField.text) { NoteTextPowerEngine.extractTocHeadings(bodyField.text) }
         AutoTocDialog(
             headings = headings,
             onSelectHeading = { h ->
