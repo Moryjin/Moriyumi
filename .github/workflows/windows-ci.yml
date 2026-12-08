@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-windows:
-    name: xUnit Tests & Standalone Portable Windows x64 Build
+    name: xUnit Tests & Standalone Portable Windows x64 Package
     runs-on: windows-latest
 
     steps:
@@ -26,9 +26,10 @@ jobs:
         working-directory: desktop-windows
         run: dotnet test MoriyumiDesktop.sln -c Release --verbosity normal
 
-      - name: Publish Self-Contained Windows x64 Portable App
+      - name: Publish Self-Contained Zero-Dependency Windows x64 Portable App
         working-directory: desktop-windows
         run: |
+          $out = "publish\Moriyumi-v6.0.0-Remai-Portable"
           dotnet publish Moriyumi.Desktop\Moriyumi.Desktop.csproj `
             -c Release `
             -r win-x64 `
@@ -36,20 +37,29 @@ jobs:
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:EnableCompressionInSingleFile=true `
-            -o publish\Moriyumi-v6.0.0-Remai-Windows-x64
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -o $out
 
-      - name: Package Portable ZIP & Print SHA-256
+          # Activate true Portable Mode by default + turnkey zero-admin integration launchers
+          Set-Content -Path "$out\portable.flag" -Value "Moriyumi v6.0.0 Remai Portable Mode — Vault stored in ./MoriyumiData" -Encoding UTF8
+          Set-Content -Path "$out\Install-Portable.cmd" -Value "@echo off`r`nstart `"`" `"%~dp0Moriyumi.exe`" --install" -Encoding ASCII
+          Set-Content -Path "$out\Uninstall-Integration.cmd" -Value "@echo off`r`nstart `"`" `"%~dp0Moriyumi.exe`" --uninstall-integration" -Encoding ASCII
+          Copy-Item "packaging\README-Portable.txt" "$out\README-Portable.txt" -Force
+
+      - name: Package Turnkey Portable ZIP & Print SHA-256
         working-directory: desktop-windows
         run: |
-          Compress-Archive -Path "publish\Moriyumi-v6.0.0-Remai-Windows-x64\*" -DestinationPath "publish\moriyumi-v6.0.0-windows-x64-standalone.zip" -Force
-          $item = Get-Item "publish\moriyumi-v6.0.0-windows-x64-standalone.zip"
+          $zip = "publish\moriyumi-v6.0.0-windows-x64-portable.zip"
+          Compress-Archive -Path "publish\Moriyumi-v6.0.0-Remai-Portable\*" -DestinationPath $zip -Force
+          $item = Get-Item $zip
           $hash = (Get-FileHash -Algorithm SHA256 $item.FullName).Hash.ToLower()
           Write-Host "ZIP: $($item.Name) ($($item.Length) bytes)"
           Write-Host "SHA256: $hash"
 
-      - name: Upload Windows Portable Artifact
+      - name: Upload Standalone Windows Portable Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: moriyumi-v6-windows-x64-standalone
-          path: desktop-windows/publish/moriyumi-v6.0.0-windows-x64-standalone.zip
+          name: moriyumi-v6-windows-x64-portable
+          path: desktop-windows/publish/moriyumi-v6.0.0-windows-x64-portable.zip
           if-no-files-found: error

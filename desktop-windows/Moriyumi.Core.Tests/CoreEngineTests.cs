@@ -89,4 +89,24 @@ public sealed class CoreEngineTests
             if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, recursive: true);
         }
     }
+
+    [Fact]
+    public void VaultStoreAutoDetectsPortableFlagAndIsolatesVaultInsideMoriyumiData()
+    {
+        var appDir = Path.Combine(Path.GetTempPath(), $"moriyumi-portable-{Guid.NewGuid():N}");
+        try
+        {
+            Directory.CreateDirectory(appDir);
+            File.WriteAllText(Path.Combine(appDir, "portable.flag"), "portable");
+
+            var store = new MoriyumiVaultStore(customDirectory: null, appBaseDirectory: appDir);
+            Assert.True(store.IsPortableMode);
+            Assert.Equal(Path.Combine(appDir, "MoriyumiData"), store.VaultDirectory);
+            Assert.True(Directory.Exists(store.MediaDirectory));
+        }
+        finally
+        {
+            if (Directory.Exists(appDir)) Directory.Delete(appDir, recursive: true);
+        }
+    }
 }

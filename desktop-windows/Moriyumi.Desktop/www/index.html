@@ -336,6 +336,54 @@
             </div>
           </div>
 
+          <div class="glass-panel card-pad" id="portable-setup-card">
+            <div class="pane-header">
+              <h2>🎒 التثبيت البورتابل وتكامل ويندوز (بدون Admin)</h2>
+              <span id="portable-mode-badge" class="save-badge">وضع بورتابل</span>
+            </div>
+            <p class="muted small-txt">
+              ثبّت موريومي بورتابل في أي مجلد أو فلاشة <code>USB</code> مع اختصار سطح المكتب وقائمة ابدأ وربط ملفات <code>.mori</code> المشفّرة — بلا صلاحيات مدير وبلا تعديل على النظام!
+            </p>
+            <div class="form-row">
+              <label>مجلد التثبيت البورتابل (أو مسار الفلاشة)</label>
+              <div class="inline-row">
+                <input id="input-portable-dir" class="glass-input" type="text" dir="ltr" />
+                <button id="btn-pick-portable-dir" class="btn-glass small" type="button">📂 استعراض</button>
+              </div>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>حفظ الخزنة بجانب التطبيق (<code>portable.flag</code> → <code>MoriyumiData\</code>)</strong>
+                <div class="muted small-txt">احمل خزنتك وملاحظاتك وصور الشجرة معك في نفس المجلد</div>
+              </div>
+              <input id="chk-keep-portable" type="checkbox" checked />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>اختصار على سطح المكتب (<code>Desktop</code>)</strong>
+              </div>
+              <input id="chk-desktop-shortcut" type="checkbox" checked />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>إضافة إلى قائمة ابدأ (<code>Start Menu</code>)</strong>
+              </div>
+              <input id="chk-start-shortcut" type="checkbox" checked />
+            </div>
+            <div class="toggle-row">
+              <div>
+                <strong>ربط ملفات النسخ الاحتياطية المشفّرة (<code>.mori</code>)</strong>
+                <div class="muted small-txt">انقر مرتين على أي ملف <code>.mori</code> من أندرويد أو ويندوز لاستعادته فوراً</div>
+              </div>
+              <input id="chk-mori-assoc" type="checkbox" checked />
+            </div>
+            <div class="pill-group" style="margin-top:10px;">
+              <button id="btn-install-portable" class="btn-primary small" type="button">⚡ تثبيت وتكامل الآن</button>
+              <button id="btn-remove-integration" class="btn-glass small danger" type="button">🧹 إزالة الاختصارات والربط</button>
+            </div>
+            <div id="portable-status-line" class="muted small-txt" style="margin-top:8px;"></div>
+          </div>
+
           <div class="glass-panel card-pad">
             <h2>🔐 النسخ الاحتياطي المشفّر (متوافق `100%` مع أندرويد)</h2>
             <p class="muted small-txt">تشفير <code>MYV2 · PBKDF2-SHA256 (120k) + AES-256-GCM</code> متطابق تماماً مع نسخة أندرويد — صدّر من هاتفك واستعد على ويندوز والعكس!</p>
