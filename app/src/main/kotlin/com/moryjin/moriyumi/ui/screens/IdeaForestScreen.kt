@@ -122,8 +122,8 @@ fun IdeaForestScreen(
 
     Column(modifier = Modifier.fillMaxSize().background(c.background)) {
         AtelierTopBar(
-            title = "غابة الأفكار النامية",
-            subtitle = "بذرة ← شتلة ← تفرّع ← شجرة مزهرة (500–1,000 كلمة)",
+            title = "غابة الأفكار",
+            subtitle = "بذرة ← شتلة ← شجرة (500–1000 كلمة)",
             onBack = onBack,
             actions = {
                 Button(
@@ -141,7 +141,7 @@ fun IdeaForestScreen(
 
         if (trees.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(24.dp),
+                modifier = Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 112.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 AtelierCard(
