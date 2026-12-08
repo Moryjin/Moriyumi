@@ -33,6 +33,11 @@ data class NoteEntity(
     val treeId: String? = null,
     val parentNoteId: String? = null,
     val treeWordGoal: Int = 500,
+    val treeVisualStyle: String = "ORGANIC_TREE",
+    val treeNodeSlot: Int = -1,
+    val treeNodePosX: Float? = null,
+    val treeNodePosY: Float? = null,
+    val treeNodeImageUri: String? = null,
 )
 
 data class NoteSummaryRow(
@@ -49,6 +54,7 @@ data class NoteSummaryRow(
     val updatedAtMs: Long,
     val treeId: String? = null,
     val parentNoteId: String? = null,
+    val treeNodeImageUri: String? = null,
 )
 
 @Entity(tableName = "folders")
@@ -94,7 +100,7 @@ interface NoteDao {
         """
         SELECT id, title, SUBSTR(content, 1, 240) AS excerpt, cachedWordCount,
                LENGTH(content) AS charCount, folderId, isFavorite, isPinned,
-               timeSpentSec, createdAtMs, updatedAtMs, treeId, parentNoteId
+               timeSpentSec, createdAtMs, updatedAtMs, treeId, parentNoteId, treeNodeImageUri
         FROM notes
         WHERE isTrashed = 0
         ORDER BY isPinned DESC, updatedAtMs DESC
@@ -132,6 +138,9 @@ interface NoteDao {
 
     @Query("DELETE FROM notes WHERE isTrashed = 1")
     suspend fun emptyTrash()
+
+    @Query("UPDATE notes SET folderId = NULL WHERE folderId = :folderId")
+    suspend fun clearFolderFromNotes(folderId: String)
 }
 
 @Dao
@@ -211,7 +220,7 @@ interface DiagramDao {
 
 @Database(
     entities = [NoteEntity::class, FolderEntity::class, TagEntity::class, NoteSnapshotEntity::class, DiagramEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class MoriyumiDatabase : RoomDatabase() {
@@ -268,6 +277,16 @@ abstract class MoriyumiDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_4_5: Migration = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN treeVisualStyle TEXT NOT NULL DEFAULT 'ORGANIC_TREE'")
+                db.execSQL("ALTER TABLE notes ADD COLUMN treeNodeSlot INTEGER NOT NULL DEFAULT -1")
+                db.execSQL("ALTER TABLE notes ADD COLUMN treeNodePosX REAL")
+                db.execSQL("ALTER TABLE notes ADD COLUMN treeNodePosY REAL")
+                db.execSQL("ALTER TABLE notes ADD COLUMN treeNodeImageUri TEXT")
+            }
+        }
+
         @Volatile
         private var INSTANCE: MoriyumiDatabase? = null
 
@@ -278,7 +297,7 @@ abstract class MoriyumiDatabase : RoomDatabase() {
                     MoriyumiDatabase::class.java,
                     "moriyumi_studio_v2.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { INSTANCE = it }
             }

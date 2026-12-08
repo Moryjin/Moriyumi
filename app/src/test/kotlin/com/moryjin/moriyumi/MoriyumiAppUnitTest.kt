@@ -47,4 +47,18 @@ class MoriyumiAppUnitTest {
         val md = MoriyumiNoteTools.exportMarkdown("خطة اليوم", toggled)
         assertTrue(md.startsWith("# خطة اليوم"))
     }
+
+    @Test
+    fun remaiV6ReleaseMetadataMoriGlassAndTreeVisualStylesAreConsistent() {
+        assertEquals("6.0.0", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME)
+        assertEquals(60000, com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE)
+        assertEquals("ريماي", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_AR)
+        assertEquals("Remai", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_EN)
+        assertTrue(com.moryjin.moriyumi.core.model.MoriyumiThemeMode.entries.contains(com.moryjin.moriyumi.core.model.MoriyumiThemeMode.MORI_GLASS))
+        assertEquals(4, com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.entries.size)
+        assertEquals(
+            com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.ORGANIC_TREE,
+            com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.fromStored("invalid_style"),
+        )
+    }
 }

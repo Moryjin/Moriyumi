@@ -6,6 +6,20 @@ import kotlinx.serialization.Serializable
  * Moriyumi v5.0 — Seed-to-Bloom Idea Forest & Interactive Flowchart/Diagram Models.
  */
 @Serializable
+enum class IdeaTreeVisualStyle(val labelAr: String, val badgeAr: String) {
+    ORGANIC_TREE("شجرة عضوية", "🌳 شجرة"),
+    PIE_SUNBURST("فطيرة دائرية", "🥧 فطيرة"),
+    INVERTED_PYRAMID("هرم مقلوب", "🔻 هرم مقلوب"),
+    SPHERE_3D("كرة 3D", "🌐 كرة"),
+    ;
+
+    companion object {
+        fun fromStored(raw: String?): IdeaTreeVisualStyle =
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: ORGANIC_TREE
+    }
+}
+
+@Serializable
 enum class IdeaTreeStage(val labelAr: String, val badgeAr: String, val stageIndex: Int) {
     SEED("بذرة فكرة", "🌱 بذرة", 0),
     SAPLING_NEEDS_BRANCHES("شتلة تنتظر التفرّع", "🌿 شتلة", 1),
@@ -27,6 +41,10 @@ data class IdeaTreeBranchNode(
     val depth: Int,
     val substantiveWords: Int,
     val rawWords: Int,
+    val slotIndex: Int = -1,
+    val posX: Float? = null,
+    val posY: Float? = null,
+    val imageUri: String? = null,
 )
 
 data class IdeaTreeStatus(
@@ -35,6 +53,8 @@ data class IdeaTreeStatus(
     val rootTitle: String,
     val wordGoal: Int,
     val stage: IdeaTreeStage,
+    val visualStyle: IdeaTreeVisualStyle = IdeaTreeVisualStyle.ORGANIC_TREE,
+    val rootImageUri: String? = null,
     val rootSubstantiveWords: Int,
     val totalSubstantiveWords: Int,
     val primaryBranchCount: Int,

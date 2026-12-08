@@ -43,8 +43,8 @@ class MoriyumiStorage(context: Context) {
         }.getOrDefault(emptyList())
         return MoriyumiSettings(
             themeMode = runCatching {
-                MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.DARK.name)
-            }.getOrDefault(MoriyumiThemeMode.DARK),
+                MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.MORI_GLASS.name)
+            }.getOrDefault(MoriyumiThemeMode.MORI_GLASS),
             fontSizeSp = (p[KEY_FONT_SIZE] ?: 17f).coerceIn(13f, 28f),
             vaultName = (p[KEY_VAULT_NAME] ?: "خزنة موريومي").ifBlank { "خزنة موريومي" },
             pinnedEmblemId = p[KEY_PINNED_EMBLEM].orEmpty(),
@@ -60,6 +60,7 @@ class MoriyumiStorage(context: Context) {
             focusRepeatWarningMinutes = (p[KEY_FOCUS_REPEAT_MIN] ?: 2).coerceIn(1, 30),
             focusCustomReturnMessage = p[KEY_FOCUS_CUSTOM_MSG].orEmpty(),
             hasCompletedOnboardingTour = p[KEY_TOUR_COMPLETED] ?: false,
+            quietAchievements = p[KEY_QUIET_ACHIEVEMENTS] ?: true,
         )
     }
 
@@ -67,6 +68,7 @@ class MoriyumiStorage(context: Context) {
         val stickers = runCatching { json.decodeFromString<List<String>>(p[KEY_STICKERS_JSON] ?: "[]") }.getOrDefault(emptyList())
         val completedTrees = runCatching { json.decodeFromString<List<String>>(p[KEY_COMPLETED_TREES_JSON] ?: "[]") }.getOrDefault(emptyList())
         val history = runCatching { json.decodeFromString<Map<String, Int>>(p[KEY_DAILY_WORDS_HISTORY_JSON] ?: "{}") }.getOrDefault(emptyMap())
+        val milestones = runCatching { json.decodeFromString<List<String>>(p[KEY_UNLOCKED_MILESTONES_JSON] ?: "[]") }.getOrDefault(emptyList())
         return GamificationState(
             totalXp = p[KEY_XP] ?: 0,
             totalWords = p[KEY_TOTAL_WORDS] ?: 0,
@@ -86,6 +88,8 @@ class MoriyumiStorage(context: Context) {
             dailyGoalLastMetDate = p[KEY_DAILY_GOAL_LAST_MET].orEmpty(),
             totalGoalDaysCompleted = (p[KEY_TOTAL_GOAL_DAYS] ?: 0).coerceAtLeast(0),
             dailyWordsHistory = history,
+            unseenAchievementsCount = (p[KEY_UNSEEN_ACHIEVEMENTS] ?: 0).coerceAtLeast(0),
+            unlockedMilestones = milestones,
         )
     }
 
@@ -110,6 +114,7 @@ class MoriyumiStorage(context: Context) {
                 updatedAtMs = it.updatedAtMs,
                 treeId = it.treeId,
                 parentNoteId = it.parentNoteId,
+                treeNodeImageUri = it.treeNodeImageUri,
             )
         }
     }
@@ -175,6 +180,7 @@ class MoriyumiStorage(context: Context) {
             p[KEY_FOCUS_REPEAT_MIN] = next.focusRepeatWarningMinutes.coerceIn(1, 30)
             p[KEY_FOCUS_CUSTOM_MSG] = next.focusCustomReturnMessage.take(240)
             p[KEY_TOUR_COMPLETED] = next.hasCompletedOnboardingTour
+            p[KEY_QUIET_ACHIEVEMENTS] = next.quietAchievements
         }
     }
 
@@ -202,6 +208,8 @@ class MoriyumiStorage(context: Context) {
             p[KEY_DAILY_GOAL_LAST_MET] = next.dailyGoalLastMetDate
             p[KEY_TOTAL_GOAL_DAYS] = next.totalGoalDaysCompleted.coerceAtLeast(0)
             p[KEY_DAILY_WORDS_HISTORY_JSON] = json.encodeToString(next.dailyWordsHistory)
+            p[KEY_UNSEEN_ACHIEVEMENTS] = next.unseenAchievementsCount.coerceAtLeast(0)
+            p[KEY_UNLOCKED_MILESTONES_JSON] = json.encodeToString(next.unlockedMilestones.distinct())
         }
         return result
     }
@@ -216,7 +224,10 @@ class MoriyumiStorage(context: Context) {
     suspend fun emptyTrash() = db.noteDao().emptyTrash()
 
     suspend fun saveFolder(folder: FolderItem) = db.folderDao().upsert(FolderEntity(folder.id, folder.name, folder.colorHex, folder.createdAtMs))
-    suspend fun deleteFolder(id: String) = db.folderDao().deleteById(id)
+    suspend fun deleteFolder(id: String) {
+        db.noteDao().clearFolderFromNotes(id)
+        db.folderDao().deleteById(id)
+    }
 
     suspend fun saveTag(tag: TagItem) = db.tagDao().upsert(TagEntity(tag.id, tag.name, tag.colorHex))
     suspend fun deleteTag(id: String) = db.tagDao().deleteById(id)
@@ -286,6 +297,11 @@ class MoriyumiStorage(context: Context) {
         treeId = treeId,
         parentNoteId = parentNoteId,
         treeWordGoal = treeWordGoal,
+        treeVisualStyle = treeVisualStyle,
+        treeNodeSlot = treeNodeSlot,
+        treeNodePosX = treeNodePosX,
+        treeNodePosY = treeNodePosY,
+        treeNodeImageUri = treeNodeImageUri,
     )
 
     private fun NoteItem.toEntity(): NoteEntity = NoteEntity(
@@ -306,6 +322,11 @@ class MoriyumiStorage(context: Context) {
         treeId = treeId,
         parentNoteId = parentNoteId,
         treeWordGoal = treeWordGoal,
+        treeVisualStyle = treeVisualStyle,
+        treeNodeSlot = treeNodeSlot,
+        treeNodePosX = treeNodePosX,
+        treeNodePosY = treeNodePosY,
+        treeNodeImageUri = treeNodeImageUri,
     )
 
     companion object {
@@ -344,5 +365,8 @@ class MoriyumiStorage(context: Context) {
         private val KEY_DAILY_GOAL_LAST_MET = stringPreferencesKey("gam_daily_goal_last_met")
         private val KEY_TOTAL_GOAL_DAYS = intPreferencesKey("gam_total_goal_days")
         private val KEY_DAILY_WORDS_HISTORY_JSON = stringPreferencesKey("gam_daily_words_history_json")
+        private val KEY_QUIET_ACHIEVEMENTS = booleanPreferencesKey("quiet_achievements")
+        private val KEY_UNSEEN_ACHIEVEMENTS = intPreferencesKey("gam_unseen_achievements")
+        private val KEY_UNLOCKED_MILESTONES_JSON = stringPreferencesKey("gam_unlocked_milestones_json")
     }
 }
