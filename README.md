@@ -67,10 +67,10 @@
   `SHA-256: d09d7308d77f3320b43a44d9ef8d8f46af68ecadb6dfe37bafecaf61f12108d0`
 - **حزمة `moriyumi-v6.0.0-play.aab`** (`13,941,339` بايت · `13.30 MB`):  
   `SHA-256: 417e2987dcc5b4120c5c15de00279ed8ef2845a5335883622a16ffdc1e783c77`
-- **مثبّت ويندوز الرسمي `Moriyumi-v6.0.0-Remai-Setup.exe`** (`72,340,309` بايت · `68.99 MB` · **Mori Glass Setup &amp; Uninstall Wizard** مستقلة ذاتياً بلا تثبيت `.NET` وبلا صلاحيات مسؤول + خيار **تثبيت قياسي مسجّل في «التطبيقات المثبّتة»** أو **تثبيت محمول `Portable`** + اختصارات سطح المكتب وقائمة ابدأ وربط ملفات `.mori`):  
-  `SHA-256: cf5e79eed81159528ab098aa826ba474ca7a17e6fc661f558cc159c23cdeace4`
-- **نسخة ويندوز المحمولة المستقلة ذاتياً `moriyumi-v6.0.0-windows-x64-portable.zip`** (`66,967,871` بايت · `63.87 MB` · **Standalone Portable x64** تعمل فوراً دون تثبيت `.NET` مع `portable.flag` و`MoriyumiData\` و`Install-Portable.cmd` و`Uninstall-Integration.cmd` + توافق `100%` مع نسخ أندرويد المشفّرة `MYV2`):  
-  `SHA-256: eef9d01cf0439773e7616b6cd118e21ada186b3ff98657196799bb7ae9f315be`
+- **مثبّت ويندوز الرسمي `Moriyumi-v6.0.0-Remai-Setup.exe`** (`72,340,217` بايت · `68.99 MB` · **Mori Glass Setup &amp; Uninstall Wizard** مستقلة ذاتياً بلا تثبيت `.NET` وبلا صلاحيات مسؤول + خيار **تثبيت قياسي مسجّل في «التطبيقات المثبّتة»** أو **تثبيت محمول `Portable`** + اختصارات سطح المكتب وقائمة ابدأ وربط ملفات `.mori`):  
+  `SHA-256: 7cd35c32c504dc92c99c8ba8a6c4f19fedaca9623edbceeda5106cfa041c9404`
+- **نسخة ويندوز المحمولة المستقلة ذاتياً `moriyumi-v6.0.0-windows-x64-portable.zip`** (`66,967,849` بايت · `63.87 MB` · **Standalone Portable x64** تعمل فوراً دون تثبيت `.NET` مع `portable.flag` و`MoriyumiData\` و`Install-Portable.cmd` و`Uninstall-Integration.cmd` + توافق `100%` مع نسخ أندرويد المشفّرة `MYV2`):  
+  `SHA-256: d493c2ab5ca8ad49d08a48fa0383947c5ff6050aa852dd21bf624c1506de1ea5`
 
 ---
 
