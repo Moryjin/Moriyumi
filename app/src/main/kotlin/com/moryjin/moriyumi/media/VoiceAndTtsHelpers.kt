@@ -32,6 +32,33 @@ class VoiceNoteRecorderPlayer(context: Context) {
     private val _playingUri = MutableStateFlow<String?>(null)
     val playingUri: StateFlow<String?> = _playingUri.asStateFlow()
 
+    fun currentRecordingElapsedSec(): Int =
+        if (_isRecording.value && startedAtMs > 0L) ((System.currentTimeMillis() - startedAtMs) / 1000L).toInt().coerceAtLeast(0) else 0
+
+    fun playOrSeekTo(pathOrUri: String, targetSeconds: Int) {
+        val targetMs = (targetSeconds.coerceAtLeast(0)) * 1000
+        val activePlayer = player
+        if (_playingUri.value == pathOrUri && activePlayer != null) {
+            runCatching {
+                activePlayer.seekTo(targetMs)
+                if (!activePlayer.isPlaying) activePlayer.start()
+            }
+            return
+        }
+        stopPlayback()
+        runCatching {
+            val mp = MediaPlayer().apply {
+                setDataSource(pathOrUri)
+                prepare()
+                if (targetMs > 0 && targetMs < duration) seekTo(targetMs)
+                setOnCompletionListener { stopPlayback() }
+                start()
+            }
+            player = mp
+            _playingUri.value = pathOrUri
+        }
+    }
+
     fun startRecording(): Result<Unit> = runCatching {
         stopPlayback()
         val out = File(voiceDir, "memo_${System.currentTimeMillis()}.m4a")

@@ -49,13 +49,16 @@ class MoriyumiAppUnitTest {
     }
 
     @Test
-    fun remaiV6ReleaseMetadataMoriGlassAndTreeVisualStylesAreConsistent() {
-        assertEquals("6.0.0", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME)
-        assertEquals(60000, com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE)
-        assertEquals("ريماي", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_AR)
-        assertEquals("Remai", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_EN)
+    fun renV7ReleaseMetadataMoriGlassAndTreeVisualStylesAreConsistent() {
+        assertEquals("7.0.0", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME)
+        assertEquals(70000, com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE)
+        assertEquals("رين", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_AR)
+        assertEquals("Ren", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_EN)
+        assertTrue(com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_AR.contains("عبدالعظيم الشريقي"))
+        assertTrue(com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.V7_CONTRIBUTOR_AR.contains("مروان ابلول"))
         assertTrue(com.moryjin.moriyumi.core.model.MoriyumiThemeMode.entries.contains(com.moryjin.moriyumi.core.model.MoriyumiThemeMode.MORI_GLASS))
-        assertEquals(4, com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.entries.size)
+        assertEquals(5, com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.entries.size)
+        assertTrue(com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.entries.contains(com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.SKILL_TREE_RPG))
         assertEquals(
             com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.ORGANIC_TREE,
             com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.fromStored("invalid_style"),

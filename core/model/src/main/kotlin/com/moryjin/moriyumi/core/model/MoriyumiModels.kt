@@ -3,15 +3,17 @@ package com.moryjin.moriyumi.core.model
 import kotlinx.serialization.Serializable
 
 /**
- * Moriyumi v6.0 «ريماي» (Remai) — Official Release Registry & Models.
+ * Moriyumi v7.0 «رين» (Ren) — Official Release Registry & Models.
  */
 object MoriyumiReleaseInfo {
-    const val VERSION_NAME: String = "6.0.0"
-    const val VERSION_CODE: Int = 60000
-    const val CODENAME_AR: String = "ريماي"
-    const val CODENAME_EN: String = "Remai"
-    const val DISPLAY_TAG_AR: String = "v6.0.0 «ريماي»"
-    const val DISPLAY_TAG_FULL: String = "Moriyumi v6.0.0 — ريماي (Remai)"
+    const val VERSION_NAME: String = "7.0.0"
+    const val VERSION_CODE: Int = 70000
+    const val CODENAME_AR: String = "رين"
+    const val CODENAME_EN: String = "Ren"
+    const val DISPLAY_TAG_AR: String = "v7.0.0 «رين»"
+    const val DISPLAY_TAG_FULL: String = "Moriyumi v7.0.0 — رين (Ren)"
+    const val DEVELOPER_AR: String = "عبدالعظيم الشريقي / موري"
+    const val DEVELOPER_EN: String = "Abdelazim Al-Shuraiki / Mory"
 }
 
 @Serializable
@@ -61,11 +63,30 @@ data class NoteItem(
     val treeId: String? = null,
     val parentNoteId: String? = null,
     val treeWordGoal: Int = 500,
-    val treeVisualStyle: String = IdeaTreeVisualStyle.ORGANIC_TREE.name,
+    val treeVisualStyle: String = IdeaTreeVisualStyle.SKILL_TREE_RPG.name,
     val treeNodeSlot: Int = -1,
     val treeNodePosX: Float? = null,
     val treeNodePosY: Float? = null,
     val treeNodeImageUri: String? = null,
+    // v7.0 «رين» (Ren) — ColorNote, Checklists, Calendar, Reminders, Mood, Kanban, Solar/Earth, Secret Lock, Time Capsule, PDF Link
+    val colorHex: String? = null,
+    val noteKind: NoteKind = NoteKind.TEXT,
+    val checklistItems: List<ChecklistItem> = emptyList(),
+    val moodEmoji: String? = null,
+    val kanbanStatus: KanbanStatus = KanbanStatus.IDEA,
+    val reminderAtMs: Long? = null,
+    val reminderRepeat: ReminderRepeat = ReminderRepeat.NONE,
+    val isStatusBarPinned: Boolean = false,
+    val calendarDateKey: String? = null,
+    val planetId: String = DefaultSolarSystem.EARTH_ID,
+    val moonId: String? = null,
+    val countryCode: String? = null,
+    val geoLat: Float? = null,
+    val geoLon: Float? = null,
+    val isSecretLocked: Boolean = false,
+    val timeCapsuleUnlockAtMs: Long? = null,
+    val sourcePdfUri: String? = null,
+    val sourcePdfPage: Int? = null,
 ) {
     val wordCount: Int
         get() = countWords("$title $content")
@@ -93,9 +114,21 @@ data class NoteSummary(
     val treeId: String? = null,
     val parentNoteId: String? = null,
     val treeNodeImageUri: String? = null,
+    val colorHex: String? = null,
+    val noteKind: NoteKind = NoteKind.TEXT,
+    val moodEmoji: String? = null,
+    val kanbanStatus: KanbanStatus = KanbanStatus.IDEA,
+    val reminderAtMs: Long? = null,
+    val isStatusBarPinned: Boolean = false,
+    val calendarDateKey: String? = null,
+    val planetId: String = DefaultSolarSystem.EARTH_ID,
+    val moonId: String? = null,
+    val countryCode: String? = null,
+    val isSecretLocked: Boolean = false,
+    val timeCapsuleUnlockAtMs: Long? = null,
 ) {
     val displayTitle: String
-        get() = deriveDisplayTitle(title, excerpt)
+        get() = if (isSecretLocked) "🔒 ملاحظة سرّية" else deriveDisplayTitle(title, excerpt)
 }
 
 @Serializable
@@ -343,16 +376,23 @@ data class MoriyumiSettings(
     val hasCompletedOnboardingTour: Boolean = false,
     // v6.0 «ريماي» Quiet Achievements (silent unlock + subtle drawer badge, zero interruptions)
     val quietAchievements: Boolean = true,
+    // v7.0 «رين» Zen Mori Glass, Home View Mode, Bionic Reading, SAF Folder Mirror
+    val homeViewMode: String = "LIST",
+    val bionicReadingEnabled: Boolean = false,
+    val safMirrorTreeUri: String = "",
 )
 
 @Serializable
 data class MoriyumiBackupBundle(
-    val version: Int = 6,
+    val version: Int = 7,
     val exportedAtMs: Long = System.currentTimeMillis(),
     val notes: List<NoteItem> = emptyList(),
     val folders: List<FolderItem> = emptyList(),
     val tags: List<TagItem> = emptyList(),
     val diagrams: List<DiagramDocument> = emptyList(),
+    val inkNotebooks: List<InkNotebook> = emptyList(),
+    val flashcards: List<FlashcardItem> = emptyList(),
+    val customPlanets: List<CustomPlanetRecord> = emptyList(),
     val gamification: GamificationState = GamificationState(),
 )
 

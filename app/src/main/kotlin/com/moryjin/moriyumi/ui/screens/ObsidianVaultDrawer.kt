@@ -36,6 +36,8 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Folder
@@ -103,6 +105,9 @@ fun ObsidianVaultDrawerContent(
     onOpenGraph: () -> Unit,
     onOpenForest: () -> Unit = {},
     onOpenDiagrams: () -> Unit = {},
+    onOpenCalendar: () -> Unit = {},
+    onOpenInkNotebooks: () -> Unit = {},
+    onOpenFlashcards: () -> Unit = {},
     onOpenRewards: () -> Unit = {},
     onOpenQuickSwitcher: () -> Unit,
     onOpenTemplates: () -> Unit,
@@ -269,16 +274,52 @@ fun ObsidianVaultDrawerContent(
                     }
                 }
 
-                // Moriyumi v6.0 «ريماي» — Power Studios, Focus Timer & Calm Achievements Hub
-                item { DrawerSectionHeader("الاستوديوهات والأدوات") }
+                // Zen Mori Glass v7.0 «رين» — Clean 3-Section Side Drawer (Organize · Studios · Vault)
+                item { DrawerSectionHeader("1 · التنظيم والوقت") }
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.CalendarToday,
+                        iconTint = c.primary,
+                        label = "التقويم وذكريات اليوم",
+                        onClick = { onCloseDrawer(); onOpenCalendar() },
+                    )
+                }
+                item { DrawerSectionHeader("2 · الاستوديوهات الإبداعية") }
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.Draw,
+                        iconTint = c.primary,
+                        label = "دفاتر الحبر والورق (Jnotes)",
+                        onClick = { onCloseDrawer(); onOpenInkNotebooks() },
+                    )
+                }
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.Style,
+                        iconTint = c.secondary,
+                        label = "بطاقات الحفظ (SM-2)",
+                        onClick = { onCloseDrawer(); onOpenFlashcards() },
+                    )
+                }
                 item {
                     DrawerRowItem(
                         icon = Icons.Rounded.Park,
                         iconTint = c.secondary,
-                        label = "غابة الأفكار والأشكال",
+                        label = "شجرة المهارات والأفكار",
                         onClick = {
                             onCloseDrawer()
                             onOpenForest()
+                        },
+                    )
+                }
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.Public,
+                        iconTint = c.primary,
+                        label = "المجموعة الشمسية وخريطة الدول",
+                        onClick = {
+                            onCloseDrawer()
+                            onOpenGraph()
                         },
                     )
                 }
@@ -305,6 +346,7 @@ fun ObsidianVaultDrawerContent(
                         },
                     )
                 }
+                item { DrawerSectionHeader("3 · الخزنة والنظام") }
                 item {
                     DrawerRowItem(
                         icon = Icons.Rounded.EmojiEvents,

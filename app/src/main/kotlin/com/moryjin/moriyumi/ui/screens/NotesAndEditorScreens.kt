@@ -1,6 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
 import android.Manifest
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.text.Editable
@@ -46,6 +48,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -62,12 +67,14 @@ import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.DriveFileRenameOutline
@@ -80,6 +87,7 @@ import androidx.compose.material.icons.rounded.FormatBold
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.HorizontalRule
 import androidx.compose.material.icons.rounded.Hub
@@ -87,6 +95,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Park
@@ -96,10 +105,13 @@ import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Title
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.material.icons.rounded.ViewWeek
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
@@ -161,19 +173,28 @@ import com.moryjin.moriyumi.ChecklistLineItem
 import com.moryjin.moriyumi.MoriyumiNoteTools
 import com.moryjin.moriyumi.MoriyumiPdfEngine
 import com.moryjin.moriyumi.MoriyumiViewModel
+import com.moryjin.moriyumi.core.data.AudioMarkerParser
 import com.moryjin.moriyumi.core.data.BacklinkMatch
 import com.moryjin.moriyumi.core.data.CalloutKind
+import com.moryjin.moriyumi.core.data.ChecklistEngine
 import com.moryjin.moriyumi.core.data.DocumentSection
 import com.moryjin.moriyumi.core.data.MoriyumiDocxEngine
 import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
 import com.moryjin.moriyumi.core.data.MoriyumiMarkdownVaultEngine
+import com.moryjin.moriyumi.core.data.NoteTextPowerEngine
 import com.moryjin.moriyumi.core.data.OutlineHeading
 import com.moryjin.moriyumi.core.data.ReadingBlock
+import com.moryjin.moriyumi.core.data.SolarWorldKeplerEngine
 import com.moryjin.moriyumi.core.data.UnlinkedMentionMatch
 import com.moryjin.moriyumi.core.data.WikiLinkRef
 import com.moryjin.moriyumi.core.model.AttachmentType
+import com.moryjin.moriyumi.core.model.ChecklistItem
+import com.moryjin.moriyumi.core.model.KanbanStatus
 import com.moryjin.moriyumi.core.model.NoteAttachment
+import com.moryjin.moriyumi.core.model.NoteColorPalette
 import com.moryjin.moriyumi.core.model.NoteItem
+import com.moryjin.moriyumi.core.model.NoteKind
+import com.moryjin.moriyumi.core.model.WorldCountryDirectory
 import com.moryjin.moriyumi.core.model.countWords
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.moriyumi.core.model.estimateReadingTimeMinutes
@@ -239,6 +260,7 @@ fun NotesStudioScreen(
     onOpenFolders: () -> Unit,
     onOpenTrash: () -> Unit,
     onOpenFocusTimer: () -> Unit = {},
+    onOpenInkNotebooks: () -> Unit = {},
     enableSharedTransitions: Boolean = true,
 ) {
     val c = MoriyumiTheme.colors
@@ -249,6 +271,9 @@ fun NotesStudioScreen(
     val folders by vm.folders.collectAsState()
     val drawerFolderFilter by vm.selectedFolderFilter.collectAsState()
     val drawerTagFilter by vm.selectedInlineTagFilter.collectAsState()
+    val selectedColorFilter by vm.selectedColorFilter.collectAsState()
+    val customPlanets by vm.customPlanets.collectAsState()
+    val solarPlanets = remember(customPlanets) { SolarWorldKeplerEngine.effectivePlanets(customPlanets) }
 
     var searchQuery by remember { mutableStateOf("") }
     var showSearchBar by remember { mutableStateOf(false) }
@@ -256,6 +281,7 @@ fun NotesStudioScreen(
     var notePendingDelete by remember { mutableStateOf<NoteItem?>(null) }
     var notePendingMoveFolder by remember { mutableStateOf<NoteItem?>(null) }
     var showQuickCreateFolder by remember { mutableStateOf(false) }
+    var showQuickCreateNoteSheet by remember { mutableStateOf(false) }
     var newFolderNameDraft by remember { mutableStateOf("") }
     var newFolderColorDraft by remember { mutableStateOf("#7BE3FF") }
     val vaultContext = LocalContext.current
@@ -263,10 +289,11 @@ fun NotesStudioScreen(
     val folderById = remember(folders) { folders.associateBy { it.id } }
     val folderCounts = remember(notes) { notes.groupingBy { it.folderId }.eachCount() }
 
-    val filtered = remember(notes, searchQuery, filter, drawerFolderFilter, drawerTagFilter) {
+    val filtered = remember(notes, searchQuery, filter, drawerFolderFilter, drawerTagFilter, selectedColorFilter) {
         val q = searchQuery.trim()
         notes.filter { note ->
             val matchFolder = drawerFolderFilter == null || note.folderId == drawerFolderFilter
+            val matchColor = selectedColorFilter == null || note.colorHex.equals(selectedColorFilter, ignoreCase = true)
             val matchTag = drawerTagFilter == null ||
                 MoriyumiKnowledgeEngine.extractInlineTags("${note.title}\n${note.content}")
                     .any { it.equals(drawerTagFilter, ignoreCase = true) }
@@ -277,9 +304,9 @@ fun NotesStudioScreen(
                 VaultNotesFilter.LINKED -> MoriyumiKnowledgeEngine.extractWikiLinks(note.content).isNotEmpty()
             }
             val matchQuery = q.isBlank() ||
-                note.title.contains(q, ignoreCase = true) ||
-                note.content.contains(q, ignoreCase = true)
-            matchFolder && matchTag && matchTab && matchQuery
+                (!note.isSecretLocked && (note.title.contains(q, ignoreCase = true) || note.content.contains(q, ignoreCase = true))) ||
+                (note.isSecretLocked && note.title.contains(q, ignoreCase = true))
+            matchFolder && matchColor && matchTag && matchTab && matchQuery
         }
     }
 
@@ -470,40 +497,277 @@ fun NotesStudioScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Notes Feed with Swipe Gestures, Spring Reordering & Shared-Element Hero Morph
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+            // Moriyumi v7.0 «رين» ColorNote Color Filter + 3-Way Home View Switcher (List / Sticky Grid / Kanban)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (filtered.isEmpty()) {
-                    item {
-                        AtelierEmptyState(
-                            title = if (searchQuery.isNotBlank()) "لا توجد نتائج مطابقة" else "خزنتك جاهزة لأول فكرة",
-                            subtitle = "أنشئ ملاحظة جديدة أو استورد ملف Word / PDF / Markdown مباشرة دون إنترنت.",
-                            actionLabel = "إنشاء ملاحظة جديدة",
-                            onAction = {
-                                scope.launch {
-                                    val id = vm.createNewNote(folderId = drawerFolderFilter)
-                                    onOpenNote(id)
-                                }
-                            },
-                        )
+                LazyRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    item(key = "col-all") {
+                        val active = selectedColorFilter == null
+                        Surface(
+                            shape = CircleShape,
+                            color = if (active) c.primary.copy(alpha = 0.22f) else c.surface,
+                            border = BorderStroke(1.2.dp, if (active) c.primary else c.border),
+                            modifier = Modifier.size(24.dp).clip(CircleShape).clickable { vm.setColorFilter(null) },
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text("∞", style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.muted)
+                            }
+                        }
                     }
-                } else {
+                    items(NoteColorPalette.ALL.filter { it.hex != null }, key = { it.id }) { swatch ->
+                        val hex = swatch.hex ?: return@items
+                        val col = parseHexColor(hex, c.primary)
+                        val active = selectedColorFilter.equals(hex, ignoreCase = true)
+                        Surface(
+                            shape = CircleShape,
+                            color = col,
+                            border = if (active) BorderStroke(2.2.dp, c.foreground) else BorderStroke(1.dp, c.border.copy(alpha = 0.45f)),
+                            modifier = Modifier
+                                .size(if (active) 24.dp else 20.dp)
+                                .clip(CircleShape)
+                                .clickable { vm.setColorFilter(hex) },
+                        ) {}
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.border),
+                ) {
+                    Row(modifier = Modifier.padding(2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        listOf(
+                            Triple("LIST", Icons.Rounded.ViewList, "قائمة"),
+                            Triple("GRID", Icons.Rounded.GridView, "شبكة"),
+                            Triple("KANBAN", Icons.Rounded.ViewWeek, "كانبان"),
+                        ).forEach { (mode, icon, desc) ->
+                            val active = settings.homeViewMode == mode
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (active) c.primary.copy(alpha = 0.22f) else Color.Transparent,
+                                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { vm.setHomeViewMode(mode) },
+                            ) {
+                                Icon(
+                                    imageVector = icon,
+                                    contentDescription = desc,
+                                    tint = if (active) c.primary else c.muted,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp).size(16.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            val nowMs = remember(filtered.size) { System.currentTimeMillis() }
+
+            if (filtered.isEmpty()) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
+                    AtelierEmptyState(
+                        title = if (searchQuery.isNotBlank() || selectedColorFilter != null) "لا توجد نتائج مطابقة" else "خزنتك جاهزة لأول فكرة",
+                        subtitle = "أنشئ ملاحظة نصية أو قائمة مهام أو دفتر حبر، أو استورد ملف Word / PDF / Markdown دون إنترنت.",
+                        actionLabel = "إنشاء ملاحظة جديدة",
+                        onAction = { showQuickCreateNoteSheet = true },
+                    )
+                }
+            } else if (settings.homeViewMode == "KANBAN") {
+                // 3-Column Offline Kanban Board (💡 أفكار · ⚡ قيد العمل · ✅ مكتمل)
+                LazyRow(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(KanbanStatus.entries, key = { it.name }) { columnStatus ->
+                        val colNotes = filtered.filter { it.kanbanStatus == columnStatus }
+                        Surface(
+                            shape = RoundedCornerShape(22.dp),
+                            color = c.surface.copy(alpha = 0.72f),
+                            border = BorderStroke(1.dp, c.border),
+                            modifier = Modifier.width(276.dp),
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "${columnStatus.badgeEmoji} ${columnStatus.labelAr}",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = c.foreground,
+                                    )
+                                    AtelierChip(label = "${colNotes.size}", containerColor = c.surfaceTint, contentColor = c.primary)
+                                }
+                                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(colNotes, key = { "kb-${it.id}" }) { note ->
+                                        val tintColor = note.colorHex?.let { parseHexColor(it, c.primary) }
+                                        val sealed = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
+                                        AtelierCard(
+                                            containerColor = tintColor?.copy(alpha = 0.16f) ?: c.surface,
+                                            borderColor = tintColor?.copy(alpha = 0.55f) ?: c.border,
+                                            contentPadding = PaddingValues(12.dp),
+                                            onClick = {
+                                                vm.openTab(note.id)
+                                                onOpenNote(note.id)
+                                            },
+                                        ) {
+                                            Text(
+                                                text = "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = c.foreground,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = when {
+                                                    sealed -> "⏳ كبسولة زمنية مختومة"
+                                                    note.isSecretLocked -> "🔒 ملاحظة سرية محمية"
+                                                    note.noteKind == NoteKind.CHECKLIST -> {
+                                                        val (d, t) = ChecklistEngine.progress(note.checklistItems)
+                                                        "☑️ $d / $t مهام منجزة"
+                                                    }
+                                                    else -> note.content.take(90).replace(Regex("[#>`*]"), "").trim().ifBlank { "ملاحظة فارغة" }
+                                                },
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = c.muted,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                KanbanStatus.entries.filter { it != columnStatus }.forEach { nextStatus ->
+                                                    Surface(
+                                                        shape = RoundedCornerShape(10.dp),
+                                                        color = c.surfaceTint,
+                                                        modifier = Modifier
+                                                            .clip(RoundedCornerShape(10.dp))
+                                                            .clickable { vm.updateNoteKanbanStatus(note.id, nextStatus) },
+                                                    ) {
+                                                        Text(
+                                                            text = "← ${nextStatus.badgeEmoji}",
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = c.primary,
+                                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (settings.homeViewMode == "GRID") {
+                // 2-Column ColorNote Sticky Mori Glass Grid!
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    gridItems(filtered, key = { "grid-${it.id}" }) { note ->
+                        val tintColor = note.colorHex?.let { parseHexColor(it, c.primary) }
+                        val sealed = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
+                        AtelierCard(
+                            containerColor = tintColor?.copy(alpha = 0.18f) ?: if (note.isPinned) c.surfaceTint.copy(alpha = 0.72f) else c.surface,
+                            borderColor = tintColor?.copy(alpha = 0.6f) ?: if (note.isPinned) c.primary.copy(alpha = 0.45f) else c.border,
+                            contentPadding = PaddingValues(13.dp),
+                            onClick = {
+                                vm.openTab(note.id)
+                                onOpenNote(note.id)
+                            },
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = c.foreground,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (note.isPinned) {
+                                    Icon(Icons.Rounded.PushPin, contentDescription = null, tint = tintColor ?: c.primary, modifier = Modifier.size(14.dp))
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = when {
+                                    sealed -> "⏳ كبسولة زمنية مختومة"
+                                    note.isSecretLocked -> "🔒 ملاحظة سرية محمية"
+                                    note.noteKind == NoteKind.CHECKLIST -> {
+                                        val (d, t) = ChecklistEngine.progress(note.checklistItems)
+                                        "☑️ قائمة مهام ($d/$t)"
+                                    }
+                                    else -> note.content.take(120).replace(Regex("[#>`*]"), "").trim().ifBlank { "اضغط للكتابة..." }
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.muted,
+                                maxLines = 4,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            val planetLabel = note.countryCode?.let { code ->
+                                WorldCountryDirectory.byCode(code)?.let { "${it.flagEmoji} ${it.nameAr}" }
+                            } ?: solarPlanets.firstOrNull { it.id == note.planetId }?.nameAr
+                            if (planetLabel != null) {
+                                Text(
+                                    text = planetLabel,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = tintColor ?: c.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Notes Feed with Swipe Gestures, Spring Reordering, ColorNote Tints & Shared-Element Hero Morph
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     itemsIndexed(filtered, key = { _, n -> n.id }) { index, note ->
                         val folder = note.folderId?.let { folderById[it] }
-                        val excerptSample = remember(note.id, note.updatedAtMs) {
-                            note.content.take(260).replace(Regex("[#>`*]"), "").trim()
+                        val tintColor = note.colorHex?.let { parseHexColor(it, c.primary) }
+                        val sealed = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
+                        val excerptSample = remember(note.id, note.updatedAtMs, note.isSecretLocked, sealed) {
+                            when {
+                                sealed -> "⏳ كبسولة زمنية مختومة — ستُفتح في موعدها المحدد"
+                                note.isSecretLocked -> "🔒 ملاحظة سرية — اضغط لفتح الخزنة الخاصة"
+                                note.noteKind == NoteKind.CHECKLIST -> {
+                                    val (d, t) = ChecklistEngine.progress(note.checklistItems)
+                                    "☑️ قائمة مهام تفاعلية ($d / $t منجز)"
+                                }
+                                else -> note.content.take(260).replace(Regex("[#>`*]"), "").trim()
+                            }
                         }
                         val noteWordCount = remember(note.id, note.updatedAtMs) { note.wordCount }
                         val wikiLinksCount = remember(note.id, note.updatedAtMs) {
-                            if (note.content.length > 60_000) 0 else MoriyumiKnowledgeEngine.extractWikiLinks(note.content).size
+                            if (note.isSecretLocked || sealed || note.content.length > 60_000) 0 else MoriyumiKnowledgeEngine.extractWikiLinks(note.content).size
                         }
                         val inlineTags = remember(note.id, note.updatedAtMs) {
-                            MoriyumiKnowledgeEngine.extractInlineTags(note.content.take(4000)).take(3)
+                            if (note.isSecretLocked || sealed) emptyList() else MoriyumiKnowledgeEngine.extractInlineTags(note.content.take(4000)).take(3)
                         }
 
                         val cardModifier = with(sharedTransitionScope) {
@@ -531,8 +795,10 @@ fun NotesStudioScreen(
                                 onSwipeTrash = { notePendingDelete = note },
                             ) {
                                 AtelierCard(
-                                    containerColor = if (note.isPinned) c.surfaceTint.copy(alpha = 0.72f) else c.surface,
-                                    borderColor = if (note.isPinned) c.primary.copy(alpha = 0.45f) else c.border,
+                                    containerColor = tintColor?.copy(alpha = 0.16f)
+                                        ?: if (note.isPinned) c.surfaceTint.copy(alpha = 0.72f) else c.surface,
+                                    borderColor = tintColor?.copy(alpha = 0.55f)
+                                        ?: if (note.isPinned) c.primary.copy(alpha = 0.45f) else c.border,
                                     contentPadding = PaddingValues(15.dp),
                                     onClick = {
                                         vm.openTab(note.id)
@@ -550,10 +816,13 @@ fun NotesStudioScreen(
                                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         ) {
                                             if (note.isPinned) {
-                                                Icon(Icons.Rounded.PushPin, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+                                                Icon(Icons.Rounded.PushPin, contentDescription = null, tint = tintColor ?: c.primary, modifier = Modifier.size(16.dp))
+                                            }
+                                            if (note.isSecretLocked) {
+                                                Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.secondary, modifier = Modifier.size(15.dp))
                                             }
                                             Text(
-                                                text = deriveDisplayTitle(note.title, note.content),
+                                                text = "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = c.foreground,
                                                 maxLines = 1,
@@ -630,6 +899,25 @@ fun NotesStudioScreen(
                                                 )
                                             }
                                         }
+                                        val countryMeta = note.countryCode?.let { WorldCountryDirectory.byCode(it) }
+                                        if (countryMeta != null) {
+                                            item {
+                                                AtelierChip(
+                                                    label = "${countryMeta.flagEmoji} ${countryMeta.nameAr}",
+                                                    containerColor = c.surfaceTint,
+                                                    contentColor = c.primary,
+                                                )
+                                            }
+                                        }
+                                        if (note.kanbanStatus != KanbanStatus.IDEA) {
+                                            item {
+                                                AtelierChip(
+                                                    label = "${note.kanbanStatus.badgeEmoji} ${note.kanbanStatus.labelAr}",
+                                                    containerColor = c.secondarySoft,
+                                                    contentColor = c.secondary,
+                                                )
+                                            }
+                                        }
                                         if (noteWordCount >= 500) {
                                             item {
                                                 AtelierChip(
@@ -666,12 +954,7 @@ fun NotesStudioScreen(
 
         val fabInteraction = remember { MutableInteractionSource() }
         FloatingActionButton(
-            onClick = {
-                scope.launch {
-                    val id = vm.createNewNote(folderId = drawerFolderFilter)
-                    onOpenNote(id)
-                }
-            },
+            onClick = { showQuickCreateNoteSheet = true },
             interactionSource = fabInteraction,
             containerColor = c.primary,
             contentColor = c.onPrimary,
@@ -688,7 +971,65 @@ fun NotesStudioScreen(
                 )
                 .tactilePressScale(fabInteraction, pressedScale = 0.9f),
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = "ملاحظة جديدة")
+            Icon(Icons.Rounded.Add, contentDescription = "إنشاء جديد")
+        }
+
+        // Moriyumi v7.0 «رين» 3-Way Quick Create Sheet (Text Note / ColorNote Checklist / Jnotes Ink Notebook)
+        if (showQuickCreateNoteSheet) {
+            AlertDialog(
+                onDismissRequest = { showQuickCreateNoteSheet = false },
+                containerColor = c.surface,
+                title = { Text("إنشاء جديد في خزنتك ✨", color = c.foreground, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        AtelierCard(
+                            containerColor = c.surfaceTint.copy(alpha = 0.7f),
+                            borderColor = c.primary.copy(alpha = 0.5f),
+                            contentPadding = PaddingValues(14.dp),
+                            onClick = {
+                                showQuickCreateNoteSheet = false
+                                scope.launch {
+                                    val id = vm.createNewNote(folderId = drawerFolderFilter)
+                                    onOpenNote(id)
+                                }
+                            },
+                        ) {
+                            Text("📝 ملاحظة نصية و Markdown", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                            Text("كتابة حرة تدعم [[الروابط]] والبطاقات :: والجداول", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        }
+                        AtelierCard(
+                            containerColor = c.secondarySoft.copy(alpha = 0.55f),
+                            borderColor = c.secondary.copy(alpha = 0.5f),
+                            contentPadding = PaddingValues(14.dp),
+                            onClick = {
+                                showQuickCreateNoteSheet = false
+                                scope.launch {
+                                    val id = vm.createChecklistNote(folderId = drawerFolderFilter)
+                                    onOpenNote(id)
+                                }
+                            },
+                        ) {
+                            Text("☑️ قائمة مهام تفاعلية (ColorNote)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                            Text("مربعات إنجاز وفرز تلقائي للمهام المنجزة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        }
+                        AtelierCard(
+                            containerColor = c.surfaceTint.copy(alpha = 0.45f),
+                            borderColor = c.border,
+                            contentPadding = PaddingValues(14.dp),
+                            onClick = {
+                                showQuickCreateNoteSheet = false
+                                onOpenInkNotebooks()
+                            },
+                        ) {
+                            Text("✒️ دفتر حبر وقلم متعدد الصفحات (Jnotes)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                            Text("ورق مسطّر / كورنيل / شبكي + شريط مذاكرة + ليزر", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showQuickCreateNoteSheet = false }) { Text("إغلاق", color = c.muted) }
+                },
+            )
         }
 
         val toDelete = notePendingDelete
@@ -876,10 +1217,25 @@ fun NoteEditorScreen(
     var isPinned by remember(noteId) { mutableStateOf(false) }
     var isFavorite by remember(noteId) { mutableStateOf(false) }
     var attachments by remember(noteId) { mutableStateOf<List<NoteAttachment>>(emptyList()) }
+    var noteKind by remember(noteId) { mutableStateOf(NoteKind.TEXT) }
+    var checklistItems by remember(noteId) { mutableStateOf<List<ChecklistItem>>(emptyList()) }
     var initialWordCount by remember(noteId) { mutableStateOf(0) }
     var elapsedSec by remember(noteId) { mutableLongStateOf(0L) }
     var hasUnsavedChanges by remember(noteId) { mutableStateOf(false) }
     var autoSavedOnce by remember(noteId) { mutableStateOf(false) }
+
+    // Moriyumi v7.0 «رين» (Ren) Editor Power States
+    val customPlanets by vm.customPlanets.collectAsState()
+    val solarPlanets = remember(customPlanets) { SolarWorldKeplerEngine.effectivePlanets(customPlanets) }
+    val activeAmbientSound by vm.ambientSounds.activePreset.collectAsState()
+    var showPowerProperties by remember(noteId) { mutableStateOf(false) }
+    var showQuoteCardStudio by remember(noteId) { mutableStateOf(false) }
+    var showTableBuilder by remember(noteId) { mutableStateOf(false) }
+    var showAutoToc by remember(noteId) { mutableStateOf(false) }
+    var bionicReadingEnabled by remember(noteId) { mutableStateOf(false) }
+    var isSecretUnlockedInSession by remember(noteId) { mutableStateOf(false) }
+    var timeCapsuleEarlyOpened by remember(noteId) { mutableStateOf(false) }
+    var viewingPdfInitialPage by remember(noteId) { mutableStateOf<Int?>(null) }
 
     // 50-step Undo / Redo History
     val undoStack = remember(noteId) { mutableStateListOf<String>() }
@@ -927,6 +1283,8 @@ fun NoteEditorScreen(
             isPinned = n.isPinned
             isFavorite = n.isFavorite
             attachments = n.attachments
+            noteKind = n.noteKind
+            checklistItems = n.checklistItems
             initialWordCount = n.wordCount
             elapsedSec = n.timeSpentSec
             useSectionedMode = n.content.length >= MASSIVE_TEXT_THRESHOLD_CHARS
@@ -975,10 +1333,15 @@ fun NoteEditorScreen(
             isPinned = isPinned,
             isFavorite = isFavorite,
             attachments = attachments,
+            noteKind = noteKind,
+            checklistItems = checklistItems,
             timeSpentSec = elapsedSec,
         )
         loadedNote = next
         vm.saveNoteWithGamification(next, initialWordCount)
+        if (contentText.contains("::")) {
+            vm.syncFlashcardsForNote(noteId, contentText)
+        }
         initialWordCount = next.wordCount
         hasUnsavedChanges = false
         autoSavedOnce = true
@@ -988,14 +1351,16 @@ fun NoteEditorScreen(
     }
 
     // Layer 1: Fast 500ms debounced auto-save after any typing or metadata edit
-    LaunchedEffect(title, bodyField.text, folderId, isPinned, isFavorite, attachments) {
+    LaunchedEffect(title, bodyField.text, folderId, isPinned, isFavorite, attachments, noteKind, checklistItems) {
         val base = loadedNote ?: return@LaunchedEffect
         val dirty = title != base.title ||
             bodyField.text != base.content ||
             folderId != base.folderId ||
             isPinned != base.isPinned ||
             isFavorite != base.isFavorite ||
-            attachments != base.attachments
+            attachments != base.attachments ||
+            noteKind != base.noteKind ||
+            checklistItems != base.checklistItems
         if (dirty) {
             hasUnsavedChanges = true
             delay(500L)
@@ -1370,6 +1735,30 @@ fun NoteEditorScreen(
                 horizontalArrangement = Arrangement.End,
             ) {
                 if (!isZenMode) {
+                    IconButton(onClick = { showPowerProperties = true }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = "ألوان وخصائص وكوكب الملاحظة",
+                            tint = loadedNote?.colorHex?.let { parseHexColor(it, c.primary) } ?: c.primary,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    IconButton(
+                        onClick = {
+                            noteKind = if (noteKind == NoteKind.CHECKLIST) NoteKind.TEXT else NoteKind.CHECKLIST
+                        },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (noteKind == NoteKind.CHECKLIST) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                            contentDescription = "تبديل وضع قائمة المهام",
+                            tint = if (noteKind == NoteKind.CHECKLIST) c.secondary else c.muted,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    IconButton(onClick = { showQuoteCardStudio = true }, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = "بطاقة اقتباس PNG", tint = c.secondary, modifier = Modifier.size(19.dp))
+                    }
                     IconButton(onClick = { showFolderSheet = true }, modifier = Modifier.size(36.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.Folder,
@@ -1431,6 +1820,141 @@ fun NoteEditorScreen(
                         tint = if (isZenMode) c.primary else c.muted,
                         modifier = Modifier.size(19.dp),
                     )
+                }
+            }
+        }
+
+        // Moriyumi v7.0 «رين»: Time Capsule Sealed Guard & Per-Note Secret Vault Lock Guard
+        val sealedUntilMs = loadedNote?.timeCapsuleUnlockAtMs
+        if (sealedUntilMs != null && sealedUntilMs > System.currentTimeMillis() && !timeCapsuleEarlyOpened) {
+            val unlockDateStr = remember(sealedUntilMs) {
+                SimpleDateFormat("yyyy-MM-dd · HH:mm", Locale.US).format(Date(sealedUntilMs))
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                AtelierCard(
+                    containerColor = c.surface,
+                    borderColor = c.primary.copy(alpha = 0.55f),
+                    contentPadding = PaddingValues(24.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text("⏳ كبسولة زمنية مختومة", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = c.primary)
+                        Text(
+                            text = "هذه الملاحظة رسالة إلى مستقبلك، وموعد فتحها هو:\n$unlockDateStr",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = c.foreground,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = onBack, border = BorderStroke(1.dp, c.border)) {
+                                Text("العودة", color = c.foreground)
+                            }
+                            Button(
+                                onClick = { timeCapsuleEarlyOpened = true },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            ) {
+                                Text("فتح مبكر الآن")
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (loadedNote?.isSecretLocked == true && !isSecretUnlockedInSession) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                AtelierCard(
+                    containerColor = c.surface,
+                    borderColor = c.secondary.copy(alpha = 0.6f),
+                    contentPadding = PaddingValues(24.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.secondary, modifier = Modifier.size(44.dp))
+                        Text("🔒 ملاحظة سرية محمية", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                        Text(
+                            text = "محتوى هذه الملاحظة مخفي تماماً من المعاينات ونتائج البحث العام.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.muted,
+                        )
+                        Button(
+                            onClick = { isSecretUnlockedInSession = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = Color(0xFF061E1A)),
+                        ) {
+                            Text("🔓 فتح الملاحظة السرية", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        } else {
+
+        // Flexcil-style PDF Source Study Link Banner (1-tap jump back to exact PDF page!)
+        val linkedPdfUri = loadedNote?.sourcePdfUri
+        if (!isZenMode && !linkedPdfUri.isNullOrBlank()) {
+            val pdfPage = loadedNote?.sourcePdfPage ?: 0
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = c.surfaceTint,
+                border = BorderStroke(1.dp, c.secondary.copy(alpha = 0.5f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable {
+                        viewingPdfInitialPage = pdfPage
+                        viewingPdfAttachment = NoteAttachment(
+                            id = "src-pdf-$noteId",
+                            type = AttachmentType.PDF,
+                            name = title.ifBlank { "مصدر PDF" },
+                            uri = linkedPdfUri,
+                        )
+                    },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, tint = c.secondary, modifier = Modifier.size(17.dp))
+                    Text(
+                        text = "العودة إلى مصدر PDF · صفحة ${pdfPage + 1}",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = c.secondary,
+                    )
+                }
+            }
+        }
+
+        // Synced Audio Timestamp Marker Jump Chips ([⏱ MM:SS] tap-to-seek!)
+        val audioMarkers = remember(bodyField.text) { AudioMarkerParser.extractMarkers(bodyField.text) }
+        val primaryAudioAttachment = remember(attachments) { attachments.firstOrNull { it.type == AttachmentType.AUDIO } }
+        if (!isZenMode && audioMarkers.isNotEmpty() && primaryAudioAttachment != null) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                items(audioMarkers, key = { "${it.startIndex}-${it.seconds}" }) { marker ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = c.primary.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                vm.voiceRecorder.playOrSeekTo(primaryAudioAttachment.uri, marker.seconds * 1000)
+                                Toast.makeText(context, "الانتقال إلى ${marker.label}", Toast.LENGTH_SHORT).show()
+                            },
+                    ) {
+                        Text(
+                            text = "⏱ ${marker.label}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = c.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        )
+                    }
                 }
             }
         }
@@ -1833,14 +2357,63 @@ fun NoteEditorScreen(
                 label = "pureCanvasMode",
             ) { reading ->
             if (reading) {
-                // Virtualized 120fps LazyColumn Reading Engine (handles 10,000+ paragraphs effortlessly!)
+                // Virtualized 120fps LazyColumn Reading Engine + Bionic Fast-Reading & Collapsible Sections!
                 LazyColumn(
                     state = readingListState,
                     modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
                     contentPadding = PaddingValues(top = 8.dp, bottom = 56.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    if (asyncIndex.readingBlocks.isEmpty()) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (bionicReadingEnabled) c.primary.copy(alpha = 0.22f) else c.surface,
+                                border = BorderStroke(1.dp, if (bionicReadingEnabled) c.primary else c.border),
+                                modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { bionicReadingEnabled = !bionicReadingEnabled },
+                            ) {
+                                Text(
+                                    text = if (bionicReadingEnabled) "⚡ قراءة بيونيك + طيّ: مفعّل" else "⚡ قراءة بيونيك + طيّ الأقسام",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (bionicReadingEnabled) c.primary else c.muted,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                )
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = c.surface,
+                                border = BorderStroke(1.dp, c.border),
+                                modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { showAutoToc = true },
+                            ) {
+                                Text(
+                                    text = "📑 فهرس تلقائي",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = c.foreground,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
+                    }
+                    if (noteKind == NoteKind.CHECKLIST && checklistItems.isNotEmpty()) {
+                        item {
+                            ChecklistEditorPanel(
+                                items = checklistItems,
+                                onItemsChanged = { checklistItems = it },
+                            )
+                        }
+                    }
+                    if (bionicReadingEnabled && bodyField.text.isNotBlank()) {
+                        item {
+                            CollapsibleBionicReadingPanel(
+                                content = bodyField.text,
+                                bionicEnabled = true,
+                            )
+                        }
+                    } else if (asyncIndex.readingBlocks.isEmpty()) {
                         item {
                             Text(
                                 text = "صفحة فارغة — اضغط «تحرير» في الأعلى للبدء.",
@@ -1984,6 +2557,14 @@ fun NoteEditorScreen(
                         .verticalScroll(editScrollState)
                         .padding(horizontal = 20.dp),
                 ) {
+                    if (noteKind == NoteKind.CHECKLIST) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        ChecklistEditorPanel(
+                            items = checklistItems,
+                            onItemsChanged = { checklistItems = it },
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    }
                     if (asyncIndex.checklistItems.isNotEmpty()) {
                         val done = asyncIndex.checklistItems.count { it.checked }
                         val progress by animateFloatAsState(
@@ -2194,6 +2775,35 @@ fun NoteEditorScreen(
                             }
                         }
                     }
+                    item { RibbonActionChip(icon = Icons.Rounded.TableChart, label = "جدول") { showTableBuilder = true } }
+                    item {
+                        RibbonActionChip(icon = Icons.Rounded.ContentPaste, label = "لصق صورة") {
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                            val clip = cm?.primaryClip
+                            val uri = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).uri else null
+                            if (uri != null) {
+                                scope.launch {
+                                    val savedId = vm.createOrAttachSharedImage(uri, targetNoteId = noteId)
+                                    val refreshed = if (savedId != null) vm.storage.getNoteById(savedId) else null
+                                    if (refreshed != null) {
+                                        attachments = refreshed.attachments
+                                        loadedNote = refreshed
+                                    }
+                                    Toast.makeText(context, "تم لصق الصورة وحفظها محلياً 100% دون إنترنت 🖼️", Toast.LENGTH_SHORT).show()
+                                }
+                            } else {
+                                Toast.makeText(context, "انسخ صورة من المتصفح أو شاركها إلى موريومي لإضافتها فوراً دون إنترنت", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                    if (isRecording) {
+                        item {
+                            RibbonActionChip(icon = Icons.Rounded.Timer, label = "علامة وقت", highlight = true) {
+                                val marker = AudioMarkerParser.formatMarker(vm.voiceRecorder.currentRecordingElapsedSec())
+                                insertAtCursor(" $marker ")
+                            }
+                        }
+                    }
                     item { RibbonActionChip(icon = Icons.Rounded.AttachFile, label = "مرفق") { attachFileLauncher.launch(arrayOf("*/*")) } }
                     item {
                         RibbonActionChip(icon = Icons.Rounded.History, label = "لقطة") {
@@ -2203,6 +2813,7 @@ fun NoteEditorScreen(
                     }
                 }
             }
+        }
         }
     }
 
@@ -2273,20 +2884,122 @@ fun NoteEditorScreen(
     val pdfAtt = viewingPdfAttachment
     if (pdfAtt != null) {
         Dialog(
-            onDismissRequest = { viewingPdfAttachment = null },
+            onDismissRequest = {
+                viewingPdfAttachment = null
+                viewingPdfInitialPage = null
+            },
             properties = DialogProperties(usePlatformDefaultWidth = false),
         ) {
             PdfViewerDialogScreen(
                 uriString = pdfAtt.uri,
                 title = pdfAtt.name,
                 vm = vm,
-                onClose = { viewingPdfAttachment = null },
+                initialPage = viewingPdfInitialPage,
+                onClose = {
+                    viewingPdfAttachment = null
+                    viewingPdfInitialPage = null
+                },
                 onOpenExtractedNote = { newId ->
                     viewingPdfAttachment = null
+                    viewingPdfInitialPage = null
                     onOpenNote(newId)
                 },
             )
         }
+    }
+
+    // Moriyumi v7.0 «رين»: All-in-One Power Properties Sheet (ColorNote, Mood, Kanban, Reminders, Secret Lock, Time Capsule, Ambient Sounds, Celestial Move)
+    val currentLoadedForProps = loadedNote
+    if (showPowerProperties && currentLoadedForProps != null) {
+        NotePowerPropertiesDialog(
+            note = currentLoadedForProps,
+            planets = solarPlanets,
+            activeAmbientSound = activeAmbientSound,
+            onColorChange = { hex ->
+                vm.updateNoteColor(currentLoadedForProps.id, hex)
+                loadedNote = currentLoadedForProps.copy(colorHex = hex)
+            },
+            onMoodChange = { mood ->
+                vm.updateNoteMood(currentLoadedForProps.id, mood)
+                loadedNote = currentLoadedForProps.copy(moodEmoji = mood)
+            },
+            onKanbanChange = { status ->
+                vm.updateNoteKanbanStatus(currentLoadedForProps.id, status)
+                loadedNote = currentLoadedForProps.copy(kanbanStatus = status)
+            },
+            onSetReminder = { atMs, rep ->
+                vm.setNoteReminder(currentLoadedForProps.id, atMs, rep)
+                loadedNote = currentLoadedForProps.copy(reminderAtMs = atMs, reminderRepeat = rep)
+                Toast.makeText(context, if (atMs != null) "تم جدولة التذكير المحلي بنجاح 🔔" else "تم إلغاء التذكير", Toast.LENGTH_SHORT).show()
+            },
+            onToggleStatusBarPin = {
+                val nextPinned = !currentLoadedForProps.isStatusBarPinned
+                vm.toggleNoteStatusBarPin(currentLoadedForProps.id)
+                loadedNote = currentLoadedForProps.copy(isStatusBarPinned = nextPinned)
+                Toast.makeText(context, if (nextPinned) "تم تثبيت الملاحظة في شريط الإشعارات 📌" else "تم فك التثبيت من الشريط", Toast.LENGTH_SHORT).show()
+            },
+            onToggleSecretLock = {
+                val nextLocked = !currentLoadedForProps.isSecretLocked
+                vm.toggleNoteSecretLock(currentLoadedForProps.id)
+                loadedNote = currentLoadedForProps.copy(isSecretLocked = nextLocked)
+                if (nextLocked) isSecretUnlockedInSession = true
+                Toast.makeText(context, if (nextLocked) "تم تفعيل القفل السري لهذه الملاحظة 🔒" else "تم إلغاء القفل السري", Toast.LENGTH_SHORT).show()
+            },
+            onSetTimeCapsule = { unlockMs ->
+                vm.setNoteTimeCapsule(currentLoadedForProps.id, unlockMs)
+                loadedNote = currentLoadedForProps.copy(timeCapsuleUnlockAtMs = unlockMs)
+                Toast.makeText(context, if (unlockMs != null) "تم ختم الكبسولة الزمنية ⏳" else "تم فتح الكبسولة الزمنية", Toast.LENGTH_SHORT).show()
+            },
+            onSelectAmbientSound = { preset -> vm.selectAmbientSound(preset) },
+            onMoveToCelestial = { planetId, moonId, countryCode, lat, lon ->
+                vm.moveNoteToCelestialBody(currentLoadedForProps.id, planetId, moonId, countryCode, lat, lon)
+                loadedNote = currentLoadedForProps.copy(
+                    planetId = planetId,
+                    moonId = moonId,
+                    countryCode = countryCode,
+                    geoLat = lat,
+                    geoLon = lon,
+                )
+                Toast.makeText(context, "تم نقل الملاحظة إلى وجهتها الكونية بنجاح 🪐", Toast.LENGTH_SHORT).show()
+            },
+            onDismiss = { showPowerProperties = false },
+        )
+    }
+
+    if (showQuoteCardStudio) {
+        val selStart = bodyField.selection.min.coerceIn(0, bodyField.text.length)
+        val selEnd = bodyField.selection.max.coerceIn(0, bodyField.text.length)
+        val pickedQuote = if (selEnd > selStart) {
+            bodyField.text.substring(selStart, selEnd)
+        } else {
+            bodyField.text.take(260)
+        }
+        QuoteCardStudioDialog(
+            initialQuote = pickedQuote,
+            sourceTitle = deriveDisplayTitle(title, bodyField.text),
+            onDismiss = { showQuoteCardStudio = false },
+        )
+    }
+
+    if (showTableBuilder) {
+        VisualTableBuilderDialog(
+            onInsertMarkdown = { mdTable -> insertAtCursor("\n$mdTable\n") },
+            onDismiss = { showTableBuilder = false },
+        )
+    }
+
+    if (showAutoToc) {
+        val headings = remember(bodyField.text) { NoteTextPowerEngine.extractToc(bodyField.text) }
+        AutoTocDialog(
+            headings = headings,
+            onSelectHeading = { h ->
+                val idx = bodyField.text.indexOf(h.title)
+                if (idx >= 0) {
+                    bodyField = bodyField.copy(selection = TextRange(idx))
+                }
+            },
+            onDismiss = { showAutoToc = false },
+        )
     }
 
     // Document Outline Bottom Sheet with REAL Scroll-to-Heading jump!

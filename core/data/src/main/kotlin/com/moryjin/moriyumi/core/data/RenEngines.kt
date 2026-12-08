@@ -1,0 +1,618 @@
+package com.moryjin.moriyumi.core.data
+
+import com.moryjin.moriyumi.core.model.AudioTimestampMarker
+import com.moryjin.moriyumi.core.model.ChecklistItem
+import com.moryjin.moriyumi.core.model.DefaultSolarSystem
+import com.moryjin.moriyumi.core.model.FlashcardGrade
+import com.moryjin.moriyumi.core.model.FlashcardItem
+import com.moryjin.moriyumi.core.model.InkNotebook
+import com.moryjin.moriyumi.core.model.InkPage
+import com.moryjin.moriyumi.core.model.InkStroke
+import com.moryjin.moriyumi.core.model.NoteItem
+import com.moryjin.moriyumi.core.model.SolarMoonDef
+import com.moryjin.moriyumi.core.model.SolarPlanetDef
+import com.moryjin.moriyumi.core.model.StudyTapeStrip
+import com.moryjin.moriyumi.core.model.TocHeading
+import com.moryjin.moriyumi.core.model.WorldCountry
+import com.moryjin.moriyumi.core.model.WorldCountryDirectory
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.util.Calendar
+import java.util.UUID
+import kotlin.math.PI
+import kotlin.math.acos
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * ColorNote-grade interactive checklist engine with auto-sorting completed items to the bottom.
+ */
+object ChecklistEngine {
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    fun addItem(items: List<ChecklistItem>, text: String): List<ChecklistItem> {
+        val clean = text.trim()
+        if (clean.isEmpty()) return items
+        val next = items + ChecklistItem(
+            id = UUID.randomUUID().toString(),
+            text = clean,
+            isDone = false,
+            sortOrder = items.size,
+        )
+        return normalizeOrder(next)
+    }
+
+    fun toggleItem(items: List<ChecklistItem>, id: String): List<ChecklistItem> {
+        val toggled = items.map { if (it.id == id) it.copy(isDone = !it.isDone) else it }
+        return normalizeOrder(toggled)
+    }
+
+    fun removeItem(items: List<ChecklistItem>, id: String): List<ChecklistItem> =
+        normalizeOrder(items.filterNot { it.id == id })
+
+    fun moveItem(items: List<ChecklistItem>, id: String, delta: Int): List<ChecklistItem> {
+        val list = items.toMutableList()
+        val idx = list.indexOfFirst { it.id == id }
+        if (idx < 0) return items
+        val target = (idx + delta).coerceIn(0, list.lastIndex)
+        if (target == idx) return items
+        val moved = list.removeAt(idx)
+        list.add(target, moved)
+        return list.mapIndexed { i, item -> item.copy(sortOrder = i) }
+    }
+
+    fun clearCompleted(items: List<ChecklistItem>): List<ChecklistItem> =
+        normalizeOrder(items.filterNot { it.isDone })
+
+    fun progress(items: List<ChecklistItem>): Pair<Int, Int> =
+        items.count { it.isDone } to items.size
+
+    fun isFullyCompleted(items: List<ChecklistItem>): Boolean =
+        items.isNotEmpty() && items.all { it.isDone }
+
+    fun decodeSafe(rawJson: String?): List<ChecklistItem> {
+        if (rawJson.isNullOrBlank()) return emptyList()
+        return runCatching { json.decodeFromString<List<ChecklistItem>>(rawJson) }.getOrDefault(emptyList())
+    }
+
+    fun encode(items: List<ChecklistItem>): String = json.encodeToString(items)
+
+    private fun normalizeOrder(items: List<ChecklistItem>): List<ChecklistItem> {
+        val pending = items.filterNot { it.isDone }
+        val done = items.filter { it.isDone }
+        return (pending + done).mapIndexed { i, item -> item.copy(sortOrder = i) }
+    }
+}
+
+/**
+ * Jnotes-grade normalized (0..1) vector ink & Study Tape engine shared between
+ * Ink Notebook Studio and PDF Annotation layers.
+ */
+object InkNotebookEngine {
+    fun ensurePage(notebook: InkNotebook, pageIndex: Int): InkNotebook {
+        val safeIdx = pageIndex.coerceAtLeast(0)
+        if (notebook.pages.any { it.pageIndex == safeIdx }) return notebook
+        val updatedPages = (notebook.pages + InkPage(pageIndex = safeIdx)).sortedBy { it.pageIndex }
+        return notebook.copy(pages = updatedPages, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun addNewPage(notebook: InkNotebook): Pair<InkNotebook, Int> {
+        val nextIdx = (notebook.pages.maxOfOrNull { it.pageIndex } ?: -1) + 1
+        val updated = ensurePage(notebook, nextIdx).copy(lastPageIndex = nextIdx)
+        return updated to nextIdx
+    }
+
+    fun appendStroke(notebook: InkNotebook, pageIndex: Int, stroke: InkStroke): InkNotebook {
+        if (stroke.points.isEmpty()) return notebook
+        val ensured = ensurePage(notebook, pageIndex)
+        val clampedStroke = stroke.copy(
+            points = stroke.points.map { pt ->
+                pt.copy(x = pt.x.coerceIn(0f, 1f), y = pt.y.coerceIn(0f, 1f), pressure = pt.pressure.coerceIn(0.2f, 2f))
+            },
+        )
+        val pages = ensured.pages.map { page ->
+            if (page.pageIndex == pageIndex) page.copy(strokes = page.strokes + clampedStroke) else page
+        }
+        return ensured.copy(pages = pages, lastPageIndex = pageIndex, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun undoLastStroke(notebook: InkNotebook, pageIndex: Int): InkNotebook {
+        val pages = notebook.pages.map { page ->
+            if (page.pageIndex == pageIndex && page.strokes.isNotEmpty()) {
+                page.copy(strokes = page.strokes.dropLast(1))
+            } else page
+        }
+        return notebook.copy(pages = pages, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun eraseStrokesNear(notebook: InkNotebook, pageIndex: Int, nx: Float, ny: Float, radius: Float = 0.032f): InkNotebook {
+        val rSq = radius * radius
+        val pages = notebook.pages.map { page ->
+            if (page.pageIndex == pageIndex) {
+                page.copy(
+                    strokes = page.strokes.filterNot { stroke ->
+                        stroke.points.any { pt ->
+                            val dx = pt.x - nx
+                            val dy = pt.y - ny
+                            dx * dx + dy * dy <= rSq
+                        }
+                    },
+                )
+            } else page
+        }
+        return notebook.copy(pages = pages, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun addStudyTape(notebook: InkNotebook, pageIndex: Int, strip: StudyTapeStrip): InkNotebook {
+        val ensured = ensurePage(notebook, pageIndex)
+        val safeStrip = strip.copy(
+            x = strip.x.coerceIn(0f, 0.96f),
+            y = strip.y.coerceIn(0f, 0.96f),
+            width = strip.width.coerceIn(0.05f, 1f),
+            height = strip.height.coerceIn(0.025f, 0.5f),
+        )
+        val pages = ensured.pages.map { page ->
+            if (page.pageIndex == pageIndex) page.copy(studyTapes = page.studyTapes + safeStrip) else page
+        }
+        return ensured.copy(pages = pages, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun toggleStudyTapeAt(notebook: InkNotebook, pageIndex: Int, nx: Float, ny: Float): InkNotebook {
+        val pages = notebook.pages.map { page ->
+            if (page.pageIndex == pageIndex) {
+                val targetId = page.studyTapes.lastOrNull { s ->
+                    nx in s.x..(s.x + s.width) && ny in s.y..(s.y + s.height)
+                }?.id
+                if (targetId == null) page
+                else page.copy(
+                    studyTapes = page.studyTapes.map { s ->
+                        if (s.id == targetId) s.copy(isRevealed = !s.isRevealed) else s
+                    },
+                )
+            } else page
+        }
+        return notebook.copy(pages = pages, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun removeStudyTape(notebook: InkNotebook, pageIndex: Int, stripId: String): InkNotebook {
+        val pages = notebook.pages.map { page ->
+            if (page.pageIndex == pageIndex) page.copy(studyTapes = page.studyTapes.filterNot { it.id == stripId })
+            else page
+        }
+        return notebook.copy(pages = pages, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun toggleBookmark(notebook: InkNotebook, pageIndex: Int): InkNotebook {
+        val set = notebook.bookmarkedPages.toMutableSet()
+        if (!set.add(pageIndex)) set.remove(pageIndex)
+        return notebook.copy(bookmarkedPages = set.sorted(), updatedAtMs = System.currentTimeMillis())
+    }
+}
+
+/**
+ * RemNote/Anki-style SuperMemo-2 (SM-2) Spaced Repetition Flashcards Engine.
+ * Extracts "Question :: Answer" lines from any note automatically while preserving review history.
+ */
+object FlashcardSm2Engine {
+    private const val DAY_MS: Long = 86_400_000L
+
+    fun extractFromNote(
+        noteId: String,
+        content: String,
+        existingForNote: List<FlashcardItem>,
+        nowMs: Long = System.currentTimeMillis(),
+    ): List<FlashcardItem> {
+        val existingByKey = existingForNote.associateBy { "${it.front.trim()}::${it.back.trim()}" }
+        val result = mutableListOf<FlashcardItem>()
+        content.lineSequence().forEach { rawLine ->
+            val trimmed = rawLine.trim().trimStart('-', '*', '•', ' ')
+            val sepIdx = trimmed.indexOf("::")
+            if (sepIdx > 0 && sepIdx < trimmed.length - 2) {
+                val front = trimmed.substring(0, sepIdx).trim()
+                val back = trimmed.substring(sepIdx + 2).trim()
+                if (front.isNotEmpty() && back.isNotEmpty()) {
+                    val key = "$front::$back"
+                    val prev = existingByKey[key]
+                    result += prev ?: FlashcardItem(
+                        id = UUID.randomUUID().toString(),
+                        noteId = noteId,
+                        front = front,
+                        back = back,
+                        nextReviewAtMs = nowMs,
+                        createdAtMs = nowMs,
+                    )
+                }
+            }
+        }
+        return result.distinctBy { "${it.front}::${it.back}" }
+    }
+
+    fun review(card: FlashcardItem, grade: FlashcardGrade, nowMs: Long = System.currentTimeMillis()): FlashcardItem {
+        val q = grade.quality
+        val newEase = max(1.3, card.easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)))
+        val (newReps, newInterval) = if (q < 3) {
+            0 to 1
+        } else {
+            val reps = card.repetitions + 1
+            val interval = when (reps) {
+                1 -> 1
+                2 -> 6
+                else -> (card.intervalDays * newEase).toInt().coerceAtLeast(1)
+            }
+            reps to interval
+        }
+        return card.copy(
+            repetitions = newReps,
+            intervalDays = newInterval,
+            easeFactor = newEase,
+            lastReviewedAtMs = nowMs,
+            nextReviewAtMs = nowMs + newInterval * DAY_MS,
+        )
+    }
+
+    fun dueCards(cards: List<FlashcardItem>, nowMs: Long = System.currentTimeMillis()): List<FlashcardItem> =
+        cards.filter { it.nextReviewAtMs <= nowMs }.sortedBy { it.nextReviewAtMs }
+}
+
+/**
+ * Synced Audio Timestamp Marker Engine (`[⏱ MM:SS]`).
+ */
+object AudioMarkerParser {
+    private val MARKER_REGEX = Regex("""\[⏱\s*(\d{1,2}):(\d{2})]""")
+
+    fun formatTag(seconds: Int): String {
+        val safe = seconds.coerceAtLeast(0)
+        val mm = safe / 60
+        val ss = safe % 60
+        return "[⏱ %02d:%02d]".format(mm, ss)
+    }
+
+    fun extractMarkers(content: String): List<AudioTimestampMarker> =
+        MARKER_REGEX.findAll(content).map { m ->
+            val mm = m.groupValues[1].toIntOrNull() ?: 0
+            val ss = m.groupValues[2].toIntOrNull() ?: 0
+            AudioTimestampMarker(
+                rawTag = m.value,
+                seconds = mm * 60 + ss,
+                startIndex = m.range.first,
+            )
+        }.toList()
+
+    fun appendMarker(content: String, seconds: Int): String {
+        val tag = formatTag(seconds)
+        return if (content.isBlank()) "$tag " else "$content\n$tag "
+    }
+}
+
+data class CollapsibleSectionBlock(
+    val title: String,
+    val body: String,
+    val level: Int,
+)
+
+/**
+ * Auto TOC, Nested Hierarchical Tags (`#جامعة/فيزياء/فصل1`), Collapsible Sections,
+ * Visual Markdown Table Builder, and Bionic Reading word anchor splitter.
+ */
+object NoteTextPowerEngine {
+    private val NESTED_TAG_REGEX = Regex("""#([\p{L}\p{N}_-]+(?:/[\p{L}\p{N}_-]+)*)""")
+
+    fun extractTocHeadings(content: String): List<TocHeading> {
+        val headings = mutableListOf<TocHeading>()
+        var offset = 0
+        content.lines().forEachIndexed { idx, line ->
+            val trimmed = line.trimStart()
+            val hashes = trimmed.takeWhile { it == '#' }.length
+            if (hashes in 1..3 && trimmed.length > hashes && trimmed[hashes] == ' ') {
+                val title = trimmed.substring(hashes + 1).trim()
+                if (title.isNotEmpty()) {
+                    headings += TocHeading(level = hashes, title = title, lineIndex = idx, charOffset = offset)
+                }
+            }
+            offset += line.length + 1
+        }
+        return headings
+    }
+
+    fun extractNestedTags(content: String): List<String> =
+        NESTED_TAG_REGEX.findAll(content).map { it.groupValues[1] }.distinct().toList()
+
+    fun groupNestedTagsByRoot(tags: List<String>): Map<String, List<String>> =
+        tags.groupBy { it.substringBefore('/') }
+
+    fun splitCollapsibleSections(content: String): List<CollapsibleSectionBlock> {
+        val blocks = mutableListOf<CollapsibleSectionBlock>()
+        var currentTitle = ""
+        var currentLevel = 0
+        val currentBody = StringBuilder()
+
+        fun flush() {
+            val bodyStr = currentBody.toString().trim()
+            if (currentTitle.isNotEmpty() || bodyStr.isNotEmpty()) {
+                blocks += CollapsibleSectionBlock(
+                    title = currentTitle.ifBlank { "المقدمة" },
+                    body = bodyStr,
+                    level = currentLevel,
+                )
+            }
+            currentBody.clear()
+        }
+
+        content.lines().forEach { line ->
+            val trimmed = line.trimStart()
+            val hashes = trimmed.takeWhile { it == '#' }.length
+            if (hashes in 1..3 && trimmed.length > hashes && trimmed[hashes] == ' ') {
+                flush()
+                currentTitle = trimmed.substring(hashes + 1).trim()
+                currentLevel = hashes
+            } else {
+                currentBody.appendLine(line)
+            }
+        }
+        flush()
+        return blocks
+    }
+
+    fun buildMarkdownTable(headers: List<String>, rows: List<List<String>>): String {
+        val safeHeaders = headers.map { it.trim().ifBlank { "عمود" } }
+        if (safeHeaders.isEmpty()) return ""
+        val sb = StringBuilder()
+        sb.appendLine("| " + safeHeaders.joinToString(" | ") + " |")
+        sb.appendLine("| " + safeHeaders.joinToString(" | ") { "---" } + " |")
+        rows.forEach { row ->
+            val padded = safeHeaders.indices.map { i -> row.getOrNull(i)?.trim().orEmpty() }
+            sb.appendLine("| " + padded.joinToString(" | ") + " |")
+        }
+        return sb.toString().trimEnd()
+    }
+
+    fun bionicAnchorLength(word: String): Int {
+        val len = word.length
+        return when {
+            len <= 1 -> len
+            len <= 3 -> 1
+            len <= 5 -> 2
+            len <= 8 -> 3
+            else -> (len * 0.42f).toInt().coerceAtLeast(3)
+        }
+    }
+}
+
+/**
+ * Longform Manuscript Compiler (Scrivener / Obsidian Longform style):
+ * Compiles a Folder or Idea Tree into one cohesive formatted book with automatic Table of Contents.
+ */
+object BookCompilerEngine {
+    fun compileToMarkdown(bookTitle: String, authorName: String, chapters: List<NoteItem>): String {
+        val cleanTitle = bookTitle.trim().ifBlank { "مخطوطة موريومي" }
+        val sb = StringBuilder()
+        sb.appendLine("# $cleanTitle")
+        if (authorName.isNotBlank()) {
+            sb.appendLine("> تأليف: $authorName")
+        }
+        sb.appendLine()
+        sb.appendLine("## فهرس الفصول")
+        chapters.forEachIndexed { idx, note ->
+            val chTitle = note.title.trim().ifBlank { "الفصل ${idx + 1}" }
+            sb.appendLine("${idx + 1}. $chTitle (${note.wordCount} كلمة)")
+        }
+        sb.appendLine()
+        sb.appendLine("---")
+        chapters.forEachIndexed { idx, note ->
+            val chTitle = note.title.trim().ifBlank { "الفصل ${idx + 1}" }
+            sb.appendLine()
+            sb.appendLine("## الفصل ${idx + 1}: $chTitle")
+            sb.appendLine()
+            sb.appendLine(note.content.trim())
+            sb.appendLine()
+        }
+        return sb.toString().trim()
+    }
+}
+
+data class OrbitPoint2D(val x: Float, val y: Float)
+data class MoonOrbit3D(val dx: Float, val dy: Float, val dz: Float)
+data class GeoPoint(val latDeg: Float, val lonDeg: Float)
+data class HeatmapCell(val dateKey: String, val words: Int, val level: Int)
+
+/**
+ * Kepler Orbital Physics, 3D Moon Sub-Orbits, Great-Circle SLERP + Van Wijk Altitude Curve,
+ * Country Search & Cross-Country WikiLink Arcs.
+ */
+object SolarWorldKeplerEngine {
+    private const val DEG_TO_RAD = (PI / 180.0)
+    private const val RAD_TO_DEG = (180.0 / PI)
+
+    fun planetPosition2D(
+        planet: SolarPlanetDef,
+        elapsedSec: Float,
+        maxOrbitRadiusPx: Float,
+        tiltYFactor: Float = 0.46f,
+    ): OrbitPoint2D {
+        if (planet.isSun || planet.orbitDistance <= 0.01f) return OrbitPoint2D(0f, 0f)
+        val angle = planet.initialAngleRad + elapsedSec * planet.keplerAngularSpeed
+        val a = planet.orbitDistance * maxOrbitRadiusPx
+        val b = a * sqrt((1f - planet.eccentricity * planet.eccentricity).coerceIn(0.3f, 1f))
+        val focalShift = a * planet.eccentricity * 0.45f
+        val x = (cos(angle.toDouble()) * a - focalShift).toFloat()
+        val y = (sin(angle.toDouble()) * b * tiltYFactor).toFloat()
+        return OrbitPoint2D(x, y)
+    }
+
+    fun moonPosition3D(moon: SolarMoonDef, elapsedSec: Float, hostRadiusPx: Float): MoonOrbit3D {
+        val angle = moon.phaseOffsetRad + elapsedSec * moon.speedFactor
+        val r = hostRadiusPx * moon.orbitRadiusFactor
+        val dx = (cos(angle.toDouble()) * r).toFloat()
+        val dz = (sin(angle.toDouble()) * r).toFloat()
+        val dy = (sin(angle.toDouble()) * r * 0.28).toFloat()
+        return MoonOrbit3D(dx = dx, dy = dy, dz = dz)
+    }
+
+    fun searchCountries(query: String): List<WorldCountry> {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) return WorldCountryDirectory.COUNTRIES
+        return WorldCountryDirectory.COUNTRIES.filter { c ->
+            c.nameAr.lowercase().contains(q) || c.code.lowercase().contains(q)
+        }
+    }
+
+    fun groupNoteCountsByPlanet(notes: List<NoteItem>): Map<String, Int> =
+        notes.filterNot { it.isTrashed }.groupingBy { it.planetId.ifBlank { DefaultSolarSystem.EARTH_ID } }.eachCount()
+
+    fun groupNoteCountsByMoon(notes: List<NoteItem>, planetId: String): Map<String, Int> =
+        notes.filter { !it.isTrashed && it.planetId == planetId && !it.moonId.isNullOrBlank() }
+            .groupingBy { it.moonId.orEmpty() }
+            .eachCount()
+
+    fun groupNotesByCountry(notes: List<NoteItem>): Map<String, List<NoteItem>> =
+        notes.filter { !it.isTrashed && !it.countryCode.isNullOrBlank() }
+            .groupBy { it.countryCode.orEmpty().uppercase() }
+
+    /**
+     * Finds pairs of distinct countries connected via [[WikiLinks]] between notes.
+     */
+    fun computeCrossCountryArcs(notes: List<NoteItem>): List<Pair<WorldCountry, WorldCountry>> {
+        val active = notes.filterNot { it.isTrashed }
+        val byTitle = active.associateBy { it.title.trim().lowercase() }
+        val arcs = mutableListOf<Pair<WorldCountry, WorldCountry>>()
+        val seen = mutableSetOf<String>()
+        val wikiRegex = Regex("""\[\[([^\]|]+)(?:\|[^\]]+)?]]""")
+
+        active.forEach { src ->
+            val srcCountry = WorldCountryDirectory.byCode(src.countryCode) ?: return@forEach
+            wikiRegex.findAll(src.content).forEach { m ->
+                val targetNote = byTitle[m.groupValues[1].trim().lowercase()] ?: return@forEach
+                val dstCountry = WorldCountryDirectory.byCode(targetNote.countryCode) ?: return@forEach
+                if (srcCountry.code != dstCountry.code) {
+                    val key = listOf(srcCountry.code, dstCountry.code).sorted().joinToString("-")
+                    if (seen.add(key)) {
+                        arcs += srcCountry to dstCountry
+                    }
+                }
+            }
+        }
+        return arcs
+    }
+
+    /**
+     * Great-Circle Spherical Linear Interpolation (SLERP) between two geographic coordinates.
+     * Guarantees shortest path across the globe without antimeridian wrapping glitches.
+     */
+    fun greatCircleInterpolate(
+        fromLatDeg: Float,
+        fromLonDeg: Float,
+        toLatDeg: Float,
+        toLonDeg: Float,
+        t: Float,
+    ): GeoPoint {
+        val clamped = t.coerceIn(0f, 1f).toDouble()
+        val lat1 = fromLatDeg * DEG_TO_RAD
+        val lon1 = fromLonDeg * DEG_TO_RAD
+        val lat2 = toLatDeg * DEG_TO_RAD
+        val lon2 = toLonDeg * DEG_TO_RAD
+
+        val x1 = cos(lat1) * cos(lon1)
+        val y1 = cos(lat1) * sin(lon1)
+        val z1 = sin(lat1)
+
+        val x2 = cos(lat2) * cos(lon2)
+        val y2 = cos(lat2) * sin(lon2)
+        val z2 = sin(lat2)
+
+        val dot = (x1 * x2 + y1 * y2 + z1 * z2).coerceIn(-1.0, 1.0)
+        val omega = acos(dot)
+        if (omega < 1e-4) {
+            return GeoPoint(
+                latDeg = (fromLatDeg + (toLatDeg - fromLatDeg) * clamped).toFloat(),
+                lonDeg = (fromLonDeg + (toLonDeg - fromLonDeg) * clamped).toFloat(),
+            )
+        }
+        val sinOmega = sin(omega)
+        val w1 = sin((1.0 - clamped) * omega) / sinOmega
+        val w2 = sin(clamped * omega) / sinOmega
+
+        val x = w1 * x1 + w2 * x2
+        val y = w1 * y1 + w2 * y2
+        val z = w1 * z1 + w2 * z2
+
+        val lat = atan2(z, hypot(x, y)) * RAD_TO_DEG
+        val lon = atan2(y, x) * RAD_TO_DEG
+        return GeoPoint(lat.toFloat(), lon.toFloat())
+    }
+
+    /**
+     * Angular distance in radians between two geographic points (0..PI).
+     */
+    fun angularDistanceRad(fromLatDeg: Float, fromLonDeg: Float, toLatDeg: Float, toLonDeg: Float): Float {
+        val lat1 = fromLatDeg * DEG_TO_RAD
+        val lon1 = fromLonDeg * DEG_TO_RAD
+        val lat2 = toLatDeg * DEG_TO_RAD
+        val lon2 = toLonDeg * DEG_TO_RAD
+        val dot = (sin(lat1) * sin(lat2) + cos(lat1) * cos(lat2) * cos(lon2 - lon1)).coerceIn(-1.0, 1.0)
+        return acos(dot).toFloat()
+    }
+
+    /**
+     * Van Wijk & Nuij-inspired parabolic zoom-out altitude multiplier during globe flight:
+     * short hops stay close; intercontinental flights lift smoothly up to reveal the globe curvature.
+     */
+    fun vanWijkAltitudeZoomFactor(distanceRad: Float, t: Float, baseZoom: Float = 1.08f): Float {
+        val normalizedDist = (distanceRad / PI.toFloat()).coerceIn(0f, 1f)
+        val liftDepth = (0.34f * normalizedDist).coerceIn(0.04f, 0.36f)
+        val arc = sin(t.coerceIn(0f, 1f) * PI.toFloat())
+        return (baseZoom - liftDepth * arc).coerceIn(0.68f, 1.5f)
+    }
+}
+
+/**
+ * On This Day memories + GitHub-style 12-week Writing Activity Heatmap.
+ */
+object JournalAnalyticsEngine {
+    fun findOnThisDayMemories(notes: List<NoteItem>, nowMs: Long = System.currentTimeMillis()): List<NoteItem> {
+        val today = Calendar.getInstance().apply { timeInMillis = nowMs }
+        val curYear = today.get(Calendar.YEAR)
+        val curMonth = today.get(Calendar.MONTH)
+        val curDay = today.get(Calendar.DAY_OF_MONTH)
+
+        return notes.filter { note ->
+            if (note.isTrashed || note.isSecretLocked) return@filter false
+            val cal = Calendar.getInstance().apply { timeInMillis = note.createdAtMs }
+            cal.get(Calendar.DAY_OF_MONTH) == curDay &&
+                (cal.get(Calendar.YEAR) < curYear || cal.get(Calendar.MONTH) != curMonth)
+        }.sortedByDescending { it.createdAtMs }
+    }
+
+    fun buildHeatmapCells(
+        dailyWordsHistory: Map<String, Int>,
+        dailyWordGoal: Int,
+        todayMs: Long = System.currentTimeMillis(),
+        daysCount: Int = 84,
+    ): List<HeatmapCell> {
+        val goal = dailyWordGoal.coerceAtLeast(50)
+        val cal = Calendar.getInstance().apply { timeInMillis = todayMs }
+        cal.add(Calendar.DAY_OF_YEAR, -(daysCount - 1))
+        val cells = mutableListOf<HeatmapCell>()
+        repeat(daysCount) {
+            val key = "%04d-%02d-%02d".format(
+                cal.get(Calendar.YEAR),
+                cal.get(Calendar.MONTH) + 1,
+                cal.get(Calendar.DAY_OF_MONTH),
+            )
+            val words = dailyWordsHistory[key] ?: 0
+            val level = when {
+                words <= 0 -> 0
+                words < goal / 4 -> 1
+                words < goal / 2 -> 2
+                words < goal -> 3
+                else -> 4
+            }
+            cells += HeatmapCell(dateKey = key, words = words, level = level)
+            cal.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return cells
+    }
+}

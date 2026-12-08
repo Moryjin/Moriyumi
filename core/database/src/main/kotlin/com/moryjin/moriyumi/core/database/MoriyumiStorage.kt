@@ -10,17 +10,30 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.moryjin.moriyumi.core.model.ChecklistItem
+import com.moryjin.moriyumi.core.model.CustomPlanetRecord
+import com.moryjin.moriyumi.core.model.DefaultPenCase
+import com.moryjin.moriyumi.core.model.DefaultSolarSystem
 import com.moryjin.moriyumi.core.model.DiagramDocument
 import com.moryjin.moriyumi.core.model.DiagramEdge
 import com.moryjin.moriyumi.core.model.DiagramNode
+import com.moryjin.moriyumi.core.model.FlashcardItem
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.GamificationState
+import com.moryjin.moriyumi.core.model.InkNotebook
+import com.moryjin.moriyumi.core.model.InkPage
+import com.moryjin.moriyumi.core.model.KanbanStatus
 import com.moryjin.moriyumi.core.model.MoriyumiSettings
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteItem
+import com.moryjin.moriyumi.core.model.NoteKind
 import com.moryjin.moriyumi.core.model.NoteSnapshot
 import com.moryjin.moriyumi.core.model.NoteSummary
+import com.moryjin.moriyumi.core.model.PaperTemplate
+import com.moryjin.moriyumi.core.model.PenPreset
+import com.moryjin.moriyumi.core.model.ReminderRepeat
+import com.moryjin.moriyumi.core.model.SolarMoonDef
 import com.moryjin.moriyumi.core.model.TagItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -61,6 +74,9 @@ class MoriyumiStorage(context: Context) {
             focusCustomReturnMessage = p[KEY_FOCUS_CUSTOM_MSG].orEmpty(),
             hasCompletedOnboardingTour = p[KEY_TOUR_COMPLETED] ?: false,
             quietAchievements = p[KEY_QUIET_ACHIEVEMENTS] ?: true,
+            homeViewMode = p[KEY_HOME_VIEW_MODE] ?: "LIST",
+            bionicReadingEnabled = p[KEY_BIONIC_READING] ?: false,
+            safMirrorTreeUri = p[KEY_SAF_MIRROR_URI].orEmpty(),
         )
     }
 
@@ -115,6 +131,18 @@ class MoriyumiStorage(context: Context) {
                 treeId = it.treeId,
                 parentNoteId = it.parentNoteId,
                 treeNodeImageUri = it.treeNodeImageUri,
+                colorHex = it.colorHex,
+                noteKind = runCatching { NoteKind.valueOf(it.noteKind) }.getOrDefault(NoteKind.TEXT),
+                moodEmoji = it.moodEmoji,
+                kanbanStatus = runCatching { KanbanStatus.valueOf(it.kanbanStatus) }.getOrDefault(KanbanStatus.IDEA),
+                reminderAtMs = it.reminderAtMs,
+                isStatusBarPinned = it.isStatusBarPinned,
+                calendarDateKey = it.calendarDateKey,
+                planetId = it.planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+                moonId = it.moonId,
+                countryCode = it.countryCode,
+                isSecretLocked = it.isSecretLocked,
+                timeCapsuleUnlockAtMs = it.timeCapsuleUnlockAtMs,
             )
         }
     }
@@ -126,6 +154,15 @@ class MoriyumiStorage(context: Context) {
         list.map { TagItem(it.id, it.name, it.colorHex) }
     }
     val diagrams: Flow<List<DiagramDocument>> = db.diagramDao().observeAll().map { list ->
+        list.map { it.toModel() }
+    }
+    val inkNotebooks: Flow<List<InkNotebook>> = db.inkNotebookDao().observeAll().map { list ->
+        list.map { it.toModel() }
+    }
+    val flashcards: Flow<List<FlashcardItem>> = db.flashcardDao().observeAll().map { list ->
+        list.map { it.toModel() }
+    }
+    val customPlanets: Flow<List<CustomPlanetRecord>> = db.customPlanetDao().observeAll().map { list ->
         list.map { it.toModel() }
     }
 
@@ -181,6 +218,9 @@ class MoriyumiStorage(context: Context) {
             p[KEY_FOCUS_CUSTOM_MSG] = next.focusCustomReturnMessage.take(240)
             p[KEY_TOUR_COMPLETED] = next.hasCompletedOnboardingTour
             p[KEY_QUIET_ACHIEVEMENTS] = next.quietAchievements
+            p[KEY_HOME_VIEW_MODE] = next.homeViewMode
+            p[KEY_BIONIC_READING] = next.bionicReadingEnabled
+            p[KEY_SAF_MIRROR_URI] = next.safMirrorTreeUri
         }
     }
 
@@ -218,6 +258,7 @@ class MoriyumiStorage(context: Context) {
     suspend fun getNoteById(id: String): NoteItem? = db.noteDao().getById(id)?.toModel()
     suspend fun deleteNoteForever(id: String) {
         db.noteSnapshotDao().deleteForNote(id)
+        db.flashcardDao().deleteForNote(id)
         db.noteDao().deleteForever(id)
     }
 
@@ -237,6 +278,23 @@ class MoriyumiStorage(context: Context) {
     suspend fun deleteDiagram(id: String) = db.diagramDao().deleteById(id)
     suspend fun getAllDiagramsOnce(): List<DiagramDocument> = db.diagramDao().getAllOnce().map { it.toModel() }
 
+    suspend fun saveInkNotebook(notebook: InkNotebook) = db.inkNotebookDao().upsert(notebook.toEntity())
+    suspend fun getInkNotebookById(id: String): InkNotebook? = db.inkNotebookDao().getById(id)?.toModel()
+    suspend fun getInkNotebookByPdfUri(uri: String): InkNotebook? = db.inkNotebookDao().getBySourcePdfUri(uri)?.toModel()
+    suspend fun deleteInkNotebook(id: String) = db.inkNotebookDao().deleteById(id)
+    suspend fun getAllInkNotebooksOnce(): List<InkNotebook> = db.inkNotebookDao().getAllOnce().map { it.toModel() }
+
+    suspend fun saveFlashcard(card: FlashcardItem) = db.flashcardDao().upsert(card.toEntity())
+    suspend fun saveFlashcards(cards: List<FlashcardItem>) = db.flashcardDao().upsertAll(cards.map { it.toEntity() })
+    suspend fun getFlashcardsForNoteOnce(noteId: String): List<FlashcardItem> = db.flashcardDao().getForNoteOnce(noteId).map { it.toModel() }
+    suspend fun deleteFlashcard(id: String) = db.flashcardDao().deleteById(id)
+    suspend fun deleteFlashcardsForNote(noteId: String) = db.flashcardDao().deleteForNote(noteId)
+    suspend fun getAllFlashcardsOnce(): List<FlashcardItem> = db.flashcardDao().getAllOnce().map { it.toModel() }
+
+    suspend fun saveCustomPlanet(planet: CustomPlanetRecord) = db.customPlanetDao().upsert(planet.toEntity())
+    suspend fun deleteCustomPlanet(id: String) = db.customPlanetDao().deleteById(id)
+    suspend fun getAllCustomPlanetsOnce(): List<CustomPlanetRecord> = db.customPlanetDao().getAllOnce().map { it.toModel() }
+
     suspend fun snapshotAllForBackup(): Triple<List<NoteItem>, List<FolderItem>, List<TagItem>> {
         val allNotes = db.noteDao().getAllNotesOnce().map { it.toModel() }
         val allFolders = db.folderDao().getAllOnce().map { FolderItem(it.id, it.name, it.colorHex, it.createdAtMs) }
@@ -252,6 +310,9 @@ class MoriyumiStorage(context: Context) {
         tags: List<TagItem>,
         gam: GamificationState,
         diagrams: List<DiagramDocument> = emptyList(),
+        inkNotebooks: List<InkNotebook> = emptyList(),
+        flashcards: List<FlashcardItem> = emptyList(),
+        customPlanets: List<CustomPlanetRecord> = emptyList(),
     ) {
         db.folderDao().upsertAll(folders.map { FolderEntity(it.id, it.name, it.colorHex, it.createdAtMs) })
         db.tagDao().upsertAll(tags.map { TagEntity(it.id, it.name, it.colorHex) })
@@ -259,8 +320,105 @@ class MoriyumiStorage(context: Context) {
         if (diagrams.isNotEmpty()) {
             db.diagramDao().upsertAll(diagrams.map { it.toEntity() })
         }
+        if (inkNotebooks.isNotEmpty()) {
+            db.inkNotebookDao().upsertAll(inkNotebooks.map { it.toEntity() })
+        }
+        if (flashcards.isNotEmpty()) {
+            db.flashcardDao().upsertAll(flashcards.map { it.toEntity() })
+        }
+        if (customPlanets.isNotEmpty()) {
+            db.customPlanetDao().upsertAll(customPlanets.map { it.toEntity() })
+        }
         updateGamification { gam }
     }
+
+    private fun InkNotebookEntity.toModel(): InkNotebook = InkNotebook(
+        id = id,
+        title = title,
+        linkedNoteId = linkedNoteId,
+        sourcePdfUri = sourcePdfUri,
+        paperTemplate = runCatching { PaperTemplate.valueOf(paperTemplate) }.getOrDefault(PaperTemplate.RULED),
+        coverColorHex = coverColorHex,
+        pages = runCatching { json.decodeFromString<List<InkPage>>(pagesJson) }.getOrDefault(listOf(InkPage(0))).ifEmpty { listOf(InkPage(0)) },
+        penPresets = runCatching { json.decodeFromString<List<PenPreset>>(penPresetsJson) }.getOrDefault(DefaultPenCase.PRESETS).ifEmpty { DefaultPenCase.PRESETS },
+        lastPageIndex = lastPageIndex.coerceAtLeast(0),
+        bookmarkedPages = runCatching { json.decodeFromString<List<Int>>(bookmarkedPagesJson) }.getOrDefault(emptyList()),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+    )
+
+    private fun InkNotebook.toEntity(): InkNotebookEntity = InkNotebookEntity(
+        id = id,
+        title = title,
+        linkedNoteId = linkedNoteId,
+        sourcePdfUri = sourcePdfUri,
+        paperTemplate = paperTemplate.name,
+        coverColorHex = coverColorHex,
+        pagesJson = json.encodeToString(pages),
+        penPresetsJson = json.encodeToString(penPresets),
+        lastPageIndex = lastPageIndex.coerceAtLeast(0),
+        bookmarkedPagesJson = json.encodeToString(bookmarkedPages.distinct().sorted()),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+    )
+
+    private fun FlashcardEntity.toModel(): FlashcardItem = FlashcardItem(
+        id = id,
+        noteId = noteId,
+        front = front,
+        back = back,
+        repetitions = repetitions,
+        intervalDays = intervalDays,
+        easeFactor = easeFactor,
+        nextReviewAtMs = nextReviewAtMs,
+        lastReviewedAtMs = lastReviewedAtMs,
+        createdAtMs = createdAtMs,
+    )
+
+    private fun FlashcardItem.toEntity(): FlashcardEntity = FlashcardEntity(
+        id = id,
+        noteId = noteId,
+        front = front,
+        back = back,
+        repetitions = repetitions,
+        intervalDays = intervalDays,
+        easeFactor = easeFactor,
+        nextReviewAtMs = nextReviewAtMs,
+        lastReviewedAtMs = lastReviewedAtMs,
+        createdAtMs = createdAtMs,
+    )
+
+    private fun CustomPlanetEntity.toModel(): CustomPlanetRecord = CustomPlanetRecord(
+        id = id,
+        nameAr = nameAr,
+        subtitleAr = subtitleAr,
+        primaryColorHex = primaryColorHex,
+        accentColorHex = accentColorHex,
+        atmosphereHex = atmosphereHex,
+        radiusScale = radiusScale.coerceIn(0.5f, 2.2f),
+        orbitDistance = orbitDistance.coerceIn(0.28f, 1.55f),
+        eccentricity = eccentricity.coerceIn(0f, 0.22f),
+        hasRings = hasRings,
+        moons = runCatching { json.decodeFromString<List<SolarMoonDef>>(moonsJson) }.getOrDefault(emptyList()),
+        isOverrideForDefault = isOverrideForDefault,
+        createdAtMs = createdAtMs,
+    )
+
+    private fun CustomPlanetRecord.toEntity(): CustomPlanetEntity = CustomPlanetEntity(
+        id = id,
+        nameAr = nameAr,
+        subtitleAr = subtitleAr,
+        primaryColorHex = primaryColorHex,
+        accentColorHex = accentColorHex,
+        atmosphereHex = atmosphereHex,
+        radiusScale = radiusScale.coerceIn(0.5f, 2.2f),
+        orbitDistance = orbitDistance.coerceIn(0.28f, 1.55f),
+        eccentricity = eccentricity.coerceIn(0f, 0.22f),
+        hasRings = hasRings,
+        moonsJson = json.encodeToString(moons),
+        isOverrideForDefault = isOverrideForDefault,
+        createdAtMs = createdAtMs,
+    )
 
     private fun DiagramEntity.toModel(): DiagramDocument = DiagramDocument(
         id = id,
@@ -302,6 +460,24 @@ class MoriyumiStorage(context: Context) {
         treeNodePosX = treeNodePosX,
         treeNodePosY = treeNodePosY,
         treeNodeImageUri = treeNodeImageUri,
+        colorHex = colorHex,
+        noteKind = runCatching { NoteKind.valueOf(noteKind) }.getOrDefault(NoteKind.TEXT),
+        checklistItems = runCatching { json.decodeFromString<List<ChecklistItem>>(checklistJson) }.getOrDefault(emptyList()),
+        moodEmoji = moodEmoji,
+        kanbanStatus = runCatching { KanbanStatus.valueOf(kanbanStatus) }.getOrDefault(KanbanStatus.IDEA),
+        reminderAtMs = reminderAtMs,
+        reminderRepeat = runCatching { ReminderRepeat.valueOf(reminderRepeat) }.getOrDefault(ReminderRepeat.NONE),
+        isStatusBarPinned = isStatusBarPinned,
+        calendarDateKey = calendarDateKey,
+        planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+        moonId = moonId,
+        countryCode = countryCode,
+        geoLat = geoLat,
+        geoLon = geoLon,
+        isSecretLocked = isSecretLocked,
+        timeCapsuleUnlockAtMs = timeCapsuleUnlockAtMs,
+        sourcePdfUri = sourcePdfUri,
+        sourcePdfPage = sourcePdfPage,
     )
 
     private fun NoteItem.toEntity(): NoteEntity = NoteEntity(
@@ -327,6 +503,24 @@ class MoriyumiStorage(context: Context) {
         treeNodePosX = treeNodePosX,
         treeNodePosY = treeNodePosY,
         treeNodeImageUri = treeNodeImageUri,
+        colorHex = colorHex,
+        noteKind = noteKind.name,
+        checklistJson = json.encodeToString(checklistItems),
+        moodEmoji = moodEmoji,
+        kanbanStatus = kanbanStatus.name,
+        reminderAtMs = reminderAtMs,
+        reminderRepeat = reminderRepeat.name,
+        isStatusBarPinned = isStatusBarPinned,
+        calendarDateKey = calendarDateKey,
+        planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+        moonId = moonId,
+        countryCode = countryCode,
+        geoLat = geoLat,
+        geoLon = geoLon,
+        isSecretLocked = isSecretLocked,
+        timeCapsuleUnlockAtMs = timeCapsuleUnlockAtMs,
+        sourcePdfUri = sourcePdfUri,
+        sourcePdfPage = sourcePdfPage,
     )
 
     companion object {
@@ -368,5 +562,8 @@ class MoriyumiStorage(context: Context) {
         private val KEY_QUIET_ACHIEVEMENTS = booleanPreferencesKey("quiet_achievements")
         private val KEY_UNSEEN_ACHIEVEMENTS = intPreferencesKey("gam_unseen_achievements")
         private val KEY_UNLOCKED_MILESTONES_JSON = stringPreferencesKey("gam_unlocked_milestones_json")
+        private val KEY_HOME_VIEW_MODE = stringPreferencesKey("home_view_mode")
+        private val KEY_BIONIC_READING = booleanPreferencesKey("bionic_reading_enabled")
+        private val KEY_SAF_MIRROR_URI = stringPreferencesKey("saf_mirror_tree_uri")
     }
 }

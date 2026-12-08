@@ -5,6 +5,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.moryjin.moriyumi.core.data.BookCompilerEngine
+import com.moryjin.moriyumi.core.data.ChecklistEngine
+import com.moryjin.moriyumi.core.data.FlashcardSm2Engine
 import com.moryjin.moriyumi.core.data.IdeaTreeGrowthEngine
 import com.moryjin.moriyumi.core.data.MoriyumiBackupEngine
 import com.moryjin.moriyumi.core.data.MoriyumiDiagramEngine
@@ -15,24 +18,36 @@ import com.moryjin.moriyumi.core.data.MoriyumiMarkdownVaultEngine
 import com.moryjin.moriyumi.core.data.NoteTemplate
 import com.moryjin.moriyumi.core.database.MoriyumiStorage
 import com.moryjin.moriyumi.core.model.AttachmentType
+import com.moryjin.moriyumi.core.model.ChecklistItem
+import com.moryjin.moriyumi.core.model.CustomPlanetRecord
+import com.moryjin.moriyumi.core.model.DefaultSolarSystem
 import com.moryjin.moriyumi.core.model.DiagramDocument
+import com.moryjin.moriyumi.core.model.FlashcardGrade
+import com.moryjin.moriyumi.core.model.FlashcardItem
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.GamificationState
 import com.moryjin.moriyumi.core.model.IdeaTreeRewardTier
 import com.moryjin.moriyumi.core.model.IdeaTreeStatus
+import com.moryjin.moriyumi.core.model.InkNotebook
+import com.moryjin.moriyumi.core.model.KanbanStatus
 import com.moryjin.moriyumi.core.model.MORIYUMI_STICKERS_POOL
 import com.moryjin.moriyumi.core.model.MoriyumiBackupBundle
 import com.moryjin.moriyumi.core.model.MoriyumiSettings
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteItem
+import com.moryjin.moriyumi.core.model.NoteKind
 import com.moryjin.moriyumi.core.model.NoteSnapshot
 import com.moryjin.moriyumi.core.model.NoteSummary
+import com.moryjin.moriyumi.core.model.PaperTemplate
+import com.moryjin.moriyumi.core.model.ReminderRepeat
 import com.moryjin.moriyumi.core.model.StickerDef
 import com.moryjin.moriyumi.core.model.StickerRarity
 import com.moryjin.moriyumi.core.model.TagItem
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
+import com.moryjin.moriyumi.media.AmbientFocusSoundEngine
+import com.moryjin.moriyumi.media.AmbientSoundPreset
 import com.moryjin.moriyumi.media.MoriyumiTtsEngine
 import com.moryjin.moriyumi.media.VoiceNoteRecorderPlayer
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +74,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     val storage = MoriyumiStorage(appContext)
     val voiceRecorder = VoiceNoteRecorderPlayer(appContext)
     val ttsEngine = MoriyumiTtsEngine(appContext)
+    val ambientSounds = AmbientFocusSoundEngine()
 
     val settings: StateFlow<MoriyumiSettings> = storage.settings.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), MoriyumiSettings(),
@@ -84,6 +100,18 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     val diagrams: StateFlow<List<DiagramDocument>> = storage.diagrams.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
     )
+    val inkNotebooks: StateFlow<List<InkNotebook>> = storage.inkNotebooks.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
+    )
+    val flashcards: StateFlow<List<FlashcardItem>> = storage.flashcards.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
+    )
+    val customPlanets: StateFlow<List<CustomPlanetRecord>> = storage.customPlanets.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList(),
+    )
+
+    private val _selectedColorFilter = MutableStateFlow<String?>(null)
+    val selectedColorFilter: StateFlow<String?> = _selectedColorFilter.asStateFlow()
 
     private val _isLocked = MutableStateFlow(false)
     val isLocked: StateFlow<Boolean> = _isLocked.asStateFlow()
@@ -173,6 +201,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     fun clearWorkspaceFilters() {
         _selectedFolderFilter.value = null
         _selectedInlineTagFilter.value = null
+        _selectedColorFilter.value = null
     }
 
     fun recordUserActivity() {
@@ -935,13 +964,19 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val (notes, flds, tgs) = storage.snapshotAllForBackup()
         val gam = storage.currentGamificationOnce()
         val allDiagrams = storage.getAllDiagramsOnce()
+        val allNotebooks = storage.getAllInkNotebooksOnce()
+        val allCards = storage.getAllFlashcardsOnce()
+        val allPlanets = storage.getAllCustomPlanetsOnce()
         val raw = MoriyumiBackupEngine.encode(
             MoriyumiBackupBundle(
-                version = 5,
+                version = 7,
                 notes = notes,
                 folders = flds,
                 tags = tgs,
                 diagrams = allDiagrams,
+                inkNotebooks = allNotebooks,
+                flashcards = allCards,
+                customPlanets = allPlanets,
                 gamification = gam,
             ),
         )
@@ -956,8 +991,443 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             payload
         }
         val bundle = MoriyumiBackupEngine.decode(plain).getOrThrow()
-        storage.restoreFromBackup(bundle.notes, bundle.folders, bundle.tags, bundle.gamification, bundle.diagrams)
+        storage.restoreFromBackup(
+            notes = bundle.notes,
+            folders = bundle.folders,
+            tags = bundle.tags,
+            gam = bundle.gamification,
+            diagrams = bundle.diagrams,
+            inkNotebooks = bundle.inkNotebooks,
+            flashcards = bundle.flashcards,
+            customPlanets = bundle.customPlanets,
+        )
+        MoriyumiStickyNoteWidget.refreshFromNotes(appContext, bundle.notes)
         bundle.notes.size
+    }
+
+    // ==================== v7.0 «رين» (Ren) Actions ====================
+
+    fun setColorFilter(colorHex: String?) {
+        _selectedColorFilter.value = if (_selectedColorFilter.value == colorHex) null else colorHex
+    }
+
+    fun setHomeViewMode(mode: String) {
+        viewModelScope.launch { storage.updateSettings { it.copy(homeViewMode = mode) } }
+    }
+
+    fun setBionicReading(enabled: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(bionicReadingEnabled = enabled) } }
+    }
+
+    fun selectAmbientSound(preset: AmbientSoundPreset) {
+        ambientSounds.selectPreset(viewModelScope, preset)
+    }
+
+    suspend fun createChecklistNote(
+        title: String = "",
+        folderId: String? = _selectedFolderFilter.value,
+        colorHex: String? = _selectedColorFilter.value,
+        calendarDateKey: String? = null,
+    ): String {
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val note = NoteItem(
+            id = id,
+            title = title,
+            content = "",
+            folderId = folderId,
+            colorHex = colorHex,
+            noteKind = NoteKind.CHECKLIST,
+            calendarDateKey = calendarDateKey,
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        storage.saveNote(note)
+        refreshStickyWidgetAsync()
+        return id
+    }
+
+    suspend fun createDatedNote(dateKey: String, kind: NoteKind = NoteKind.TEXT): String {
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val note = NoteItem(
+            id = id,
+            title = "",
+            content = "",
+            noteKind = kind,
+            calendarDateKey = dateKey,
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        storage.saveNote(note)
+        refreshStickyWidgetAsync()
+        return id
+    }
+
+    suspend fun createNoteForCelestialLocation(
+        title: String = "",
+        planetId: String = DefaultSolarSystem.EARTH_ID,
+        moonId: String? = null,
+        countryCode: String? = null,
+        geoLat: Float? = null,
+        geoLon: Float? = null,
+    ): String {
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val note = NoteItem(
+            id = id,
+            title = title,
+            content = "",
+            planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+            moonId = moonId,
+            countryCode = countryCode,
+            geoLat = geoLat,
+            geoLon = geoLon,
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        storage.saveNote(note)
+        refreshStickyWidgetAsync()
+        return id
+    }
+
+    suspend fun createNoteFromSharedText(sharedText: String, sharedSubject: String? = null): String {
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val note = NoteItem(
+            id = id,
+            title = sharedSubject?.trim().orEmpty(),
+            content = sharedText.trim(),
+            calendarDateKey = todayDateKey(),
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        storage.saveNote(note)
+        syncFlashcardsForNote(id, note.content)
+        refreshStickyWidgetAsync()
+        return id
+    }
+
+    suspend fun copyImageUriToLocalFile(sourceUri: Uri): Pair<String, Long>? = withContext(Dispatchers.IO) {
+        runCatching {
+            val mediaDir = java.io.File(appContext.filesDir, "moriyumi_media").apply { mkdirs() }
+            val outFile = java.io.File(mediaDir, "img_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}.png")
+            appContext.contentResolver.openInputStream(sourceUri)?.use { input ->
+                outFile.outputStream().use { output -> input.copyTo(output) }
+            } ?: return@withContext null
+            outFile.absolutePath to outFile.length()
+        }.getOrNull()
+    }
+
+    suspend fun createOrAttachSharedImage(sourceUri: Uri, targetNoteId: String? = null): String? {
+        val copied = copyImageUriToLocalFile(sourceUri) ?: return null
+        val (localPath, sizeBytes) = copied
+        val attachment = NoteAttachment(
+            id = UUID.randomUUID().toString(),
+            type = AttachmentType.IMAGE,
+            name = "صورة مرفقة",
+            uri = localPath,
+            sizeBytes = sizeBytes,
+        )
+        val now = System.currentTimeMillis()
+        val existing = if (!targetNoteId.isNullOrBlank()) storage.getNoteById(targetNoteId) else null
+        return if (existing != null) {
+            storage.saveNote(existing.copy(attachments = existing.attachments + attachment, updatedAtMs = now))
+            refreshStickyWidgetAsync()
+            existing.id
+        } else {
+            val id = UUID.randomUUID().toString()
+            val note = NoteItem(
+                id = id,
+                title = "",
+                content = "",
+                attachments = listOf(attachment),
+                calendarDateKey = todayDateKey(),
+                createdAtMs = now,
+                updatedAtMs = now,
+            )
+            storage.saveNote(note)
+            refreshStickyWidgetAsync()
+            id
+        }
+    }
+
+    fun updateNoteColor(noteId: String, colorHex: String?) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(colorHex = colorHex, updatedAtMs = System.currentTimeMillis()))
+            refreshStickyWidgetAsync()
+        }
+    }
+
+    fun updateNoteMood(noteId: String, moodEmoji: String?) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(moodEmoji = moodEmoji, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
+    fun updateNoteKanbanStatus(noteId: String, status: KanbanStatus) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(kanbanStatus = status, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
+    fun updateNoteChecklist(noteId: String, items: List<ChecklistItem>) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(noteKind = NoteKind.CHECKLIST, checklistItems = items, updatedAtMs = System.currentTimeMillis()))
+            refreshStickyWidgetAsync()
+        }
+    }
+
+    fun toggleNoteSecretLock(noteId: String) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            val nextLocked = !cur.isSecretLocked
+            val updated = cur.copy(isSecretLocked = nextLocked, updatedAtMs = System.currentTimeMillis())
+            storage.saveNote(updated)
+            if (updated.isStatusBarPinned) NoteReminderScheduler.pinNoteToStatusBar(appContext, updated)
+            refreshStickyWidgetAsync()
+        }
+    }
+
+    fun setNoteTimeCapsule(noteId: String, unlockAtMs: Long?) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(timeCapsuleUnlockAtMs = unlockAtMs, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
+    fun setNoteCalendarDate(noteId: String, dateKey: String?) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(calendarDateKey = dateKey, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
+    fun setNoteReminder(noteId: String, triggerAtMs: Long?, repeat: ReminderRepeat = ReminderRepeat.NONE) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            val updated = cur.copy(reminderAtMs = triggerAtMs, reminderRepeat = repeat, updatedAtMs = System.currentTimeMillis())
+            storage.saveNote(updated)
+            if (triggerAtMs != null && triggerAtMs > System.currentTimeMillis()) {
+                val title = deriveDisplayTitle(updated.title, updated.content)
+                NoteReminderScheduler.scheduleReminder(appContext, noteId, title, updated.content.take(150), triggerAtMs, repeat)
+            } else {
+                NoteReminderScheduler.cancelReminder(appContext, noteId)
+            }
+        }
+    }
+
+    fun toggleNoteStatusBarPin(noteId: String) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            val nextPinned = !cur.isStatusBarPinned
+            val updated = cur.copy(isStatusBarPinned = nextPinned, updatedAtMs = System.currentTimeMillis())
+            storage.saveNote(updated)
+            if (nextPinned) {
+                NoteReminderScheduler.pinNoteToStatusBar(appContext, updated)
+            } else {
+                NoteReminderScheduler.unpinFromStatusBar(appContext, noteId)
+            }
+        }
+    }
+
+    fun moveNoteToCelestialBody(
+        noteId: String,
+        planetId: String,
+        moonId: String? = null,
+        countryCode: String? = null,
+        geoLat: Float? = null,
+        geoLon: Float? = null,
+    ) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(
+                cur.copy(
+                    planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+                    moonId = moonId,
+                    countryCode = if (planetId == DefaultSolarSystem.EARTH_ID && moonId == null) countryCode else null,
+                    geoLat = geoLat,
+                    geoLon = geoLon,
+                    updatedAtMs = System.currentTimeMillis(),
+                ),
+            )
+        }
+    }
+
+    fun syncFlashcardsForNote(noteId: String, content: String) {
+        viewModelScope.launch {
+            val existing = storage.getFlashcardsForNoteOnce(noteId)
+            val extracted = FlashcardSm2Engine.extractFromNote(noteId, content, existing)
+            storage.deleteFlashcardsForNote(noteId)
+            if (extracted.isNotEmpty()) {
+                storage.saveFlashcards(extracted)
+            }
+        }
+    }
+
+    fun reviewFlashcard(card: FlashcardItem, grade: FlashcardGrade) {
+        viewModelScope.launch {
+            val next = FlashcardSm2Engine.review(card, grade)
+            storage.saveFlashcard(next)
+        }
+    }
+
+    suspend fun createInkNotebook(
+        title: String = "دفتر حبر جديد",
+        template: PaperTemplate = PaperTemplate.RULED,
+        coverColorHex: String = "#38BDF8",
+        linkedNoteId: String? = null,
+        sourcePdfUri: String? = null,
+    ): String {
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val nb = InkNotebook(
+            id = id,
+            title = title.trim().ifBlank { "دفتر حبر جديد" },
+            linkedNoteId = linkedNoteId,
+            sourcePdfUri = sourcePdfUri,
+            paperTemplate = template,
+            coverColorHex = coverColorHex,
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        storage.saveInkNotebook(nb)
+        return id
+    }
+
+    suspend fun getOrCreatePdfAnnotationNotebook(pdfUri: String, title: String): InkNotebook {
+        val existing = storage.getInkNotebookByPdfUri(pdfUri)
+        if (existing != null) return existing
+        val id = createInkNotebook(
+            title = title.ifBlank { "تعليقات PDF" },
+            template = PaperTemplate.BLANK,
+            sourcePdfUri = pdfUri,
+        )
+        return storage.getInkNotebookById(id) ?: InkNotebook(id = id, title = title, sourcePdfUri = pdfUri)
+    }
+
+    fun saveInkNotebook(notebook: InkNotebook) {
+        viewModelScope.launch { storage.saveInkNotebook(notebook) }
+    }
+
+    fun deleteInkNotebook(id: String) {
+        viewModelScope.launch { storage.deleteInkNotebook(id) }
+    }
+
+    fun saveCustomPlanet(record: CustomPlanetRecord) {
+        viewModelScope.launch { storage.saveCustomPlanet(record) }
+    }
+
+    fun resizePlanet(planetId: String, radiusScale: Float) {
+        viewModelScope.launch {
+            val clamped = radiusScale.coerceIn(0.5f, 2.2f)
+            val existing = storage.getAllCustomPlanetsOnce().firstOrNull { it.id == planetId }
+            if (existing != null) {
+                storage.saveCustomPlanet(existing.copy(radiusScale = clamped))
+            } else {
+                val base = DefaultSolarSystem.PLANETS.firstOrNull { it.id == planetId } ?: return@launch
+                storage.saveCustomPlanet(
+                    CustomPlanetRecord(
+                        id = base.id,
+                        nameAr = base.nameAr,
+                        subtitleAr = base.subtitleAr,
+                        primaryColorHex = base.primaryColorHex,
+                        accentColorHex = base.accentColorHex,
+                        atmosphereHex = base.atmosphereHex,
+                        radiusScale = clamped,
+                        orbitDistance = base.orbitDistance,
+                        eccentricity = base.eccentricity,
+                        hasRings = base.hasRings,
+                        moons = base.moons,
+                        isOverrideForDefault = true,
+                    ),
+                )
+            }
+        }
+    }
+
+    fun deleteCustomPlanet(planetId: String) {
+        viewModelScope.launch { storage.deleteCustomPlanet(planetId) }
+    }
+
+    suspend fun createPdfLinkedStudyNote(pdfUri: String, pdfTitle: String, pageIndex: Int, excerpt: String): String {
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val note = NoteItem(
+            id = id,
+            title = "ملخص $pdfTitle — ص ${pageIndex + 1}",
+            content = excerpt.trim(),
+            sourcePdfUri = pdfUri,
+            sourcePdfPage = pageIndex,
+            calendarDateKey = todayDateKey(),
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        storage.saveNote(note)
+        return id
+    }
+
+    suspend fun compileFolderOrTreeIntoBookNote(bookTitle: String, chapters: List<NoteItem>): String {
+        val md = BookCompilerEngine.compileToMarkdown(
+            bookTitle = bookTitle,
+            authorName = settings.value.vaultName,
+            chapters = chapters.sortedBy { it.createdAtMs },
+        )
+        val id = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        storage.saveNote(
+            NoteItem(
+                id = id,
+                title = "📚 $bookTitle",
+                content = md,
+                createdAtMs = now,
+                updatedAtMs = now,
+            ),
+        )
+        return id
+    }
+
+    suspend fun mirrorVaultMarkdownToSafFolder(treeUri: Uri): Result<Int> = withContext(Dispatchers.IO) {
+        runCatching {
+            val (notes, _, _) = storage.snapshotAllForBackup()
+            val active = notes.filter { !it.isTrashed && !it.isSecretLocked }
+            val docId = android.provider.DocumentsContract.getTreeDocumentId(treeUri)
+            val parentDocUri = android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+            var count = 0
+            active.forEach { note ->
+                val safeName = deriveDisplayTitle(note.title, note.content)
+                    .replace(Regex("""[\\/:*?"<>|]"""), "_")
+                    .take(48)
+                    .ifBlank { "note_${note.id.take(6)}" }
+                val fileName = "${safeName}_${note.id.take(5)}.md"
+                val createdUri = android.provider.DocumentsContract.createDocument(
+                    appContext.contentResolver,
+                    parentDocUri,
+                    "text/markdown",
+                    fileName,
+                )
+                if (createdUri != null) {
+                    appContext.contentResolver.openOutputStream(createdUri, "wt")?.use { out ->
+                        val front = "# ${deriveDisplayTitle(note.title, note.content)}\n\n${note.content}"
+                        out.write(front.toByteArray(Charsets.UTF_8))
+                    }
+                    count++
+                }
+            }
+            storage.updateSettings { it.copy(safMirrorTreeUri = treeUri.toString()) }
+            count
+        }
+    }
+
+    private fun refreshStickyWidgetAsync() {
+        viewModelScope.launch {
+            val (allNotes, _, _) = storage.snapshotAllForBackup()
+            MoriyumiStickyNoteWidget.refreshFromNotes(appContext, allNotes)
+        }
     }
 
     fun todayDateKey(): String = dateKeyOffset(0)
@@ -987,6 +1457,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
 
     override fun onCleared() {
         super.onCleared()
+        ambientSounds.stop()
         voiceRecorder.release()
         ttsEngine.release()
     }

@@ -33,11 +33,29 @@ data class NoteEntity(
     val treeId: String? = null,
     val parentNoteId: String? = null,
     val treeWordGoal: Int = 500,
-    val treeVisualStyle: String = "ORGANIC_TREE",
+    val treeVisualStyle: String = "SKILL_TREE_RPG",
     val treeNodeSlot: Int = -1,
     val treeNodePosX: Float? = null,
     val treeNodePosY: Float? = null,
     val treeNodeImageUri: String? = null,
+    val colorHex: String? = null,
+    val noteKind: String = "TEXT",
+    val checklistJson: String = "[]",
+    val moodEmoji: String? = null,
+    val kanbanStatus: String = "IDEA",
+    val reminderAtMs: Long? = null,
+    val reminderRepeat: String = "NONE",
+    val isStatusBarPinned: Boolean = false,
+    val calendarDateKey: String? = null,
+    val planetId: String = "earth",
+    val moonId: String? = null,
+    val countryCode: String? = null,
+    val geoLat: Float? = null,
+    val geoLon: Float? = null,
+    val isSecretLocked: Boolean = false,
+    val timeCapsuleUnlockAtMs: Long? = null,
+    val sourcePdfUri: String? = null,
+    val sourcePdfPage: Int? = null,
 )
 
 data class NoteSummaryRow(
@@ -55,6 +73,18 @@ data class NoteSummaryRow(
     val treeId: String? = null,
     val parentNoteId: String? = null,
     val treeNodeImageUri: String? = null,
+    val colorHex: String? = null,
+    val noteKind: String = "TEXT",
+    val moodEmoji: String? = null,
+    val kanbanStatus: String = "IDEA",
+    val reminderAtMs: Long? = null,
+    val isStatusBarPinned: Boolean = false,
+    val calendarDateKey: String? = null,
+    val planetId: String = "earth",
+    val moonId: String? = null,
+    val countryCode: String? = null,
+    val isSecretLocked: Boolean = false,
+    val timeCapsuleUnlockAtMs: Long? = null,
 )
 
 @Entity(tableName = "folders")
@@ -91,6 +121,53 @@ data class DiagramEntity(
     val updatedAtMs: Long,
 )
 
+@Entity(tableName = "ink_notebooks")
+data class InkNotebookEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val linkedNoteId: String?,
+    val sourcePdfUri: String?,
+    val paperTemplate: String,
+    val coverColorHex: String,
+    val pagesJson: String,
+    val penPresetsJson: String,
+    val lastPageIndex: Int,
+    val bookmarkedPagesJson: String,
+    val createdAtMs: Long,
+    val updatedAtMs: Long,
+)
+
+@Entity(tableName = "flashcards")
+data class FlashcardEntity(
+    @PrimaryKey val id: String,
+    val noteId: String,
+    val front: String,
+    val back: String,
+    val repetitions: Int,
+    val intervalDays: Int,
+    val easeFactor: Double,
+    val nextReviewAtMs: Long,
+    val lastReviewedAtMs: Long?,
+    val createdAtMs: Long,
+)
+
+@Entity(tableName = "custom_planets")
+data class CustomPlanetEntity(
+    @PrimaryKey val id: String,
+    val nameAr: String,
+    val subtitleAr: String,
+    val primaryColorHex: String,
+    val accentColorHex: String,
+    val atmosphereHex: String,
+    val radiusScale: Float,
+    val orbitDistance: Float,
+    val eccentricity: Float,
+    val hasRings: Boolean,
+    val moonsJson: String,
+    val isOverrideForDefault: Boolean,
+    val createdAtMs: Long,
+)
+
 @Dao
 interface NoteDao {
     @Query("SELECT * FROM notes WHERE isTrashed = 0 ORDER BY isPinned DESC, updatedAtMs DESC")
@@ -100,7 +177,9 @@ interface NoteDao {
         """
         SELECT id, title, SUBSTR(content, 1, 240) AS excerpt, cachedWordCount,
                LENGTH(content) AS charCount, folderId, isFavorite, isPinned,
-               timeSpentSec, createdAtMs, updatedAtMs, treeId, parentNoteId, treeNodeImageUri
+               timeSpentSec, createdAtMs, updatedAtMs, treeId, parentNoteId, treeNodeImageUri,
+               colorHex, noteKind, moodEmoji, kanbanStatus, reminderAtMs, isStatusBarPinned,
+               calendarDateKey, planetId, moonId, countryCode, isSecretLocked, timeCapsuleUnlockAtMs
         FROM notes
         WHERE isTrashed = 0
         ORDER BY isPinned DESC, updatedAtMs DESC
@@ -111,7 +190,7 @@ interface NoteDao {
     @Query(
         """
         SELECT id FROM notes
-        WHERE isTrashed = 0 AND (title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%')
+        WHERE isTrashed = 0 AND isSecretLocked = 0 AND (title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%')
         ORDER BY isPinned DESC, updatedAtMs DESC
         LIMIT 200
         """,
@@ -218,9 +297,84 @@ interface DiagramDao {
     suspend fun deleteById(id: String)
 }
 
+@Dao
+interface InkNotebookDao {
+    @Query("SELECT * FROM ink_notebooks ORDER BY updatedAtMs DESC")
+    fun observeAll(): Flow<List<InkNotebookEntity>>
+
+    @Query("SELECT * FROM ink_notebooks ORDER BY updatedAtMs DESC")
+    suspend fun getAllOnce(): List<InkNotebookEntity>
+
+    @Query("SELECT * FROM ink_notebooks WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): InkNotebookEntity?
+
+    @Query("SELECT * FROM ink_notebooks WHERE sourcePdfUri = :uri LIMIT 1")
+    suspend fun getBySourcePdfUri(uri: String): InkNotebookEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(notebook: InkNotebookEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(notebooks: List<InkNotebookEntity>)
+
+    @Query("DELETE FROM ink_notebooks WHERE id = :id")
+    suspend fun deleteById(id: String)
+}
+
+@Dao
+interface FlashcardDao {
+    @Query("SELECT * FROM flashcards ORDER BY nextReviewAtMs ASC")
+    fun observeAll(): Flow<List<FlashcardEntity>>
+
+    @Query("SELECT * FROM flashcards ORDER BY nextReviewAtMs ASC")
+    suspend fun getAllOnce(): List<FlashcardEntity>
+
+    @Query("SELECT * FROM flashcards WHERE noteId = :noteId")
+    suspend fun getForNoteOnce(noteId: String): List<FlashcardEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(card: FlashcardEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(cards: List<FlashcardEntity>)
+
+    @Query("DELETE FROM flashcards WHERE id = :id")
+    suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM flashcards WHERE noteId = :noteId")
+    suspend fun deleteForNote(noteId: String)
+}
+
+@Dao
+interface CustomPlanetDao {
+    @Query("SELECT * FROM custom_planets ORDER BY createdAtMs ASC")
+    fun observeAll(): Flow<List<CustomPlanetEntity>>
+
+    @Query("SELECT * FROM custom_planets ORDER BY createdAtMs ASC")
+    suspend fun getAllOnce(): List<CustomPlanetEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(planet: CustomPlanetEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(planets: List<CustomPlanetEntity>)
+
+    @Query("DELETE FROM custom_planets WHERE id = :id")
+    suspend fun deleteById(id: String)
+}
+
 @Database(
-    entities = [NoteEntity::class, FolderEntity::class, TagEntity::class, NoteSnapshotEntity::class, DiagramEntity::class],
-    version = 5,
+    entities = [
+        NoteEntity::class,
+        FolderEntity::class,
+        TagEntity::class,
+        NoteSnapshotEntity::class,
+        DiagramEntity::class,
+        InkNotebookEntity::class,
+        FlashcardEntity::class,
+        CustomPlanetEntity::class,
+    ],
+    version = 6,
     exportSchema = false,
 )
 abstract class MoriyumiDatabase : RoomDatabase() {
@@ -229,6 +383,9 @@ abstract class MoriyumiDatabase : RoomDatabase() {
     abstract fun tagDao(): TagDao
     abstract fun noteSnapshotDao(): NoteSnapshotDao
     abstract fun diagramDao(): DiagramDao
+    abstract fun inkNotebookDao(): InkNotebookDao
+    abstract fun flashcardDao(): FlashcardDao
+    abstract fun customPlanetDao(): CustomPlanetDao
 
     companion object {
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
@@ -287,6 +444,85 @@ abstract class MoriyumiDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6: Migration = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN colorHex TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN noteKind TEXT NOT NULL DEFAULT 'TEXT'")
+                db.execSQL("ALTER TABLE notes ADD COLUMN checklistJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE notes ADD COLUMN moodEmoji TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN kanbanStatus TEXT NOT NULL DEFAULT 'IDEA'")
+                db.execSQL("ALTER TABLE notes ADD COLUMN reminderAtMs INTEGER")
+                db.execSQL("ALTER TABLE notes ADD COLUMN reminderRepeat TEXT NOT NULL DEFAULT 'NONE'")
+                db.execSQL("ALTER TABLE notes ADD COLUMN isStatusBarPinned INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN calendarDateKey TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN planetId TEXT NOT NULL DEFAULT 'earth'")
+                db.execSQL("ALTER TABLE notes ADD COLUMN moonId TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN countryCode TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN geoLat REAL")
+                db.execSQL("ALTER TABLE notes ADD COLUMN geoLon REAL")
+                db.execSQL("ALTER TABLE notes ADD COLUMN isSecretLocked INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN timeCapsuleUnlockAtMs INTEGER")
+                db.execSQL("ALTER TABLE notes ADD COLUMN sourcePdfUri TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN sourcePdfPage INTEGER")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_calendar ON notes(calendarDateKey)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_planet ON notes(planetId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_country ON notes(countryCode)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS ink_notebooks (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        linkedNoteId TEXT,
+                        sourcePdfUri TEXT,
+                        paperTemplate TEXT NOT NULL,
+                        coverColorHex TEXT NOT NULL,
+                        pagesJson TEXT NOT NULL,
+                        penPresetsJson TEXT NOT NULL,
+                        lastPageIndex INTEGER NOT NULL,
+                        bookmarkedPagesJson TEXT NOT NULL,
+                        createdAtMs INTEGER NOT NULL,
+                        updatedAtMs INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS flashcards (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        noteId TEXT NOT NULL,
+                        front TEXT NOT NULL,
+                        back TEXT NOT NULL,
+                        repetitions INTEGER NOT NULL,
+                        intervalDays INTEGER NOT NULL,
+                        easeFactor REAL NOT NULL,
+                        nextReviewAtMs INTEGER NOT NULL,
+                        lastReviewedAtMs INTEGER,
+                        createdAtMs INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS custom_planets (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        nameAr TEXT NOT NULL,
+                        subtitleAr TEXT NOT NULL,
+                        primaryColorHex TEXT NOT NULL,
+                        accentColorHex TEXT NOT NULL,
+                        atmosphereHex TEXT NOT NULL,
+                        radiusScale REAL NOT NULL,
+                        orbitDistance REAL NOT NULL,
+                        eccentricity REAL NOT NULL,
+                        hasRings INTEGER NOT NULL,
+                        moonsJson TEXT NOT NULL,
+                        isOverrideForDefault INTEGER NOT NULL,
+                        createdAtMs INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: MoriyumiDatabase? = null
 
@@ -297,7 +533,7 @@ abstract class MoriyumiDatabase : RoomDatabase() {
                     MoriyumiDatabase::class.java,
                     "moriyumi_studio_v2.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                     .build()
                     .also { INSTANCE = it }
             }

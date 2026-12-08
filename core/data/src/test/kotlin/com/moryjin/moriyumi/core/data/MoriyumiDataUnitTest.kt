@@ -360,4 +360,137 @@ class MoriyumiDataUnitTest {
         assertEquals(3, state.dailyGoalStreak)
         assertEquals(750, state.dailyWordGoal)
     }
+
+    @Test
+    fun checklistEngineSortsDoneToBottomAndHandlesCorruptJson() {
+        var items = ChecklistEngine.addItem(emptyList(), "شراء دفتر")
+        items = ChecklistEngine.addItem(items, "مراجعة الفيزياء")
+        assertEquals(2, items.size)
+        assertEquals(false, ChecklistEngine.isFullyCompleted(items))
+
+        items = ChecklistEngine.toggleItem(items, items.first().id)
+        assertEquals("مراجعة الفيزياء", items.first().text)
+        assertEquals(true, items.last().isDone)
+        assertEquals(1 to 2, ChecklistEngine.progress(items))
+
+        items = ChecklistEngine.toggleItem(items, items.first().id)
+        assertTrue(ChecklistEngine.isFullyCompleted(items))
+        assertTrue(ChecklistEngine.clearCompleted(items).isEmpty())
+
+        // Corrupt JSON safety
+        assertTrue(ChecklistEngine.decodeSafe("{not-valid-json").isEmpty())
+    }
+
+    @Test
+    fun inkNotebookEngineClampsCoordinatesAndTogglesStudyTapeAndBookmarks() {
+        var nb = com.moryjin.moriyumi.core.model.InkNotebook(id = "nb1", title = "دفتر محاضرات")
+        nb = InkNotebookEngine.appendStroke(
+            nb,
+            0,
+            com.moryjin.moriyumi.core.model.InkStroke(
+                id = "s1",
+                points = listOf(
+                    com.moryjin.moriyumi.core.model.InkPoint(-0.2f, 1.5f, 1.0f),
+                    com.moryjin.moriyumi.core.model.InkPoint(0.5f, 0.5f, 1.2f),
+                ),
+            ),
+        )
+        val pts = nb.pages.first().strokes.first().points
+        assertEquals(0f, pts.first().x)
+        assertEquals(1f, pts.first().y)
+
+        nb = InkNotebookEngine.addStudyTape(
+            nb,
+            0,
+            com.moryjin.moriyumi.core.model.StudyTapeStrip("t1", 0.2f, 0.3f, 0.4f, 0.1f),
+        )
+        assertEquals(false, nb.pages.first().studyTapes.first().isRevealed)
+        nb = InkNotebookEngine.toggleStudyTapeAt(nb, 0, 0.35f, 0.35f)
+        assertEquals(true, nb.pages.first().studyTapes.first().isRevealed)
+
+        nb = InkNotebookEngine.toggleBookmark(nb, 0)
+        assertEquals(listOf(0), nb.bookmarkedPages)
+        nb = InkNotebookEngine.undoLastStroke(nb, 0)
+        assertTrue(nb.pages.first().strokes.isEmpty())
+    }
+
+    @Test
+    fun flashcardSm2ExtractsDoubleColonLinesAndSchedulesReviews() {
+        val text = "عاصمة فلسطين :: القدس\n- رمز الكربون :: C\nسطر عادي بلا بطاقة"
+        val cards = FlashcardSm2Engine.extractFromNote("n1", text, emptyList(), nowMs = 1_000_000L)
+        assertEquals(2, cards.size)
+        assertEquals("عاصمة فلسطين", cards[0].front)
+        assertEquals("القدس", cards[0].back)
+
+        val reviewed1 = FlashcardSm2Engine.review(cards[0], com.moryjin.moriyumi.core.model.FlashcardGrade.GOOD, nowMs = 1_000_000L)
+        assertEquals(1, reviewed1.repetitions)
+        assertEquals(1, reviewed1.intervalDays)
+        val reviewed2 = FlashcardSm2Engine.review(reviewed1, com.moryjin.moriyumi.core.model.FlashcardGrade.EASY, nowMs = 2_000_000L)
+        assertEquals(2, reviewed2.repetitions)
+        assertEquals(6, reviewed2.intervalDays)
+        assertTrue(reviewed2.easeFactor > reviewed1.easeFactor)
+    }
+
+    @Test
+    fun textPowerAudioMarkersAndBookCompilerWorkAccurately() {
+        val tagged = AudioMarkerParser.appendMarker("ملاحظة المحاضرة", 134)
+        assertTrue(tagged.contains("[⏱ 02:14]"))
+        val markers = AudioMarkerParser.extractMarkers(tagged)
+        assertEquals(1, markers.size)
+        assertEquals(134, markers.first().seconds)
+
+        val md = "# الفصل الأول\nنص #جامعة/فيزياء/ميكانيكا\n## القوانين\nتفاصيل"
+        assertEquals(2, NoteTextPowerEngine.extractTocHeadings(md).size)
+        assertEquals(listOf("جامعة/فيزياء/ميكانيكا"), NoteTextPowerEngine.extractNestedTags(md))
+        assertEquals(2, NoteTextPowerEngine.splitCollapsibleSections(md).size)
+        val table = NoteTextPowerEngine.buildMarkdownTable(listOf("المصطلح", "المعنى"), listOf(listOf("كبلر", "قانون المدارات")))
+        assertTrue(table.contains("| المصطلح | المعنى |"))
+        assertTrue(NoteTextPowerEngine.bionicAnchorLength("موريومي") in 2..4)
+
+        val compiled = BookCompilerEngine.compileToMarkdown(
+            "رواية النور",
+            "عبدالعظيم الشريقي / موري",
+            listOf(NoteItem(id = "c1", title = "البداية", content = "كان يا ما كان")),
+        )
+        assertTrue(compiled.contains("# رواية النور"))
+        assertTrue(compiled.contains("## فهرس الفصول"))
+        assertTrue(compiled.contains("## الفصل 1: البداية"))
+    }
+
+    @Test
+    fun solarSystemKeplerOrbitsMoonsWorldMapAndFlightMathWorkDeterministically() {
+        val planets = com.moryjin.moriyumi.core.model.DefaultSolarSystem.PLANETS
+        val mercury = planets.first { it.id == "mercury" }
+        val neptune = planets.first { it.id == "neptune" }
+        // Kepler's 3rd Law: inner planet orbits much faster than outer planet
+        assertTrue(mercury.keplerAngularSpeed > neptune.keplerAngularSpeed * 4f)
+
+        val earth = planets.first { it.id == "earth" }
+        assertTrue(earth.moons.any { it.id == "moon" })
+        val moonPos = SolarWorldKeplerEngine.moonPosition3D(earth.moons.first(), 1.2f, 80f)
+        assertTrue(moonPos.dx.isFinite() && moonPos.dz.isFinite())
+
+        // World country directory includes Palestine (PS) & accurate coordinates
+        val palestine = com.moryjin.moriyumi.core.model.WorldCountryDirectory.byCode("PS")
+        assertTrue(palestine != null && palestine.nameAr == "فلسطين")
+        assertTrue(SolarWorldKeplerEngine.searchCountries("فلسطين").any { it.code == "PS" })
+        assertTrue(com.moryjin.moriyumi.core.model.WorldCountryDirectory.COUNTRIES.size >= 80)
+
+        // Cross-country WikiLink arcs
+        val nPs = NoteItem(id = "nPs", title = "القدس", content = "ربط مع [[تونس الخضراء]]", countryCode = "PS")
+        val nTn = NoteItem(id = "nTn", title = "تونس الخضراء", content = "ملاحظة تاريخية", countryCode = "TN")
+        val arcs = SolarWorldKeplerEngine.computeCrossCountryArcs(listOf(nPs, nTn))
+        assertEquals(1, arcs.size)
+
+        // Great-Circle SLERP + Van Wijk zoom curve
+        val mid = SolarWorldKeplerEngine.greatCircleInterpolate(31.95f, 35.23f, 36.20f, 138.25f, 0.5f)
+        assertTrue(mid.latDeg.isFinite() && mid.lonDeg.isFinite())
+        val dist = SolarWorldKeplerEngine.angularDistanceRad(31.95f, 35.23f, 36.20f, 138.25f)
+        val zoomAtMid = SolarWorldKeplerEngine.vanWijkAltitudeZoomFactor(dist, 0.5f, 1.08f)
+        assertTrue(zoomAtMid < 1.08f)
+
+        // Heatmap builds exact 84 cells
+        val heat = JournalAnalyticsEngine.buildHeatmapCells(mapOf("2026-12-08" to 600), 500)
+        assertEquals(84, heat.size)
+    }
 }
