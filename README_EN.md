@@ -52,10 +52,10 @@
   `SHA-256: d09d7308d77f3320b43a44d9ef8d8f46af68ecadb6dfe37bafecaf61f12108d0`
 - **`moriyumi-v6.0.0-play.aab`** (`13,941,339` bytes · `13.30 MB`):  
   `SHA-256: 417e2987dcc5b4120c5c15de00279ed8ef2845a5335883622a16ffdc1e783c77`
-- **`Moriyumi-v6.0.0-Remai-Setup.exe`** (`72,340,309` bytes · `68.99 MB` · **Mori Glass Native WPF Setup &amp; Uninstall Wizard** for Windows 10/11 — zero `.NET` runtime required, zero-admin per-user installation, Standard Apps &amp; Features mode or Portable USB mode, Desktop/Start Menu shortcuts, and `.mori` file association):  
-  `SHA-256: cf5e79eed81159528ab098aa826ba474ca7a17e6fc661f558cc159c23cdeace4`
-- **`moriyumi-v6.0.0-windows-x64-portable.zip`** (`66,967,871` bytes · `63.87 MB` · **Standalone Self-Contained Portable x64** — extract &amp; run anywhere with `portable.flag` + `MoriyumiData\`, `Install-Portable.cmd` / `Uninstall-Integration.cmd`, and 100% parity with Android `MYV2` encrypted backups):  
-  `SHA-256: eef9d01cf0439773e7616b6cd118e21ada186b3ff98657196799bb7ae9f315be`
+- **`Moriyumi-v6.0.0-Remai-Setup.exe`** (`72,340,217` bytes · `68.99 MB` · **Mori Glass Native WPF Setup &amp; Uninstall Wizard** for Windows 10/11 — zero `.NET` runtime required, zero-admin per-user installation, Standard Apps &amp; Features mode or Portable USB mode, Desktop/Start Menu shortcuts, and `.mori` file association):  
+  `SHA-256: 7cd35c32c504dc92c99c8ba8a6c4f19fedaca9623edbceeda5106cfa041c9404`
+- **`moriyumi-v6.0.0-windows-x64-portable.zip`** (`66,967,849` bytes · `63.87 MB` · **Standalone Self-Contained Portable x64** — extract &amp; run anywhere with `portable.flag` + `MoriyumiData\`, `Install-Portable.cmd` / `Uninstall-Integration.cmd`, and 100% parity with Android `MYV2` encrypted backups):  
+  `SHA-256: d493c2ab5ca8ad49d08a48fa0383947c5ff6050aa852dd21bf624c1506de1ea5`
 
 ---
 
