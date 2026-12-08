@@ -268,6 +268,18 @@ data class GamificationState(
     val lastActiveDate: String = "",
     val unlockedStickerIds: List<String> = emptyList(),
     val completedTreeIds: List<String> = emptyList(),
+    // v5.1 Daily Word Goal, Adaptive Escalation & Writing Streak
+    val dailyWordGoal: Int = 500,
+    val autoIncreaseGoalEnabled: Boolean = true,
+    val goalIncreaseStep: Int = 50,
+    val goalIncreaseEveryDays: Int = 7,
+    val dailyWordsToday: Int = 0,
+    val dailyWordsDate: String = "",
+    val dailyGoalStreak: Int = 0,
+    val longestDailyGoalStreak: Int = 0,
+    val dailyGoalLastMetDate: String = "",
+    val totalGoalDaysCompleted: Int = 0,
+    val dailyWordsHistory: Map<String, Int> = emptyMap(),
 ) {
     val level: Int
         get() = (totalXp / 200) + 1
@@ -275,6 +287,17 @@ data class GamificationState(
         get() = totalXp % 200
     val levelProgress: Float
         get() = (xpIntoCurrentLevel / 200f).coerceIn(0f, 1f)
+
+    fun wordsWrittenOn(dateKey: String): Int =
+        if (dailyWordsDate == dateKey) dailyWordsToday else (dailyWordsHistory[dateKey] ?: 0)
+
+    fun dailyGoalProgress(dateKey: String): Float {
+        val goal = dailyWordGoal.coerceAtLeast(1)
+        return (wordsWrittenOn(dateKey).toFloat() / goal.toFloat()).coerceIn(0f, 1f)
+    }
+
+    fun isDailyGoalMet(dateKey: String): Boolean =
+        wordsWrittenOn(dateKey) >= dailyWordGoal.coerceAtLeast(1)
 }
 
 @Serializable
@@ -291,6 +314,11 @@ data class MoriyumiSettings(
     val pinHashHex: String = "",
     val openTabIds: List<String> = emptyList(),
     val lastDriveBackupAtMs: Long = 0L,
+    // v5.1 Focus Writing Timer & First-Launch Guided Tour Assistant
+    val focusLeaveGraceMinutes: Int = 2,
+    val focusRepeatWarningMinutes: Int = 2,
+    val focusCustomReturnMessage: String = "",
+    val hasCompletedOnboardingTour: Boolean = false,
 )
 
 @Serializable

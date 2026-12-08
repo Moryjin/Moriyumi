@@ -86,10 +86,12 @@ import com.moryjin.moriyumi.ui.screens.LockScreenOverlay
 import com.moryjin.moriyumi.ui.screens.NoteEditorScreen
 import com.moryjin.moriyumi.ui.screens.NotesStudioScreen
 import com.moryjin.moriyumi.ui.screens.ObsidianVaultDrawerContent
+import com.moryjin.moriyumi.ui.screens.OnboardingTourAssistantOverlay
 import com.moryjin.moriyumi.ui.screens.QuickSwitcherDialog
 import com.moryjin.moriyumi.ui.screens.SettingsScreen
 import com.moryjin.moriyumi.ui.screens.TemplatesPickerDialog
 import com.moryjin.moriyumi.ui.screens.TrashScreen
+import com.moryjin.moriyumi.ui.screens.WritingFocusAndGoalSheet
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 
@@ -145,6 +147,16 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (::vm.isInitialized) vm.onAppReturnedToForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (::vm.isInitialized) vm.onAppMovedToBackground()
+    }
+
     override fun onResume() {
         super.onResume()
         if (::vm.isInitialized) vm.checkAutoLockOnResume()
@@ -195,9 +207,13 @@ private fun MoriyumiShell(
     val topRoutes = MoriyumiTab.entries.map { it.route }.toSet()
     val isRtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
     val unlockedSticker by vm.recentUnlockedSticker.collectAsState()
+    val dailyGoalBanner by vm.dailyGoalBannerMessage.collectAsState()
+    val settings by vm.settings.collectAsState()
+    val isSettingsLoaded by vm.isSettingsLoaded.collectAsState()
 
     var showQuickSwitcher by remember { mutableStateOf(false) }
     var showTemplatesDialog by remember { mutableStateOf(false) }
+    var showFocusGoalSheet by remember { mutableStateOf(false) }
     var tabletSelectedNoteId by remember { mutableStateOf<String?>(null) }
     val allSummaries by vm.activeSummaries.collectAsState()
     val shellContext = LocalContext.current
@@ -350,6 +366,7 @@ private fun MoriyumiShell(
                                             onOpenNote = { id -> tabletSelectedNoteId = id },
                                             onOpenFolders = { navController.navigate("folders") },
                                             onOpenTrash = { navController.navigate("trash") },
+                                            onOpenFocusTimer = { showFocusGoalSheet = true },
                                             enableSharedTransitions = false,
                                         )
                                     }
@@ -363,6 +380,7 @@ private fun MoriyumiShell(
                                                 animatedVisibilityScope = this@composable,
                                                 onBack = { tabletSelectedNoteId = null },
                                                 onOpenNote = { targetId -> tabletSelectedNoteId = targetId },
+                                                onOpenFocusTimer = { showFocusGoalSheet = true },
                                                 enableSharedTransitions = false,
                                             )
                                         } else {
@@ -384,6 +402,7 @@ private fun MoriyumiShell(
                                     onOpenNote = { id -> openNoteRoute(id) },
                                     onOpenFolders = { navController.navigate("folders") },
                                     onOpenTrash = { navController.navigate("trash") },
+                                    onOpenFocusTimer = { showFocusGoalSheet = true },
                                 )
                             }
                         }
@@ -425,6 +444,7 @@ private fun MoriyumiShell(
                                 onOpenDrawer = { scope.launch { drawerState.open() } },
                                 onOpenFolders = { navController.navigate("folders") },
                                 onOpenTrash = { navController.navigate("trash") },
+                                onOpenFocusTimer = { showFocusGoalSheet = true },
                             )
                         }
 
@@ -440,6 +460,7 @@ private fun MoriyumiShell(
                                 animatedVisibilityScope = this,
                                 onBack = { navController.popBackStack() },
                                 onOpenNote = { targetId -> openNoteRoute(targetId) },
+                                onOpenFocusTimer = { showFocusGoalSheet = true },
                             )
                         }
 
@@ -477,6 +498,36 @@ private fun MoriyumiShell(
                                 )
                                 TextButton(onClick = { vm.dismissStickerBanner() }) {
                                     Text("رائع", color = c.foreground)
+                                }
+                            }
+                        }
+                    }
+
+                    val goalMsg = dailyGoalBanner
+                    if (goalMsg != null) {
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(horizontal = 16.dp, vertical = if (unlockedSticker != null) 78.dp else 16.dp)
+                                .fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            color = c.surface,
+                            border = BorderStroke(1.2.dp, c.success),
+                            shadowElevation = 8.dp,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = goalMsg,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = c.success,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                TextButton(onClick = { vm.dismissDailyGoalBanner() }) {
+                                    Text("ممتاز", color = c.foreground)
                                 }
                             }
                         }
@@ -531,6 +582,20 @@ private fun MoriyumiShell(
                     openNoteRoute(id)
                 }
             },
+        )
+    }
+
+    if (showFocusGoalSheet) {
+        WritingFocusAndGoalSheet(
+            vm = vm,
+            onDismiss = { showFocusGoalSheet = false },
+        )
+    }
+
+    if (isSettingsLoaded && !settings.hasCompletedOnboardingTour) {
+        OnboardingTourAssistantOverlay(
+            vm = vm,
+            onFinishTour = {},
         )
     }
 }

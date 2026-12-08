@@ -254,4 +254,52 @@ class MoriyumiDataUnitTest {
         val roundTripNodes = MoriyumiDiagramEngine.parseNodes(MoriyumiDiagramEngine.serializeNodes(doc.nodes))
         assertEquals(doc.nodes.size, roundTripNodes.size)
     }
+
+    @Test
+    fun dailyWordGoalStreakBonusAndAdaptiveEscalationWorkCorrectly() {
+        var state = MoriyumiGamificationEngine.updateDailyGoalConfig(
+            current = GamificationState(),
+            dailyWordGoal = 500,
+            autoIncreaseEnabled = true,
+            increaseStep = 100,
+            increaseEveryDays = 2,
+        )
+        assertEquals(500, state.dailyWordGoal)
+        assertTrue(state.autoIncreaseGoalEnabled)
+
+        // Day 1 partial write (300 words): goal not met yet
+        state = MoriyumiGamificationEngine.recordWritingSession(state, 300, "2026-12-08", "2026-12-07", roll = 0.99).first
+        assertEquals(300, state.wordsWrittenOn("2026-12-08"))
+        assertEquals(0, state.dailyGoalStreak)
+        assertEquals(500, state.dailyWordGoal)
+
+        // Day 1 completion (+220 words -> 520 total): streak = 1, +120 XP bonus awarded once, no escalation yet (day 1 of 2)
+        val xpBeforeGoal = state.totalXp
+        state = MoriyumiGamificationEngine.recordWritingSession(state, 220, "2026-12-08", "2026-12-07", roll = 0.99).first
+        assertTrue(state.isDailyGoalMet("2026-12-08"))
+        assertEquals(1, state.dailyGoalStreak)
+        assertEquals(1, state.totalGoalDaysCompleted)
+        assertEquals(500, state.dailyWordGoal)
+        assertTrue(state.totalXp >= xpBeforeGoal + MoriyumiGamificationEngine.DAILY_GOAL_COMPLETION_XP)
+
+        // Additional words on same day must NOT double-increment streak or re-award completion bonus
+        val streakAfterFirstHit = state.dailyGoalStreak
+        val goalDaysAfterFirstHit = state.totalGoalDaysCompleted
+        state = MoriyumiGamificationEngine.recordWritingSession(state, 100, "2026-12-08", "2026-12-07", roll = 0.99).first
+        assertEquals(streakAfterFirstHit, state.dailyGoalStreak)
+        assertEquals(goalDaysAfterFirstHit, state.totalGoalDaysCompleted)
+
+        // Day 2 consecutive completion (500 words): streak = 2, totalGoalDaysCompleted = 2 -> auto-escalates 500 -> 600!
+        state = MoriyumiGamificationEngine.recordWritingSession(state, 500, "2026-12-09", "2026-12-08", roll = 0.99).first
+        assertEquals(2, state.dailyGoalStreak)
+        assertEquals(2, state.longestDailyGoalStreak)
+        assertEquals(2, state.totalGoalDaysCompleted)
+        assertEquals(600, state.dailyWordGoal)
+
+        // Disabling auto-escalation locks goal at user's chosen value
+        state = MoriyumiGamificationEngine.updateDailyGoalConfig(state, 750, autoIncreaseEnabled = false, increaseStep = 100, increaseEveryDays = 1)
+        state = MoriyumiGamificationEngine.recordWritingSession(state, 750, "2026-12-10", "2026-12-09", roll = 0.99).first
+        assertEquals(3, state.dailyGoalStreak)
+        assertEquals(750, state.dailyWordGoal)
+    }
 }
