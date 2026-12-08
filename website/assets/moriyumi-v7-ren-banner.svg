@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="Moriyumi v7.0.0 Ren — Mori Glass Flagship Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#040814"/>
+      <stop offset="50%" stop-color="#0A142C"/>
+      <stop offset="100%" stop-color="#060D1E"/>
+    </linearGradient>
+    <radialGradient id="orbCyan" cx="80%" cy="20%" r="50%">
+      <stop offset="0%" stop-color="#7BE3FF" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#38BDF8" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#7BE3FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbGold" cx="18%" cy="76%" r="48%">
+      <stop offset="0%" stop-color="#F5C469" stop-opacity="0.30"/>
+      <stop offset="60%" stop-color="#F2B84B" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#F5C469" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orbEmerald" cx="50%" cy="94%" r="45%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="45%" stop-color="#FDE047"/>
+      <stop offset="85%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#EA580C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glassFill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="48%" stop-color="#121E36" stop-opacity="0.76"/>
+      <stop offset="100%" stop-color="#7BE3FF" stop-opacity="0.10"/>
+    </linearGradient>
+    <linearGradient id="glassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="45%" stop-color="#7BE3FF" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#F5C469" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="pillCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7BE3FF"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <clipPath id="outerClip">
+      <rect x="0" y="0" width="1200" height="380" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#outerClip)">
+    <!-- Deep Mori Glass Starfield Backdrop -->
+    <rect width="1200" height="380" fill="url(#bgGrad)"/>
+    <rect width="1200" height="380" fill="url(#orbCyan)"/>
+    <rect width="1200" height="380" fill="url(#orbGold)"/>
+    <rect width="1200" height="380" fill="url(#orbEmerald)"/>
+
+    <!-- Starfield dust -->
+    <g fill="#E2F4FF" opacity="0.34">
+      <circle cx="88" cy="48" r="1.5"/><circle cx="220" cy="34" r="1.1"/><circle cx="385" cy="58" r="1.6"/>
+      <circle cx="670" cy="42" r="1.3"/><circle cx="910" cy="36" r="1.8"/><circle cx="1125" cy="64" r="1.4"/>
+      <circle cx="1055" cy="336" r="1.5"/><circle cx="152" cy="334" r="1.3"/><circle cx="592" cy="348" r="1.2"/>
+      <circle cx="342" cy="296" r="1.2"/><circle cx="848" cy="290" r="1.5"/>
+    </g>
+
+    <!-- Left Glass Showcase Card: RPG Constellation Skill Tree -->
+    <g transform="translate(42, 50)">
+      <rect width="268" height="280" rx="24" fill="url(#glassFill)" stroke="url(#glassRim)" stroke-width="1.3"/>
+      <text x="134" y="30" fill="#A7B7D4" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.2">RPG SKILL TREE · CONSTELLATION</text>
+
+      <!-- Subtle Runic Ring -->
+      <circle cx="134" cy="142" r="78" fill="none" stroke="#7BE3FF" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="4 6"/>
+      <circle cx="134" cy="142" r="46" fill="none" stroke="#F5C469" stroke-opacity="0.18" stroke-width="1"/>
+
+      <!-- Glowing Energy Conduits -->
+      <path d="M 134 196 C 110 176, 86 164, 68 136" fill="none" stroke="#7BE3FF" stroke-width="3.2" stroke-opacity="0.88"/>
+      <path d="M 134 196 C 158 176, 182 164, 200 136" fill="none" stroke="#34D399" stroke-width="3.2" stroke-opacity="0.88"/>
+      <path d="M 134 196 L 134 128" fill="none" stroke="#F5C469" stroke-width="3.8" stroke-opacity="0.92"/>
+      <path d="M 134 128 C 114 110, 96 96, 84 74" fill="none" stroke="#A78BFA" stroke-width="2.6" stroke-opacity="0.85"/>
+      <path d="M 134 128 C 154 110, 172 96, 184 74" fill="none" stroke="#F5C469" stroke-width="2.6" stroke-opacity="0.85"/>
+
+      <!-- Energy Sparks -->
+      <circle cx="101" cy="164" r="3" fill="#FFFFFF"/>
+      <circle cx="167" cy="164" r="3" fill="#FFFFFF"/>
+      <circle cx="134" cy="160" r="3.4" fill="#FFFBEB"/>
+
+      <!-- Keystone Diamond Root -->
+      <polygon points="134,178 152,196 134,214 116,196" fill="#F5C469" fill-opacity="0.28" stroke="#F5C469" stroke-width="2"/>
+      <polygon points="134,185 145,196 134,207 123,196" fill="#F5C469"/>
+
+      <!-- Rarity Medallion Nodes -->
+      <circle cx="68" cy="136" r="16" fill="#7BE3FF" opacity="0.22"/><circle cx="68" cy="136" r="9" fill="#0B162B" stroke="#7BE3FF" stroke-width="2.2"/><circle cx="68" cy="136" r="4.5" fill="#7BE3FF"/>
+      <circle cx="200" cy="136" r="16" fill="#34D399" opacity="0.22"/><circle cx="200" cy="136" r="9" fill="#0B162B" stroke="#34D399" stroke-width="2.2"/><circle cx="200" cy="136" r="4.5" fill="#34D399"/>
+      <circle cx="134" cy="128" r="20" fill="#F5C469" opacity="0.22"/><circle cx="134" cy="128" r="11.5" fill="#0B162B" stroke="#F5C469" stroke-width="2.4"/><circle cx="134" cy="128" r="5.5" fill="#F5C469"/>
+      <circle cx="84" cy="74" r="13" fill="#A78BFA" opacity="0.24"/><circle cx="84" cy="74" r="7.5" fill="#0B162B" stroke="#A78BFA" stroke-width="2"/><circle cx="84" cy="74" r="3.5" fill="#A78BFA"/>
+      <circle cx="184" cy="74" r="13" fill="#F5C469" opacity="0.24"/><circle cx="184" cy="74" r="7.5" fill="#0B162B" stroke="#F5C469" stroke-width="2"/><circle cx="184" cy="74" r="3.5" fill="#F5C469"/>
+
+      <!-- Bottom Pills -->
+      <rect x="20" y="232" width="228" height="32" rx="16" fill="#091226" fill-opacity="0.78" stroke="#7BE3FF" stroke-opacity="0.30" stroke-width="1"/>
+      <g font-family="Segoe UI, system-ui, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle">
+        <text x="60" y="252" fill="#F5C469">RPG Tree</text>
+        <text x="134" y="252" fill="#7BE3FF">Jnotes Ink</text>
+        <text x="206" y="252" fill="#34D399">SM-2</text>
+      </g>
+    </g>
+
+    <!-- Center Hero Typography -->
+    <g transform="translate(600, 0)" text-anchor="middle">
+      <rect x="-142" y="40" width="284" height="32" rx="16" fill="url(#glassFill)" stroke="url(#glassRim)" stroke-width="1.2"/>
+      <circle cx="-118" cy="56" r="4.5" fill="#34D399"/>
+      <text x="6" y="60.5" fill="#7BE3FF" font-family="Segoe UI, system-ui, sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.4">MORI GLASS · v7.0.0 REN</text>
+
+      <text x="0" y="138" fill="#F4F8FF" font-family="Segoe UI, system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="-1">Moriyumi</text>
+      <text x="0" y="186" fill="#F5C469" font-family="Segoe UI, Tahoma, sans-serif" font-size="29" font-weight="700">تحديث «رين» · Ren</text>
+
+      <text x="0" y="224" fill="#C9DAF3" font-family="Segoe UI, Tahoma, sans-serif" font-size="15" font-weight="600">ColorNote · Jnotes Ink · شجرة RPG · النظام الشمسي 3D وخريطة الأرض</text>
+      <text x="0" y="252" fill="#8EA7CC" font-family="Segoe UI, Tahoma, sans-serif" font-size="13.5" font-weight="500">100% أوفلاين (0 أذونات إنترنت) · موقّع RSA-2048 · تطوير: عبدالعظيم الشريقي / موري</text>
+
+      <!-- 3-Tab Zen Mori Glass Island -->
+      <g transform="translate(-168, 278)">
+        <rect width="336" height="48" rx="24" fill="url(#glassFill)" stroke="url(#glassRim)" stroke-width="1.3"/>
+        <rect x="8" y="6" width="102" height="36" rx="18" fill="url(#pillCyan)" fill-opacity="0.22" stroke="#7BE3FF" stroke-opacity="0.6" stroke-width="1"/>
+        <text x="59" y="29" fill="#7BE3FF" font-family="Segoe UI, Tahoma, sans-serif" font-size="12.5" font-weight="700">الملاحظات</text>
+        <text x="168" y="29" fill="#C9DAF3" font-family="Segoe UI, Tahoma, sans-serif" font-size="12.5" font-weight="600">شجرة RPG</text>
+        <text x="275" y="29" fill="#F5C469" font-family="Segoe UI, Tahoma, sans-serif" font-size="12.5" font-weight="600">النظام الشمسي</text>
+      </g>
+    </g>
+
+    <!-- Right Glass Showcase Card: 3D Realistic Solar System & Earth Map -->
+    <g transform="translate(890, 50)">
+      <rect width="268" height="280" rx="24" fill="url(#glassFill)" stroke="url(#glassRim)" stroke-width="1.3"/>
+      <text x="134" y="30" fill="#A7B7D4" font-family="Segoe UI, system-ui, sans-serif" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.2">3D SOLAR SYSTEM · WORLD MAP</text>
+
+      <!-- Kepler Elliptical Orbits -->
+      <ellipse cx="134" cy="138" rx="42" ry="18" fill="none" stroke="#7BE3FF" stroke-opacity="0.28" stroke-width="1"/>
+      <ellipse cx="134" cy="138" rx="72" ry="32" fill="none" stroke="#38BDF8" stroke-opacity="0.34" stroke-width="1.2"/>
+      <ellipse cx="134" cy="138" rx="102" ry="46" fill="none" stroke="#F5C469" stroke-opacity="0.30" stroke-width="1.1"/>
+
+      <!-- Radiant Sun -->
+      <circle cx="134" cy="138" r="24" fill="url(#sunCore)"/>
+      <circle cx="134" cy="138" r="12" fill="#FEF08A"/>
+
+      <!-- Earth + Orbiting Moon -->
+      <circle cx="64" cy="144" r="11" fill="#2563EB" stroke="#93C5FD" stroke-width="1.2"/>
+      <path d="M 58 140 Q 64 136 69 141 Q 67 148 60 147 Z" fill="#34D399" opacity="0.9"/>
+      <circle cx="51" cy="134" r="3.2" fill="#E2E8F0"/>
+
+      <!-- Mars -->
+      <circle cx="164" cy="123" r="6.5" fill="#EF4444" stroke="#FCA5A5" stroke-width="0.9"/>
+
+      <!-- Ringed Saturn -->
+      <ellipse cx="212" cy="166" rx="19" ry="5.5" transform="rotate(-18 212 166)" fill="none" stroke="#FDE68A" stroke-width="2.4" stroke-opacity="0.82"/>
+      <circle cx="212" cy="166" r="10.5" fill="#EAB308" stroke="#FEF08A" stroke-width="1"/>
+
+      <!-- Neptune -->
+      <circle cx="96" cy="96" r="7" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1"/>
+
+      <!-- Bottom Pills -->
+      <rect x="20" y="232" width="228" height="32" rx="16" fill="#091226" fill-opacity="0.78" stroke="#F5C469" stroke-opacity="0.32" stroke-width="1"/>
+      <g font-family="Segoe UI, system-ui, sans-serif" font-size="10.2" font-weight="700" text-anchor="middle">
+        <text x="60" y="252" fill="#7BE3FF">8 Planets</text>
+        <text x="134" y="252" fill="#34D399">10 Moons</text>
+        <text x="208" y="252" fill="#F5C469">Earth 3D</text>
+      </g>
+    </g>
+  </g>
+</svg>

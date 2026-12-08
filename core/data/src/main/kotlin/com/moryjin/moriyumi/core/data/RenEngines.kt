@@ -417,7 +417,7 @@ object BookCompilerEngine {
 data class OrbitPoint2D(val x: Float, val y: Float)
 data class MoonOrbit3D(val dx: Float, val dy: Float, val dz: Float)
 data class GeoPoint(val latDeg: Float, val lonDeg: Float)
-data class HeatmapCell(val dateKey: String, val words: Int, val level: Int)
+data class JournalHeatmapCell(val dateKey: String, val words: Int, val level: Int)
 
 /**
  * Kepler Orbital Physics, 3D Moon Sub-Orbits, Great-Circle SLERP + Van Wijk Altitude Curve,
@@ -591,11 +591,11 @@ object JournalAnalyticsEngine {
         dailyWordGoal: Int,
         todayMs: Long = System.currentTimeMillis(),
         daysCount: Int = 84,
-    ): List<HeatmapCell> {
+    ): List<JournalHeatmapCell> {
         val goal = dailyWordGoal.coerceAtLeast(50)
         val cal = Calendar.getInstance().apply { timeInMillis = todayMs }
         cal.add(Calendar.DAY_OF_YEAR, -(daysCount - 1))
-        val cells = mutableListOf<HeatmapCell>()
+        val cells = mutableListOf<JournalHeatmapCell>()
         repeat(daysCount) {
             val key = "%04d-%02d-%02d".format(
                 cal.get(Calendar.YEAR),
@@ -610,7 +610,7 @@ object JournalAnalyticsEngine {
                 words < goal -> 3
                 else -> 4
             }
-            cells += HeatmapCell(dateKey = key, words = words, level = level)
+            cells += JournalHeatmapCell(dateKey = key, words = words, level = level)
             cal.add(Calendar.DAY_OF_YEAR, 1)
         }
         return cells
