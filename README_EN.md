@@ -1,63 +1,68 @@
 <div align="center">
 
-<img src="website/assets/icon.png" alt="Moriyumi v5.1.0 Studio Icon" width="120" height="120" />
+<img src="docs/images/moriyumi-v6-remai-banner.svg" alt="Moriyumi v6.0.0 Remai — Mori Glass Flagship Banner" width="100%" />
 
-<h1>Moriyumi — Arabic Second-Brain, Focus Discipline &amp; Tablet Studio (<code>v5.2.0</code>)</h1>
-
-<p><strong>100% Offline Signed Android Vault · Fluid Spring Choreography · Confirmed Safe Note Deletion · Zero Demo Data · Strict Focus Writing Timer · Adaptive Daily Word Goal &amp; Streak · 3-Layer Auto-Save (<code>500ms</code>) · Guided Tour Assistant · Seed-to-Bloom Idea Forest · Flowchart Studio (<code>PNG</code>) · Two-Pane Tablet Studio · Google Drive Backup · <code>0</code> Network Permissions</strong></p>
+<br />
+<br />
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.2.0-E8B04A?style=for-the-badge&logo=android&logoColor=0D0F14" alt="Download APK v5.2.0" /></a>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-4FD1B8?style=for-the-badge&logo=githubpages&logoColor=0D0F14" alt="Live Interactive Website" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0"><img src="https://img.shields.io/badge/Download_APK-v6.0.0_Remai-7BE3FF?style=for-the-badge&logo=android&logoColor=041A24" alt="Download APK v6.0.0 Remai" /></a>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-F5C469?style=for-the-badge&logo=githubpages&logoColor=070C18" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
-  <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
-  <img src="https://img.shields.io/badge/Signing-Official_RSA--2048-E8B04A?style=for-the-badge" alt="Official Permanent Release Signing" />
-  <img src="https://img.shields.io/badge/Tablet-Two--Pane_Studio-38BDF8?style=for-the-badge" alt="Tablet Two-Pane Studio" />
+  <img src="https://img.shields.io/badge/UI-Mori_Glass_(Liquid_Glass)-38BDF8?style=for-the-badge" alt="Mori Glass Liquid Glass UI" />
+  <img src="https://img.shields.io/badge/Privacy-100%25_Offline_%C2%B7_0%25_AI-22C55E?style=for-the-badge" alt="100% Offline 0% AI" />
+  <img src="https://img.shields.io/badge/Signing-RSA--2048_Permanent-F5C469?style=for-the-badge" alt="RSA-2048 Signed" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="README.md"><strong>اقرأ بالعربية</strong></a> ·
-  <a href="https://moryjin.github.io/Moriyumi/"><strong>Try Interactive Website Live</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>Download Official Signed APK / AAB (v5.2.0)</strong></a> ·
-  <a href="#idea-contributors"><strong>Idea Contributors</strong></a>
+  <a href="README.md"><strong>🇸🇦 اقرأ بالعربية</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0"><strong>⬇️ Download Official Signed APK / AAB (v6.0.0 Remai)</strong></a> ·
+  <a href="https://moryjin.github.io/Moriyumi/"><strong>🌐 Interactive Showcase</strong></a> ·
+  <a href="#contributors--bug-hunters"><strong>🏆 Contributors</strong></a>
 </p>
-
-<br />
-
-<img src="docs/images/moriyumi-v51-showcase.png" alt="Real Moriyumi v5.1.0 Android emulator showcase: Tablet Two-Pane Studio, Vault Goal Strip, and Strict Focus Timer" width="100%" />
 
 </div>
 
-<br />
+<p align="center"><img src="docs/images/divider-mori-glass.svg" alt="" width="100%" /></p>
 
-<p align="center"><img src="docs/images/divider-atelier.svg" alt="" width="100%" /></p>
+## ✨ What's New in **`Moriyumi v6.0.0 — «ريماي» (Remai)`**
 
-## Highlights in **`Moriyumi v5.1.0`**
+**Remai** launches Moriyumi's official named release series with **Mori Glass (`Liquid Glass`)**, a calm **Minimum-standard** home workspace, a rebuilt **multi-shape Idea Forest**, and crisp **Android Home Screen Widgets**:
 
-| Pillar | Concrete Capability |
+| Pillar | What Shipped in `v6.0.0 Remai` |
 | :--- | :--- |
-| **Official Permanent Release Signing (`RSA-2048`)** | Every Release `APK` and Play Store `AAB` from `v5.1.0` onward is signed via CI Secrets with a permanent 25-year certificate (`SHA-256: 19:AB:3E:7D:1B:44:A4:9F:51:D5:6B:A3:C7:C2:6D:D9:0C:B6:03:7E:19:11:34:9E:72:B5:79:0C:CA:01:70:FB`) so in-place upgrades preserve local vaults seamlessly. |
-| **Strict Focus Writing Timer & Leave-App Warnings** | Start a writing session and leave the app for `1–5` minutes (configurable) — Moriyumi fires recurring local `AlarmManager` notifications carrying your **own personal motivation message** and live daily progress until you return to writing. Zero network permissions. |
-| **Adaptive Daily Word Goal & Writing Streak** | Pick any daily target (`50–20,000` words, default `500`), track live progress right in the Vault header, earn `+120 XP` & daily streak flames, and optionally auto-escalate (`+50/+100/+150/+200` words every `7/14/30` completed days). |
-| **3-Layer Bulletproof Auto-Save** | Automatic persistence `500ms` after typing pauses + `15s` continuous-typing safety flush + immediate `ON_PAUSE`/`ON_STOP` flush on app switch or screen-off, backed by a live `✓ محفوظ تلقائياً` status badge. |
-| **First-Launch Interactive Guided Tour Assistant** | 5-step RTL onboarding walkthrough introducing the Vault, Idea Forest, and Flowchart Studio while letting new writers configure their initial Daily Word Goal & personal return message on the spot (replayable anytime from Settings). |
-| **Seed-to-Bloom Idea Forest (`500–1,000w` Rewards)** | Plant one Seed idea → grows into a Sapling that pauses until branched (`>= 2` child notes) → expands on a 60fps Botanical Canvas → unlocks Silver (`+300 XP`) or Golden Mythic (`+650 XP` + 5 exclusive botanical stickers) rewards with spam-word filtering. |
-| **Flowchart Studio (`PNG`) & 3D Knowledge Globe** | Infinite pan/zoom diagram canvas with 5 geometric shapes, labeled directional arrows, `Room v4` persistence, and high-res `PNG` export — alongside the 3D orbital `[[WikiLink]]` knowledge globe. |
-| **4-Format Export + Native Google Drive Backup** | Export open notes to Arabic RTL `PDF`, `Word (.docx)`, `.txt`, or `.md`; back up and restore complete vaults (notes + trees + diagrams + stickers) via **Google Drive** (`FileProvider` + `SAF`, optional `AES-256-GCM`) with **zero network permissions**. |
-| **Adaptive Two-Pane Tablet Studio & Pure Canvas** | Zero internal title bar inside open notes, floating Top/Outline/Bottom navigator pill, `100,000+` word sectioned editor, `NavigationRail` (`>= 600dp`), and full Master-Detail Split-Screen (`>= 840dp`). |
+| **🧊 Mori Glass (`Liquid Glass`) Design System** | New signature translucent glass theme with specular top-left rim refraction, layered atmospheric depth, and spring physics across cards, floating pills, and the side drawer. |
+| **🎯 Minimum-Standard Home + Glass Side Drawer** | Decluttered 3-control header, direct Mori Glass Folder Rail, breathable note feed, and a slim **3-tab Liquid Glass bottom pill** (`Notes · Tree · Planet`) — moving Diagrams, Templates, Importer, Focus Timer, Achievements Hub, Trash, and Settings cleanly into the Side Drawer. |
+| **📁 First-Class Folders** | One-tap folder creation with color swatches right on Home, instant move-to-folder from any note card or inside the editor, and safe folder deletion that preserves all notes inside `All`. |
+| **✍️ True Ghost Placeholders** | New notes, seed ideas, tree branches, and daily notes start with empty `content = ""` and context-aware ghost hints that vanish on the very first keystroke — zero pre-filled boilerplate to erase. |
+| **🌳 Idea Forest v6 (`Room MIGRATION_4_5`)** | Mathematically exact `Cubic Bézier` trunk-to-branch attachment (zero detached branches), tall `400dp` zoomable/pannable canvas + Fullscreen studio, **unlimited independent trees**, **4 visual forms per tree** (`Organic Tree` · `Pie / Sunburst` · `Inverted Pyramid` · `3D Sphere`), **custom node placement** (slot picker + drag-to-place), and **circular photo medallions** directly on nodes. |
+| **🏆 Calm Milestones & Achievements Hub** | Eliminates the noisy per-40-word banner spam in favor of well-paced real milestones, silent quiet unlocking by default (`quietAchievements = true`), and a dedicated **Achievements Hub** in the Side Drawer with an unseen badge dot. |
+| **📱 Tree, Planet & Glass Home Widgets** | High-DPI offscreen `Canvas` **Idea Tree Widget** (reflecting your tree's chosen shape), **3D Knowledge Planet Widget**, and Mori Glass **Quick Note Widget** with direct tab deep-links. |
 
 ---
 
-## Idea Contributors &amp; Bug Hunters
+## 🛡️ Official Permanent Signing (`RSA-2048`) & `v6.0.0` Checksums
 
-Deep appreciation to the contributors whose ideas and bug reports shaped **Moriyumi**:
-- **Idea Contributors**: **Rania Talhan (`رانيا طلحان`)** · **Ziad Mofreh (`زياد مفرح`)** · **Rayan Falaki (`ريان فلكي`)**
+- **Permanent Signing Certificate (`APK v2/v3 SHA-256`)**:  
+  `19:AB:3E:7D:1B:44:A4:9F:51:D5:6B:A3:C7:C2:6D:D9:0C:B6:03:7E:19:11:34:9E:72:B5:79:0C:CA:01:70:FB`
+- **`moriyumi-v6.0.0-kotlin.apk`** (`10,160,614` bytes · `9.69 MB`):  
+  `SHA-256: d09d7308d77f3320b43a44d9ef8d8f46af68ecadb6dfe37bafecaf61f12108d0`
+- **`moriyumi-v6.0.0-play.aab`** (`13,941,339` bytes · `13.30 MB`):  
+  `SHA-256: 417e2987dcc5b4120c5c15de00279ed8ef2845a5335883622a16ffdc1e783c77`
+
+---
+
+## 🏆 Contributors &amp; Bug Hunters
+
+Deep appreciation to the contributors whose feature ideas and QA reports shaped **Moriyumi**:
+
+- **Feature &amp; Idea Contributors**: **`morax21hp`** (*v6.0.0 Remai feature contributor*) · **Rania Talhan (`رانيا طلحان`)** · **Ziad Mofreh (`زياد مفرح`)** · **Rayan Falaki (`ريان فلكي`)**
 - **Bug Hunters &amp; QA**: **Mohamed Amine (`محمد أمين`)** · **Moussa Ali (`موسى علي`)**
 
 ---
 
-## Build & Verify Locally
+## 🛠️ Build &amp; Verify Locally
 
 Requires `JDK 17` and `Android SDK (API 35)`:
 
@@ -66,6 +71,7 @@ Requires `JDK 17` and `Android SDK (API 35)`:
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
-- **Latest Official Signed Release (`v5.2.0`)**: [GitHub Releases](https://github.com/Moryjin/Moriyumi/releases/latest)
+- **Latest Official Signed Release (`v6.0.0 Remai`)**: [GitHub Releases](https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0)
 - **Live Interactive Showcase**: [https://moryjin.github.io/Moriyumi/](https://moryjin.github.io/Moriyumi/)
+- **Moryjin Hub**: [https://moryjin.github.io/](https://moryjin.github.io/)
 - **License**: [`MIT License`](LICENSE)
