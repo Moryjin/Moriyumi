@@ -17,14 +17,34 @@ public sealed class MoriyumiVaultStore
     };
 
     public string VaultDirectory { get; }
+    public bool IsPortableMode { get; }
     public string VaultFilePath => Path.Combine(VaultDirectory, "vault.json");
     public string BackupFilePath => Path.Combine(VaultDirectory, "vault.json.bak");
     public string MediaDirectory => Path.Combine(VaultDirectory, "media");
 
-    public MoriyumiVaultStore(string? customDirectory = null)
+    public MoriyumiVaultStore(string? customDirectory = null, string? appBaseDirectory = null)
     {
-        VaultDirectory = customDirectory
-            ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Moriyumi");
+        if (!string.IsNullOrWhiteSpace(customDirectory))
+        {
+            VaultDirectory = customDirectory;
+            IsPortableMode = false;
+        }
+        else
+        {
+            var baseDir = string.IsNullOrWhiteSpace(appBaseDirectory) ? AppContext.BaseDirectory : appBaseDirectory;
+            var flagPath = Path.Combine(baseDir, "portable.flag");
+            var portableDataDir = Path.Combine(baseDir, "MoriyumiData");
+            if (File.Exists(flagPath) || Directory.Exists(portableDataDir))
+            {
+                VaultDirectory = portableDataDir;
+                IsPortableMode = true;
+            }
+            else
+            {
+                VaultDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Moriyumi");
+                IsPortableMode = false;
+            }
+        }
         Directory.CreateDirectory(VaultDirectory);
         Directory.CreateDirectory(MediaDirectory);
     }

@@ -40,6 +40,7 @@
   // ===== App State =====
   let vault = null;
   let milestones = [];
+  let integrationStatus = null;
   let currentView = "notes";
   let selectedFolderId = null;
   let selectedNoteId = null;
@@ -1417,6 +1418,72 @@
     $("input-vault-name").value = vault.settings.vaultName || "خزنة موريومي";
     $("toggle-quiet-ach").checked = vault.settings.quietAchievements !== false;
     applyTheme(vault.settings.themeMode || "MORI_GLASS");
+    renderPortableIntegrationCard();
+  }
+
+  function renderPortableIntegrationCard() {
+    if (!integrationStatus) return;
+    const s = integrationStatus;
+    const badge = $("portable-mode-badge");
+    badge.textContent = s.isPortableMode ? "🎒 بورتابل (MoriyumiData)" : "💻 مستخدم (%APPDATA%)";
+    const dirInput = $("input-portable-dir");
+    if (!dirInput.value) dirInput.value = s.defaultInstallDirectory || s.appDirectory || "";
+    const anyInstalled = !!(s.hasDesktopShortcut || s.hasStartMenuShortcut || s.hasMoriFileAssociation);
+    $("chk-keep-portable").checked = anyInstalled ? !!s.isPortableMode : true;
+    $("chk-desktop-shortcut").checked = anyInstalled ? !!s.hasDesktopShortcut : true;
+    $("chk-start-shortcut").checked = anyInstalled ? !!s.hasStartMenuShortcut : true;
+    $("chk-mori-assoc").checked = anyInstalled ? !!s.hasMoriFileAssociation : true;
+    const parts = [
+      `مسار الخزنة الحالي: ${s.vaultDirectory}`,
+      s.hasDesktopShortcut ? "✓ سطح المكتب" : "• بلا اختصار سطح مكتب",
+      s.hasStartMenuShortcut ? "✓ قائمة ابدأ" : "• بلا قائمة ابدأ",
+      s.hasMoriFileAssociation ? "✓ مرتبط بـ .mori" : "• غير مرتبط بـ .mori",
+    ];
+    $("portable-status-line").textContent = parts.join(" · ");
+  }
+
+  function openPendingLaunchFileModal(filePath) {
+    const fileName = filePath.split(/[\\/]/).pop() || filePath;
+    const isMd = /\.(md|txt)$/i.test(fileName);
+    if (isMd) {
+      invokeHost("importBackupFromPath", { path: filePath }).then((r) => {
+        if (r && r.kind === "note") {
+          const note = createNewNote(r.title || fileName, selectedFolderId);
+          note.content = r.content || "";
+          persistVault(false);
+          renderNotesWorkspace();
+          toast(`تم استيراد «${note.title}» من ويندوز!`);
+        }
+      }).catch((e) => toast(e.message));
+      return;
+    }
+    openModal(
+      `استعادة ملف موريومي: ${fileName}`,
+      `<p class="muted small-txt">تم فتح ملف نسخة احتياطية مباشرة من ويندوز. أدخل كلمة مرور التشفير (أو اتركه فارغاً لملف JSON غير مشفّر):</p>
+       <input id="m-launch-pass" class="glass-input" type="password" placeholder="كلمة مرور النسخة المشفّرة..." />`,
+      [
+        { label: "إلغاء", cls: "btn-glass", onClick: closeModal },
+        {
+          label: "استعادة الآن",
+          cls: "btn-primary",
+          onClick: async () => {
+            try {
+              const r = await invokeHost("importBackupFromPath", { path: filePath, passphrase: $("m-launch-pass").value || "" });
+              if (r && r.snapshot) {
+                vault = r.snapshot.vault;
+                milestones = r.snapshot.milestones || [];
+                refreshSidebarCounters();
+                renderNotesWorkspace();
+                closeModal();
+                toast(`تمت استعادة ${r.importedNotes} ملاحظة بنجاح!`);
+              }
+            } catch (err) {
+              toast(`تعذرت الاستعادة: ${err.message}`);
+            }
+          },
+        },
+      ]
+    );
   }
 
   // ===== Modal Helper =====
@@ -1640,6 +1707,38 @@
       toast("تم إلغاء قفل الخزنة");
     };
 
+    // Portable Installer & Windows Integration
+    $("btn-pick-portable-dir").onclick = async () => {
+      const r = await invokeHost("pickInstallFolder");
+      if (r && !r.cancelled && r.path) $("input-portable-dir").value = r.path;
+    };
+    $("btn-install-portable").onclick = async () => {
+      try {
+        const r = await invokeHost("installPortable", {
+          targetDir: $("input-portable-dir").value || "",
+          keepDataPortable: $("chk-keep-portable").checked,
+          desktopShortcut: $("chk-desktop-shortcut").checked,
+          startMenuShortcut: $("chk-start-shortcut").checked,
+          registerMori: $("chk-mori-assoc").checked,
+        });
+        if (r && r.status) {
+          integrationStatus = r.status;
+          renderPortableIntegrationCard();
+        }
+        toast("⚡ تم التثبيت البورتابل وتكامل ويندوز بنجاح!");
+      } catch (err) {
+        toast(`تعذر التثبيت: ${err.message}`);
+      }
+    };
+    $("btn-remove-integration").onclick = async () => {
+      const r = await invokeHost("removeIntegration");
+      if (r && r.status) {
+        integrationStatus = r.status;
+        renderPortableIntegrationCard();
+      }
+      toast("🧹 تمت إزالة الاختصارات وربط .mori مع الحفاظ على خزنتك");
+    };
+
     // PIN Unlock
     const tryUnlock = async () => {
       const r = await invokeHost("verifyPin", { pin: $("pin-unlock-input").value || "" });
@@ -1672,6 +1771,7 @@
     const snap = await invokeHost("loadVault");
     vault = snap.vault;
     milestones = snap.milestones || [];
+    integrationStatus = snap.integration || null;
     applyTheme(vault.settings.themeMode || "MORI_GLASS");
     if (vault.settings.securityEnabled) {
       $("pin-lock-overlay").classList.remove("hidden");
@@ -1680,6 +1780,12 @@
     selectedNoteId = activeNotes()[0]?.id || null;
     refreshSidebarCounters();
     renderNotesWorkspace();
+    if (snap.launchInInstallMode) {
+      switchView("settings");
+      toast("اختر مجلد التثبيت البورتابل وخيارات التكامل ثم اضغط «تثبيت وتكامل الآن»");
+    } else if (snap.pendingLaunchFile) {
+      openPendingLaunchFileModal(snap.pendingLaunchFile);
+    }
   }
 
   init();

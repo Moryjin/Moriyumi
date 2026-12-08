@@ -15,6 +15,8 @@ public partial class MainWindow : Window
 {
     private readonly MoriyumiVaultStore _store = new();
     private MoriyumiVaultDocument _vault;
+    private readonly bool _launchInInstallMode;
+    private readonly string? _pendingLaunchFilePath;
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -25,6 +27,23 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
+        if (args.Any(a => a.Equals("--uninstall-integration", StringComparison.OrdinalIgnoreCase)))
+        {
+            WindowsPortableIntegrator.RemoveIntegration();
+            MessageBox.Show(
+                "تمت إزالة اختصارات موريومي وربط ملفات (.mori) من ويندوز بنجاح.\nملاحظاتك وخزنتك لم تُمس وتبقى محفوظة بأمان.",
+                "Moriyumi v6.0.0 «ريماي»",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            Application.Current.Shutdown();
+            _vault = new MoriyumiVaultDocument();
+            return;
+        }
+
+        _launchInInstallMode = args.Any(a => a.Equals("--install", StringComparison.OrdinalIgnoreCase));
+        _pendingLaunchFilePath = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal) && File.Exists(a));
+
         InitializeComponent();
         _vault = _store.Load();
         SourceInitialized += (_, _) => ApplyWindows11DarkChrome();
@@ -108,6 +127,11 @@ public partial class MainWindow : Window
                 "setPin" => HandleSetPin(payload),
                 "verifyPin" => HandleVerifyPin(payload),
                 "disablePin" => HandleDisablePin(),
+                "getIntegrationStatus" => WindowsPortableIntegrator.GetStatus(_store.IsPortableMode, _store.VaultDirectory),
+                "pickInstallFolder" => HandlePickInstallFolder(),
+                "installPortable" => HandleInstallPortable(payload),
+                "removeIntegration" => HandleRemoveIntegration(),
+                "importBackupFromPath" => HandleImportBackupFromPath(payload),
                 _ => throw new InvalidOperationException($"Unknown action: {action}"),
             };
 
@@ -124,6 +148,10 @@ public partial class MainWindow : Window
         vault = _vault,
         milestones = MoriyumiDomainEngines.BuildMilestoneProgress(_vault.Gamification),
         vaultDir = _store.VaultDirectory,
+        isPortableMode = _store.IsPortableMode,
+        launchInInstallMode = _launchInInstallMode,
+        pendingLaunchFile = _pendingLaunchFilePath,
+        integration = WindowsPortableIntegrator.GetStatus(_store.IsPortableMode, _store.VaultDirectory),
         release = new
         {
             version = MoriyumiReleaseInfo.VersionName,
@@ -318,6 +346,69 @@ public partial class MainWindow : Window
         _vault.Settings.PinHashHex = "";
         _store.Save(_vault);
         return new { enabled = false };
+    }
+
+    private object HandlePickInstallFolder()
+    {
+        var dlg = new OpenFolderDialog
+        {
+            Title = "اختر مجلد تثبيت موريومي البورتابل (أو فلاشة USB)",
+            InitialDirectory = WindowsPortableIntegrator.DefaultInstallDir,
+        };
+        if (dlg.ShowDialog(this) != true) return new { cancelled = true };
+        return new { cancelled = false, path = dlg.FolderName };
+    }
+
+    private object HandleInstallPortable(JsonElement payload)
+    {
+        var targetDir = payload.TryGetProperty("targetDir", out var t) ? t.GetString() ?? "" : "";
+        var keepPortable = !payload.TryGetProperty("keepDataPortable", out var kp) || kp.GetBoolean();
+        var desktop = !payload.TryGetProperty("desktopShortcut", out var ds) || ds.GetBoolean();
+        var startMenu = !payload.TryGetProperty("startMenuShortcut", out var sm) || sm.GetBoolean();
+        var moriAssoc = !payload.TryGetProperty("registerMori", out var rm) || rm.GetBoolean();
+
+        var status = WindowsPortableIntegrator.InstallPortable(
+            new PortableInstallRequest(targetDir, keepPortable, desktop, startMenu, moriAssoc),
+            _store.IsPortableMode,
+            _store.VaultDirectory);
+        return new { installed = true, status };
+    }
+
+    private object HandleRemoveIntegration()
+    {
+        WindowsPortableIntegrator.RemoveIntegration();
+        return new { removed = true, status = WindowsPortableIntegrator.GetStatus(_store.IsPortableMode, _store.VaultDirectory) };
+    }
+
+    private object HandleImportBackupFromPath(JsonElement payload)
+    {
+        var path = payload.GetProperty("path").GetString() ?? "";
+        var passphrase = payload.TryGetProperty("passphrase", out var pp) ? pp.GetString() : null;
+        if (!File.Exists(path)) throw new FileNotFoundException("تعذر العثور على الملف", path);
+
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        if (ext == ".md" || ext == ".txt")
+        {
+            return new
+            {
+                kind = "note",
+                title = Path.GetFileNameWithoutExtension(path),
+                content = File.ReadAllText(path, Encoding.UTF8),
+            };
+        }
+
+        var raw = File.ReadAllText(path, Encoding.UTF8);
+        var bundle = _store.DecodeBackupString(raw, passphrase);
+        var notesById = _vault.Notes.ToDictionary(n => n.Id);
+        foreach (var n in bundle.Notes) notesById[n.Id] = n;
+        _vault.Notes = notesById.Values.OrderByDescending(n => n.UpdatedAtMs).ToList();
+
+        var foldersById = _vault.Folders.ToDictionary(f => f.Id);
+        foreach (var f in bundle.Folders) foldersById[f.Id] = f;
+        _vault.Folders = foldersById.Values.OrderBy(f => f.CreatedAtMs).ToList();
+
+        _store.Save(_vault);
+        return new { kind = "backup", importedNotes = bundle.Notes.Count, snapshot = BuildVaultSnapshot() };
     }
 
     private void Reply(string? reqId, bool ok, object? data = null, string? error = null)
