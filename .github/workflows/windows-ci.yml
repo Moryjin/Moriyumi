@@ -7,6 +7,14 @@ on:
       - "desktop-windows/**"
       - ".github/workflows/windows-ci.yml"
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional GitHub Release tag to upload Setup EXE + Portable ZIP directly (e.g. v6.0.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
 
 jobs:
   build-windows:
@@ -71,3 +79,41 @@ jobs:
           name: moriyumi-v6-windows-x64-releases
           path: desktop-windows/publish/release-assets/*
           if-no-files-found: error
+
+      - name: Publish Directly to GitHub Release (when release_tag is provided)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' }}
+        working-directory: desktop-windows
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $dir = "publish\release-assets"
+          $setup = Join-Path $dir "Moriyumi-v6.0.0-Remai-Setup.exe"
+          $zip = Join-Path $dir "moriyumi-v6.0.0-windows-x64-portable.zip"
+          $setupHash = (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLower()
+          $zipHash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower()
+
+          $sumsPath = Join-Path $dir "SHA256SUMS.txt"
+          $existingLines = @()
+          try {
+            gh release download $env:RELEASE_TAG --pattern "SHA256SUMS.txt" --dir $dir --clobber
+            if (Test-Path $sumsPath) {
+              $existingLines = Get-Content $sumsPath | Where-Object {
+                $_ -and ($_ -notmatch "windows-x64") -and ($_ -notmatch "Setup\.exe")
+              }
+            }
+          } catch {}
+
+          $allLines = @($existingLines) + @(
+            "$setupHash  Moriyumi-v6.0.0-Remai-Setup.exe"
+            "$zipHash  moriyumi-v6.0.0-windows-x64-portable.zip"
+          )
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          [System.IO.File]::WriteAllText($sumsPath, (($allLines | Where-Object { $_ }) -join "`n") + "`n", $utf8NoBom)
+
+          gh release upload $env:RELEASE_TAG $setup $zip $sumsPath --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
+
+          Write-Host "PUBLISHED_RELEASE=$env:RELEASE_TAG"
+          Write-Host "SETUP_BYTES=$((Get-Item $setup).Length) | SETUP_SHA256=$setupHash"
+          Write-Host "ZIP_BYTES=$((Get-Item $zip).Length) | ZIP_SHA256=$zipHash"
