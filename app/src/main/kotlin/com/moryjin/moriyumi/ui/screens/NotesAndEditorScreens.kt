@@ -152,6 +152,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.moryjin.moriyumi.ChecklistLineItem
 import com.moryjin.moriyumi.MoriyumiNoteTools
 import com.moryjin.moriyumi.MoriyumiPdfEngine
@@ -681,6 +684,8 @@ fun NoteEditorScreen(
     var attachments by remember(noteId) { mutableStateOf<List<NoteAttachment>>(emptyList()) }
     var initialWordCount by remember(noteId) { mutableStateOf(0) }
     var elapsedSec by remember(noteId) { mutableLongStateOf(0L) }
+    var hasUnsavedChanges by remember(noteId) { mutableStateOf(false) }
+    var autoSavedOnce by remember(noteId) { mutableStateOf(false) }
 
     // 50-step Undo / Redo History
     val undoStack = remember(noteId) { mutableStateListOf<String>() }
@@ -781,21 +786,52 @@ fun NoteEditorScreen(
         loadedNote = next
         vm.saveNoteWithGamification(next, initialWordCount)
         initialWordCount = next.wordCount
+        hasUnsavedChanges = false
+        autoSavedOnce = true
         if (recordVersionSnapshot) {
             vm.recordSnapshot(noteId, title, contentText)
         }
     }
 
-    // Debounced auto-save
+    // Layer 1: Fast 500ms debounced auto-save after any typing or metadata edit
     LaunchedEffect(title, bodyField.text, folderId, isPinned, isFavorite, attachments) {
-        if (loadedNote != null) {
-            delay(600L)
+        val base = loadedNote ?: return@LaunchedEffect
+        val dirty = title != base.title ||
+            bodyField.text != base.content ||
+            folderId != base.folderId ||
+            isPinned != base.isPinned ||
+            isFavorite != base.isFavorite ||
+            attachments != base.attachments
+        if (dirty) {
+            hasUnsavedChanges = true
+            delay(500L)
             persistCurrent()
         }
     }
 
-    DisposableEffect(noteId) {
+    // Layer 2: Continuous-typing 15s safety flush (even if writer never pauses)
+    LaunchedEffect(noteId) {
+        while (true) {
+            delay(15_000L)
+            if (loadedNote != null && hasUnsavedChanges) {
+                persistCurrent()
+            }
+        }
+    }
+
+    // Layer 3: Immediate auto-save flush when app moves to background / screen turns off
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, noteId) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
+                if (loadedNote != null && hasUnsavedChanges) {
+                    persistCurrent()
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
             persistCurrent(recordVersionSnapshot = true)
             if (isSpeaking) vm.ttsEngine.stop()
             if (isRecording) vm.voiceRecorder.stopRecording()
@@ -1289,6 +1325,12 @@ fun NoteEditorScreen(
                         Text("خصائص وتصدير", style = MaterialTheme.typography.labelSmall, color = c.muted)
                         RollingOdometerText(value = asyncIndex.wordCount, suffix = "كلمة", style = MaterialTheme.typography.labelSmall, color = c.primary)
                         Text("· ~${asyncIndex.readingMins} د", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        Text(
+                            text = if (hasUnsavedChanges) "· جارٍ الحفظ…" else if (autoSavedOnce) "· ✓ محفوظ تلقائياً" else "· حفظ تلقائي",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (hasUnsavedChanges) c.primary else c.success,
+                            maxLines = 1,
+                        )
                         if (isMassiveText) {
                             AtelierChip(
                                 label = if (useSectionedMode) "أقسام ذكية" else "نص ضخم",
