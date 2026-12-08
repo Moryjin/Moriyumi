@@ -229,6 +229,7 @@ fun NotesStudioScreen(
     onOpenNote: (String) -> Unit,
     onOpenFolders: () -> Unit,
     onOpenTrash: () -> Unit,
+    enableSharedTransitions: Boolean = true,
 ) {
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
@@ -469,7 +470,7 @@ fun NotesStudioScreen(
                         }
 
                         val cardModifier = with(sharedTransitionScope) {
-                            if (reduceMotion) {
+                            if (reduceMotion || !enableSharedTransitions) {
                                 Modifier.animateItem()
                             } else {
                                 Modifier
@@ -533,9 +534,15 @@ fun NotesStudioScreen(
                                     }
 
                                     if (!compactList && excerptSample.isNotBlank()) {
+                                        val cleanExcerpt = remember(excerptSample) {
+                                            excerptSample
+                                                .replace(Regex("""\[![a-zA-Z]+\]\s*"""), "")
+                                                .replace("> ", "")
+                                                .trim()
+                                        }
                                         Spacer(modifier = Modifier.height(5.dp))
                                         Text(
-                                            text = excerptSample,
+                                            text = cleanExcerpt,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = c.muted,
                                             maxLines = 2,
@@ -606,7 +613,13 @@ fun NotesStudioScreen(
             shape = CircleShape,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(end = 20.dp, bottom = 96.dp)
+                .then(
+                    if (enableSharedTransitions) {
+                        Modifier.padding(end = 20.dp, bottom = 112.dp)
+                    } else {
+                        Modifier.padding(end = 20.dp, bottom = 24.dp)
+                    },
+                )
                 .tactilePressScale(fabInteraction, pressedScale = 0.9f),
         ) {
             Icon(Icons.Rounded.Add, contentDescription = "ملاحظة جديدة")
@@ -633,6 +646,7 @@ fun NoteEditorScreen(
     animatedVisibilityScope: AnimatedVisibilityScope,
     onBack: () -> Unit,
     onOpenNote: (String) -> Unit,
+    enableSharedTransitions: Boolean = true,
 ) {
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
@@ -991,7 +1005,7 @@ fun NoteEditorScreen(
     }
 
     val rootContainerModifier = with(sharedTransitionScope) {
-        if (reduceMotion) {
+        if (reduceMotion || !enableSharedTransitions) {
             Modifier.fillMaxSize().background(c.background).imePadding()
         } else {
             Modifier

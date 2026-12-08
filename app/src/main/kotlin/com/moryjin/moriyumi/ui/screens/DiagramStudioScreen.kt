@@ -143,7 +143,7 @@ fun DiagramStudioScreen(
         val cur = workingDoc
         AtelierTopBar(
             title = cur?.title ?: "استوديو الخطاطات",
-            subtitle = if (cur != null) "${cur.nodes.size} عقدة · ${cur.edges.size} سهم · اسحب العقد بحرية" else "صمّم مخططاتك وخرائطك الانسيابية دون إنترنت",
+            subtitle = if (cur != null) "${cur.nodes.size} عقدة · ${cur.edges.size} سهم" else "خطاطات ومخططات انسيابية دون إنترنت",
             onBack = if (cur != null) {
                 { workingDoc = null; activeDiagramId = null }
             } else {
@@ -177,7 +177,7 @@ fun DiagramStudioScreen(
 
         if (cur == null) {
             if (diagrams.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 112.dp), contentAlignment = Alignment.Center) {
                     AtelierCard(contentPadding = PaddingValues(24.dp), borderColor = c.secondary.copy(alpha = 0.45f)) {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
