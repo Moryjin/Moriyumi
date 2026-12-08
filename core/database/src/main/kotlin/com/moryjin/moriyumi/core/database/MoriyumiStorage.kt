@@ -7,8 +7,12 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.moryjin.moriyumi.core.model.DiagramDocument
+import com.moryjin.moriyumi.core.model.DiagramEdge
+import com.moryjin.moriyumi.core.model.DiagramNode
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.GamificationState
 import com.moryjin.moriyumi.core.model.MoriyumiSettings
@@ -51,12 +55,15 @@ class MoriyumiStorage(context: Context) {
             pinSaltHex = p[KEY_PIN_SALT].orEmpty(),
             pinHashHex = p[KEY_PIN_HASH].orEmpty(),
             openTabIds = openTabs,
+            lastDriveBackupAtMs = p[KEY_LAST_DRIVE_BACKUP] ?: 0L,
         )
     }
 
     val gamification: Flow<GamificationState> = dataStore.data.map { p ->
         val stickersRaw = p[KEY_STICKERS_JSON] ?: "[]"
         val stickers = runCatching { json.decodeFromString<List<String>>(stickersRaw) }.getOrDefault(emptyList())
+        val treesRaw = p[KEY_COMPLETED_TREES_JSON] ?: "[]"
+        val completedTrees = runCatching { json.decodeFromString<List<String>>(treesRaw) }.getOrDefault(emptyList())
         GamificationState(
             totalXp = p[KEY_XP] ?: 0,
             totalWords = p[KEY_TOTAL_WORDS] ?: 0,
@@ -64,6 +71,7 @@ class MoriyumiStorage(context: Context) {
             longestStreak = p[KEY_MAX_STREAK] ?: 0,
             lastActiveDate = p[KEY_LAST_ACTIVE].orEmpty(),
             unlockedStickerIds = stickers,
+            completedTreeIds = completedTrees,
         )
     }
 
@@ -82,6 +90,8 @@ class MoriyumiStorage(context: Context) {
                 timeSpentSec = it.timeSpentSec,
                 createdAtMs = it.createdAtMs,
                 updatedAtMs = it.updatedAtMs,
+                treeId = it.treeId,
+                parentNoteId = it.parentNoteId,
             )
         }
     }
@@ -91,6 +101,9 @@ class MoriyumiStorage(context: Context) {
     }
     val tags: Flow<List<TagItem>> = db.tagDao().observeAll().map { list ->
         list.map { TagItem(it.id, it.name, it.colorHex) }
+    }
+    val diagrams: Flow<List<DiagramDocument>> = db.diagramDao().observeAll().map { list ->
+        list.map { it.toModel() }
     }
 
     suspend fun searchActiveNoteIds(query: String): List<String> = db.noteDao().searchActiveNoteIds(query)
@@ -141,6 +154,7 @@ class MoriyumiStorage(context: Context) {
                 pinSaltHex = p[KEY_PIN_SALT].orEmpty(),
                 pinHashHex = p[KEY_PIN_HASH].orEmpty(),
                 openTabIds = openTabs,
+                lastDriveBackupAtMs = p[KEY_LAST_DRIVE_BACKUP] ?: 0L,
             )
             val next = transform(cur)
             p[KEY_THEME] = next.themeMode.name
@@ -154,6 +168,7 @@ class MoriyumiStorage(context: Context) {
             p[KEY_PIN_SALT] = next.pinSaltHex
             p[KEY_PIN_HASH] = next.pinHashHex
             p[KEY_OPEN_TABS] = json.encodeToString(next.openTabIds.distinct().take(6))
+            p[KEY_LAST_DRIVE_BACKUP] = next.lastDriveBackupAtMs
         }
     }
 
@@ -161,6 +176,7 @@ class MoriyumiStorage(context: Context) {
         var result = GamificationState()
         dataStore.edit { p ->
             val stickers = runCatching { json.decodeFromString<List<String>>(p[KEY_STICKERS_JSON] ?: "[]") }.getOrDefault(emptyList())
+            val completedTrees = runCatching { json.decodeFromString<List<String>>(p[KEY_COMPLETED_TREES_JSON] ?: "[]") }.getOrDefault(emptyList())
             val cur = GamificationState(
                 totalXp = p[KEY_XP] ?: 0,
                 totalWords = p[KEY_TOTAL_WORDS] ?: 0,
@@ -168,6 +184,7 @@ class MoriyumiStorage(context: Context) {
                 longestStreak = p[KEY_MAX_STREAK] ?: 0,
                 lastActiveDate = p[KEY_LAST_ACTIVE].orEmpty(),
                 unlockedStickerIds = stickers,
+                completedTreeIds = completedTrees,
             )
             val next = transform(cur)
             result = next
@@ -177,6 +194,7 @@ class MoriyumiStorage(context: Context) {
             p[KEY_MAX_STREAK] = next.longestStreak
             p[KEY_LAST_ACTIVE] = next.lastActiveDate
             p[KEY_STICKERS_JSON] = json.encodeToString(next.unlockedStickerIds)
+            p[KEY_COMPLETED_TREES_JSON] = json.encodeToString(next.completedTreeIds.distinct())
         }
         return result
     }
@@ -196,6 +214,11 @@ class MoriyumiStorage(context: Context) {
     suspend fun saveTag(tag: TagItem) = db.tagDao().upsert(TagEntity(tag.id, tag.name, tag.colorHex))
     suspend fun deleteTag(id: String) = db.tagDao().deleteById(id)
 
+    suspend fun saveDiagram(diagram: DiagramDocument) = db.diagramDao().upsert(diagram.toEntity())
+    suspend fun getDiagramById(id: String): DiagramDocument? = db.diagramDao().getById(id)?.toModel()
+    suspend fun deleteDiagram(id: String) = db.diagramDao().deleteById(id)
+    suspend fun getAllDiagramsOnce(): List<DiagramDocument> = db.diagramDao().getAllOnce().map { it.toModel() }
+
     suspend fun snapshotAllForBackup(): Triple<List<NoteItem>, List<FolderItem>, List<TagItem>> {
         val allNotes = db.noteDao().getAllNotesOnce().map { it.toModel() }
         val allFolders = db.folderDao().getAllOnce().map { FolderItem(it.id, it.name, it.colorHex, it.createdAtMs) }
@@ -205,12 +228,39 @@ class MoriyumiStorage(context: Context) {
 
     suspend fun currentGamificationOnce(): GamificationState = gamification.first()
 
-    suspend fun restoreFromBackup(notes: List<NoteItem>, folders: List<FolderItem>, tags: List<TagItem>, gam: GamificationState) {
+    suspend fun restoreFromBackup(
+        notes: List<NoteItem>,
+        folders: List<FolderItem>,
+        tags: List<TagItem>,
+        gam: GamificationState,
+        diagrams: List<DiagramDocument> = emptyList(),
+    ) {
         db.folderDao().upsertAll(folders.map { FolderEntity(it.id, it.name, it.colorHex, it.createdAtMs) })
         db.tagDao().upsertAll(tags.map { TagEntity(it.id, it.name, it.colorHex) })
         db.noteDao().upsertAll(notes.map { it.toEntity() })
+        if (diagrams.isNotEmpty()) {
+            db.diagramDao().upsertAll(diagrams.map { it.toEntity() })
+        }
         updateGamification { gam }
     }
+
+    private fun DiagramEntity.toModel(): DiagramDocument = DiagramDocument(
+        id = id,
+        title = title,
+        nodes = runCatching { json.decodeFromString<List<DiagramNode>>(nodesJson) }.getOrDefault(emptyList()),
+        edges = runCatching { json.decodeFromString<List<DiagramEdge>>(edgesJson) }.getOrDefault(emptyList()),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+    )
+
+    private fun DiagramDocument.toEntity(): DiagramEntity = DiagramEntity(
+        id = id,
+        title = title,
+        nodesJson = json.encodeToString(nodes),
+        edgesJson = json.encodeToString(edges),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+    )
 
     private fun NoteEntity.toModel(): NoteItem = NoteItem(
         id = id,
@@ -226,6 +276,9 @@ class MoriyumiStorage(context: Context) {
         attachments = runCatching { json.decodeFromString<List<NoteAttachment>>(attachmentsJson) }.getOrDefault(emptyList()),
         createdAtMs = createdAtMs,
         updatedAtMs = updatedAtMs,
+        treeId = treeId,
+        parentNoteId = parentNoteId,
+        treeWordGoal = treeWordGoal,
     )
 
     private fun NoteItem.toEntity(): NoteEntity = NoteEntity(
@@ -243,6 +296,9 @@ class MoriyumiStorage(context: Context) {
         createdAtMs = createdAtMs,
         updatedAtMs = updatedAtMs,
         cachedWordCount = wordCount,
+        treeId = treeId,
+        parentNoteId = parentNoteId,
+        treeWordGoal = treeWordGoal,
     )
 
     companion object {
@@ -253,6 +309,8 @@ class MoriyumiStorage(context: Context) {
         private val KEY_PINNED_EMBLEM = stringPreferencesKey("pinned_emblem_id")
         private val KEY_REDUCE_MOTION = booleanPreferencesKey("reduce_motion")
         private val KEY_OPEN_TABS = stringPreferencesKey("open_tab_ids_json")
+        private val KEY_LAST_DRIVE_BACKUP = longPreferencesKey("last_drive_backup_ms")
+        private val KEY_COMPLETED_TREES_JSON = stringPreferencesKey("completed_tree_ids_json")
         private val KEY_SEC_ENABLED = booleanPreferencesKey("sec_enabled")
         private val KEY_BIO_ENABLED = booleanPreferencesKey("bio_enabled")
         private val KEY_AUTOLOCK_MIN = intPreferencesKey("autolock_min")

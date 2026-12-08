@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moriyumi v4.0.0 — كوكب المعرفة 3D وخزنة العقل الثاني العربية</title>
-  <meta name="description" content="Moriyumi v4.0.0: العقل الثاني العربي بصفحة كتابة صافية بلا عنوان داخلي، كوكب خريطة ذهنية ثلاثي الأبعاد دوّار، محرك نصوص ضخمة (100,000+ كلمة)، 100 ملصق، ودعم محلي كامل لملفات MD وWord (.docx) وPDF بصفر أذونات إنترنت." />
+  <title>Moriyumi v5.0.0 — غابة الأفكار، صانع الخطاطات، واستوديو التابليت العربي</title>
+  <meta name="description" content="Moriyumi v5.0.0: العقل الثاني العربي — نظام البذرة ← الشجرة المزهرة (500-1000 كلمة + مكافآت)، استوديو صناعة الخطاطات، استخراج PDF/Word/TXT/MD، دعم التابليت المقسّم، نسخ Google Drive، وكوكب المعرفة 3D بلا إنترنت." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -102,10 +102,10 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top">
-        <img src="assets/icon.png" alt="Moriyumi v4.0 Icon" />
+        <img src="assets/icon.png" alt="Moriyumi v5.0 Icon" />
         <div>
           <span class="brand-title">Moriyumi</span>
-          <span class="brand-sub">The Generational Leap · v4.0.0</span>
+          <span class="brand-sub">Knowledge Forest &amp; Tablet Studio · v5.0.0</span>
         </div>
       </a>
 
@@ -132,19 +132,19 @@
         <div>
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>إصدار v4.0.0 · صفر أذونات شبكة · محلي 100%</span>
+            <span>إصدار v5.0.0 · غابة الأفكار + الخطاطات + التابليت + Google Drive · صفر أذونات شبكة</span>
           </div>
           <h1>
-            خزنة أفكارك وكتبك الضخمة،
-            <span class="accent-text">على كوكب معرفي ثلاثي الأبعاد.</span>
+            ازرع فكرتك بذرةً،
+            <span class="accent-text">لتنمو شجرةً مزهرةً على كوكب معرفتك.</span>
           </h1>
           <p class="hero-lead">
-            افتح ملاحظتك على <strong>صفحة نصية صافية بلا عنوان يشغلك</strong>، اكتب كتباً ومستندات تتجاوز <strong>100,000 كلمة</strong> بلا تقطيع، حرّك <strong>كوكب الخريطة الذهنية ثلاثي الأبعاد</strong> للقفز بين روابطك، اجمع <strong>100 ملصق</strong>، واستورد أو صدّر ملفات <strong>Word (.docx)</strong> و<strong>PDF</strong> و<strong>Markdown (.md)</strong> دون أي اتصال بالإنترنت.
+            <strong>موريومي v5.0.0</strong> يجمع <strong>نظام البذرة ← الشتلة ← الشجرة المزهرة</strong> (بشرط <strong>500–1,000 كلمة</strong> ومكافآت حصرية)، <strong>استوديو صناعة الخطاطات</strong>، استخراج فوري بصيغ <strong>PDF · Word · TXT · MD</strong>، <strong>وضع التابليت المقسّم (`Two-Pane`)</strong>، نسخ احتياطي مباشر عبر <strong>Google Drive</strong>، و<strong>كوكب الخريطة الذهنية 3D</strong> — محلياً 100%!
           </p>
 
           <div class="cta-row">
             <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">
-              تحميل Moriyumi v4.0.0 APK
+              تحميل Moriyumi v5.0.0 APK
             </a>
             <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">
               المستودع على GitHub
@@ -253,6 +253,28 @@
       </div>
     </section>
 
+    <section class="section" id="forest-demo">
+      <div class="container">
+        <div class="download-box" style="flex-direction:column;align-items:stretch;gap:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+              <span class="section-kicker">Seed-to-Bloom Idea Forest · v5.0.0</span>
+              <h2 style="margin:0.35rem 0 0.25rem;">جرّب نمو الفكرة: بذرة ← شتلة ← شجرة مزهرة</h2>
+              <p class="section-desc" id="tree-stage-hint" style="margin:0;">ابدأ بكتابة البذرة الأساسية لتنبت شتلة، ثم فرّع الأغصان لتصل إلى 500–1,000 كلمة وتفوز بمكافأة الإزهار!</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="waypoint-btn active" type="button" id="sim-tree-write">✍️ اكتب +150 كلمة</button>
+              <button class="waypoint-btn" type="button" id="sim-tree-branch">🌿 فرّع غصناً</button>
+              <button class="waypoint-btn" type="button" id="sim-tree-reset">إعادة</button>
+            </div>
+          </div>
+          <div id="tree-status-bar" class="globe-readout" style="margin-top:0;">
+            <strong>المرحلة الحالية:</strong> 🌱 بذرة فكرة · <strong>الكلمات:</strong> 0 / 1,000 · <strong>الفروع:</strong> 0
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="contributors">
       <div class="container">
         <div class="download-box">
@@ -260,7 +282,8 @@
             <span class="section-kicker">Idea Contributors</span>
             <h2 style="margin: 0.35rem 0 0.5rem;">المساهمون في الأفكار</h2>
             <p class="section-desc">
-              شكر خاص وتقدير عميق لـ <strong>رانيا طلحان (Rania Talhan)</strong> على مساهمتها الملهمة في الأفكار وتطوير رؤية وتجربة <strong>موريومي</strong>.
+              شكر خاص وتقدير عميق لكل من ساهم في إلهام وتطوير تجربة <strong>موريومي</strong>:
+              <strong>رانيا طلحان (Rania Talhan)</strong> · <strong>زياد مفرح (Ziad Mofreh)</strong> · <strong>ريان فلكي (Rayan Falaki)</strong>.
             </p>
           </div>
         </div>
@@ -271,14 +294,14 @@
       <div class="container">
         <div class="download-box">
           <div>
-            <span class="section-kicker">Android 7.0+ · Zero Network Permissions</span>
-            <h2 style="margin: 0.35rem 0 0.5rem;">جرّب Moriyumi v4.0.0 الآن</h2>
+            <span class="section-kicker">Android 7.0+ · Phone &amp; Tablet Two-Pane · Zero Network Permissions</span>
+            <h2 style="margin: 0.35rem 0 0.5rem;">جرّب Moriyumi v5.0.0 الآن</h2>
             <p class="section-desc">
-              حمّل ملف <code>moriyumi-v4.0.0-kotlin.apk</code> أو حزمة <code>AAB</code> المبنية والمفحوصة عبر <code>GitHub Actions</code> مع بصمة <code>SHA-256</code>.
+              حمّل ملف <code>moriyumi-v5.0.0-kotlin.apk</code> أو حزمة <code>AAB</code> المبنية والمفحوصة عبر <code>GitHub Actions</code> مع بصمة <code>SHA-256</code>.
             </p>
           </div>
           <div class="cta-row" style="margin-bottom: 0;">
-            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">تحميل الإصدار v4.0.0</a>
+            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">تحميل الإصدار v5.0.0</a>
             <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">استعراض الشيفرة</a>
           </div>
         </div>
@@ -288,8 +311,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><strong>Moriyumi v4.0.0</strong> — 100% Offline Second-Brain Vault · MIT License</span>
-      <span>تطوير <a href="https://github.com/Moryjin">Moryjin</a> · المساهمون في الأفكار: <strong>رانيا طلحان</strong></span>
+      <span><strong>Moriyumi v5.0.0</strong> — 100% Offline Second-Brain Vault · Phone &amp; Tablet · MIT License</span>
+      <span>تطوير <a href="https://github.com/Moryjin">Moryjin</a> · المساهمون في الأفكار: <strong>رانيا طلحان · زياد مفرح · ريان فلكي</strong></span>
     </div>
   </footer>
 
@@ -304,6 +327,34 @@
           themeBtns.forEach((b) => b.classList.toggle("active", b === btn));
         });
       });
+
+      // Seed-to-Bloom Interactive Tree Growth Simulator (v5.0.0)
+      let treeWords = 0, treeBranches = 0;
+      const treeBar = document.getElementById("tree-status-bar");
+      const treeHint = document.getElementById("tree-stage-hint");
+      function updateTreeSim() {
+        if (!treeBar) return;
+        let stage = "🌱 بذرة فكرة";
+        let hint = "اكتب في البذرة الأساسية حتى تبلغ 120 كلمة لتتحول إلى شتلة.";
+        if (treeWords >= 120 && treeBranches < 2) {
+          stage = "🌿 شتلة متوقفة بانتظار التفرّع";
+          hint = "توقفت الشتلة عند حدها! اضغط «فرّع غصناً» مرتين على الأقل لتتحول إلى شجرة.";
+        } else if (treeBranches >= 2 && treeWords < 500) {
+          stage = "🌳 شجرة نامية";
+          hint = "تفرّعت الشجرة بنجاح! واصل الكتابة عبر الأغصان للوصول إلى 500–1,000 كلمة للإزهار.";
+        } else if (treeBranches >= 2 && treeWords >= 1000) {
+          stage = "🏆 شجرة ذهبية أسطورية مزهرة!";
+          hint = "مبارك! أكملت شجرة منسّقة بأكثر من 1,000 كلمة وفتحت المكافأة الذهبية الأسطورية (+650 XP)!";
+        } else if (treeBranches >= 2 && treeWords >= 500) {
+          stage = "🌸 شجرة مزهرة مكتملة (فضّي)";
+          hint = "أكملت 500+ كلمة وفتحت مكافأة الشجرة الفضية (+300 XP) — واصل إلى 1,000 كلمة للذهبية!";
+        }
+        treeBar.innerHTML = "<strong>المرحلة الحالية:</strong> " + stage + " · <strong>الكلمات:</strong> " + treeWords + " / 1,000 · <strong>الفروع:</strong> " + treeBranches;
+        if (treeHint) treeHint.textContent = hint;
+      }
+      document.getElementById("sim-tree-write")?.addEventListener("click", () => { treeWords += 150; updateTreeSim(); });
+      document.getElementById("sim-tree-branch")?.addEventListener("click", () => { treeBranches += 1; treeWords += 60; updateTreeSim(); });
+      document.getElementById("sim-tree-reset")?.addEventListener("click", () => { treeWords = 0; treeBranches = 0; updateTreeSim(); });
 
       // Interactive Black Ops II-Inspired 3D Rotating Knowledge Globe on HTML5 Canvas
       const canvas = document.getElementById("globe-canvas");

@@ -30,15 +30,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
@@ -97,6 +100,9 @@ fun ObsidianVaultDrawerContent(
     onOpenNote: (String) -> Unit,
     onOpenDailyNote: () -> Unit,
     onOpenGraph: () -> Unit,
+    onOpenForest: () -> Unit = {},
+    onOpenDiagrams: () -> Unit = {},
+    onOpenRewards: () -> Unit = {},
     onOpenQuickSwitcher: () -> Unit,
     onOpenTemplates: () -> Unit,
     onImportDocument: () -> Unit,
@@ -258,6 +264,41 @@ fun ObsidianVaultDrawerContent(
                             onClick = { onCloseDrawer(); onOpenTemplates() },
                         )
                     }
+                }
+
+                // Moriyumi v5.0 Workspaces: Idea Forest, Diagram Studio & Rewards
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.Park,
+                        iconTint = c.secondary,
+                        label = "غابة الأفكار (بذرة ← شجرة)",
+                        onClick = {
+                            onCloseDrawer()
+                            onOpenForest()
+                        },
+                    )
+                }
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.AccountTree,
+                        iconTint = c.primary,
+                        label = "استوديو صناعة الخطاطات",
+                        onClick = {
+                            onCloseDrawer()
+                            onOpenDiagrams()
+                        },
+                    )
+                }
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.EmojiEvents,
+                        iconTint = c.primary,
+                        label = "اليوميات والإنجازات (105 ملصق)",
+                        onClick = {
+                            onCloseDrawer()
+                            onOpenRewards()
+                        },
+                    )
                 }
 
                 // Import Document Highlight Row

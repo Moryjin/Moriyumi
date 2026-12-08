@@ -82,9 +82,12 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.HorizontalRule
 import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PushPin
@@ -812,6 +815,28 @@ fun NoteEditorScreen(
         }
     }
 
+    var showExportSheet by remember { mutableStateOf(false) }
+
+    val txtExportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch(Dispatchers.IO) {
+            val result = runCatching {
+                val txt = MoriyumiNoteTools.exportPlainText(deriveDisplayTitle(title, bodyField.text), bodyField.text)
+                context.contentResolver.openOutputStream(uri)?.use { it.write(txt.toByteArray(Charsets.UTF_8)) }
+                    ?: error("تعذر إنشاء ملف TXT")
+            }
+            withContext(Dispatchers.Main) {
+                Toast.makeText(
+                    context,
+                    if (result.isSuccess) "تم استخراج الملاحظة بصيغة TXT بنجاح!" else "تعذر التصدير: ${result.exceptionOrNull()?.message}",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+
     val mdExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/markdown"),
     ) { uri ->
@@ -1079,6 +1104,9 @@ fun NoteEditorScreen(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!isZenMode) {
+                    IconButton(onClick = { showExportSheet = true }, modifier = Modifier.size(36.dp)) {
+                        Icon(Icons.Rounded.Share, contentDescription = "استخراج PDF / Word / TXT", tint = c.primary, modifier = Modifier.size(19.dp))
+                    }
                     IconButton(onClick = { showFindReplace = !showFindReplace }, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Rounded.FindReplace, contentDescription = "بحث واستبدال", tint = if (showFindReplace) c.primary else c.foreground, modifier = Modifier.size(19.dp))
                     }
@@ -1685,6 +1713,56 @@ fun NoteEditorScreen(
                     Spacer(modifier = Modifier.height(44.dp))
                 }
             }
+
+            // Ultra-Smooth Floating Quick-Jump Navigator Pill (Top / Outline / Bottom)
+            if (!isZenMode && bodyField.text.length >= 420) {
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = c.surface.copy(alpha = 0.94f),
+                    border = BorderStroke(1.dp, c.primary.copy(alpha = 0.35f)),
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 14.dp, bottom = 14.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    if (isReadingMode) readingListState.animateScrollToItem(0)
+                                    else editScrollState.animateScrollTo(0)
+                                }
+                            },
+                            modifier = Modifier.size(34.dp),
+                        ) {
+                            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "أعلى الملاحظة", tint = c.primary, modifier = Modifier.size(20.dp))
+                        }
+                        IconButton(
+                            onClick = { showOutlineSheet = true },
+                            modifier = Modifier.size(34.dp),
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.FormatListBulleted, contentDescription = "فهرس التنقل", tint = c.foreground, modifier = Modifier.size(18.dp))
+                        }
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    if (isReadingMode && asyncIndex.readingBlocks.isNotEmpty()) {
+                                        readingListState.animateScrollToItem(asyncIndex.readingBlocks.lastIndex)
+                                    } else {
+                                        editScrollState.animateScrollTo(editScrollState.maxValue)
+                                    }
+                                }
+                            },
+                            modifier = Modifier.size(34.dp),
+                        ) {
+                            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "أسفل الملاحظة", tint = c.primary, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            }
         }
 
         // 6. Mobile Formatting Ribbon (with Undo / Redo + Formatting + Voice + Attachments)
@@ -1984,6 +2062,113 @@ fun NoteEditorScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(24.dp))
+            }
+        }
+    }
+
+    // Moriyumi v5.0 Export Note Sheet (PDF / Word .docx / Plain Text .txt / Markdown .md + Plant as Seed Tree)
+    if (showExportSheet) {
+        val safeBaseName = deriveDisplayTitle(title, bodyField.text)
+            .replace(Regex("""[\\/:*?"<>|]"""), "_")
+            .take(40)
+            .ifBlank { "moriyumi_note" }
+        ModalBottomSheet(onDismissRequest = { showExportSheet = false }, containerColor = c.surface) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text("استخراج وتصدير الملاحظة", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                Text("اختر الصيغة لحفظ الملف مباشرة على جهازك أو في Google Drive:", style = MaterialTheme.typography.bodySmall, color = c.muted)
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = {
+                            showExportSheet = false
+                            pdfExportLauncher.launch("$safeBaseName.pdf")
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("PDF عربي")
+                    }
+                    Button(
+                        onClick = {
+                            showExportSheet = false
+                            docxExportLauncher.launch("$safeBaseName.docx")
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = c.background),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(Icons.Rounded.Description, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Word (.docx)")
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            showExportSheet = false
+                            txtExportLauncher.launch("$safeBaseName.txt")
+                        },
+                        border = BorderStroke(1.dp, c.primary),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("ملف نصي (.txt)", color = c.primary)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            showExportSheet = false
+                            mdExportLauncher.launch("$safeBaseName.md")
+                        },
+                        border = BorderStroke(1.dp, c.border),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Markdown (.md)", color = c.foreground)
+                    }
+                }
+
+                HorizontalDivider(color = c.border)
+
+                // Convert note into Seed-to-Bloom Idea Tree or grow a new branch!
+                val curLoaded = loadedNote
+                if (curLoaded != null) {
+                    OutlinedButton(
+                        onClick = {
+                            showExportSheet = false
+                            persistCurrent()
+                            if (curLoaded.treeId.isNullOrBlank()) {
+                                vm.convertNoteToSeedTree(curLoaded.copy(title = title, content = bodyField.text))
+                                Toast.makeText(context, "🌱 أصبحت هذه الملاحظة بذرة في غابة الأفكار!", Toast.LENGTH_SHORT).show()
+                            } else {
+                                scope.launch {
+                                    val branchId = vm.growBranchNote(curLoaded.copy(title = title, content = bodyField.text), "غصن جديد")
+                                    Toast.makeText(context, "🌿 تم تفريع غصن فكرة جديد!", Toast.LENGTH_SHORT).show()
+                                    onOpenNote(branchId)
+                                }
+                            }
+                        },
+                        border = BorderStroke(1.dp, c.secondary),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Park, contentDescription = null, tint = c.secondary, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (curLoaded.treeId.isNullOrBlank()) "تحويل إلى بذرة في غابة الأفكار 🌱" else "تفريع غصن فكرة جديد من هذه الملاحظة 🌿",
+                            color = c.secondary,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(20.dp))
             }
         }
     }

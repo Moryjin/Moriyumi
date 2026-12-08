@@ -10,6 +10,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +29,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Favorite
@@ -69,6 +72,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.moryjin.moriyumi.MoriyumiNoteTools
 import com.moryjin.moriyumi.MoriyumiViewModel
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.ui.components.AtelierCard
@@ -81,6 +85,7 @@ import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     vm: MoriyumiViewModel,
@@ -439,6 +444,64 @@ fun SettingsScreen(
                                 modifier = Modifier.weight(1f),
                             ) { Text("استعادة نسخة", color = c.primary) }
                         }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        // Dedicated Google Drive Cloud Backup & Restore (Zero Network Permissions — Native Drive / SAF!)
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = c.surfaceElevated,
+                            border = BorderStroke(1.dp, c.secondary.copy(alpha = 0.45f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = c.secondary, modifier = Modifier.size(20.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text("النسخ الاحتياطي عبر Google Drive", style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                                        val lastDriveLabel = if (settings.lastDriveBackupAtMs > 0L) {
+                                            "آخر نسخة لـ Drive: " + java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.US)
+                                                .format(java.util.Date(settings.lastDriveBackupAtMs))
+                                        } else {
+                                            "يحفظ خزنتك (ملاحظات + أشجار + خطاطات) مباشرة في Google Drive دون أي صلاحية إنترنت داخل التطبيق"
+                                        }
+                                        Text(lastDriveLabel, style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                    }
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = {
+                                            scope.launch {
+                                                val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                                                val exported = vm.exportBackupJson(backupPass.ifBlank { null })
+                                                MoriyumiNoteTools.shareBackupToGoogleDrive(context, exported, stamp)
+                                                    .onSuccess {
+                                                        vm.recordDriveBackupSuccess()
+                                                        backupFeedback = "تم إرسال النسخة إلى Google Drive بنجاح"
+                                                    }
+                                                    .onFailure {
+                                                        Toast.makeText(context, "اختر Google Drive من قائمة الحفظ", Toast.LENGTH_SHORT).show()
+                                                        exportFileLauncher.launch("Moriyumi_Drive_Backup_$stamp.json")
+                                                    }
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = c.background),
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text("نسخ إلى Drive", style = MaterialTheme.typography.labelMedium)
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            importFileLauncher.launch(arrayOf("application/json", "text/*", "*/*"))
+                                        },
+                                        border = BorderStroke(1.dp, c.secondary),
+                                        shape = RoundedCornerShape(12.dp),
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        Text("استعادة من Drive", style = MaterialTheme.typography.labelMedium, color = c.secondary)
+                                    }
+                                }
+                            }
+                        }
                         Spacer(modifier = Modifier.height(6.dp))
                         OutlinedButton(
                             onClick = {
@@ -493,14 +556,20 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "موريومي الإصدار 4.0 — خزنة عقل ثانٍ عربية تدعم النصوص الضخمة و100 ملصق وملفات MD/PDF/Word وكوكب المعرفة 3D، بخصوصية تامة وبلا إنترنت.",
+                        text = "موريومي الإصدار 5.0 — خزنة عقل ثانٍ عربية تدعم غابة الأفكار النامية (بذرة ← شجرة مزهرة)، استوديو الخطاطات، استخراج PDF/Word/TXT/MD، التابليت، النسخ عبر Google Drive، وكوكب المعرفة 3D، بخصوصية تامة وبلا إنترنت.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("المساهمون في الأفكار:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("المساهمون في الأفكار:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         AtelierChip(label = "رانيا طلحان", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
+                        AtelierChip(label = "زياد مفرح", containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
+                        AtelierChip(label = "ريان فلكي", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
                     }
                 }
             }
