@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-windows:
-    name: xUnit Tests & Standalone Portable Windows x64 Package
+    name: xUnit Tests, Standalone Portable ZIP & Mori Glass Setup EXE
     runs-on: windows-latest
 
     steps:
@@ -26,7 +26,7 @@ jobs:
         working-directory: desktop-windows
         run: dotnet test MoriyumiDesktop.sln -c Release --verbosity normal
 
-      - name: Publish Self-Contained Zero-Dependency Windows x64 Portable App
+      - name: Publish Self-Contained Zero-Dependency Windows x64 Binary
         working-directory: desktop-windows
         run: |
           $out = "publish\Moriyumi-v6.0.0-Remai-Portable"
@@ -41,25 +41,33 @@ jobs:
             -p:DebugSymbols=false `
             -o $out
 
-          # Activate true Portable Mode by default + turnkey zero-admin integration launchers
+          # Remove verbose NuGet XML docs from release package
+          Get-ChildItem -Path $out -Filter "*.xml" | Remove-Item -Force -ErrorAction SilentlyContinue
+
+          # 1) Create standalone single-file Mori Glass Setup EXE (auto-enters SetupWizardWindow by filename)
+          New-Item -ItemType Directory -Path "publish\release-assets" -Force | Out-Null
+          $setupExe = "publish\release-assets\Moriyumi-v6.0.0-Remai-Setup.exe"
+          Copy-Item "$out\Moriyumi.exe" $setupExe -Force
+
+          # 2) Activate true Portable Mode by default + turnkey zero-admin integration launchers
           Set-Content -Path "$out\portable.flag" -Value "Moriyumi v6.0.0 Remai Portable Mode — Vault stored in ./MoriyumiData" -Encoding UTF8
           Set-Content -Path "$out\Install-Portable.cmd" -Value "@echo off`r`nstart `"`" `"%~dp0Moriyumi.exe`" --install" -Encoding ASCII
           Set-Content -Path "$out\Uninstall-Integration.cmd" -Value "@echo off`r`nstart `"`" `"%~dp0Moriyumi.exe`" --uninstall-integration" -Encoding ASCII
           Copy-Item "packaging\README-Portable.txt" "$out\README-Portable.txt" -Force
 
-      - name: Package Turnkey Portable ZIP & Print SHA-256
+      - name: Package Portable ZIP & Print SHA-256 Checksums
         working-directory: desktop-windows
         run: |
-          $zip = "publish\moriyumi-v6.0.0-windows-x64-portable.zip"
+          $zip = "publish\release-assets\moriyumi-v6.0.0-windows-x64-portable.zip"
           Compress-Archive -Path "publish\Moriyumi-v6.0.0-Remai-Portable\*" -DestinationPath $zip -Force
-          $item = Get-Item $zip
-          $hash = (Get-FileHash -Algorithm SHA256 $item.FullName).Hash.ToLower()
-          Write-Host "ZIP: $($item.Name) ($($item.Length) bytes)"
-          Write-Host "SHA256: $hash"
+          Get-ChildItem -Path "publish\release-assets" -File | ForEach-Object {
+            $hash = (Get-FileHash -Algorithm SHA256 $_.FullName).Hash.ToLower()
+            Write-Host "$($_.Name) | $($_.Length) bytes | SHA256=$hash"
+          }
 
-      - name: Upload Standalone Windows Portable Artifact
+      - name: Upload Windows Release Assets (Setup EXE + Portable ZIP)
         uses: actions/upload-artifact@v4
         with:
-          name: moriyumi-v6-windows-x64-portable
-          path: desktop-windows/publish/moriyumi-v6.0.0-windows-x64-portable.zip
+          name: moriyumi-v6-windows-x64-releases
+          path: desktop-windows/publish/release-assets/*
           if-no-files-found: error

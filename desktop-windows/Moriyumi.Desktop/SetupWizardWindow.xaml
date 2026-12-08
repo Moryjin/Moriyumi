@@ -1,0 +1,912 @@
+<Window x:Class="Moriyumi.Desktop.SetupWizardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="مثبّت Moriyumi v6.0.0 «ريماي»"
+        Width="860"
+        Height="580"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft"
+        Icon="app.ico"
+        FontFamily="Segoe UI, Tahoma"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+
+    <Window.Resources>
+        <!-- Mori Glass Color Palette -->
+        <SolidColorBrush x:Key="FgPrimary" Color="#F4F8FF"/>
+        <SolidColorBrush x:Key="FgMuted" Color="#9BB2CE"/>
+        <SolidColorBrush x:Key="FgDim" Color="#6F86A4"/>
+        <SolidColorBrush x:Key="CyanGlow" Color="#7BE3FF"/>
+        <SolidColorBrush x:Key="SkyAccent" Color="#38BDF8"/>
+        <SolidColorBrush x:Key="AmberAccent" Color="#F5C469"/>
+        <SolidColorBrush x:Key="MintAccent" Color="#66E6B0"/>
+        <SolidColorBrush x:Key="GlassCardBg" Color="#18FFFFFF"/>
+        <SolidColorBrush x:Key="GlassCardBorder" Color="#307BE3FF"/>
+
+        <LinearGradientBrush x:Key="PrimaryCtaBg" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#7BE3FF" Offset="0"/>
+            <GradientStop Color="#38BDF8" Offset="0.58"/>
+            <GradientStop Color="#66E6B0" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="PrimaryCtaHoverBg" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#9CEBFF" Offset="0"/>
+            <GradientStop Color="#56CCFF" Offset="0.55"/>
+            <GradientStop Color="#84F0C3" Offset="1"/>
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="DangerCtaBg" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#FB7185" Offset="0"/>
+            <GradientStop Color="#E11D48" Offset="1"/>
+        </LinearGradientBrush>
+
+        <!-- Primary Mori Glass CTA Button -->
+        <Style x:Key="GlassPrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#041521"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Padding" Value="22,11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                CornerRadius="13"
+                                Background="{StaticResource PrimaryCtaBg}"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#38BDF8" BlurRadius="18" ShadowDepth="0" Opacity="0.38"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="{StaticResource PrimaryCtaHoverBg}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Frosted Glass Button -->
+        <Style x:Key="GlassSecondaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#E6F0FC"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                CornerRadius="12"
+                                Background="#1AFFFFFF"
+                                BorderBrush="#36FFFFFF"
+                                BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#2AFFFFFF"/>
+                                <Setter TargetName="Root" Property="BorderBrush" Value="#707BE3FF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Root" Property="Background" Value="#14FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Danger Glass Button (Uninstall) -->
+        <Style x:Key="GlassDangerButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Padding" Value="22,11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Root"
+                                CornerRadius="13"
+                                Background="{StaticResource DangerCtaBg}"
+                                Padding="{TemplateBinding Padding}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#F43F5E" BlurRadius="16" ShadowDepth="0" Opacity="0.35"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.92"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Window Chrome Circular Glass Button -->
+        <Style x:Key="ChromeIconButton" TargetType="Button">
+            <Setter Property="Width" Value="30"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Foreground" Value="#CFE2F7"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bdr"
+                                CornerRadius="15"
+                                Background="#14FFFFFF"
+                                BorderBrush="#26FFFFFF"
+                                BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bdr" Property="Background" Value="#2CFFFFFF"/>
+                                <Setter TargetName="Bdr" Property="BorderBrush" Value="#667BE3FF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ChromeCloseButton" TargetType="Button" BasedOn="{StaticResource ChromeIconButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bdr"
+                                CornerRadius="15"
+                                Background="#14FFFFFF"
+                                BorderBrush="#26FFFFFF"
+                                BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bdr" Property="Background" Value="#CCEF4444"/>
+                                <Setter TargetName="Bdr" Property="BorderBrush" Value="#FFF87171"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Mori Glass Mode Selector Radio Card -->
+        <Style x:Key="GlassModeCard" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Card"
+                                CornerRadius="16"
+                                Background="#14FFFFFF"
+                                BorderBrush="#28FFFFFF"
+                                BorderThickness="1.2"
+                                Padding="16,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="RadioRing"
+                                        Width="20"
+                                        Height="20"
+                                        CornerRadius="10"
+                                        Margin="0,2,0,0"
+                                        VerticalAlignment="Top"
+                                        Background="#12060B16"
+                                        BorderBrush="#669BB2CE"
+                                        BorderThickness="1.5">
+                                    <Ellipse x:Name="RadioDot"
+                                             Width="10"
+                                             Height="10"
+                                             Fill="#7BE3FF"
+                                             Visibility="Collapsed"/>
+                                </Border>
+                                <ContentPresenter Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="Background" Value="#20FFFFFF"/>
+                                <Setter TargetName="Card" Property="BorderBrush" Value="#587BE3FF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Card" Property="Background" Value="#2438BDF8"/>
+                                <Setter TargetName="Card" Property="BorderBrush" Value="#CC7BE3FF"/>
+                                <Setter TargetName="RadioRing" Property="BorderBrush" Value="#FF7BE3FF"/>
+                                <Setter TargetName="RadioDot" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Mori Glass Styled CheckBox -->
+        <Style x:Key="GlassCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#EDF5FF"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Row"
+                                CornerRadius="12"
+                                Background="#12FFFFFF"
+                                BorderBrush="#22FFFFFF"
+                                BorderThickness="1"
+                                Padding="12,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border x:Name="Box"
+                                        Width="20"
+                                        Height="20"
+                                        CornerRadius="6"
+                                        Background="#1A07101F"
+                                        BorderBrush="#669BB2CE"
+                                        BorderThickness="1.4"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="CheckMark"
+                                               Text="✓"
+                                               Foreground="#041521"
+                                               FontWeight="Bold"
+                                               FontSize="12.5"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Visibility="Collapsed"/>
+                                </Border>
+                                <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#1EFFFFFF"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#487BE3FF"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#1A38BDF8"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#667BE3FF"/>
+                                <Setter TargetName="Box" Property="Background" Value="{StaticResource PrimaryCtaBg}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#FF7BE3FF"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Glass TextBox -->
+        <Style x:Key="GlassTextBox" TargetType="TextBox">
+            <Setter Property="Foreground" Value="#F4F8FF"/>
+            <Setter Property="CaretBrush" Value="#7BE3FF"/>
+            <Setter Property="SelectionBrush" Value="#5538BDF8"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bdr"
+                                CornerRadius="12"
+                                Background="#33040A14"
+                                BorderBrush="#447BE3FF"
+                                BorderThickness="1.1">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="2,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bdr" Property="BorderBrush" Value="#CC7BE3FF"/>
+                                <Setter TargetName="Bdr" Property="Background" Value="#48061020"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Outer Shadow Padding -->
+    <Grid Margin="18">
+        <!-- Main Rounded Mori Glass Shell -->
+        <Border x:Name="MainGlassShell"
+                CornerRadius="26"
+                BorderThickness="1.35">
+            <Border.Effect>
+                <DropShadowEffect Color="#01040C" BlurRadius="26" ShadowDepth="8" Opacity="0.72"/>
+            </Border.Effect>
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#B07BE3FF" Offset="0"/>
+                    <GradientStop Color="#2BFFFFFF" Offset="0.45"/>
+                    <GradientStop Color="#70F5C469" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FB060D1B" Offset="0"/>
+                    <GradientStop Color="#FB0A162B" Offset="0.52"/>
+                    <GradientStop Color="#FB071123" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+
+            <Grid ClipToBounds="True">
+                <!-- Layered Aurora Ambient Orbs (Liquid Glass Atmosphere) -->
+                <Canvas IsHitTestVisible="False" Opacity="0.92">
+                    <Ellipse Width="380" Height="380" Canvas.Right="-110" Canvas.Top="-130">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#4438BDF8" Offset="0"/>
+                                <GradientStop Color="#167BE3FF" Offset="0.45"/>
+                                <GradientStop Color="#0038BDF8" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="340" Height="340" Canvas.Left="-100" Canvas.Bottom="-130">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#38F5C469" Offset="0"/>
+                                <GradientStop Color="#12F5C469" Offset="0.5"/>
+                                <GradientStop Color="#00F5C469" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Ellipse Width="280" Height="280" Canvas.Left="220" Canvas.Top="170">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#2066E6B0" Offset="0"/>
+                                <GradientStop Color="#0066E6B0" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                </Canvas>
+
+                <!-- Specular Top Glass Edge Highlight -->
+                <Border VerticalAlignment="Top" Height="1.5" Margin="28,0,28,0" IsHitTestVisible="False">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#00FFFFFF" Offset="0"/>
+                            <GradientStop Color="#99FFFFFF" Offset="0.3"/>
+                            <GradientStop Color="#CC7BE3FF" Offset="0.65"/>
+                            <GradientStop Color="#00FFFFFF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+
+                <!-- Main Layout Rows: Custom Titlebar + Split Body -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="52"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Custom Draggable Mori Glass Titlebar -->
+                    <Border Grid.Row="0"
+                            Background="#0EFFFFFF"
+                            BorderBrush="#1AFFFFFF"
+                            BorderThickness="0,0,0,1"
+                            CornerRadius="25,25,0,0"
+                            MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                        <Grid Margin="20,0,20,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Image Source="pack://application:,,,/app.ico"
+                                       Width="22" Height="22"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       VerticalAlignment="Center"/>
+                                <TextBlock x:Name="TitleBarCaption"
+                                           Text="مثبّت Moriyumi"
+                                           Foreground="{StaticResource FgPrimary}"
+                                           FontWeight="Bold"
+                                           FontSize="13.5"
+                                           Margin="10,0,0,0"
+                                           VerticalAlignment="Center"/>
+                                <Border CornerRadius="9"
+                                        Background="#22F5C469"
+                                        BorderBrush="#55F5C469"
+                                        BorderThickness="1"
+                                        Padding="8,2"
+                                        Margin="10,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="v6.0.0 «ريماي» · Remai"
+                                               Foreground="#F8D892"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"/>
+                                </Border>
+                                <Border CornerRadius="9"
+                                        Background="#1C7BE3FF"
+                                        BorderBrush="#447BE3FF"
+                                        BorderThickness="1"
+                                        Padding="8,2"
+                                        Margin="6,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="Mori Glass"
+                                               Foreground="#A5ECFF"
+                                               FontSize="11"
+                                               FontWeight="SemiBold"/>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource ChromeIconButton}"
+                                        Content="─"
+                                        ToolTip="تصغير"
+                                        Click="MinimizeButton_Click"
+                                        Margin="0,0,8,0"/>
+                                <Button x:Name="CloseBtn"
+                                        Style="{StaticResource ChromeCloseButton}"
+                                        Content="✕"
+                                        ToolTip="إغلاق"
+                                        Click="CloseButton_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Split Content Area -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="252"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Right Brand & Stepper Rail (RTL Column 0) -->
+                        <Border Grid.Column="0"
+                                Background="#0DFFFFFF"
+                                BorderBrush="#1C7BE3FF"
+                                BorderThickness="0,0,1,0"
+                                CornerRadius="0,0,0,25"
+                                Padding="22,24,22,20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- Hero Logo Medallion -->
+                                <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,22">
+                                    <Border Width="82" Height="82"
+                                            CornerRadius="24"
+                                            Background="#1E7BE3FF"
+                                            BorderBrush="#887BE3FF"
+                                            BorderThickness="1.3"
+                                            HorizontalAlignment="Center">
+                                        <Border.Effect>
+                                            <DropShadowEffect Color="#38BDF8" BlurRadius="22" ShadowDepth="0" Opacity="0.45"/>
+                                        </Border.Effect>
+                                        <Image Source="pack://application:,,,/app.ico"
+                                               Width="58" Height="58"
+                                               RenderOptions.BitmapScalingMode="HighQuality"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="Moriyumi"
+                                               Foreground="{StaticResource FgPrimary}"
+                                               FontSize="22"
+                                               FontWeight="Bold"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,12,0,0"/>
+                                    <TextBlock Text="خزنة العقل الثاني وغابة الأفكار"
+                                               Foreground="{StaticResource FgMuted}"
+                                               FontSize="11.5"
+                                               HorizontalAlignment="Center"
+                                               Margin="0,3,0,0"/>
+                                </StackPanel>
+
+                                <!-- 4-Step Vertical Progress Stepper -->
+                                <StackPanel x:Name="StepperPanel" Grid.Row="1" VerticalAlignment="Top" Margin="4,4,4,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                        <Border x:Name="StepBadge1" Width="26" Height="26" CornerRadius="13" Background="#2C7BE3FF" BorderBrush="#AA7BE3FF" BorderThickness="1.2">
+                                            <TextBlock x:Name="StepBadgeText1" Text="1" Foreground="#FFFFFF" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="StepLabel1" Text="الترحيب ونوع التثبيت" Foreground="#F4F8FF" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                        <Border x:Name="StepBadge2" Width="26" Height="26" CornerRadius="13" Background="#12FFFFFF" BorderBrush="#2CFFFFFF" BorderThickness="1">
+                                            <TextBlock x:Name="StepBadgeText2" Text="2" Foreground="#8EA6C4" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="StepLabel2" Text="المسار وتكامل ويندوز" Foreground="#8EA6C4" FontSize="12.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                        <Border x:Name="StepBadge3" Width="26" Height="26" CornerRadius="13" Background="#12FFFFFF" BorderBrush="#2CFFFFFF" BorderThickness="1">
+                                            <TextBlock x:Name="StepBadgeText3" Text="3" Foreground="#8EA6C4" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="StepLabel3" Text="تثبيت موريومي" Foreground="#8EA6C4" FontSize="12.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border x:Name="StepBadge4" Width="26" Height="26" CornerRadius="13" Background="#12FFFFFF" BorderBrush="#2CFFFFFF" BorderThickness="1">
+                                            <TextBlock x:Name="StepBadgeText4" Text="4" Foreground="#8EA6C4" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock x:Name="StepLabel4" Text="جاهز للانطلاق" Foreground="#8EA6C4" FontSize="12.5" VerticalAlignment="Center" Margin="11,0,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Trust & Security Pills -->
+                                <StackPanel Grid.Row="2" VerticalAlignment="Bottom">
+                                    <Border CornerRadius="12" Background="#10FFFFFF" BorderBrush="#22FFFFFF" BorderThickness="1" Padding="12,10">
+                                        <StackPanel>
+                                            <TextBlock Text="🔒 محلي 100% بلا إنترنت" Foreground="#B5D4F0" FontSize="11.2" Margin="0,0,0,4"/>
+                                            <TextBlock Text="🛡️ تشفير MYV2 متوافق مع أندرويد" Foreground="#B5D4F0" FontSize="11.2" Margin="0,0,0,4"/>
+                                            <TextBlock Text="⚡ تثبيت نظيف بلا صلاحيات مسؤول" Foreground="#A5F3D0" FontSize="11.2"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Left Main Content Stage (RTL Column 1) -->
+                        <Grid Grid.Column="1" Margin="28,22,28,22">
+                            <!-- ==================== PAGE 1: WELCOME & MODE ==================== -->
+                            <Grid x:Name="PageWelcome" Visibility="Visible">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0">
+                                    <Border HorizontalAlignment="Left" CornerRadius="10" Background="#1E7BE3FF" BorderBrush="#4A7BE3FF" BorderThickness="1" Padding="10,4" Margin="0,0,0,10">
+                                        <TextBlock Text="✨ الإصدار السادس الرسمي · هوية موري غلاس" Foreground="#9CEBFF" FontSize="11.5" FontWeight="SemiBold"/>
+                                    </Border>
+
+                                    <TextBlock Text="أهلاً بك في تثبيت موريومي «ريماي»"
+                                               Foreground="{StaticResource FgPrimary}"
+                                               FontSize="23"
+                                               FontWeight="Bold"
+                                               Margin="0,0,0,8"/>
+
+                                    <TextBlock Text="خزنة كتابة بزجاج سائل تحوّل أفكارك إلى غابة حيّة بـ 4 أشكال وكوكب معرفة ثلاثي الأبعاد، بتوافق تشفير كامل مع نسخة أندرويد. اختر أسلوب التثبيت المناسب لك:"
+                                               Foreground="{StaticResource FgMuted}"
+                                               FontSize="13"
+                                               LineHeight="22"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,18"/>
+
+                                    <!-- Mode Card 1: Standard Setup -->
+                                    <RadioButton x:Name="RadioStandardMode"
+                                                 GroupName="InstallMode"
+                                                 Style="{StaticResource GlassModeCard}"
+                                                 IsChecked="True"
+                                                 Checked="InstallMode_Changed">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="✨ تثبيت قياسي على ويندوز" Foreground="#F4F8FF" FontWeight="Bold" FontSize="14.5"/>
+                                                <Border CornerRadius="8" Background="#2A66E6B0" BorderBrush="#6666E6B0" BorderThickness="1" Padding="7,1.5" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="موصى به" Foreground="#88F3C8" FontSize="10.5" FontWeight="Bold"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="يثبّت في مجلد البرامج المحلي للمستخدم، ويسجّل التطبيق في «التطبيقات المثبّتة» بإعدادات ويندوز مع مزيل تثبيت أنيق، ويحفظ خزنتك في AppData بأمان."
+                                                       Foreground="{StaticResource FgMuted}"
+                                                       FontSize="12"
+                                                       LineHeight="19"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                    </RadioButton>
+
+                                    <!-- Mode Card 2: Portable Install -->
+                                    <RadioButton x:Name="RadioPortableMode"
+                                                 GroupName="InstallMode"
+                                                 Style="{StaticResource GlassModeCard}"
+                                                 Checked="InstallMode_Changed">
+                                        <StackPanel>
+                                            <TextBlock Text="🎒 تثبيت محمول (Portable)" Foreground="#F4F8FF" FontWeight="Bold" FontSize="14.5"/>
+                                            <TextBlock Text="ينسخ البرنامج في أي مجلد أو فلاشة USB مع ملف portable.flag ليحفظ ملاحظاتك داخل MoriyumiData بجانب البرنامج دون تسجيل في قائمة البرامج المثبّتة."
+                                                       Foreground="{StaticResource FgMuted}"
+                                                       FontSize="12"
+                                                       LineHeight="19"
+                                                       TextWrapping="Wrap"
+                                                       Margin="0,5,0,0"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="1" LastChildFill="False" Margin="0,10,0,0">
+                                    <Button DockPanel.Dock="Left"
+                                            Style="{StaticResource GlassSecondaryButton}"
+                                            Content="إلغاء"
+                                            Click="CloseButton_Click"/>
+                                    <Button DockPanel.Dock="Right"
+                                            Style="{StaticResource GlassPrimaryButton}"
+                                            Content="التالي · المسار والتكامل ←"
+                                            Click="NextToOptions_Click"/>
+                                </DockPanel>
+                            </Grid>
+
+                            <!-- ==================== PAGE 2: PATH & INTEGRATION ==================== -->
+                            <Grid x:Name="PageOptions" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0">
+                                    <TextBlock Text="مجلد التثبيت وتكامل ويندوز"
+                                               Foreground="{StaticResource FgPrimary}"
+                                               FontSize="22"
+                                               FontWeight="Bold"
+                                               Margin="0,0,0,6"/>
+
+                                    <TextBlock x:Name="OptionsSubtitle"
+                                               Text="حدد المجلد المستهدف واختر الاختصارات والربط الذي تريده مع نظام ويندوز:"
+                                               Foreground="{StaticResource FgMuted}"
+                                               FontSize="12.8"
+                                               Margin="0,0,0,16"/>
+
+                                    <TextBlock Text="مسار التثبيت:"
+                                               Foreground="#D6E6F9"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Margin="0,0,0,6"/>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="PathTextBox"
+                                                 Grid.Column="0"
+                                                 FlowDirection="LeftToRight"
+                                                 Style="{StaticResource GlassTextBox}"
+                                                 TextChanged="PathTextBox_TextChanged"/>
+                                        <Button Grid.Column="1"
+                                                Style="{StaticResource GlassSecondaryButton}"
+                                                Content="📁 استعراض..."
+                                                Margin="10,0,0,0"
+                                                Click="BrowseFolder_Click"/>
+                                    </Grid>
+
+                                    <TextBlock x:Name="DiskSpaceInfo"
+                                               Text="الحجم المطلوب: ~75 MB · جاهز للتثبيت بلا صلاحيات مسؤول"
+                                               Foreground="#88D9F7"
+                                               FontSize="11.8"
+                                               Margin="0,0,0,18"/>
+
+                                    <TextBlock Text="خيارات التكامل مع ويندوز:"
+                                               Foreground="#D6E6F9"
+                                               FontSize="12.5"
+                                               FontWeight="SemiBold"
+                                               Margin="0,0,0,8"/>
+
+                                    <CheckBox x:Name="ChkDesktopShortcut" Style="{StaticResource GlassCheckBox}" IsChecked="True"
+                                              Content="🖥️ إنشاء اختصار على سطح المكتب (Desktop)"/>
+                                    <CheckBox x:Name="ChkStartMenuShortcut" Style="{StaticResource GlassCheckBox}" IsChecked="True"
+                                              Content="📌 إضافة اختصار إلى قائمة ابدأ (Start Menu)"/>
+                                    <CheckBox x:Name="ChkMoriAssoc" Style="{StaticResource GlassCheckBox}" IsChecked="True"
+                                              Content="🔐 ربط ملفات النسخ الاحتياطي المشفّرة (.mori) بـ Moriyumi"/>
+                                    <CheckBox x:Name="ChkLaunchAfter" Style="{StaticResource GlassCheckBox}" IsChecked="True"
+                                              Content="🚀 فتح Moriyumi «ريماي» مباشرة بعد اكتمال التثبيت"/>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="1" LastChildFill="False" Margin="0,10,0,0">
+                                    <Button DockPanel.Dock="Left"
+                                            Style="{StaticResource GlassSecondaryButton}"
+                                            Content="→ رجوع"
+                                            Click="BackToWelcome_Click"/>
+                                    <Button DockPanel.Dock="Right"
+                                            Style="{StaticResource GlassPrimaryButton}"
+                                            Content="⚡ تثبيت Moriyumi الآن"
+                                            Click="StartInstall_Click"/>
+                                </DockPanel>
+                            </Grid>
+
+                            <!-- ==================== PAGE 3: INSTALLING PROGRESS ==================== -->
+                            <Grid x:Name="PageProgress" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Margin="0,6,0,18">
+                                    <TextBlock Text="جاري تثبيت Moriyumi v6.0.0 «ريماي»..."
+                                               Foreground="{StaticResource FgPrimary}"
+                                               FontSize="22"
+                                               FontWeight="Bold"
+                                               Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="ProgressStepCaption"
+                                               Text="جاري التجهيز..."
+                                               Foreground="#8EE6FF"
+                                               FontSize="13.5"
+                                               FontWeight="SemiBold"/>
+                                </StackPanel>
+
+                                <!-- Luminous Mori Glass Progress Bar -->
+                                <StackPanel Grid.Row="1" Margin="0,0,0,20">
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock Text="تقدّم التثبيت" Foreground="{StaticResource FgMuted}" FontSize="12" DockPanel.Dock="Left"/>
+                                        <TextBlock x:Name="ProgressPercentText" Text="0%" Foreground="#F8D892" FontWeight="Bold" FontSize="14" DockPanel.Dock="Right"/>
+                                    </DockPanel>
+                                    <Border x:Name="ProgressTrack"
+                                            Height="15"
+                                            CornerRadius="7.5"
+                                            Background="#2A050C18"
+                                            BorderBrush="#367BE3FF"
+                                            BorderThickness="1"
+                                            ClipToBounds="True">
+                                        <Border x:Name="ProgressFill"
+                                                HorizontalAlignment="Left"
+                                                Width="0"
+                                                CornerRadius="7"
+                                                Background="{StaticResource PrimaryCtaBg}">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#7BE3FF" BlurRadius="12" ShadowDepth="0" Opacity="0.6"/>
+                                            </Border.Effect>
+                                        </Border>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- Live Frosted Step Feed -->
+                                <Border Grid.Row="2"
+                                        CornerRadius="16"
+                                        Background="#12040A14"
+                                        BorderBrush="#26FFFFFF"
+                                        BorderThickness="1"
+                                        Padding="16,14">
+                                    <ScrollViewer x:Name="LogScrollViewer" VerticalScrollBarVisibility="Auto">
+                                        <StackPanel x:Name="InstallLogPanel"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Grid>
+
+                            <!-- ==================== PAGE 4: COMPLETION ==================== -->
+                            <Grid x:Name="PageDone" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" VerticalAlignment="Center">
+                                    <Border Width="70" Height="70"
+                                            CornerRadius="35"
+                                            Background="#2466E6B0"
+                                            BorderBrush="#AA66E6B0"
+                                            BorderThickness="1.8"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,0,0,16">
+                                        <Border.Effect>
+                                            <DropShadowEffect Color="#66E6B0" BlurRadius="22" ShadowDepth="0" Opacity="0.5"/>
+                                        </Border.Effect>
+                                        <TextBlock Text="✓"
+                                                   Foreground="#9CF7D0"
+                                                   FontSize="34"
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <TextBlock Text="تم تثبيت موريومي «ريماي» بنجاح!"
+                                               Foreground="{StaticResource FgPrimary}"
+                                               FontSize="24"
+                                               FontWeight="Bold"
+                                               Margin="0,0,0,8"/>
+
+                                    <TextBlock Text="أصبحت خزنتك وغابة أفكارك جاهزة للعمل الفوري دون إنترنت وبكامل هوية موري غلاس."
+                                               Foreground="{StaticResource FgMuted}"
+                                               FontSize="13.2"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,18"/>
+
+                                    <Border CornerRadius="16"
+                                            Background="#14FFFFFF"
+                                            BorderBrush="#327BE3FF"
+                                            BorderThickness="1"
+                                            Padding="18,14">
+                                        <StackPanel>
+                                            <TextBlock Text="ملخص التثبيت:" Foreground="#9CEBFF" FontWeight="Bold" FontSize="12.5" Margin="0,0,0,10"/>
+                                            <TextBlock x:Name="SummaryModeText" Foreground="#F4F8FF" FontSize="12.5" Margin="0,0,0,6"/>
+                                            <TextBlock x:Name="SummaryInstallDirText" Foreground="#C4D8EE" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                            <TextBlock x:Name="SummaryVaultDirText" Foreground="#A5F3D0" FontSize="12" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="1" LastChildFill="False" Margin="0,12,0,0">
+                                    <Button DockPanel.Dock="Left"
+                                            Style="{StaticResource GlassSecondaryButton}"
+                                            Content="إغلاق"
+                                            Click="CloseButton_Click"/>
+                                    <Button DockPanel.Dock="Right"
+                                            Style="{StaticResource GlassPrimaryButton}"
+                                            Content="🚀 تشغيل Moriyumi «ريماي» الآن"
+                                            Click="LaunchInstalledApp_Click"/>
+                                </DockPanel>
+                            </Grid>
+
+                            <!-- ==================== UNINSTALL MODE PAGE ==================== -->
+                            <Grid x:Name="PageUninstall" Visibility="Collapsed">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" VerticalAlignment="Center">
+                                    <Border HorizontalAlignment="Left" CornerRadius="10" Background="#24FB7185" BorderBrush="#66FB7185" BorderThickness="1" Padding="10,4" Margin="0,0,0,12">
+                                        <TextBlock Text="🧹 أداة إزالة Moriyumi الآمنة" Foreground="#FDA4AF" FontSize="11.5" FontWeight="SemiBold"/>
+                                    </Border>
+
+                                    <TextBlock Text="إلغاء تثبيت Moriyumi v6.0.0 «ريماي»"
+                                               Foreground="{StaticResource FgPrimary}"
+                                               FontSize="22"
+                                               FontWeight="Bold"
+                                               Margin="0,0,0,10"/>
+
+                                    <Border CornerRadius="14"
+                                            Background="#1866E6B0"
+                                            BorderBrush="#5566E6B0"
+                                            BorderThickness="1"
+                                            Padding="15,12"
+                                            Margin="0,0,0,16">
+                                        <TextBlock Text="🛡️ ملاحظاتك وملفات خزنتك محفوظة بأمان افتراضياً ولن تُمس إلا إذا فعّلت خيار حذف البيانات أدناه."
+                                                   Foreground="#C9FCE6"
+                                                   FontSize="12.8"
+                                                   LineHeight="20"
+                                                   TextWrapping="Wrap"/>
+                                    </Border>
+
+                                    <TextBlock x:Name="UninstallLocationText"
+                                               Foreground="{StaticResource FgMuted}"
+                                               FontSize="12.2"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,14"/>
+
+                                    <CheckBox x:Name="ChkDeleteVaultOnUninstall"
+                                              Style="{StaticResource GlassCheckBox}"
+                                              IsChecked="False"
+                                              Content="⚠️ حذف مجلد الخزنة والبيانات في AppData نهائياً أيضاً"/>
+                                </StackPanel>
+
+                                <DockPanel Grid.Row="1" LastChildFill="False" Margin="0,12,0,0">
+                                    <Button DockPanel.Dock="Left"
+                                            Style="{StaticResource GlassSecondaryButton}"
+                                            Content="إلغاء والاحتفاظ بالتطبيق"
+                                            Click="CloseButton_Click"/>
+                                    <Button x:Name="ConfirmUninstallBtn"
+                                            DockPanel.Dock="Right"
+                                            Style="{StaticResource GlassDangerButton}"
+                                            Content="إزالة Moriyumi الآن"
+                                            Click="ConfirmUninstall_Click"/>
+                                </DockPanel>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

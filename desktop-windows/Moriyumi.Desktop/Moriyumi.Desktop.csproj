@@ -25,6 +25,9 @@
     <Content Include="www\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <EmbeddedResource Include="www\index.html" LogicalName="Moriyumi.Desktop.www.index.html" />
+    <EmbeddedResource Include="www\styles.css" LogicalName="Moriyumi.Desktop.www.styles.css" />
+    <EmbeddedResource Include="www\app.js" LogicalName="Moriyumi.Desktop.www.app.js" />
     <Resource Include="app.ico" />
   </ItemGroup>
 </Project>
