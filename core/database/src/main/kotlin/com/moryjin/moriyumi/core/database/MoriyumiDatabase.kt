@@ -30,6 +30,9 @@ data class NoteEntity(
     val createdAtMs: Long,
     val updatedAtMs: Long,
     val cachedWordCount: Int = 0,
+    val treeId: String? = null,
+    val parentNoteId: String? = null,
+    val treeWordGoal: Int = 500,
 )
 
 data class NoteSummaryRow(
@@ -44,6 +47,8 @@ data class NoteSummaryRow(
     val timeSpentSec: Long,
     val createdAtMs: Long,
     val updatedAtMs: Long,
+    val treeId: String? = null,
+    val parentNoteId: String? = null,
 )
 
 @Entity(tableName = "folders")
@@ -70,6 +75,16 @@ data class NoteSnapshotEntity(
     val savedAtMs: Long,
 )
 
+@Entity(tableName = "diagrams")
+data class DiagramEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val nodesJson: String,
+    val edgesJson: String,
+    val createdAtMs: Long,
+    val updatedAtMs: Long,
+)
+
 @Dao
 interface NoteDao {
     @Query("SELECT * FROM notes WHERE isTrashed = 0 ORDER BY isPinned DESC, updatedAtMs DESC")
@@ -79,7 +94,7 @@ interface NoteDao {
         """
         SELECT id, title, SUBSTR(content, 1, 240) AS excerpt, cachedWordCount,
                LENGTH(content) AS charCount, folderId, isFavorite, isPinned,
-               timeSpentSec, createdAtMs, updatedAtMs
+               timeSpentSec, createdAtMs, updatedAtMs, treeId, parentNoteId
         FROM notes
         WHERE isTrashed = 0
         ORDER BY isPinned DESC, updatedAtMs DESC
@@ -173,9 +188,30 @@ interface NoteSnapshotDao {
     suspend fun deleteForNote(noteId: String)
 }
 
+@Dao
+interface DiagramDao {
+    @Query("SELECT * FROM diagrams ORDER BY updatedAtMs DESC")
+    fun observeAll(): Flow<List<DiagramEntity>>
+
+    @Query("SELECT * FROM diagrams ORDER BY updatedAtMs DESC")
+    suspend fun getAllOnce(): List<DiagramEntity>
+
+    @Query("SELECT * FROM diagrams WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): DiagramEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(diagram: DiagramEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(diagrams: List<DiagramEntity>)
+
+    @Query("DELETE FROM diagrams WHERE id = :id")
+    suspend fun deleteById(id: String)
+}
+
 @Database(
-    entities = [NoteEntity::class, FolderEntity::class, TagEntity::class, NoteSnapshotEntity::class],
-    version = 3,
+    entities = [NoteEntity::class, FolderEntity::class, TagEntity::class, NoteSnapshotEntity::class, DiagramEntity::class],
+    version = 4,
     exportSchema = false,
 )
 abstract class MoriyumiDatabase : RoomDatabase() {
@@ -183,6 +219,7 @@ abstract class MoriyumiDatabase : RoomDatabase() {
     abstract fun folderDao(): FolderDao
     abstract fun tagDao(): TagDao
     abstract fun noteSnapshotDao(): NoteSnapshotDao
+    abstract fun diagramDao(): DiagramDao
 
     companion object {
         val MIGRATION_1_2: Migration = object : Migration(1, 2) {
@@ -210,6 +247,27 @@ abstract class MoriyumiDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN treeId TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN parentNoteId TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN treeWordGoal INTEGER NOT NULL DEFAULT 500")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_tree ON notes(treeId)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS diagrams (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        title TEXT NOT NULL,
+                        nodesJson TEXT NOT NULL,
+                        edgesJson TEXT NOT NULL,
+                        createdAtMs INTEGER NOT NULL,
+                        updatedAtMs INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         @Volatile
         private var INSTANCE: MoriyumiDatabase? = null
 
@@ -220,7 +278,7 @@ abstract class MoriyumiDatabase : RoomDatabase() {
                     MoriyumiDatabase::class.java,
                     "moriyumi_studio_v2.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { INSTANCE = it }
             }

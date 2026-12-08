@@ -1,23 +1,24 @@
 <div align="center">
 
-<img src="website/assets/icon.png" alt="Moriyumi v4.0.0 Obsidian Vault Icon" width="124" height="124" />
+<img src="website/assets/icon.png" alt="Moriyumi v5.0.0 Knowledge Tree Icon" width="124" height="124" />
 
-<h1>Moriyumi — موريومي (<code>v4.0.0</code>)</h1>
+<h1>Moriyumi — موريومي (<code>v5.0.0</code>)</h1>
 
-<p><strong>العقل الثاني العربي: صفحة كتابة صافية بلا عنوان داخلي · كوكب خريطة ذهنية ثلاثي الأبعاد · محرك نصوص ضخمة (<code>100,000+</code> كلمة) · <code>100</code> ملصق · دعم <code>MD · PDF · Word</code> محلياً <code>100%</code> بلا إنترنت</strong></p>
+<p><strong>إصدار «غابة الأفكار والخطاطات واستوديو التابليت» · نظام البذرة ← الشتلة ← الشجرة المزهرة (<code>500–1,000</code> كلمة + مكافآت) · استوديو صناعة الخطاطات (`PNG`) · استخراج <code>PDF · Word · TXT · MD</code> · شريط تنقّل عائم سلس · دعم التابليت المقسّم (`Two-Pane`) · نسخ احتياطي عبر <code>Google Drive</code> · صفر ذكاء اصطناعي وصفر أذونات إنترنت</strong></p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v4.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v4.0.0" /></a>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_3D_Globe-Interactive_Site-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Interactive Website" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v5.0.0-A882FF?style=for-the-badge&logo=android&logoColor=121218" alt="Download APK v5.0.0" /></a>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Showcase-3D_Globe_%2B_Tree-5CD6C0?style=for-the-badge&logo=githubpages&logoColor=0D0E12" alt="Live Interactive Website" /></a>
   <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Network_Permissions-0_(100%25_Offline)-22C55E?style=for-the-badge" alt="Zero Network Permissions" />
-  <img src="https://img.shields.io/badge/Stickers-100_Across_5_Tiers-F2B84B?style=for-the-badge" alt="100 Stickers" />
+  <img src="https://img.shields.io/badge/Stickers-105_(5_Tree_Rewards)-F2B84B?style=for-the-badge" alt="105 Stickers" />
+  <img src="https://img.shields.io/badge/Tablet-Two--Pane_Studio-38BDF8?style=for-the-badge" alt="Tablet Two-Pane Studio" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v4.0.0 (APK / AAB)</strong></a> ·
-  <a href="https://moryjin.github.io/Moriyumi/"><strong>جرّب كوكب المعرفة 3D في المتصفح</strong></a> ·
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><strong>تحميل الإصدار v5.0.0 (APK / AAB)</strong></a> ·
+  <a href="https://moryjin.github.io/Moriyumi/"><strong>جرّب غابة الأفكار وكوكب المعرفة 3D</strong></a> ·
   <a href="README_EN.md"><strong>English README</strong></a> ·
   <a href="#المساهمون-في-الأفكار"><strong>المساهمون في الأفكار</strong></a>
 </p>
@@ -34,7 +35,20 @@
 
 <div dir="rtl" align="right">
 
-## القفزة الجيلية في **`Moriyumi v4.0.0`**
+## النقلة الكبرى في **`Moriyumi v5.0.0`**
+
+| الميزة الجديدة في `v5.0.0` | ما تحصل عليه فعلياً داخل التطبيق |
+| :--- | :--- |
+| **غابة الأفكار النامية (`🌱 بذرة ← 🌿 شتلة ← 🌳 شجرة ← 🌸 إزهار`)** | ازرع فكرة أساسية واحدة واكتب فيها حبة بحبة حتى تنبت **شتلة** وتتوقف بانتظار التفرّع؛ فرّع منها ملاحظات فرعية وأغصاناً ثانوية لتتحول إلى **شجرة حيّة (`60fps Canvas`)** تزهر بالكامل وتمنحك **مكافأة الإتمام (`+300 / +650 XP` + ملصقات نباتية حصرية)** بشرط بلوغ **`500` إلى `1,000+` كلمة حقيقية** بلا حشو! |
+| **استوديو صناعة الخطاطات (`Diagram & Flowchart Studio`)** | لوحة رسم تفاعلية حرّة (`Pan & Zoom` + شبكة نقاط) لصناعة خطاطات احترافية بـ `5` أشكال هندسية (`بداية/نهاية`، `خطوة`، `قرار`، `ملحوظة`، `رابط ملاحظة`)، سحب العُقد، رسم أسهم مُعنونة، الحفظ في `Room v4`، والتصدير كصورة **`PNG` عالية الدقة**. |
+| **استخراج الملاحظة (`PDF · Word · TXT · MD`) + سلاسة التنقل** | قائمة استخراج فورية من داخل أي ملاحظة بـ `4` صيغ (`PDF` عربي `RTL` · `Word .docx` · نص نقي `.txt` · `Markdown .md`) + **شريط قفز عائم سلس (`↑ أعلى / ☰ الفهرس / ↓ أسفل`)** لتنقل فوري داخل الملاحظات الطويلة. |
+| **استوديو التابليت والشاشات الكبيرة (`Adaptive Two-Pane Studio`)** | شريط تنقّل جانبي ثابت (`NavigationRail`) على شاشات `>= 600dp` + **تقسيم شاشتين حقيقي (`Two-Pane Master-Detail`)** على التابليت `>= 840dp` لعرض قائمة الخزنة بجانب المحرر المفتوح معاً دون فراغات مهدرة. |
+| **النسخ الاحتياطي عبر `Google Drive` (بصفر صلاحيات إنترنت)** | نسخ واستعادة كاملة للخزنة (الملاحظات + الأشجار + الخطاطات + الملصقات) مباشرة عبر `Google Drive` (`FileProvider` و`SAF`) مع إمكانية التشفير بـ `AES-256-GCM` دون إضافة أي إذن شبكة في `AndroidManifest.xml`! |
+| **أيقونة ستوديو جديدة `v5.0.0` + `105` ملصق** | أيقونة «شجرة المعرفة وجوهرة البذرة» المعايرة بصرياً لأندرويد، مع `5` ملصقات نباتية حصرية لمكافآت إكمال الأشجار! |
+
+---
+
+## القفزة الجيلية المستمرة من `v4.0.0` إلى `v5.0.0`
 
 صُمّم **موريومي (`v4.0.0`)** ليكون خزنة عقل ثانٍ عربية حقيقية بلا تشتيت، وبلا أي إذن شبكة في نظام أندرويد: افتح أي ملاحظة لتدخل مباشرة إلى النص الصافي، اربط أفكارك على **كوكب ثلاثي الأبعاد دوّار**، اكتب روايات وكتباً تتجاوز **`100,000` كلمة** دون تقطيع، واستورد أو صدّر ملفات **`Word (.docx)` و`PDF` و`Markdown (.md)`** بالكامل على جهازك.
 
@@ -59,6 +73,8 @@
 
 شكر وتقدير خاص لكل من ساهم في إلهام وتطوير تجربة **موريومي**:
 - **رانيا طلحان (`Rania Talhan`)** — المساهمة في الأفكار وتطوير الرؤية والتجربة.
+- **زياد مفرح (`Ziad Mofreh`)** — المساهمة في الأفكار وتطوير تجربة المستخدم.
+- **ريان فلكي (`Rayan Falaki`)** — المساهمة في الأفكار وتطوير الإبداع والخصائص.
 
 ---
 
@@ -104,7 +120,7 @@ flowchart TD
 
 ## التحميل والترخيص
 
-- **أحدث إصدار (`v4.0.0`)**: حمّل `moriyumi-v4.0.0-kotlin.apk` أو `moriyumi-v4.0.0-play.aab` مع بصمات `SHA-256` من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest).
+- **أحدث إصدار (`v5.0.0`)**: حمّل `moriyumi-v5.0.0-kotlin.apk` أو `moriyumi-v5.0.0-play.aab` مع بصمات `SHA-256` من [صفحة الإصدارات](https://github.com/Moryjin/Moriyumi/releases/latest).
 - **الترخيص**: مفتوح المصدر تحت رخصة [`MIT License`](LICENSE).
 
 </div>
