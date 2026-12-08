@@ -21,13 +21,13 @@ class MoriyumiDataUnitTest {
 
     @Test
     fun stickersPoolHasExactly100UniqueStickersAcrossFiveTiers() {
-        assertEquals(100, MORIYUMI_STICKERS_POOL.size)
-        assertEquals(100, MORIYUMI_STICKERS_POOL.map { it.id }.toSet().size)
+        assertEquals(105, MORIYUMI_STICKERS_POOL.size)
+        assertEquals(105, MORIYUMI_STICKERS_POOL.map { it.id }.toSet().size)
         assertEquals(35, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.COMMON })
-        assertEquals(28, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.RARE })
-        assertEquals(20, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.EPIC })
-        assertEquals(12, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.LEGENDARY })
-        assertEquals(5, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.MYTHIC })
+        assertEquals(29, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.RARE })
+        assertEquals(21, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.EPIC })
+        assertEquals(14, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.LEGENDARY })
+        assertEquals(6, MORIYUMI_STICKERS_POOL.count { it.rarity == StickerRarity.MYTHIC })
         // Preserve legacy st_01..st_25 compatibility
         for (i in 1..25) {
             val id = "st_" + i.toString().padStart(2, '0')
@@ -191,7 +191,7 @@ class MoriyumiDataUnitTest {
     @Test
     fun ideaTreeGrowthEnforcesSeedSaplingBranchingAnd500To1000WordRewards() {
         fun prose(seed: String, wordCount: Int): String =
-            (1..wordCount).joinToString(" ") { idx -> "${seed}_فكرة_$idx" }
+            (1..wordCount).joinToString(" ") { idx -> "${seed}فكرة$idx" }
 
         val treeId = "tree-root-1"
         // 1. Seed with < 120 words stays SEED
