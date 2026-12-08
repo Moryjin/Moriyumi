@@ -20,6 +20,44 @@
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* Moriyumi v6.0.0 «ريماي» Signature Theme — Mori Glass (Liquid Glass) */
+[data-theme="glass"] {
+  --bg: #070c18;
+  --bg-elev: rgba(16, 25, 44, 0.72);
+  --surface: rgba(20, 31, 54, 0.62);
+  --surface-tint: rgba(23, 44, 68, 0.72);
+  --border: rgba(159, 216, 255, 0.28);
+  --border-subtle: rgba(255, 255, 255, 0.16);
+  --fg: #f4f8ff;
+  --muted: #a7b7d4;
+  --dim: #7a8eb2;
+  --amber: #7be3ff;
+  --amber-strong: #a7eeff;
+  --amber-ink: #041a24;
+  --jade: #f5c469;
+  --purple: #a882ff;
+  --shadow: 0 26px 70px rgba(3, 8, 22, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+[data-theme="glass"] .atelier-backdrop {
+  background:
+    radial-gradient(680px 480px at 84% 8%, rgba(123, 227, 255, 0.22), transparent 70%),
+    radial-gradient(600px 460px at 14% 34%, rgba(245, 196, 105, 0.15), transparent 72%),
+    radial-gradient(640px 460px at 54% 92%, rgba(168, 130, 255, 0.15), transparent 70%);
+}
+
+[data-theme="glass"] .bento-card,
+[data-theme="glass"] .playground-card,
+[data-theme="glass"] .globe-stage,
+[data-theme="glass"] .gallery-shell,
+[data-theme="glass"] .download-box,
+[data-theme="glass"] .tier-pill,
+[data-theme="glass"] .metric-item {
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: 0 18px 48px rgba(3, 8, 22, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
 [data-theme="obsidian"] {
   --bg: #111118;
   --bg-elev: #191924;
