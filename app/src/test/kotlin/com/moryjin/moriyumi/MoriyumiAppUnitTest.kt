@@ -55,7 +55,7 @@ class MoriyumiAppUnitTest {
         assertEquals("رين", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_AR)
         assertEquals("Ren", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_EN)
         assertTrue(com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_AR.contains("عبدالعظيم الشريقي"))
-        assertTrue(com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.V7_CONTRIBUTOR_AR.contains("مروان ابلول"))
+        assertTrue(com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_EN.contains("Abdelazim Al-Shuraiki"))
         assertTrue(com.moryjin.moriyumi.core.model.MoriyumiThemeMode.entries.contains(com.moryjin.moriyumi.core.model.MoriyumiThemeMode.MORI_GLASS))
         assertEquals(5, com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.entries.size)
         assertTrue(com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.entries.contains(com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle.SKILL_TREE_RPG))
