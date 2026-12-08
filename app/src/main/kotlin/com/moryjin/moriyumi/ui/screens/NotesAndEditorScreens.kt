@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -284,45 +285,49 @@ fun NotesStudioScreen(
                     shape = CircleShape,
                     color = c.surface,
                     border = BorderStroke(1.dp, c.border),
-                    modifier = Modifier.size(42.dp),
+                    modifier = Modifier.size(38.dp),
                 ) {
-                    IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Rounded.Menu, contentDescription = "مستكشف الخزنة", tint = c.foreground)
+                    IconButton(onClick = onOpenDrawer, modifier = Modifier.size(38.dp)) {
+                        Icon(Icons.Rounded.Menu, contentDescription = "مستكشف الخزنة", tint = c.foreground, modifier = Modifier.size(20.dp))
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = settings.vaultName,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = c.foreground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                         RollingOdometerText(value = notes.size, suffix = "ملاحظة", style = MaterialTheme.typography.labelSmall, color = c.primary)
                         Text("·", style = MaterialTheme.typography.labelSmall, color = c.muted)
                         RollingOdometerText(value = totalLinks, suffix = "رابط", style = MaterialTheme.typography.labelSmall, color = c.secondary)
                     }
                 }
-                IconButton(onClick = onImportDocument) {
-                    Icon(Icons.Rounded.UploadFile, contentDescription = "استيراد MD / PDF / Word", tint = c.secondary)
+                IconButton(onClick = onImportDocument, modifier = Modifier.size(36.dp)) {
+                    Icon(Icons.Rounded.UploadFile, contentDescription = "استيراد MD / PDF / Word", tint = c.secondary, modifier = Modifier.size(20.dp))
                 }
-                IconButton(onClick = {
-                    scope.launch {
-                        val id = vm.openOrCreateDailyNote()
-                        onOpenNote(id)
-                    }
-                }) {
-                    Icon(Icons.Rounded.CalendarToday, contentDescription = "ملاحظة اليوم", tint = c.primary)
+                IconButton(
+                    onClick = {
+                        scope.launch {
+                            val id = vm.openOrCreateDailyNote()
+                            onOpenNote(id)
+                        }
+                    },
+                    modifier = Modifier.size(36.dp),
+                ) {
+                    Icon(Icons.Rounded.CalendarToday, contentDescription = "ملاحظة اليوم", tint = c.primary, modifier = Modifier.size(20.dp))
                 }
-                IconButton(onClick = onOpenQuickSwitcher) {
-                    Icon(Icons.Rounded.Search, contentDescription = "الانتقال السريع", tint = c.foreground)
+                IconButton(onClick = onOpenQuickSwitcher, modifier = Modifier.size(36.dp)) {
+                    Icon(Icons.Rounded.Search, contentDescription = "الانتقال السريع", tint = c.foreground, modifier = Modifier.size(20.dp))
                 }
-                IconButton(onClick = { compactList = !compactList }) {
+                IconButton(onClick = { compactList = !compactList }, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = Icons.Rounded.ViewList,
                         contentDescription = "تبديل العرض",
                         tint = if (compactList) c.primary else c.muted,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
@@ -613,11 +618,12 @@ fun NotesStudioScreen(
             shape = CircleShape,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
+                .navigationBarsPadding()
                 .then(
                     if (enableSharedTransitions) {
-                        Modifier.padding(end = 20.dp, bottom = 112.dp)
+                        Modifier.padding(end = 20.dp, bottom = 92.dp)
                     } else {
-                        Modifier.padding(end = 20.dp, bottom = 24.dp)
+                        Modifier.padding(end = 20.dp, bottom = 20.dp)
                     },
                 )
                 .tactilePressScale(fabInteraction, pressedScale = 0.9f),
@@ -1792,7 +1798,10 @@ fun NoteEditorScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 LazyRow(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
