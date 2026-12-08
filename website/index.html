@@ -1,100 +1,15 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="obsidian">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moriyumi v5.0.0 — غابة الأفكار، صانع الخطاطات، واستوديو التابليت العربي</title>
-  <meta name="description" content="Moriyumi v5.0.0: العقل الثاني العربي — نظام البذرة ← الشجرة المزهرة (500-1000 كلمة + مكافآت)، استوديو صناعة الخطاطات، استخراج PDF/Word/TXT/MD، دعم التابليت المقسّم، نسخ Google Drive، وكوكب المعرفة 3D بلا إنترنت." />
+  <title>Moriyumi v5.1.0 — خزنة المعرفة العربية، مؤقت الكتابة الصارم، وغابة الأفكار</title>
+  <meta name="description" content="Moriyumi v5.1.0 موقّع رسمياً بشهادة RSA-2048 دائمة: مؤقت كتابة صارم بتحذيرات الخروج ورسالتك الخاصة، هدف يومي متصاعد وستريك، حفظ تلقائي ثلاثي، مساعد جولة تفاعلي، غابة الأفكار (500–1,000 كلمة)، خطاطات PNG، وتابليت بشاشتين بلا أي إذن إنترنت." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <style>
-    .globe-stage {
-      background: linear-gradient(160deg, var(--surface) 0%, var(--bg-elev) 100%);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-    }
-    .globe-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .globe-badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: var(--surface-tint);
-      color: var(--amber);
-      border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent);
-    }
-    #globe-canvas {
-      width: 100%;
-      height: 330px;
-      display: block;
-      cursor: grab;
-      border-radius: 20px;
-      background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--amber) 10%, var(--bg)) 0%, var(--bg) 75%);
-      touch-action: none;
-    }
-    #globe-canvas:active { cursor: grabbing; }
-    .waypoint-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 12px;
-    }
-    .waypoint-btn {
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--fg);
-      cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
-    }
-    .waypoint-btn:active { transform: scale(0.95); }
-    .waypoint-btn.active {
-      background: var(--amber);
-      color: var(--amber-ink);
-      border-color: var(--amber);
-    }
-    .globe-readout {
-      margin-top: 10px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .globe-readout strong { color: var(--amber); }
-    .tier-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
-      margin-top: 18px;
-    }
-    .tier-pill {
-      padding: 16px;
-      border-radius: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      text-align: center;
-    }
-    .tier-pill strong { display: block; font-size: 1.5rem; }
-  </style>
 </head>
 <body>
   <div class="atelier-backdrop" aria-hidden="true"></div>
@@ -102,24 +17,25 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#top">
-        <img src="assets/icon.png" alt="Moriyumi v5.0 Icon" />
+        <img src="assets/icon.png" alt="Moriyumi v5.1 Studio Icon" />
         <div>
           <span class="brand-title">Moriyumi</span>
-          <span class="brand-sub">Knowledge Forest &amp; Tablet Studio · v5.0.0</span>
+          <span class="brand-sub">Official Signed Studio · v5.1.0</span>
         </div>
       </a>
 
       <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a href="#screens">لقطات حقيقية</a>
+        <a href="#playgrounds">جرّب التفاعل</a>
         <a href="#pillars">القدرات</a>
-        <a href="#stickers">100 ملصق</a>
-        <a href="#docs-hub">MD · Word · PDF</a>
+        <a href="#stickers">105 ملصق</a>
         <a href="#contributors">المساهمون</a>
         <a href="#download">التحميل</a>
       </nav>
 
       <div class="theme-switcher" role="group" aria-label="اختيار المظهر">
-        <button class="theme-btn active" type="button" data-set-theme="obsidian">أوبسيديان</button>
-        <button class="theme-btn" type="button" data-set-theme="dark">عنبر</button>
+        <button class="theme-btn active" type="button" data-set-theme="dark">عنبر</button>
+        <button class="theme-btn" type="button" data-set-theme="obsidian">أوبسيديان</button>
         <button class="theme-btn" type="button" data-set-theme="light">ورقي</button>
         <button class="theme-btn" type="button" data-set-theme="amoled">AMOLED</button>
       </div>
@@ -132,176 +48,297 @@
         <div>
           <div class="eyebrow">
             <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>إصدار v5.0.0 · غابة الأفكار + الخطاطات + التابليت + Google Drive · صفر أذونات شبكة</span>
+            <span>إصدار v5.1.0 الموقّع رسمياً · صفر ذكاء اصطناعي · صفر أذونات شبكة</span>
           </div>
           <h1>
-            ازرع فكرتك بذرةً،
-            <span class="accent-text">لتنمو شجرةً مزهرةً على كوكب معرفتك.</span>
+            خزنة كتابة عربية تحميك من التشتت،
+            <span class="accent-text">وتحوّل كل بذرة فكرة إلى شجرة معرفة كاملة.</span>
           </h1>
           <p class="hero-lead">
-            <strong>موريومي v5.0.0</strong> يجمع <strong>نظام البذرة ← الشتلة ← الشجرة المزهرة</strong> (بشرط <strong>500–1,000 كلمة</strong> ومكافآت حصرية)، <strong>استوديو صناعة الخطاطات</strong>، استخراج فوري بصيغ <strong>PDF · Word · TXT · MD</strong>، <strong>وضع التابليت المقسّم (`Two-Pane`)</strong>، نسخ احتياطي مباشر عبر <strong>Google Drive</strong>، و<strong>كوكب الخريطة الذهنية 3D</strong> — محلياً 100%!
+            <strong>موريومي v5.1.0</strong> يجمع بين <strong>مؤقت الكتابة الصارم</strong> الذي ينبّهك برسالتك الخاصة إن غادرت التطبيق، و<strong>هدف يومي متصاعد للكلمات مع ستريك حي</strong>، و<strong>حفظ تلقائي ثلاثي</strong> كل <code>500ms</code>، إلى جانب <strong>غابة الأفكار (500–1,000 كلمة)</strong>، <strong>استوديو الخطاطات</strong>، و<strong>وضع التابليت بشاشتين</strong> — كلها محلياً 100% على جهازك.
           </p>
 
           <div class="cta-row">
             <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">
-              تحميل Moriyumi v5.0.0 APK
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>تحميل Moriyumi v5.1.0 APK</span>
             </a>
             <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">
-              المستودع على GitHub
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span>المستودع على GitHub</span>
             </a>
           </div>
 
           <div class="metrics-strip">
             <div class="metric-item">
               <strong>0 أذونات شبكة</strong>
-              <span>لا <code>INTERNET</code> ولا ذكاء سحابي</span>
+              <span>لا <code>INTERNET</code> في النظام</span>
             </div>
             <div class="metric-item">
-              <strong>100,000+ كلمة</strong>
-              <span>تحرير بالأقسام + <code>LazyColumn</code></span>
+              <strong>500ms حفظ تلقائي</strong>
+              <span>+ نبض 15ث + حفظ فوري بالخلفية</span>
             </div>
             <div class="metric-item">
-              <strong>100 ملصق</strong>
-              <span>5 مستويات ندرة حتى <strong>خرافي</strong></span>
+              <strong>RSA-2048</strong>
+              <span>توقيع رسمي دائم للتحديثات</span>
+            </div>
+            <div class="metric-item">
+              <strong>105 ملصق</strong>
+              <span>منها 5 ملصقات أشجار حصرية</span>
             </div>
           </div>
         </div>
 
-        <!-- LIVE INTERACTIVE BLACK OPS II-INSPIRED 3D ROTATING KNOWLEDGE GLOBE -->
+        <!-- LIVE INTERACTIVE 3D ROTATING KNOWLEDGE GLOBE -->
         <div class="globe-stage" aria-label="معاينة حية لكوكب الخريطة الذهنية ثلاثي الأبعاد">
           <div class="globe-header">
-            <span style="font-weight:700;font-size:0.95rem;">كوكب الخريطة الذهنية 3D (جرّبه الآن!)</span>
-            <span class="globe-badge">اسحب لتدوير الكوكب · اضغط أي نقطة</span>
+            <span style="font-weight:700;font-size:0.94rem;">كوكب الخريطة الذهنية 3D</span>
+            <span class="globe-badge">اسحب للتدوير · اضغط أي نقطة</span>
           </div>
-          <canvas id="globe-canvas" width="540" height="330"></canvas>
+          <canvas id="globe-canvas" width="540" height="320"></canvas>
           <div class="waypoint-row" id="waypoint-row"></div>
           <div class="globe-readout" id="globe-readout">
-            <strong>ملاحظة مختارة:</strong> اسحب الكوكب بإصبعك أو اختر أي نقطة مدارية أعلاه لتشاهد الكوكب يدور ويقفل عليها بحلقات الرادار!
+            <strong>معاينة حيّة:</strong> حرّك الكوكب بإصبعك أو اختر أي ميزة أعلاه ليقفل عليها الكوكب بحلقات الرادار والأقواس المدارية.
           </div>
         </div>
       </div>
     </section>
 
+    <!-- FLAGSHIP COMPOSITE FROM REAL EMULATOR CAPTURES -->
+    <section class="section" style="padding-top:1.2rem;">
+      <div class="container">
+        <div class="gallery-frame">
+          <img src="assets/moriyumi-v51-showcase.png" alt="لقطات حقيقية من موريومي v5.1.0 على التابليت بشاشتين وهاتف أندرويد" loading="eager" />
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL EMULATOR SCREENSHOTS INTERACTIVE GALLERY -->
+    <section class="section" id="screens">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Verified On Android Emulator · Phone &amp; Tablet</span>
+          <h2>لقطات حقيقية من داخل التطبيق — بلا تصاميم وهمية</h2>
+          <p class="section-desc">
+            كل شاشة أدناه مأخوذة مباشرة من النسخة الموقّعة <code>v5.1.0</code> على محاكي أندرويد بوضعَي الهاتف والتابليت المقسّم.
+          </p>
+        </div>
+
+        <div class="gallery-shell">
+          <div class="screen-tabs" id="screen-tabs" role="tablist" aria-label="استعراض شاشات التطبيق"></div>
+          <div class="screen-stage">
+            <div class="screen-img-wrap">
+              <img id="active-screen-img" src="assets/screens/tablet-two-pane.png" alt="لقطة شاشة موريومي" />
+            </div>
+            <div class="screen-caption">
+              <span class="card-tag amber" id="active-screen-tag">Tablet Two-Pane · >= 840dp</span>
+              <h3 id="active-screen-title">استوديو التابليت بشاشتين متجاورتين</h3>
+              <p id="active-screen-desc"></p>
+              <ul class="screen-bullets" id="active-screen-bullets"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO LIVE INTERACTIVE PLAYGROUNDS -->
+    <section class="section" id="playgrounds">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Interactive Studios · Try Before Installing</span>
+          <h2>جرّب محرّكات موريومي التفاعلية مباشرة من المتصفح</h2>
+          <p class="section-desc">
+            اختبر نمو شجرة الأفكار بالرسم الحي، واضبط رسالتك الشخصية في محاكي مؤقت الكتابة الصارم والهدف اليومي.
+          </p>
+        </div>
+
+        <div class="playground-grid">
+          <!-- Playground 1: Live Visual Seed-to-Bloom Tree Canvas -->
+          <div class="playground-card">
+            <span class="card-tag">Seed-to-Bloom Idea Forest · 60fps Canvas</span>
+            <h3 style="margin:0;">محاكي نمو الشجرة: بذرة ← شتلة ← إزهار</h3>
+            <p class="section-desc" id="tree-stage-hint" style="font-size:0.88rem;">
+              اكتب في البذرة الأساسية حتى تبلغ 120 كلمة لتنبت شتلة، ثم فرّع غصنين على الأقل وواصل إلى 500–1,000 كلمة للإزهار.
+            </p>
+            <div class="tree-canvas-wrap">
+              <canvas id="tree-canvas" width="520" height="250"></canvas>
+            </div>
+            <div class="waypoint-row" style="margin-top:0;">
+              <button class="waypoint-btn active" type="button" id="sim-tree-write">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>اكتب +150 كلمة</span>
+              </button>
+              <button class="waypoint-btn" type="button" id="sim-tree-branch">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                <span>فرّع غصناً</span>
+              </button>
+              <button class="waypoint-btn" type="button" id="sim-tree-reset">إعادة</button>
+            </div>
+            <div id="tree-status-bar" class="globe-readout" style="margin-top:0;"></div>
+          </div>
+
+          <!-- Playground 2: Live Strict Focus Timer & Adaptive Goal Simulator -->
+          <div class="playground-card">
+            <span class="card-tag amber">Strict Focus Timer + Daily Word Goal · v5.1.0</span>
+            <h3 style="margin:0;">جرّب تحذير مغادرة التطبيق وهدفك اليومي</h3>
+            <p class="section-desc" style="font-size:0.88rem;">
+              اختر هدفك اليومي واكتب رسالتك لنفسك، ثم اضغط «محاكاة مغادرة التطبيق» لترى التنبيه المحلي الذي يصلك على هاتفك.
+            </p>
+
+            <div class="waypoint-row" style="margin-top:0;" id="goal-preset-row">
+              <button class="waypoint-btn" type="button" data-goal="250">250 كلمة</button>
+              <button class="waypoint-btn active" type="button" data-goal="500">500 كلمة</button>
+              <button class="waypoint-btn" type="button" data-goal="750">750 كلمة</button>
+              <button class="waypoint-btn" type="button" data-goal="1000">1000 كلمة</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label for="sim-custom-msg" style="font-size:0.82rem;color:var(--muted);font-weight:600;">رسالتك الشخصية للعودة إلى الكتابة:</label>
+              <input id="sim-custom-msg" class="sim-input" type="text" value="تذكّر لماذا بدأت روايتك — ارجع واكتب 50 كلمة الآن!" maxlength="180" />
+            </div>
+
+            <div class="waypoint-row" style="margin-top:0;">
+              <button class="waypoint-btn active" type="button" id="sim-leave-btn">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>محاكاة مغادرة التطبيق</span>
+              </button>
+              <button class="waypoint-btn" type="button" id="sim-add-words-btn">+125 كلمة اليوم</button>
+            </div>
+
+            <div class="notif-preview" id="notif-preview">
+              <div class="notif-top">
+                <span id="notif-title">مؤقت الكتابة الصارم · موريومي</span>
+                <span id="notif-count">مهلة 2 دقيقة</span>
+              </div>
+              <div class="notif-msg" id="notif-msg">تذكّر لماذا بدأت روايتك — ارجع واكتب 50 كلمة الآن!</div>
+              <div class="notif-sub" id="notif-sub">تقدمك اليوم: 250 / 500 كلمة · ستريك الهدف: 4 أيام · تصعيد تلقائي (+50 كلمة كل 7 أيام)</div>
+              <div class="goal-progress-track">
+                <div class="goal-progress-fill" id="sim-goal-fill" style="width:50%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASYMMETRIC EDITORIAL BENTO GRID -->
     <section class="section" id="pillars">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">Moriyumi v4.0.0</span>
-          <h2>كل تفصيلة صُمّمت لتشعر بالفرق من أول دقيقة</h2>
+          <span class="section-kicker">Architecture &amp; Craft · v5.1.0</span>
+          <h2>كل ركيزة بُنيت لتحل مشكلة حقيقية لدى الكاتب العربي</h2>
         </div>
 
         <div class="bento-grid">
           <article class="bento-card span-7">
-            <span class="card-tag amber">كوكب المعرفة 3D · Black Ops II Motion</span>
-            <h3>تدوير كوكب ثلاثي الأبعاد وقفل تكتيكي على كل ملاحظة</h3>
+            <span class="card-tag amber">مؤقت الكتابة الصارم + الهدف اليومي والستريك</span>
+            <h3>انضباط يومي حقيقي — برسالتك أنت لنفسك</h3>
             <p>
-              اربط أفكارك بـ <code>[[WikiLinks]]</code> لتشاهدها تتوهج كأقواس مدارية فوق كوكب ثلاثي الأبعاد. اضغط أي نقطة ليحلق الكوكب نحوها بفيزياء نوابض مخمّدة وحلقات رادار، أو بدّل بضغطة واحدة إلى الشبكة الفيزيائية <code>2D</code>.
+              اضغط «بدء جلسة الكتابة» لتفعيل الحماية ضد التشتت: إن غادرت التطبيق لمدة <code>1</code> إلى <code>5</code> دقائق تصلك تنبيهات محلية متكررة عبر <code>AlarmManager</code> بلا إنترنت تحمل رسالتك الشخصية وتقدّمك اليومي، مع هدف كلمات يتصاعد تدريجياً بتحكمك الكامل ومكافأة <code>+120 XP</code> يومية.
             </p>
           </article>
 
           <article class="bento-card span-5">
-            <span class="card-tag">Pure Canvas · صفحة صافية</span>
-            <h3>الملاحظة المفتوحة لنصك فقط — بلا عنوان داخلي</h3>
+            <span class="card-tag">3-Layer Auto-Save · حفظ تلقائي ثلاثي</span>
+            <h3>كلماتك لا تضيع أبداً</h3>
             <p>
-              أزلنا خانة العنوان تماماً من داخل صفحة التحرير والقراءة لتبدأ الكتابة مباشرة دون تشويش، مع اشتقاق تلقائي للاسم في قائمة الخزنة وإعادة تسمية هادئة عند الحاجة.
+              حفظ فوري خلال <code>500ms</code> بعد التوقف عن الطباعة، نبض أمان كل <code>15</code> ثانية أثناء الكتابة المستمرة، وحفظ لحظي فور إطفاء الشاشة أو تبديل التطبيق (<code>ON_PAUSE/ON_STOP</code>) مع مؤشر حي <strong>✓ محفوظ تلقائياً</strong>.
             </p>
           </article>
 
-          <article class="bento-card span-6">
-            <span class="card-tag">Massive-Text Engine · 100,000+ Words</span>
-            <h3>نصوص ضخمة وكتب كاملة بسرعة 60/120fps</h3>
+          <article class="bento-card span-5">
+            <span class="card-tag">Guided Tour Assistant · أول فتح</span>
+            <h3>مساعد جولة تفاعلي في 5 خطوات</h3>
             <p>
-              محرر متكيّف مع <strong>التحرير بالأقسام الذكي</strong> للمستندات العملاقة، قراءة افتراضية عبر <code>LazyColumn</code> مع قفز فوري للعناوين، بحث واستبدال داخل الملاحظة، وتراجع/إعادة حتى <code>50</code> خطوة.
+              يستقبلك عند أول تشغيل ليعرّفك على الخزنة والغابة والخطاطات ويضبط معك هدفك اليومي ورسالة العودة للكتابة فوراً — مع خيار إعادة الجولة في أي وقت من الإعدادات.
+            </p>
+          </article>
+
+          <article class="bento-card span-7">
+            <span class="card-tag amber">غابة الأفكار + استوديو الخطاطات (Room v4)</span>
+            <h3>من بذرة صغيرة إلى شجرة مزهرة ومخططات بصرية</h3>
+            <p>
+              ازرع بذرة فكرة واحدة تنمو شتلة وتتوقف بانتظار التفريع، ثم أكمل <code>500</code> إلى <code>1,000+</code> كلمة متماسكة للفوز بالإزهار الفضي أو الذهبي الأسطوري؛ وارسم خطاطات حرة بـ <code>5</code> أشكال هندسية وأسهم مُعنونة مع تصدير <code>PNG</code> عالي الدقة.
             </p>
           </article>
 
           <article class="bento-card span-6" id="docs-hub">
-            <span class="card-tag amber">مركز المستندات · MD · Word (.docx) · PDF</span>
-            <h3>استورد وصدّر ملفاتك كاملة بلا إنترنت</h3>
+            <span class="card-tag">PDF · Word (.docx) · TXT · MD + Google Drive</span>
+            <h3>استخراج بـ 4 صيغ ونسخ احتياطي مشفّر بلا إنترنت</h3>
             <p>
-              استيراد وتصدير <strong>Word (.docx)</strong> بدعم <code>RTL</code> عربي أصيل، استيراد نصوص <strong>PDF</strong> + <strong>عارض PDF مدمج</strong> + تصدير <code>PDF</code> منسّق، واستيراد/تصدير <strong>Markdown (.md)</strong> وأرشيف <strong>.zip</strong> متوافق مع <code>Obsidian</code>.
+              استخرج أي ملاحظة مباشرة كـ <code>PDF</code> عربي <code>RTL</code>، أو <code>Word (.docx)</code>، أو نص نقي <code>.txt</code>، أو <code>Markdown</code>؛ واحفظ خزنتك كاملة (الملاحظات + الأشجار + الخطاطات) عبر <strong>Google Drive</strong> بتشفير <code>AES-256-GCM</code> عبر <code>FileProvider</code> و<code>SAF</code> دون أي إذن شبكة.
+            </p>
+          </article>
+
+          <article class="bento-card span-6">
+            <span class="card-tag amber">Pure Canvas + 100,000+ Words + Tablet Two-Pane</span>
+            <h3>صفحة كتابة صافية للكتب الطويلة والتابليت</h3>
+            <p>
+              بمجرد فتح الملاحظة يختفي العنوان الداخلي لتتفرغ للنص فقط، مع شريط قفز عائم سلس (أعلى / الفهرس / أسفل)، تحرير بالأقسام للروايات التي تتجاوز <code>100,000</code> كلمة، وتقسيم شاشتين حقيقي على التابليت <code>&gt;= 840dp</code>.
             </p>
           </article>
         </div>
       </div>
     </section>
 
+    <!-- 105 COLLECTIBLE STICKERS -->
     <section class="section" id="stickers">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">100 Collectible Stickers</span>
-          <h2>ألبوم 100 ملصق عبر 5 مستويات ندرة + شعار لخزنتك</h2>
+          <span class="section-kicker">105 Collectible Stickers · 5 Rarity Tiers</span>
+          <h2>ألبوم 105 ملصق — مع 5 ملصقات نباتية حصرية لمكافآت الأشجار</h2>
           <p class="section-desc">
-            افتح الملصقات بالكتابة اليومية، وإنجاز الملاحظات الضخمة، واستيراد المستندات — وعيّن ملصقك المفضّل كشعار بارز بجانب اسم خزنتك.
+            افتح الملصقات بالكتابة اليومية، وإكمال أشجار الأفكار، واستيراد المستندات — وعيّن ملصقك المفضّل كشعار لخزنتك.
           </p>
         </div>
 
         <div class="tier-grid">
           <div class="tier-pill"><strong style="color:#8EA0B5;">35</strong><span>شائع · +10 XP</span></div>
-          <div class="tier-pill"><strong style="color:#5CD6C0;">28</strong><span>نادر · +25 XP</span></div>
-          <div class="tier-pill"><strong style="color:#A882FF;">20</strong><span>ملحمي · +50 XP</span></div>
-          <div class="tier-pill"><strong style="color:#F2B84B;">12</strong><span>أسطوري · +100 XP</span></div>
-          <div class="tier-pill" style="border-color:#FF6BD6;"><strong style="color:#FF6BD6;">5</strong><span>خرافي Mythic · +250 XP</span></div>
+          <div class="tier-pill"><strong style="color:#4FD1B8;">29</strong><span>نادر · +25 XP</span></div>
+          <div class="tier-pill"><strong style="color:#A78BFA;">21</strong><span>ملحمي · +50 XP</span></div>
+          <div class="tier-pill"><strong style="color:#E8B04A;">14</strong><span>أسطوري · +100 XP</span></div>
+          <div class="tier-pill" style="border-color:color-mix(in srgb, var(--amber) 65%, var(--border));"><strong style="color:var(--amber);">6</strong><span>خرافي Mythic · +250 XP</span></div>
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="gallery-frame">
-          <img src="assets/moriyumi-v4-hero-banner.png" alt="Moriyumi v4.0.0 Studio Banner" loading="lazy" />
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="forest-demo">
-      <div class="container">
-        <div class="download-box" style="flex-direction:column;align-items:stretch;gap:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div>
-              <span class="section-kicker">Seed-to-Bloom Idea Forest · v5.0.0</span>
-              <h2 style="margin:0.35rem 0 0.25rem;">جرّب نمو الفكرة: بذرة ← شتلة ← شجرة مزهرة</h2>
-              <p class="section-desc" id="tree-stage-hint" style="margin:0;">ابدأ بكتابة البذرة الأساسية لتنبت شتلة، ثم فرّع الأغصان لتصل إلى 500–1,000 كلمة وتفوز بمكافأة الإزهار!</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="waypoint-btn active" type="button" id="sim-tree-write">✍️ اكتب +150 كلمة</button>
-              <button class="waypoint-btn" type="button" id="sim-tree-branch">🌿 فرّع غصناً</button>
-              <button class="waypoint-btn" type="button" id="sim-tree-reset">إعادة</button>
-            </div>
-          </div>
-          <div id="tree-status-bar" class="globe-readout" style="margin-top:0;">
-            <strong>المرحلة الحالية:</strong> 🌱 بذرة فكرة · <strong>الكلمات:</strong> 0 / 1,000 · <strong>الفروع:</strong> 0
-          </div>
-        </div>
-      </div>
-    </section>
-
+    <!-- IDEA CONTRIBUTORS -->
     <section class="section" id="contributors">
       <div class="container">
         <div class="download-box">
-          <div>
+          <div style="width:100%;">
             <span class="section-kicker">Idea Contributors</span>
             <h2 style="margin: 0.35rem 0 0.5rem;">المساهمون في الأفكار</h2>
             <p class="section-desc">
-              شكر خاص وتقدير عميق لكل من ساهم في إلهام وتطوير تجربة <strong>موريومي</strong>:
-              <strong>رانيا طلحان (Rania Talhan)</strong> · <strong>زياد مفرح (Ziad Mofreh)</strong> · <strong>ريان فلكي (Rayan Falaki)</strong>.
+              شكر وتقدير لكل من ساهم بأفكاره وملاحظاته في صياغة تجربة <strong>موريومي</strong> وتطوير ميزاتها:
             </p>
+            <div class="contrib-row">
+              <div class="contrib-badge">رانيا طلحان <span>Rania Talhan</span></div>
+              <div class="contrib-badge">زياد مفرح <span>Ziad Mofreh</span></div>
+              <div class="contrib-badge">ريان فلكي <span>Rayan Falaki</span></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- SIGNED OFFICIAL DOWNLOAD -->
     <section class="section" id="download">
       <div class="container">
         <div class="download-box">
-          <div>
-            <span class="section-kicker">Android 7.0+ · Phone &amp; Tablet Two-Pane · Zero Network Permissions</span>
-            <h2 style="margin: 0.35rem 0 0.5rem;">جرّب Moriyumi v5.0.0 الآن</h2>
+          <div style="flex:1;min-width:280px;">
+            <span class="section-kicker">Android 7.0+ · Official Permanent RSA-2048 Signing · Zero Network Permissions</span>
+            <h2 style="margin: 0.35rem 0 0.5rem;">حمّل Moriyumi v5.1.0 الموقّع رسمياً</h2>
             <p class="section-desc">
-              حمّل ملف <code>moriyumi-v5.0.0-kotlin.apk</code> أو حزمة <code>AAB</code> المبنية والمفحوصة عبر <code>GitHub Actions</code> مع بصمة <code>SHA-256</code>.
+              ملف <code>moriyumi-v5.1.0-kotlin.apk</code> (9.64 MB) وحزمة <code>moriyumi-v5.1.0-play.aab</code> (13.12 MB) مبنيّان وموقّعان عبر <code>GitHub Actions</code> بشهادة إصدار دائمة تحفظ خزنتك في كل تحديث مستقبلي.
             </p>
+            <div class="sig-box">
+              <strong>بصمة شهادة التوقيع الدائم (APK v2/v3 SHA-256):</strong><br />
+              <code>19:AB:3E:7D:1B:44:A4:9F:51:D5:6B:A3:C7:C2:6D:D9:0C:B6:03:7E:19:11:34:9E:72:B5:79:0C:CA:01:70:FB</code>
+            </div>
           </div>
           <div class="cta-row" style="margin-bottom: 0;">
-            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">تحميل الإصدار v5.0.0</a>
+            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">تحميل v5.1.0 APK / AAB</a>
             <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi">استعراض الشيفرة</a>
           </div>
         </div>
@@ -311,7 +348,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><strong>Moriyumi v5.0.0</strong> — 100% Offline Second-Brain Vault · Phone &amp; Tablet · MIT License</span>
+      <span><strong>Moriyumi v5.1.0</strong> — 100% Offline Signed Second-Brain Vault · Phone &amp; Tablet · MIT License</span>
       <span>تطوير <a href="https://github.com/Moryjin">Moryjin</a> · المساهمون في الأفكار: <strong>رانيا طلحان · زياد مفرح · ريان فلكي</strong></span>
     </div>
   </footer>
@@ -328,35 +365,269 @@
         });
       });
 
-      // Seed-to-Bloom Interactive Tree Growth Simulator (v5.0.0)
+      // 1. Real Emulator Screenshots Interactive Switcher
+      const screens = [
+        {
+          id: "tablet",
+          label: "التابليت بشاشتين",
+          tag: "Adaptive Two-Pane Studio · >= 840dp",
+          title: "قائمة الخزنة والمحرّر المفتوح جنباً إلى جنب",
+          img: "assets/screens/tablet-two-pane.png",
+          desc: "على التابليت والشاشات القابلة للطي يتحول موريومي تلقائياً إلى استوديو من 3 أعمدة: شريط تنقل جانبي ثابت + قائمة الملاحظات + محرر النص الصافي.",
+          bullets: [
+            "تنقّل فوري بين الملاحظات دون إغلاق المحرر",
+            "شريط أدوات تنسيق وروابط معرفية مضبوط فوق أزرار النظام",
+            "دعم كامل لـ resizeableActivity وتعدد النوافذ"
+          ]
+        },
+        {
+          id: "vault",
+          label: "الخزنة والهدف اليومي",
+          tag: "Live Goal Strip & Focus Pill · v5.1.0",
+          title: "شريط الهدف اليومي ومؤقت الكتابة مباشرة في الخزنة",
+          img: "assets/screens/phone-vault-goal.png",
+          desc: "تابع كلماتك المكتوبة اليوم أمام هدفك اليومي وابدأ مؤقت الكتابة الصارم بضغطة واحدة من أعلى الخزنة.",
+          bullets: [
+            "عدّاد حيّ لكلمات اليوم مع شريط تقدم وستريك",
+            "استيراد فوري لملفات MD و PDF و Word",
+            "بحث سريع وفلترة بالمفضلة والمثبّتة والمترابطة"
+          ]
+        },
+        {
+          id: "focus",
+          label: "مؤقت الكتابة الصارم",
+          tag: "Strict Leave-App Warnings · Zero Network",
+          title: "تحذيرات مستمرة برسالتك الخاصة إذا غادرت التطبيق",
+          img: "assets/screens/phone-focus-timer.png",
+          desc: "حدّد مهلة المغادرة (1 إلى 5 دقائق) وتكرار التنبيه واكتب الرسالة التي تحفّزك شخصياً للعودة فوراً إلى الصفحة.",
+          bullets: [
+            "يعمل محلياً عبر AlarmManager بلا أي إذن إنترنت",
+            "يتوقف تلقائياً فور عودتك إلى موريومي",
+            "إعدادات الهدف اليومي والتصعيد التدريجي في نفس النافذة"
+          ]
+        },
+        {
+          id: "tour",
+          label: "مساعد الجولة التفاعلي",
+          tag: "First-Launch Guided Assistant · 5 Steps",
+          title: "انطلاقة واضحة تضبط هدفك ورسالتك من أول دقيقة",
+          img: "assets/screens/phone-guided-tour.png",
+          desc: "عند أول فتح يرافقك المساعد في 5 خطوات موجزة ويضبط هدفك اليومي ورسالة التذكير قبل أن تبدأ أول سطر.",
+          bullets: [
+            "حفظ فوري ومستمر في DataStore بعد الإغلاق",
+            "ضبط الهدف اليومي ورسالة العودة مباشرة داخل الخطوة 4",
+            "قابل لإعادة التشغيل في أي وقت من الإعدادات"
+          ]
+        },
+        {
+          id: "forest",
+          label: "غابة الأفكار",
+          tag: "Seed -> Sapling -> Blooming Tree",
+          title: "ازرع بذرة فكرة وراقبها تتفرع وتزهر",
+          img: "assets/screens/phone-forest.png",
+          desc: "تبدأ كل فكرة كبذرة، ثم تنبت شتلة تتوقف بانتظار التفريع لتنمو شجرة متكاملة تمنحك مكافآت عند 500–1,000 كلمة حقيقية.",
+          bullets: [
+            "حماية ضد الحشو والكلمات المكررة",
+            "مكافأة فضية (+300 XP) وذهبية أسطورية (+650 XP)",
+            "5 ملصقات نباتية حصرية لإكمال الأشجار"
+          ]
+        },
+        {
+          id: "diagrams",
+          label: "استوديو الخطاطات",
+          tag: "Interactive Flowchart Canvas · PNG Export",
+          title: "ارسم مخططاتك وصدّرها كصور عالية الدقة",
+          img: "assets/screens/phone-diagrams.png",
+          desc: "لوحة رسم حرة بالتحريك والتكبير و5 أشكال هندسية وأسهم مُعنونة محفوظة في قاعدة بيانات Room v4.",
+          bullets: [
+            "5 أشكال: بداية/نهاية، خطوة، قرار، ملحوظة، ورابط ملاحظة",
+            "سحب وإفلات سلس مع شبكة محاذاة",
+            "تصدير مباشر بصيغة PNG عالية الدقة"
+          ]
+        }
+      ];
+
+      const tabsEl = document.getElementById("screen-tabs");
+      const imgEl = document.getElementById("active-screen-img");
+      const tagEl = document.getElementById("active-screen-tag");
+      const titleEl = document.getElementById("active-screen-title");
+      const descEl = document.getElementById("active-screen-desc");
+      const bulletsEl = document.getElementById("active-screen-bullets");
+
+      function selectScreen(idx) {
+        const s = screens[idx];
+        imgEl.src = s.img;
+        imgEl.alt = s.title;
+        tagEl.textContent = s.tag;
+        titleEl.textContent = s.title;
+        descEl.textContent = s.desc;
+        bulletsEl.innerHTML = s.bullets.map((b) =>
+          '<li><svg class="icon-svg" style="color:var(--jade);margin-top:3px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>' + b + '</span></li>'
+        ).join("");
+        tabsEl.querySelectorAll("button").forEach((btn, i) => btn.classList.toggle("active", i === idx));
+      }
+
+      screens.forEach((s, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "waypoint-btn" + (idx === 0 ? " active" : "");
+        btn.textContent = s.label;
+        btn.addEventListener("click", () => selectScreen(idx));
+        tabsEl.appendChild(btn);
+      });
+      selectScreen(0);
+
+      // 2. Live Botanical Canvas Tree Simulator
       let treeWords = 0, treeBranches = 0;
+      const treeCanvas = document.getElementById("tree-canvas");
+      const treeCtx = treeCanvas ? treeCanvas.getContext("2d") : null;
       const treeBar = document.getElementById("tree-status-bar");
       const treeHint = document.getElementById("tree-stage-hint");
+
+      function drawTreeCanvas() {
+        if (!treeCtx) return;
+        const styles = getComputedStyle(root);
+        const amber = styles.getPropertyValue("--amber").trim() || "#e8b04a";
+        const jade = styles.getPropertyValue("--jade").trim() || "#4fd1b8";
+        const w = treeCanvas.width, h = treeCanvas.height;
+        treeCtx.clearRect(0, 0, w, h);
+
+        // Ground arc
+        treeCtx.strokeStyle = jade + "44";
+        treeCtx.lineWidth = 2;
+        treeCtx.beginPath();
+        treeCtx.ellipse(w / 2, h - 22, 160, 12, 0, 0, Math.PI * 2);
+        treeCtx.stroke();
+
+        // Seed crystal at base
+        treeCtx.fillStyle = amber;
+        treeCtx.beginPath();
+        treeCtx.moveTo(w / 2, h - 42);
+        treeCtx.lineTo(w / 2 + 12, h - 24);
+        treeCtx.lineTo(w / 2, h - 10);
+        treeCtx.lineTo(w / 2 - 12, h - 24);
+        treeCtx.closePath();
+        treeCtx.fill();
+
+        const growth = Math.min(1, treeWords / 1000);
+        const trunkH = 26 + growth * 110;
+
+        if (treeWords > 0) {
+          treeCtx.strokeStyle = treeWords >= 1000 && treeBranches >= 2 ? amber : jade;
+          treeCtx.lineWidth = 4 + growth * 5;
+          treeCtx.lineCap = "round";
+          treeCtx.beginPath();
+          treeCtx.moveTo(w / 2, h - 38);
+          treeCtx.lineTo(w / 2, h - 38 - trunkH);
+          treeCtx.stroke();
+        }
+
+        // Sapling pair leaves at >= 120w
+        if (treeWords >= 120) {
+          const topY = h - 38 - trunkH;
+          treeCtx.fillStyle = jade + "cc";
+          treeCtx.beginPath();
+          treeCtx.ellipse(w / 2 - 20, topY + 8, 16, 7, -0.45, 0, Math.PI * 2);
+          treeCtx.ellipse(w / 2 + 20, topY + 8, 16, 7, 0.45, 0, Math.PI * 2);
+          treeCtx.fill();
+        }
+
+        // Draw live branches
+        const visibleBranches = Math.min(treeBranches, 6);
+        for (let i = 0; i < visibleBranches; i++) {
+          const side = i % 2 === 0 ? -1 : 1;
+          const level = Math.floor(i / 2);
+          const startY = h - 62 - level * 32;
+          const endX = w / 2 + side * (58 + level * 22);
+          const endY = startY - 34 - level * 8;
+          const isGold = treeBranches >= 2 && treeWords >= 1000;
+          const isSilver = treeBranches >= 2 && treeWords >= 500;
+          treeCtx.strokeStyle = isGold ? amber : jade;
+          treeCtx.lineWidth = 3.2;
+          treeCtx.beginPath();
+          treeCtx.moveTo(w / 2, startY);
+          treeCtx.quadraticCurveTo(w / 2 + side * 24, startY - 12, endX, endY);
+          treeCtx.stroke();
+
+          // Branch canopy / blossom node
+          treeCtx.fillStyle = isGold ? amber : (isSilver ? "#f3f5f8" : jade);
+          treeCtx.beginPath();
+          treeCtx.arc(endX, endY, isGold ? 11 : (isSilver ? 9 : 7), 0, Math.PI * 2);
+          treeCtx.fill();
+          if (isGold || isSilver) {
+            treeCtx.strokeStyle = isGold ? amber + "66" : jade + "66";
+            treeCtx.lineWidth = 2;
+            treeCtx.beginPath();
+            treeCtx.arc(endX, endY, 17, 0, Math.PI * 2);
+            treeCtx.stroke();
+          }
+        }
+      }
+
       function updateTreeSim() {
-        if (!treeBar) return;
-        let stage = "🌱 بذرة فكرة";
-        let hint = "اكتب في البذرة الأساسية حتى تبلغ 120 كلمة لتتحول إلى شتلة.";
+        let stage = "بذرة فكرة";
+        let hint = "اكتب في البذرة الأساسية حتى تبلغ 120 كلمة لتنبت شتلة.";
         if (treeWords >= 120 && treeBranches < 2) {
-          stage = "🌿 شتلة متوقفة بانتظار التفرّع";
-          hint = "توقفت الشتلة عند حدها! اضغط «فرّع غصناً» مرتين على الأقل لتتحول إلى شجرة.";
+          stage = "شتلة متوقفة بانتظار التفريع";
+          hint = "توقفت الشتلة عند حدها! اضغط «فرّع غصناً» مرتين على الأقل لتتطور إلى شجرة.";
         } else if (treeBranches >= 2 && treeWords < 500) {
-          stage = "🌳 شجرة نامية";
+          stage = "شجرة نامية";
           hint = "تفرّعت الشجرة بنجاح! واصل الكتابة عبر الأغصان للوصول إلى 500–1,000 كلمة للإزهار.";
         } else if (treeBranches >= 2 && treeWords >= 1000) {
-          stage = "🏆 شجرة ذهبية أسطورية مزهرة!";
-          hint = "مبارك! أكملت شجرة منسّقة بأكثر من 1,000 كلمة وفتحت المكافأة الذهبية الأسطورية (+650 XP)!";
+          stage = "شجرة ذهبية أسطورية مزهرة (+650 XP)";
+          hint = "أكملت شجرة متماسكة بأكثر من 1,000 كلمة وفتحت المكافأة الذهبية والملصق النباتي النادر!";
         } else if (treeBranches >= 2 && treeWords >= 500) {
-          stage = "🌸 شجرة مزهرة مكتملة (فضّي)";
-          hint = "أكملت 500+ كلمة وفتحت مكافأة الشجرة الفضية (+300 XP) — واصل إلى 1,000 كلمة للذهبية!";
+          stage = "شجرة مزهرة فضّية (+300 XP)";
+          hint = "حقّقت شرط 500+ كلمة وفتحت مكافأة الإزهار الفضي — واصل إلى 1,000 كلمة للذهبية!";
         }
-        treeBar.innerHTML = "<strong>المرحلة الحالية:</strong> " + stage + " · <strong>الكلمات:</strong> " + treeWords + " / 1,000 · <strong>الفروع:</strong> " + treeBranches;
-        if (treeHint) treeHint.textContent = hint;
+        treeBar.innerHTML = "<strong>المرحلة:</strong> " + stage + " · <strong>الكلمات:</strong> " + treeWords + " / 1,000 · <strong>الفروع:</strong> " + treeBranches;
+        treeHint.textContent = hint;
+        drawTreeCanvas();
       }
       document.getElementById("sim-tree-write")?.addEventListener("click", () => { treeWords += 150; updateTreeSim(); });
       document.getElementById("sim-tree-branch")?.addEventListener("click", () => { treeBranches += 1; treeWords += 60; updateTreeSim(); });
       document.getElementById("sim-tree-reset")?.addEventListener("click", () => { treeWords = 0; treeBranches = 0; updateTreeSim(); });
+      updateTreeSim();
 
-      // Interactive Black Ops II-Inspired 3D Rotating Knowledge Globe on HTML5 Canvas
+      // 3. Live Strict Focus Timer & Adaptive Goal Simulator
+      let simGoal = 500, simWords = 250, simWarnings = 0, simStreak = 4;
+      const msgInput = document.getElementById("sim-custom-msg");
+      const notifPreview = document.getElementById("notif-preview");
+      const notifTitle = document.getElementById("notif-title");
+      const notifCount = document.getElementById("notif-count");
+      const notifMsg = document.getElementById("notif-msg");
+      const notifSub = document.getElementById("notif-sub");
+      const goalFill = document.getElementById("sim-goal-fill");
+
+      function updateFocusSim(ring) {
+        const custom = (msgInput?.value || "").trim() || "أفكارك بانتظارك — ارجع الآن وأضف سطراً جديداً!";
+        const pct = Math.min(100, Math.round((simWords / simGoal) * 100));
+        notifMsg.textContent = custom;
+        notifTitle.textContent = simWarnings > 0
+          ? "تذكير #" + simWarnings + " — ارجع للكتابة في موريومي!"
+          : "مؤقت الكتابة الصارم · موريومي";
+        notifCount.textContent = simWords >= simGoal ? "أُنجز هدف اليوم (+120 XP)" : "مهلة 2 دقيقة";
+        notifSub.textContent = "تقدمك اليوم: " + simWords + " / " + simGoal + " كلمة · ستريك: " + (simWords >= simGoal ? simStreak + 1 : simStreak) + " أيام · تصعيد تلقائي (+50 كلمة كل 7 أيام)";
+        goalFill.style.width = pct + "%";
+        if (ring) {
+          notifPreview.classList.add("ringing");
+          setTimeout(() => notifPreview.classList.remove("ringing"), 550);
+        }
+      }
+
+      document.querySelectorAll("#goal-preset-row [data-goal]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          simGoal = parseInt(btn.getAttribute("data-goal"), 10);
+          document.querySelectorAll("#goal-preset-row [data-goal]").forEach((b) => b.classList.toggle("active", b === btn));
+          updateFocusSim(false);
+        });
+      });
+      msgInput?.addEventListener("input", () => updateFocusSim(false));
+      document.getElementById("sim-leave-btn")?.addEventListener("click", () => { simWarnings += 1; updateFocusSim(true); });
+      document.getElementById("sim-add-words-btn")?.addEventListener("click", () => { simWords += 125; updateFocusSim(false); });
+      updateFocusSim(false);
+
+      // 4. Interactive 3D Rotating Knowledge Globe on HTML5 Canvas
       const canvas = document.getElementById("globe-canvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
@@ -364,15 +635,16 @@
       const readout = document.getElementById("globe-readout");
 
       const nodes = [
-        { id: 0, label: "خزنة موريومي", lat: 0.28, lon: 0.2, desc: "نقطة الانطلاق: صفحة صافية بلا عنوان داخلي + 4 مظاهر معايرة." },
-        { id: 1, label: "كوكب 3D", lat: -0.35, lon: 1.45, desc: "حركة تدوير الكوكب والقفل التكتيكي بحلقات رادار وأقواس مدارية." },
-        { id: 2, label: "نصوص 100k+", lat: 0.52, lon: 2.65, desc: "تحرير بالأقسام الذكي + LazyColumn + بحث واستبدال وتراجع 50 خطوة." },
-        { id: 3, label: "MD · Word · PDF", lat: -0.22, lon: 3.9, desc: "استيراد وتصدير Word RTL وPDF وعارض PDF مدمج وObsidian ZIP." },
-        { id: 4, label: "100 ملصق", lat: 0.15, lon: 5.1, desc: "5 مستويات ندرة حتى خرافي (Mythic) مع تعيين ملصق كشعار لخزنتك." },
+        { id: 0, label: "مؤقت الكتابة", lat: 0.30, lon: 0.15, desc: "تنبيهات محلية متكررة برسالتك الخاصة عند مغادرة التطبيق + هدف يومي متصاعد وستريك." },
+        { id: 1, label: "غابة الأفكار", lat: -0.34, lon: 1.25, desc: "بذرة ← شتلة ← شجرة مزهرة (500–1,000 كلمة حقيقية) + 5 ملصقات نباتية حصرية." },
+        { id: 2, label: "الخطاطات PNG", lat: 0.48, lon: 2.35, desc: "لوحة رسم تفاعلية بـ 5 أشكال هندسية وأسهم مُعنونة وحفظ Room v4 وتصدير PNG." },
+        { id: 3, label: "التابليت بشاشتين", lat: -0.22, lon: 3.45, desc: "NavigationRail + تقسيم شاشتين حقيقي Master-Detail على الشاشات >= 840dp." },
+        { id: 4, label: "PDF · Word · Drive", lat: 0.22, lon: 4.55, desc: "استخراج بـ 4 صيغ + نسخ احتياطي مشفّر AES-256-GCM عبر Google Drive بلا إنترنت." },
+        { id: 5, label: "حفظ تلقائي 500ms", lat: -0.14, lon: 5.55, desc: "حفظ ثلاثي الطبقات (500ms + نبض 15ث + ON_PAUSE) وتوقيع رسمي دائم RSA-2048." }
       ];
-      const edges = [[0,1],[0,2],[1,2],[1,3],[2,3],[3,4],[4,0]];
+      const edges = [[0,1],[0,5],[1,2],[2,3],[3,4],[4,5],[1,4],[0,3]];
 
-      let yaw = 0.25, pitch = -0.18, targetYaw = 0.25, targetPitch = -0.18;
+      let yaw = 0.25, pitch = -0.16, targetYaw = 0.25, targetPitch = -0.16;
       let lockedId = null, dragging = false, lastX = 0, lastY = 0, phase = 0;
 
       nodes.forEach((n) => {
@@ -389,7 +661,7 @@
         const n = nodes[id];
         targetYaw = -n.lon;
         targetPitch = -n.lat;
-        document.querySelectorAll(".waypoint-btn").forEach((el, i) => el.classList.toggle("active", i === id));
+        waypointRow.querySelectorAll(".waypoint-btn").forEach((el, i) => el.classList.toggle("active", i === id));
         readout.innerHTML = "<strong>" + n.label + ":</strong> " + n.desc;
       }
 
@@ -426,9 +698,9 @@
 
       function render() {
         const styles = getComputedStyle(root);
-        const primary = styles.getPropertyValue("--amber").trim() || "#a882ff";
-        const jade = styles.getPropertyValue("--jade").trim() || "#63e2d4";
-        const fg = styles.getPropertyValue("--fg").trim() || "#f3f1fa";
+        const primary = styles.getPropertyValue("--amber").trim() || "#e8b04a";
+        const jade = styles.getPropertyValue("--jade").trim() || "#4fd1b8";
+        const fg = styles.getPropertyValue("--fg").trim() || "#f3f5f8";
 
         if (lockedId !== null && !dragging) {
           let dy = (targetYaw - yaw) % (Math.PI * 2);
@@ -437,7 +709,7 @@
           yaw += dy * 0.09;
           pitch += (targetPitch - pitch) * 0.09;
         } else if (!dragging) {
-          yaw += 0.0045;
+          yaw += 0.004;
           targetYaw = yaw;
         }
         phase = (phase + 0.012) % 1;
@@ -446,26 +718,23 @@
         const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.37;
         ctx.clearRect(0, 0, w, h);
 
-        // Outer halo
-        const halo = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.38);
-        halo.addColorStop(0, primary + "33");
+        const halo = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.35);
+        halo.addColorStop(0, primary + "2c");
         halo.addColorStop(1, "transparent");
         ctx.fillStyle = halo;
-        ctx.beginPath(); ctx.arc(cx, cy, r * 1.38, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2); ctx.fill();
 
-        // Sphere outline
         ctx.strokeStyle = primary + "77";
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
 
-        // Latitude / Longitude wireframe
         [-50, -25, 0, 25, 50].forEach((deg) => {
           const lat = (deg * Math.PI) / 180;
           for (let s = 0; s < 36; s++) {
             const p1 = project(lat, (s / 36) * Math.PI * 2, 1, cx, cy, r);
             const p2 = project(lat, ((s + 1) / 36) * Math.PI * 2, 1, cx, cy, r);
-            ctx.strokeStyle = (deg === 0 ? primary : jade) + ((p1.z + p2.z) > 0 ? "44" : "14");
-            ctx.lineWidth = deg === 0 ? 1.4 : 0.9;
+            ctx.strokeStyle = (deg === 0 ? primary : jade) + ((p1.z + p2.z) > 0 ? "40" : "12");
+            ctx.lineWidth = deg === 0 ? 1.3 : 0.85;
             ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
           }
         });
@@ -474,13 +743,12 @@
           for (let s = 0; s < 24; s++) {
             const p1 = project(-Math.PI / 2 + (s / 24) * Math.PI, lon, 1, cx, cy, r);
             const p2 = project(-Math.PI / 2 + ((s + 1) / 24) * Math.PI, lon, 1, cx, cy, r);
-            ctx.strokeStyle = primary + ((p1.z + p2.z) > 0 ? "38" : "12");
-            ctx.lineWidth = 0.9;
+            ctx.strokeStyle = primary + ((p1.z + p2.z) > 0 ? "34" : "10");
+            ctx.lineWidth = 0.85;
             ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
           }
         }
 
-        // Orbital curved arcs
         edges.forEach(([a, b]) => {
           const nA = nodes[a], nB = nodes[b];
           const active = lockedId === a || lockedId === b;
@@ -494,44 +762,43 @@
             if (dl > Math.PI) dl -= Math.PI * 2;
             if (dl < -Math.PI) dl += Math.PI * 2;
             const lon = nA.lon + dl * t;
-            const lift = 1 + Math.sin(t * Math.PI) * 0.25;
+            const lift = 1 + Math.sin(t * Math.PI) * 0.24;
             const p = project(lat, lon, lift, cx, cy, r);
             if (s === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
             if (s === pStep) photon = p;
           }
           ctx.strokeStyle = active ? primary : jade + "66";
-          ctx.lineWidth = active ? 2.6 : 1.4;
+          ctx.lineWidth = active ? 2.4 : 1.3;
           ctx.stroke();
           if (active && photon) {
             ctx.fillStyle = "#ffffff";
-            ctx.beginPath(); ctx.arc(photon.x, photon.y, 3.6, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(photon.x, photon.y, 3.4, 0, Math.PI * 2); ctx.fill();
           }
         });
 
-        // Depth-sorted nodes
         const projected = nodes.map((n) => ({ n, p: project(n.lat, n.lon, 1.03, cx, cy, r) }))
           .sort((u, v) => u.p.z - v.p.z);
 
         projected.forEach(({ n, p }) => {
           const sel = lockedId === n.id;
           const front = p.z > -0.1;
-          const nr = sel ? 9.5 : (front ? 7.5 : 5);
+          const nr = sel ? 9 : (front ? 7 : 4.5);
           if (sel) {
             ctx.strokeStyle = primary;
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(p.x, p.y, nr * (2 + phase * 1.4), 0, Math.PI * 2); ctx.stroke();
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(p.x, p.y, nr * (2 + phase * 1.35), 0, Math.PI * 2); ctx.stroke();
             ctx.strokeStyle = jade;
-            ctx.setLineDash([6, 5]);
-            ctx.beginPath(); ctx.arc(p.x, p.y, nr * 2.1, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath(); ctx.arc(p.x, p.y, nr * 2.05, 0, Math.PI * 2); ctx.stroke();
             ctx.setLineDash([]);
           }
           ctx.fillStyle = sel ? primary : (front ? jade : primary + "44");
           ctx.beginPath(); ctx.arc(p.x, p.y, nr, 0, Math.PI * 2); ctx.fill();
           if (front || sel) {
             ctx.fillStyle = fg;
-            ctx.font = sel ? "700 13px 'IBM Plex Sans Arabic', sans-serif" : "600 11.5px 'IBM Plex Sans Arabic', sans-serif";
+            ctx.font = sel ? "700 12.5px 'IBM Plex Sans Arabic', sans-serif" : "600 11px 'IBM Plex Sans Arabic', sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText(n.label, p.x, p.y + nr + 16);
+            ctx.fillText(n.label, p.x, p.y + nr + 15);
           }
         });
 
