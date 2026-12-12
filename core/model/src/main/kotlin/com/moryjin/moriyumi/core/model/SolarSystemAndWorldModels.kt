@@ -112,7 +112,7 @@ object DefaultSolarSystem {
         SolarPlanetDef(
             id = EARTH_ID,
             nameAr = "الأرض",
-            subtitleAr = "عالمك اليومي وخريطة الدول",
+            subtitleAr = "عالمك اليومي والقارات",
             primaryColorHex = "#1D70B8",
             accentColorHex = "#34D399",
             atmosphereHex = "#7BE3FF",
