@@ -138,4 +138,4 @@
 - Modify: `README.md`, `الذكريات.md`
 
 **Verification:**
-- Run `.\gradlew.bat testDebugUnitTest assembleDebug` in `C:\Users\mori\.gemini\antigravity\scratch\Moriyumi` and confirm **0 errors, 100% tests passing, APK built cleanly**.
+- Run `.\gradlew.bat testDebugUnitTest assembleDebug` in the repository root and confirm **0 errors, 100% tests passing, APK built cleanly**.
