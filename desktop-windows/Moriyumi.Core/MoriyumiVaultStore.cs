@@ -113,12 +113,80 @@ public sealed class MoriyumiVaultStore
             : MoriyumiCryptoEngine.EncryptAesGcmHex(rawJson, passphrase.Trim());
     }
 
+    private static readonly string[] UnsupportedV7RootProperties =
+    [
+        "inkNotebooks",
+        "flashcards",
+        "customPlanets",
+    ];
+
+    private static readonly string[] UnsupportedV7NoteProperties =
+    [
+        "checklistItems",
+        "isSecretLocked",
+        "planetId",
+        "moonId",
+        "countryCode",
+        "timeCapsuleUnlockAtMs",
+        "sourcePdfUri",
+        "kanbanStatus",
+        "noteKind",
+    ];
+
     public MoriyumiBackupBundle DecodeBackupString(string rawOrEncrypted, string? passphrase)
     {
         var trimmed = rawOrEncrypted.Trim();
+        if (trimmed.StartsWith("MYV3:", StringComparison.Ordinal))
+        {
+            throw new NotSupportedException(
+                "هذه النسخة مشفّرة بتنسيق MYV3 / v7 من تطبيق أندرويد الحديث، ونسخة ويندوز الحالية (v6) لا تدعمه بعد لحماية بياناتك من الفقدان الصامت. " +
+                "(This MYV3 / v7 Android backup is refused by Windows v6 to prevent silent data loss; full cross-platform support arrives in Stage W.)");
+        }
         var plainJson = trimmed.StartsWith("MYV2:", StringComparison.Ordinal)
             ? MoriyumiCryptoEngine.DecryptAesGcmHex(trimmed, passphrase ?? "")
             : trimmed;
+
+        using (var doc = JsonDocument.Parse(plainJson))
+        {
+            var root = doc.RootElement;
+            if (root.ValueKind == JsonValueKind.Object)
+            {
+                if (root.TryGetProperty("version", out var verEl) && verEl.ValueKind == JsonValueKind.Number && verEl.GetInt32() >= 7)
+                {
+                    throw new NotSupportedException(
+                        "نسخة الاحتياط من الإصدار v7+ تحتوي على بيانات غير مدعومة في نسخة ويندوز v6 (دفاتر الحبر، البطاقات، الكواكب، القفل السري). تم رفض الاستيراد لحماية بياناتك من الضياع. " +
+                        "(Android v7+ backup refused by Windows v6 to prevent silent field loss.)");
+                }
+                foreach (var prop in UnsupportedV7RootProperties)
+                {
+                    if (root.TryGetProperty(prop, out var el) && el.ValueKind == JsonValueKind.Array && el.GetArrayLength() > 0)
+                    {
+                        throw new NotSupportedException(
+                            $"النسخة الاحتياطية تحتوي على حقول v7 غير مدعومة ({prop}). تم رفض الاستيراد في نسخة ويندوز v6 منعاً لفقدان البيانات. " +
+                            $"(Backup contains v7 field '{prop}'; refused by Windows v6 to prevent silent data loss.)");
+                    }
+                }
+                if (root.TryGetProperty("notes", out var notesEl) && notesEl.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var noteEl in notesEl.EnumerateArray())
+                    {
+                        if (noteEl.ValueKind != JsonValueKind.Object) continue;
+                        foreach (var np in UnsupportedV7NoteProperties)
+                        {
+                            if (noteEl.TryGetProperty(np, out var val) && val.ValueKind != JsonValueKind.Null &&
+                                !(val.ValueKind == JsonValueKind.Array && val.GetArrayLength() == 0) &&
+                                !(val.ValueKind == JsonValueKind.False))
+                            {
+                                throw new NotSupportedException(
+                                    $"تحتوي إحدى الملاحظات على حقل v7 غير مدعوم ({np}). تم رفض الاستيراد في نسخة ويندوز v6 منعاً لفقدان البيانات. " +
+                                    $"(Note contains v7 field '{np}'; refused by Windows v6 to prevent silent data loss.)");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         var bundle = JsonSerializer.Deserialize<MoriyumiBackupBundle>(plainJson, JsonOpts);
         return bundle ?? throw new InvalidDataException("ملف النسخة الاحتياطية غير صالح");
     }

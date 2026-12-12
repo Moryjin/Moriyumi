@@ -109,4 +109,42 @@ public sealed class CoreEngineTests
             if (Directory.Exists(appDir)) Directory.Delete(appDir, recursive: true);
         }
     }
+
+    [Fact]
+    public void Data01_DecodeBackupRefusesV7BackupsAndMyv3EnvelopesWithClearError()
+    {
+        var tmpDir = Path.Combine(Path.GetTempPath(), $"moriyumi-v7-guard-{Guid.NewGuid():N}");
+        try
+        {
+            var store = new MoriyumiVaultStore(tmpDir);
+            var v7Json = """
+                {
+                  "version": 7,
+                  "notes": [{ "id": "n1", "title": "Secret", "isSecretLocked": true, "planetId": "mars" }],
+                  "inkNotebooks": [{ "id": "ink1" }],
+                  "flashcards": [{ "id": "fc1" }],
+                  "customPlanets": [{ "id": "p1" }]
+                }
+                """;
+            var ex1 = Assert.Throws<NotSupportedException>(() => store.DecodeBackupString(v7Json, null));
+            Assert.Contains("v7", ex1.Message, StringComparison.OrdinalIgnoreCase);
+
+            var v6WithV7FieldsJson = """
+                {
+                  "version": 6,
+                  "notes": [{ "id": "n1", "title": "Check", "checklistItems": [{ "text": "a", "isDone": true }] }],
+                  "flashcards": [{ "id": "fc1" }]
+                }
+                """;
+            Assert.Throws<NotSupportedException>(() => store.DecodeBackupString(v6WithV7FieldsJson, null));
+
+            var myv3Envelope = "MYV3:600000:00112233445566778899aabbccddeeff:00112233445566778899aabb:00112233445566778899aabbccddeeff";
+            var ex3 = Assert.Throws<NotSupportedException>(() => store.DecodeBackupString(myv3Envelope, "pass"));
+            Assert.Contains("MYV3", ex3.Message, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            if (Directory.Exists(tmpDir)) Directory.Delete(tmpDir, recursive: true);
+        }
+    }
 }

@@ -132,6 +132,9 @@ class MoriyumiStickyNoteWidget : AppWidgetProvider() {
                     .putString(KEY_BADGE, badge)
                     .putString(KEY_COLOR_HEX, chosen.colorHex ?: "#38BDF8")
                     .apply()
+            } else {
+                // SEC-06: clear stale plaintext when all remaining notes are deleted or locked
+                prefs.edit().clear().apply()
             }
 
             val mgr = AppWidgetManager.getInstance(context)
