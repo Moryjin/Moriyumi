@@ -1,5 +1,6 @@
 package com.moryjin.moriyumi
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -95,11 +96,15 @@ object MoriyumiNoteTools {
         chooserTitle: String,
         targetPackage: String? = null,
     ): Result<Unit> = runCatching {
+        require(IntentInputValidator.isFileConfinedToExportsDir(context.cacheDir, file)) {
+            "FileProvider export path is outside cache/exports/"
+        }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val baseIntent = Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, file.name)
+            clipData = ClipData.newRawUri(file.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (!targetPackage.isNullOrBlank()) {
                 setPackage(targetPackage)

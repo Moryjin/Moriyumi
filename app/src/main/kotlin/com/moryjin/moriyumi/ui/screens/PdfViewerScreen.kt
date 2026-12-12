@@ -273,13 +273,14 @@ fun PdfViewerDialogScreen(
                                 exportAnnotatedPdfFile(context.cacheDir, renderer, nb, title)
                             }
                             if (exported != null) {
-                                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", exported)
-                                val share = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/pdf"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                com.moryjin.moriyumi.MoriyumiNoteTools.shareCacheFile(
+                                    context = context,
+                                    file = exported,
+                                    mimeType = "application/pdf",
+                                    chooserTitle = "تصدير PDF المعلَّق",
+                                ).onFailure {
+                                    Toast.makeText(context, "تعذر تصدير PDF المعلَّق", Toast.LENGTH_SHORT).show()
                                 }
-                                context.startActivity(Intent.createChooser(share, "تصدير PDF المعلَّق"))
                             } else {
                                 Toast.makeText(context, "تعذر تصدير PDF المعلَّق", Toast.LENGTH_SHORT).show()
                             }
