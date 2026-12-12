@@ -137,8 +137,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -279,13 +279,13 @@ fun NotesStudioScreen(
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
     val scope = rememberCoroutineScope()
-    val settings by vm.settings.collectAsState()
-    val notes by vm.activeSummaries.collectAsState()
-    val folders by vm.folders.collectAsState()
-    val drawerFolderFilter by vm.selectedFolderFilter.collectAsState()
-    val drawerTagFilter by vm.selectedInlineTagFilter.collectAsState()
-    val selectedColorFilter by vm.selectedColorFilter.collectAsState()
-    val customPlanets by vm.customPlanets.collectAsState()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val notes by vm.activeSummaries.collectAsStateWithLifecycle()
+    val folders by vm.folders.collectAsStateWithLifecycle()
+    val drawerFolderFilter by vm.selectedFolderFilter.collectAsStateWithLifecycle()
+    val drawerTagFilter by vm.selectedInlineTagFilter.collectAsStateWithLifecycle()
+    val selectedColorFilter by vm.selectedColorFilter.collectAsStateWithLifecycle()
+    val customPlanets by vm.customPlanets.collectAsStateWithLifecycle()
     val solarPlanets = remember(customPlanets) { DefaultSolarSystem.mergeWithCustom(customPlanets) }
 
     var searchQuery by remember { mutableStateOf("") }
@@ -913,11 +913,6 @@ fun NotesStudioScreen(
                                                 overflow = TextOverflow.Ellipsis,
                                             )
                                         }
-                                        val favScale by animateFloatAsState(
-                                            targetValue = if (note.isFavorite && !reduceMotion) 1.16f else 1f,
-                                            animationSpec = MoriyumiMotion.bouncyPillSpring(),
-                                            label = "favPop",
-                                        )
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                             IconButton(onClick = { notePendingMoveFolder = note }, modifier = Modifier.size(30.dp)) {
                                                 Icon(
@@ -932,12 +927,7 @@ fun NotesStudioScreen(
                                                     imageVector = if (note.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                                                     contentDescription = "مفضلة",
                                                     tint = if (note.isFavorite) c.primary else c.muted,
-                                                    modifier = Modifier
-                                                        .size(18.dp)
-                                                        .graphicsLayer {
-                                                            scaleX = favScale
-                                                            scaleY = favScale
-                                                        },
+                                                    modifier = Modifier.size(18.dp),
                                                 )
                                             }
                                             IconButton(onClick = { notePendingDelete = note }, modifier = Modifier.size(30.dp)) {
@@ -962,54 +952,50 @@ fun NotesStudioScreen(
                                         )
                                     }
 
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    LazyRow(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        if (folder != null) {
-                                            val fColor = parseHexColor(folder.colorHex, c.primary)
-                                            item {
+                                    // H9: Plain Row instead of nested LazyRow (eliminates SubcomposeLayout + LazyListState per card!)
+                                    val hasBadges = folder != null || note.kanbanStatus != KanbanStatus.IDEA || noteWordCount >= 500 || wikiLinksCount > 0 || inlineTags.isNotEmpty()
+                                    if (hasBadges) {
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            if (folder != null) {
+                                                val fColor = parseHexColor(folder.colorHex, c.primary)
                                                 AtelierChip(
                                                     label = folder.name,
                                                     containerColor = fColor.copy(alpha = 0.14f),
                                                     contentColor = fColor,
                                                 )
                                             }
-                                        }
-                                        if (note.kanbanStatus != KanbanStatus.IDEA) {
-                                            item {
+                                            if (note.kanbanStatus != KanbanStatus.IDEA) {
                                                 AtelierChip(
                                                     label = note.kanbanStatus.labelAr,
                                                     containerColor = c.secondarySoft,
                                                     contentColor = c.secondary,
                                                 )
                                             }
-                                        }
-                                        if (noteWordCount >= 500) {
-                                            item {
+                                            if (noteWordCount >= 500) {
                                                 AtelierChip(
                                                     label = "$noteWordCount كلمة",
                                                     containerColor = c.secondarySoft,
                                                     contentColor = c.secondary,
                                                 )
                                             }
-                                        }
-                                        if (wikiLinksCount > 0) {
-                                            item {
+                                            if (wikiLinksCount > 0) {
                                                 AtelierChip(
                                                     label = "$wikiLinksCount رابط",
                                                     containerColor = c.surfaceTint,
                                                     contentColor = c.primary,
                                                 )
                                             }
-                                        }
-                                        items(inlineTags) { tag ->
-                                            AtelierChip(
-                                                label = "#$tag",
-                                                containerColor = c.background.copy(alpha = 0.7f),
-                                                contentColor = c.muted,
-                                            )
+                                            inlineTags.take(2).forEach { tag ->
+                                                AtelierChip(
+                                                    label = "#$tag",
+                                                    containerColor = c.background.copy(alpha = 0.7f),
+                                                    contentColor = c.muted,
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -1287,11 +1273,11 @@ fun NoteEditorScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    val settings by vm.settings.collectAsState()
-    val focusSession by vm.focusSession.collectAsState()
-    val allSummaries by vm.activeSummaries.collectAsState()
-    val folders by vm.folders.collectAsState()
-    val snapshots by vm.observeSnapshots(noteId).collectAsState(initial = emptyList())
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val focusSession by vm.focusSession.collectAsStateWithLifecycle()
+    val allSummaries by vm.activeSummaries.collectAsStateWithLifecycle()
+    val folders by vm.folders.collectAsStateWithLifecycle()
+    val snapshots by vm.observeSnapshots(noteId).collectAsStateWithLifecycle(initialValue = emptyList())
 
     var loadedNote by remember(noteId) { mutableStateOf<NoteItem?>(null) }
     var title by remember(noteId) { mutableStateOf("") }
@@ -1310,9 +1296,9 @@ fun NoteEditorScreen(
     var autoSavedOnce by remember(noteId) { mutableStateOf(false) }
 
     // Moriyumi v7.0 «رين» (Ren) Editor Power States
-    val customPlanets by vm.customPlanets.collectAsState()
+    val customPlanets by vm.customPlanets.collectAsStateWithLifecycle()
     val solarPlanets = remember(customPlanets) { DefaultSolarSystem.mergeWithCustom(customPlanets) }
-    val activeAmbientSound by vm.ambientSounds.activePreset.collectAsState()
+    val activeAmbientSound by vm.ambientSounds.activePreset.collectAsStateWithLifecycle()
     var showPowerProperties by remember(noteId) { mutableStateOf(false) }
     var showQuoteCardStudio by remember(noteId) { mutableStateOf(false) }
     var showTableBuilder by remember(noteId) { mutableStateOf(false) }

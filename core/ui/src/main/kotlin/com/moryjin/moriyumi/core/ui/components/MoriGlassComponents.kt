@@ -124,23 +124,16 @@ fun MoriGlassSurface(
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val interaction = remember { MutableInteractionSource() }
     val fillBrush = moriGlassFillBrush(containerColor, accentColor)
     val rimBrush = moriGlassBorderBrush(accentColor)
+    // H5/H9: Zero per-card composed/Animatable/graphicsLayer allocations during fast list flings
     Box(
         modifier = modifier
             .then(if (shadowElevation > 0.dp) Modifier.shadow(shadowElevation, shape, clip = false) else Modifier)
-            .then(if (onClick != null) Modifier.tactilePressScale(interaction, pressedScale = 0.975f) else Modifier)
             .clip(shape)
             .background(fillBrush, shape)
             .border(BorderStroke(1.dp, rimBrush), shape)
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
-                } else {
-                    Modifier
-                },
-            ),
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         content = content,
     )
 }
