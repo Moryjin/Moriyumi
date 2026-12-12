@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="VÆLITH — فاليث · Beyond the Ordinary">
+  <defs>
+    <radialGradient id="ghBg" cx="24%" cy="50%" r="76%">
+      <stop offset="0%" stop-color="#171B31"/>
+      <stop offset="58%" stop-color="#101019"/>
+      <stop offset="100%" stop-color="#0A0A12"/>
+    </radialGradient>
+    <linearGradient id="frameStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4C4675" stop-opacity="0.85"/>
+      <stop offset="50%" stop-color="#2A2E47" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="accentRule" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A78BFA" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#E8E2D8" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="360" rx="20" fill="url(#ghBg)"/>
+  <rect x="18" y="18" width="1244" height="324" rx="14" fill="none" stroke="url(#frameStroke)" stroke-width="1.25"/>
+
+  <!-- Subtle architectural grid ticks -->
+  <line x1="364" y1="64" x2="364" y2="296" stroke="#262942" stroke-width="1"/>
+  <circle cx="364" cy="64" r="2.5" fill="#A78BFA" opacity="0.7"/>
+  <circle cx="364" cy="296" r="2.5" fill="#A78BFA" opacity="0.7"/>
+
+  <!-- Faceted VÆLITH Geometric Crest -->
+  <g transform="translate(66, 52) scale(0.50)">
+    <polygon points="78,168 154,168 164,186 112,186" fill="#F2F0F8"/>
+    <polygon points="78,168 112,186 186,314 174,338" fill="#D9D7E2"/>
+    <polygon points="112,186 138,186 199,291 186,314" fill="#A78BFA"/>
+    <polygon points="138,186 150,186 206,280 199,291" fill="#4B3598"/>
+    <polygon points="434,168 358,168 348,186 400,186" fill="#F2F0F8"/>
+    <polygon points="434,168 400,186 326,314 338,338" fill="#D9D7E2"/>
+    <polygon points="400,186 374,186 313,291 326,314" fill="#A78BFA"/>
+    <polygon points="374,186 362,186 306,280 313,291" fill="#4B3598"/>
+    <polygon points="270,224 344,108 384,88 284,248" fill="#F2F0F8"/>
+    <polygon points="284,248 384,88 376,134 299,272" fill="#A78BFA"/>
+    <polygon points="299,272 376,134 369,146 293,282" fill="#7A5CE0"/>
+    <polygon points="128,88 168,108 306,338 286,338" fill="#C7B5FF"/>
+    <polygon points="128,88 286,338 264,338 136,134" fill="#F2F0F8"/>
+    <polygon points="286,338 306,338 256,424 256,390" fill="#A78BFA"/>
+    <polygon points="264,338 286,338 256,390 256,366" fill="#7A5CE0"/>
+    <polygon points="256,424 196,324 212,298 256,372" fill="#D9D7E2"/>
+    <polygon points="212,298 222,314 256,372 256,394" fill="#F2F0F8"/>
+  </g>
+
+  <!-- Custom Vector VÆLITH Wordmark -->
+  <g transform="translate(420, 96) scale(0.92)" fill="#F2ECE4" fill-rule="evenodd">
+    <path d="M16,6 L31,6 L54,66 L77,6 L92,6 L61,80 L47,80 Z"/>
+    <path d="M108,80 L158,6 L234,6 L234,18 L187,18 L187,37 L226,37 L226,49 L187,49 L187,68 L236,68 L236,80 L174,80 L174,60 L135,60 L123,80 Z M143,48 L174,48 L174,18 L163,18 Z"/>
+    <path d="M264,6 L278,6 L278,68 L322,68 L322,80 L264,80 Z"/>
+    <path d="M348,6 L362,6 L362,80 L348,80 Z"/>
+    <path d="M388,6 L458,6 L458,18 L430,18 L430,80 L416,80 L416,18 L388,18 Z"/>
+    <path d="M484,6 L498,6 L498,37 L540,37 L540,6 L554,6 L554,80 L540,80 L540,49 L498,49 L498,80 L484,80 Z"/>
+  </g>
+
+  <rect x="434" y="196" width="520" height="1.5" fill="url(#accentRule)"/>
+
+  <text x="434" y="234" fill="#A78BFA" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="5.5">BEYOND THE ORDINARY</text>
+  <text x="434" y="274" fill="#C9C6D6" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="17" font-weight="500">فاليث 1.0 «رين»  ·  Offline-First Knowledge, Ink &amp; Encrypted Vault  ·  Zero Internet</text>
+
+  <!-- Corner Version Monogram -->
+  <rect x="1084" y="56" width="132" height="32" rx="16" fill="#171B31" stroke="#3B4066" stroke-width="1"/>
+  <text x="1150" y="77" text-anchor="middle" fill="#E8E2D8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">V1.0 · REN</text>
+</svg>

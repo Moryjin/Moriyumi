@@ -1,81 +1,94 @@
 <div align="center">
 
-<img src="docs/images/moriyumi-v7-ren-banner.svg" alt="Moriyumi v7.0.0 Ren — Mori Glass Flagship Banner" width="100%" />
+<img src="docs/images/vaelith-github-hero.svg" alt="VÆLITH — Beyond the Ordinary" width="100%" />
 
 <br />
 <br />
 
 <p>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.1/moriyumi-v7.0.1-kotlin.apk"><img src="https://img.shields.io/badge/Android_APK-v7.0.1_Ren-7BE3FF?style=for-the-badge&logo=android&logoColor=041A24" alt="Download APK v7.0.1 Ren" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.1/moriyumi-v7.0.1-play.aab"><img src="https://img.shields.io/badge/Play_AAB-v7.0.1_Ren-34D399?style=for-the-badge&logo=googleplay&logoColor=041A24" alt="Download AAB v7.0.1 Ren" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/Moriyumi-v6.0.0-Remai-Setup.exe"><img src="https://img.shields.io/badge/Windows_Setup-v6.0.0_Remai-38BDF8?style=for-the-badge&logo=windows&logoColor=041A24" alt="Download Windows Setup EXE" /></a>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Live_Website-Interactive_Demo-F5C469?style=for-the-badge&logo=githubpages&logoColor=070C18" alt="Live Interactive Website" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=22C55E" alt="CI Status" /></a>
-  <img src="https://img.shields.io/badge/Privacy-100%25_Offline_%C2%B7_0%25_Internet-22C55E?style=for-the-badge" alt="100% Offline 0% Internet" />
-  <img src="https://img.shields.io/badge/Signing-RSA--2048_Permanent-F5C469?style=for-the-badge" alt="RSA-2048 Signed" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-1E293B?style=for-the-badge" alt="MIT License" /></a>
+  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-V%C3%86LITH_Showcase-A78BFA?style=for-the-badge&labelColor=101019" alt="Official Website" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Releases-Android_%26_Windows-E8E2D8?style=for-the-badge&labelColor=171B31" alt="GitHub Releases" /></a>
+  <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=101019&color=5AD9A8" alt="CI Status" /></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Network-Zero_INTERNET_Permission-5AD9A8?style=for-the-badge&labelColor=101019" alt="Zero Internet Permission" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D9D7E2?style=for-the-badge&labelColor=171B31" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="README.md"><strong>🇸🇦 اقرأ بالعربية</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.1"><strong>⬇️ Download v7.0.1 Ren (Android APK/AAB)</strong></a> ·
-  <a href="https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0"><strong>💻 Windows v6.0.0 (Setup &amp; Portable)</strong></a> ·
-  <a href="https://moryjin.github.io/Moriyumi/"><strong>🌐 Interactive Showcase</strong></a> ·
-  <a href="#creator--contributors"><strong>🏆 Credits</strong></a>
+  <a href="README.md"><strong>اقرأ بالعربية</strong></a> &nbsp;|&nbsp;
+  <a href="https://moryjin.github.io/Moriyumi/"><strong>Official Website</strong></a> &nbsp;|&nbsp;
+  <a href="https://github.com/Moryjin/Moriyumi/releases"><strong>Releases</strong></a> &nbsp;|&nbsp;
+  <a href="https://moryjin.github.io/Moriyumi/privacy.html"><strong>Privacy Policy</strong></a> &nbsp;|&nbsp;
+  <a href="SECURITY.md"><strong>Security &amp; Verification</strong></a> &nbsp;|&nbsp;
+  <a href="CHANGELOG.md"><strong>Changelog</strong></a>
 </p>
 
 </div>
 
-<p align="center"><img src="docs/images/divider-mori-glass.svg" alt="" width="100%" /></p>
+<p align="center"><img src="docs/images/vaelith-divider.svg" alt="" width="100%" /></p>
 
-## ✨ What's New in **`Moriyumi v7.0.0 — «رين» (Ren)`**
+## About **`VÆLITH` (`فاليث` · `1.0.0 "Ren"`)**
 
-**Moriyumi v7.0.0 «رين» (Ren)** — created and developed by **Abdelazim Al-Shuraiki / Mory (`عبدالعظيم الشريقي / موري`)** with major feature contributions by **Marwan Abloul (`مروان ابلول`)** — transforms Moriyumi into a complete **100% offline, zero-`INTERNET`-permission** knowledge, handwriting, study, and visualization suite:
+**VÆLITH — Beyond the Ordinary.** An offline-first knowledge studio, handwriting notebook, and encrypted personal vault for **Android** and **Windows** with **zero `INTERNET` permission**, zero analytics, zero ads, and first-class Arabic RTL craftsmanship.
 
-| Pillar | What Shipped in `v7.0.0 Ren` |
+> **Seamless Upgrade Compatibility:** `VÆLITH 1.0.0 "Ren"` (`versionCode = 80000`) is the official evolution of **`Moriyumi`** (`v1–v7`). It preserves the Android package ID (`com.moryjin.moriyumi`), Room database migration history, and signing identity so existing users upgrade in place without losing a single note.
+
+---
+
+## Four Pillars of `VÆLITH 1.0 "Ren"`
+
+| Pillar | Capabilities |
 | :--- | :--- |
-| **🧊 Zen Mori Glass v7 & Organization** | Calibrated `WCAG AA+` reading/writing sanctuary, calm 3-tab Liquid Glass bottom bar, 3-section Side Drawer (`Time & Organize · Studios · Vault & System`), and 4 Android Launcher Icon Shortcuts (`shortcuts.xml`). |
-| **🎨 ColorNote + Calendar + Kanban Suite** | 9 Mori Glass note colors with instant dot filter, 3 Home view modes (`List · Sticky Grid · Kanban Board`), interactive auto-sorting Checklists, RTL Monthly Calendar with **12-Week Activity Heatmap**, **On This Day** memories, daily mood tags, offline `AlarmManager` reminders, persistent Status Bar Pin, and a **Colored Sticky Note Home Widget**. |
-| **✒️ Jnotes Ink Studio + Pro PDF + Synced Audio** | Multi-page Ink Notebooks with 5 vector paper templates (`Blank · Ruled · Grid · Dot Grid · Cornell`), customizable Pen Case, Stylus-Only Palm Rejection lock, **Study Tape** active recall strips, **Laser Pointer**, live PDF annotation with **Composite Annotated PDF Export**, Last-Page Memory & Bookmarks, Night/Sepia PDF reading filters, **Flexcil Study Link** back to exact PDF pages, and **Synced Audio Timestamp Markers (`[⏱ MM:SS]`)** with 1-tap seek! |
-| **⚔️ RPG Constellation Skill Tree** | Flagship 5th visual style for Idea Forest: 3-state glowing energy conduits with traveling sparks, multi-ring rarity medallions (Bronze → Cyan → Emerald → Royal Gold), Keystone root diamond, radial word-progress arcs, constellation minimap, and Home Widget rendering. |
-| **🪐 3D Realistic Solar System, Moons & Earth World Map** | Kepler's 3rd Law orbital velocities with play/pause & speed control (`0.5x..8x`), **10 real 3D Z-sorted orbiting moons**, **create custom planets/moons & resize any planet (`0.5x..2.2x`)**, **pin & transfer notes across any planet, moon, or country**, cinematic `Star-Streak` interplanetary travel, and **added the countries map on planet Earth** with `Van Wijk & Nuij + Great-Circle SLERP` continent/country flyover and cross-country `[[WikiLinks]]` orbital arcs! |
-| **🚀 Killer Study & Writing Features** | Automatic **SM-2 Spaced Repetition Flashcards** from `Question :: Answer` lines, **1080×1350 Mori Glass Quote Card PNG Studio**, **Per-Note Secret Vault Lock**, **Time Capsule** future-unlock notes, **Offline Procedural Ambient Focus Sounds** (`AudioTrack`: Rain / Brown Noise / Night Wind), **Folder → Book Compiler**, **Auto TOC**, **Bionic Fast-Reading Mode + Collapsible Sections**, and **Visual Markdown Table Builder**. |
-| **🔐 Zero-Permission Web Image Pull, Smart Updates & SAF Mirror** | Receive text or images from any browser via Android `ACTION_SEND` or **Clipboard Image Paste**, check for updates via the browser-hosted Smart Update Checker (`?check_update=7.0.0&code=70000`) while keeping **ZERO `INTERNET` permissions**, and mirror Markdown notes to any local SAF folder (`Syncthing`/`Obsidian` ready). |
+| **Writing Studio & Organization** | Decoupled sectioned editor built for 200,000-character manuscripts, Markdown & tables, `[[WikiLinks]]`, checklists, sticky grid & Kanban board, RTL Calendar with 12-week activity heatmap, local reminders, and home-screen widgets. |
+| **Ink Notebooks, PDF & Study** | Multi-page Ink Notebooks with 5 vector paper templates and palm rejection, built-in PDF viewer with live annotation & annotated PDF export, `SM-2` spaced-repetition flashcards, `PNG` quote cards, synced local voice notes, and procedural ambient focus audio. |
+| **Idea Forest & 3D Solar System** | Living multi-style idea & skill trees growing from your writing, interactive Knowledge Graph, and a 3D Solar System with Kepler's 3rd Law orbital dynamics, customizable planets & moons, and continent-mapped Earth. |
+| **Verifiable Offline Security** | Zero `INTERNET` permission (enforced by a CI merged-manifest gate), `AES-256-GCM` secret-note encryption backed by `AndroidKeyStore + PIN`, monotonic lockout & widget/notification redaction, `MYV3` AAD-bound backups (`600,000` PBKDF2), and hardened Windows `WPF/WebView2` (`DPAPI` + origin-locked host bridge). |
 
 ---
 
-## 🛡️ Official Permanent Signing (`RSA-2048`) & `v7.0.1` Checksums
+## Measured Performance (`10,000` Notes · `R8` Benchmark Build on Real Phone)
 
-- **Permanent Signing Certificate (`APK v2/v3 SHA-256`)**:  
-  `19:AB:3E:7D:1B:44:A4:9F:51:D5:6B:A3:C7:C2:6D:D9:0C:B6:03:7E:19:11:34:9E:72:B5:79:0C:CA:01:70:FB`
-- **`moriyumi-v7.0.1-kotlin.apk`** (`10,429,542` bytes · `9.95 MB` · `versionCode = 70001`):  
-  `SHA-256: ff99bbc0abf2a4eea32bc0066221574e7e34159307eeb9d3c318f643a2240152`
-- **`moriyumi-v7.0.1-play.aab`** (`14,634,052` bytes · `13.96 MB`):  
-  `SHA-256: 6a225de39edbd11253f21c239b17fa14e5f56fc453e011ae53f24ccf026947bf`
-- **Windows Desktop (`v6.0.0 Remai`, v7.0 Desktop coming next)**:
-  - `Moriyumi-v6.0.0-Remai-Setup.exe` (`68.99 MB`): `SHA-256: 7cd35c32c504dc92c99c8ba8a6c4f19fedaca9623edbceeda5106cfa041c9404`
-  - `moriyumi-v6.0.0-windows-x64-portable.zip` (`63.87 MB`): `SHA-256: d493c2ab5ca8ad49d08a48fa0383947c5ff6050aa852dd21bf624c1506de1ea5`
+Every metric below was measured on a real Android phone against a seeded 10,000-note vault (reproduction commands in [`docs/perf/STAGE5_RESULTS.md`](docs/perf/STAGE5_RESULTS.md)):
 
----
-
-## 🏆 Creator &amp; Contributors
-
-- **Creator &amp; Lead Developer**: **Abdelazim Al-Shuraiki / Mory (`عبدالعظيم الشريقي / موري`)**
-- **Feature &amp; Idea Contributors**: **Marwan Abloul (`مروان ابلول`)** (*v7.0.0 Ren feature contributor*) · **`morax21hp`** (*v6.0.0 Remai feature contributor*) · **Rania Talhan (`رانيا طلحان`)** · **Ziad Mofreh (`زياد مفرح`)** · **Rayan Falaki (`ريان فلكي`)**
-- **Bug Hunters &amp; QA**: **Mohamed Amine (`محمد أمين`)** · **Moussa Ali (`موسى علي`)**
+| Scenario (`10,000` notes) | Baseline | After Stage 5 |
+| :--- | :---: | :---: |
+| **Cold Startup (median)** | `309 ms` | **`203 ms`** (`min 168 ms`) |
+| **Notes List (16-fling `85 ms` stress)** | `9.50%` jank · `P90 = 57 ms` | **`0.27%` jank · `P90 = 14 ms` · `Slow UI = 0`** |
+| **200,000-char Manuscript Editor** | `4.17%` jank · `P90 = 18 ms` | **`1.30–1.84%` · `P50 = 8 ms` · `P90 = 10 ms`** |
+| **Memory Footprint (`dumpsys meminfo`)** | — | **`TOTAL PSS = 139 MB` · `JavaHeap = 20.8 MB`** |
 
 ---
 
-## 🛠️ Build &amp; Verify Locally
+## Security & Verification
 
-Requires `JDK 17` and `Android SDK (API 35)`:
+Every security property is backed by a runnable command rather than marketing claims:
+- **Security Policy & Verification Commands:** [`SECURITY.md`](SECURITY.md)
+- **Threat Model (In-Scope & Explicitly Out-of-Scope):** [`docs/security/THREAT_MODEL.md`](docs/security/THREAT_MODEL.md)
+- **Hardening Plan & Whole-Vault Encryption Memo:** [`docs/security/PROTECTION_PLAN.md`](docs/security/PROTECTION_PLAN.md)
+- **Official Privacy Policy:** [https://moryjin.github.io/Moriyumi/privacy.html](https://moryjin.github.io/Moriyumi/privacy.html)
 
-```bash
-./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
-./gradlew :app:assembleRelease :app:bundleRelease
+---
+
+## Build & Verify Locally
+
+Requires **`JDK 17`**, **`Android SDK (API 36)`**, and (for Windows Desktop) **`.NET 8 SDK`**:
+
+```powershell
+# Android unit tests (all 5 modules including Stage 3P security & hostile fixtures)
+.\gradlew.bat :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
+
+# Full Stage 3P security verification suite (tests + Lint + aapt2 manifest diff + exported allowlist + secret scan)
+powershell -ExecutionPolicy Bypass -File .\scripts\security\run_security_suite.ps1
+
+# Windows Desktop (.NET 8) xUnit tests
+dotnet test desktop-windows\MoriyumiDesktop.sln -c Release
 ```
 
-- **Latest Official Signed Release (`v7.0.1 Ren`)**: [GitHub Releases](https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.1)
-- **Live Interactive Showcase**: [https://moryjin.github.io/Moriyumi/](https://moryjin.github.io/Moriyumi/)
-- **Moryjin Hub**: [https://moryjin.github.io/](https://moryjin.github.io/)
-- **License**: [`MIT License`](LICENSE)
+---
+
+## Creator & Contributors
+
+- **Creator & Lead Developer:** **Abdelazim Al-Shuraiki / Mory (`عبدالعظيم الشريقي / موري`)**
+- **Feature & Idea Contributors:** **Marwan Abloul (`مروان ابلول`)** · **`morax21hp`** · **Rania Talhan (`رانيا طلحان`)** · **Ziad Mofreh (`زياد مفرح`)** · **Rayan Falaki (`ريان فلكي`)**
+- **Bug Hunters & QA:** **Mohamed Amine (`محمد أمين`)** · **Moussa Ali (`موسى علي`)**
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) to get involved. Licensed under [`MIT License`](LICENSE).
