@@ -737,8 +737,22 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.saveNote(note.copy(isFavorite = !note.isFavorite, updatedAtMs = System.currentTimeMillis())) }
     }
 
+    fun toggleFavoriteById(noteId: String) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(isFavorite = !cur.isFavorite, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
     fun togglePin(note: NoteItem) {
         viewModelScope.launch { storage.saveNote(note.copy(isPinned = !note.isPinned, updatedAtMs = System.currentTimeMillis())) }
+    }
+
+    fun togglePinById(noteId: String) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(isPinned = !cur.isPinned, updatedAtMs = System.currentTimeMillis()))
+        }
     }
 
     fun moveToTrash(note: NoteItem) {
@@ -748,6 +762,29 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             NoteReminderScheduler.unpinFromStatusBar(appContext, note.id)
             closeTab(note.id)
         }
+    }
+
+    fun moveToTrashById(noteId: String) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(isTrashed = true, trashedAtMs = System.currentTimeMillis()))
+            NoteReminderScheduler.cancelReminder(appContext, noteId)
+            NoteReminderScheduler.unpinFromStatusBar(appContext, noteId)
+            closeTab(noteId)
+        }
+    }
+
+    fun moveNoteToFolderById(noteId: String, targetFolderId: String?) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(folderId = targetFolderId, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
+    suspend fun compileFolderIntoBookNote(folderId: String, bookTitle: String): String = withContext(Dispatchers.IO) {
+        val (allNotes, _, _) = storage.snapshotAllForBackup()
+        val chapters = allNotes.filter { it.folderId == folderId && !it.isTrashed && !it.isSecretLocked }
+        compileFolderOrTreeIntoBookNote(bookTitle, chapters)
     }
 
     fun restoreFromTrash(note: NoteItem) {
