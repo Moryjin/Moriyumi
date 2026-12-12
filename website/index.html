@@ -1,1133 +1,304 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="glass">
+<html lang="ar" dir="rtl" data-theme="obsidian">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moriyumi v7.0.0 «رين» (Ren) — ColorNote · Jnotes Ink · شجرة RPG · النظام الشمسي 3D</title>
-  <meta name="description" content="Moriyumi v7.0.0 «رين» (Ren) موقّع رسمياً بشهادة RSA-2048 دائمة وصفر أذونات إنترنت: واجهة Zen Mori Glass، منظومة ColorNote والتقويم والكانبان، استوديو الحبر Jnotes وتعليقات PDF والصوت المتزامن، شجرة المهارات RPG، النظام الشمسي 3D والأقمار وخريطة الدول في كوكب الأرض، بطاقات SM-2، وبطاقات الاقتباس PNG." />
-  <link rel="icon" type="image/png" href="assets/icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VÆLITH | فاليث: ما وراء المألوف</title>
+  <meta name="description" content="فاليث (VÆLITH): مساحة هادئة للكتابة والتفكير، دفاتر الحبر، وبناء المعرفة على جهازك بخصوصية تامة ودون اتصال بالإنترنت.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="atelier-backdrop" aria-hidden="true"></div>
-
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#top">
-        <img src="assets/icon.png" alt="Moriyumi v7.0.0 Ren Studio Icon" />
-        <div>
-          <span class="brand-title">Moriyumi</span>
-          <span class="brand-sub">v7.0.1 «رين» · Ren</span>
-        </div>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand-mark" href="#top" aria-label="VÆLITH فاليث">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 14L32 52L52 14" stroke="currentColor" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M22 14L32 34L42 14" stroke="#a78bfa" stroke-width="4.4" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
+        <span>VÆLITH</span>
       </a>
 
       <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a href="#playgrounds">جرّب التفاعل</a>
-        <a href="#pillars">جديد رين v7</a>
-        <a href="#screens">لقطات التطبيق</a>
-        <a href="#stickers">الإنجازات</a>
-        <a href="#contributors">التطوير والمساهمون</a>
+        <a href="#experience">التجربة</a>
+        <a href="#privacy">الخصوصية</a>
         <a href="#download">التحميل</a>
+        <button id="theme-toggle" class="btn btn-subtle" type="button" aria-label="تبديل المظهر">مظهر العاج</button>
       </nav>
-
-      <div class="theme-switcher" role="group" aria-label="اختيار المظهر">
-        <button class="theme-btn active" type="button" data-set-theme="glass">موري غلاس</button>
-        <button class="theme-btn" type="button" data-set-theme="dark">عنبر</button>
-        <button class="theme-btn" type="button" data-set-theme="obsidian">أوبسيديان</button>
-        <button class="theme-btn" type="button" data-set-theme="light">ورقي</button>
-        <button class="theme-btn" type="button" data-set-theme="amoled">AMOLED</button>
-      </div>
     </div>
   </header>
 
   <main id="top">
-    <!-- ZERO-PERMISSION LIVE SMART UPDATE CHECKER BANNER (?check_update=7.0.0&code=70000) -->
-    <div id="update-checker-banner" style="display:none;max-width:1180px;margin:1rem auto 0;padding:0 1.25rem;">
-      <div style="background:linear-gradient(135deg,rgba(123,227,255,0.16),rgba(52,211,153,0.14));border:1.5px solid rgba(123,227,255,0.55);border-radius:20px;padding:1rem 1.25rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;backdrop-filter:blur(14px);">
-        <div id="update-checker-text" style="font-size:0.95rem;line-height:1.6;"></div>
-        <div id="update-checker-actions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
-      </div>
-    </div>
-
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>إصدار v7.0.0 «رين» (Ren) · Zen Mori Glass · 100% أوفلاين (0 أذونات إنترنت) · موقّع RSA-2048</span>
-          </div>
-          <h1>
-            موريومي <span class="accent-text">«رين»</span> —
-            خزنة المعرفة الشاملة: كتابة، حبر، شجرة <span class="accent-text">RPG</span>، ونظام شمسي <span class="accent-text">3D</span>.
-          </h1>
-          <p class="hero-lead">
-            يجمع التحديث العملاق <strong>Moriyumi v7.0.0 «رين» (Ren)</strong> — من تطوير <strong>عبدالعظيم الشريقي / موري</strong> وبمساهمة <strong>مروان ابلول</strong> — بين بساطة <strong>ColorNote</strong> (ألوان، قوائم مهام، شبكة، كانبان، تقويم، تذكيرات، ويدجت لاصق)، وقوة <strong>Jnotes</strong> (دفاتر حبر متعددة الصفحات، شريط مذاكرة، ليزر، تعليق وتصدير PDF، صوت متزامن)، و<strong>شجرة المهارات الفاخرة RPG</strong>، و<strong>النظام الشمسي 3D الواقعي والأقمار وتخصيص حجم الكواكب وخريطة الدول في كوكب الأرض</strong> — محلياً 100%!
-          </p>
-
-          <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.1/moriyumi-v7.0.1-kotlin.apk">
-              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>تحميل أندرويد v7.0.1 APK</span>
-            </a>
-            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.1">
-              <span>📦 صفحة الإصدار v7.0.1 و AAB</span>
-            </a>
-            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/Moriyumi-v6.0.0-Remai-Setup.exe">
-              <span>💻 ويندوز Setup.exe (v6.0)</span>
-            </a>
-          </div>
-
-          <div class="metrics-strip">
-            <div class="metric-item">
-              <strong>ColorNote + Jnotes</strong>
-              <span>ألوان · كانبان · حبر · PDF</span>
-            </div>
-            <div class="metric-item">
-              <strong>5 أشكال + RPG</strong>
-              <span>شجرة مهارات RPG كوكبية</span>
-            </div>
-            <div class="metric-item">
-              <strong>النظام الشمسي 3D</strong>
-              <span>8 كواكب · 10 أقمار · خريطة الأرض</span>
-            </div>
-            <div class="metric-item">
-              <strong>0 أذونات إنترنت</strong>
-              <span>100% أوفلاين · توقيع RSA-2048</span>
-            </div>
+          <p class="hero-crest">فاليث، ما وراء المألوف</p>
+          <h1 class="hero-title">عالمك الخاص للكتابة والتفكير</h1>
+          <p class="hero-lead">مساحة هادئة تجمع الملاحظات، الدفاتر اليدوية، وخرائط الأفكار في مكان واحد يعمل بالكامل على جهازك دون اتصال بالإنترنت.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#download">تحميل فاليث</a>
+            <a class="btn btn-outline" href="#experience">استكشف التجربة</a>
           </div>
         </div>
 
-        <!-- LIVE INTERACTIVE 3D ROTATING KNOWLEDGE GLOBE -->
-        <div class="globe-stage" aria-label="معاينة حية لكوكب المعرفة والنظام الشمسي ثلاثي الأبعاد">
-          <div class="globe-header">
-            <span style="font-weight:700;font-size:0.94rem;">كوكب الأرض والنظام الشمسي 3D</span>
-            <span class="globe-badge">اسحب للتدوير · اضغط أي نقطة</span>
-          </div>
-          <canvas id="globe-canvas" width="540" height="320"></canvas>
-          <div class="waypoint-row" id="waypoint-row"></div>
-          <div class="globe-readout" id="globe-readout">
-            <strong>معاينة حيّة:</strong> حرّك الكوكب بإصبعك أو اختر أي ميزة أعلاه ليقفل عليها الكوكب بحلقات الرادار والأقواس المدارية.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FLAGSHIP MORI GLASS v7.0.0 REN BANNER -->
-    <section class="section" style="padding-top:1.2rem;">
-      <div class="container">
-        <div class="gallery-frame reveal">
-          <img src="assets/moriyumi-v7-ren-banner.svg" alt="بانر Moriyumi v7.0.0 رين بهوية Mori Glass وشجرة المهارات RPG والنظام الشمسي 3D وخريطة كوكب الأرض" loading="eager" />
-        </div>
-      </div>
-    </section>
-
-    <!-- REAL EMULATOR SCREENSHOTS INTERACTIVE GALLERY -->
-    <section class="section" id="screens">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Verified On Android Emulator · Phone &amp; Tablet</span>
-          <h2>لقطات حقيقية من داخل التطبيق — بلا تصاميم وهمية</h2>
-          <p class="section-desc">
-            كل شاشة أدناه مأخوذة مباشرة من النسخة الموقّعة <code>v5.1.0</code> على محاكي أندرويد بوضعَي الهاتف والتابليت المقسّم.
-          </p>
-        </div>
-
-        <div class="gallery-shell">
-          <div class="screen-tabs" id="screen-tabs" role="tablist" aria-label="استعراض شاشات التطبيق"></div>
-          <div class="screen-stage">
-            <div class="screen-img-wrap">
-              <img id="active-screen-img" src="assets/screens/tablet-two-pane.png" alt="لقطة شاشة موريومي" />
-            </div>
-            <div class="screen-caption">
-              <span class="card-tag amber" id="active-screen-tag">Tablet Two-Pane · >= 840dp</span>
-              <h3 id="active-screen-title">استوديو التابليت بشاشتين متجاورتين</h3>
-              <p id="active-screen-desc"></p>
-              <ul class="screen-bullets" id="active-screen-bullets"></ul>
+        <aside class="atelier-stage" aria-label="معاينة تفاعلية لعالم فاليث">
+          <div class="stage-bar">
+            <h2 class="stage-caption">معاينة فاليث</h2>
+            <div class="world-switcher" role="tablist" aria-label="عوالم فاليث">
+              <button class="world-tab" type="button" role="tab" aria-selected="true" data-world="studio">المرسم</button>
+              <button class="world-tab" type="button" role="tab" aria-selected="false" data-world="ink">الحبر</button>
+              <button class="world-tab" type="button" role="tab" aria-selected="false" data-world="cosmos">المدار</button>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- TWO LIVE INTERACTIVE PLAYGROUNDS -->
-    <section class="section" id="playgrounds">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Interactive Studios · Try Before Installing</span>
-          <h2>جرّب محرّكات موريومي التفاعلية مباشرة من المتصفح</h2>
-          <p class="section-desc">
-            اختبر نمو شجرة الأفكار بالرسم الحي، واضبط رسالتك الشخصية في محاكي مؤقت الكتابة الصارم والهدف اليومي.
-          </p>
-        </div>
-
-        <div class="playground-grid">
-          <!-- Playground 1: Live Multi-Shape Idea Forest + RPG Skill Tree Studio (v7.0.0 Ren) -->
-          <div class="playground-card">
-            <span class="card-tag">Idea Forest Studio v7 «رين» · RPG Skill Tree + 4 Shapes</span>
-            <h3 style="margin:0;">جرّب شجرة المهارات RPG والأشكال الـ 5 مباشرة</h3>
-            <p class="section-desc" id="tree-stage-hint" style="font-size:0.88rem;">
-              بدّل الشكل البصري للشجرة بضغطة (شجرة مهارات RPG فاخرة أو شجرة عضوية أو فطيرة أو هرم مقلوب أو كرة 3D)، وأضف أغصاناً وكلمات!
-            </p>
-            <div class="waypoint-row" style="margin-top:0;" id="tree-shape-row">
-              <button class="waypoint-btn active" type="button" data-tree-shape="rpg">⚔️ مهارات RPG</button>
-              <button class="waypoint-btn" type="button" data-tree-shape="tree">🌳 شجرة</button>
-              <button class="waypoint-btn" type="button" data-tree-shape="pie">🥧 فطيرة</button>
-              <button class="waypoint-btn" type="button" data-tree-shape="pyramid">🔻 هرم مقلوب</button>
-              <button class="waypoint-btn" type="button" data-tree-shape="sphere">🌐 كرة 3D</button>
-            </div>
-            <div class="tree-canvas-wrap">
-              <canvas id="tree-canvas" width="520" height="270"></canvas>
-            </div>
-            <div class="waypoint-row" style="margin-top:0;">
-              <button class="waypoint-btn active" type="button" id="sim-tree-write">
-                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                <span>اكتب +150 كلمة</span>
-              </button>
-              <button class="waypoint-btn" type="button" id="sim-tree-branch">
-                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
-                <span>فرّع غصناً</span>
-              </button>
-              <button class="waypoint-btn" type="button" id="sim-tree-reset">إعادة</button>
-            </div>
-            <div id="tree-status-bar" class="globe-readout" style="margin-top:0;"></div>
-          </div>
-
-          <!-- Playground 2: Live Strict Focus Timer & Adaptive Goal Simulator -->
-          <div class="playground-card">
-            <span class="card-tag amber">Strict Focus Timer + Daily Word Goal · v5.1.0</span>
-            <h3 style="margin:0;">جرّب تحذير مغادرة التطبيق وهدفك اليومي</h3>
-            <p class="section-desc" style="font-size:0.88rem;">
-              اختر هدفك اليومي واكتب رسالتك لنفسك، ثم اضغط «محاكاة مغادرة التطبيق» لترى التنبيه المحلي الذي يصلك على هاتفك.
-            </p>
-
-            <div class="waypoint-row" style="margin-top:0;" id="goal-preset-row">
-              <button class="waypoint-btn" type="button" data-goal="250">250 كلمة</button>
-              <button class="waypoint-btn active" type="button" data-goal="500">500 كلمة</button>
-              <button class="waypoint-btn" type="button" data-goal="750">750 كلمة</button>
-              <button class="waypoint-btn" type="button" data-goal="1000">1000 كلمة</button>
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:6px;">
-              <label for="sim-custom-msg" style="font-size:0.82rem;color:var(--muted);font-weight:600;">رسالتك الشخصية للعودة إلى الكتابة:</label>
-              <input id="sim-custom-msg" class="sim-input" type="text" value="تذكّر لماذا بدأت روايتك — ارجع واكتب 50 كلمة الآن!" maxlength="180" />
-            </div>
-
-            <div class="waypoint-row" style="margin-top:0;">
-              <button class="waypoint-btn active" type="button" id="sim-leave-btn">
-                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                <span>محاكاة مغادرة التطبيق</span>
-              </button>
-              <button class="waypoint-btn" type="button" id="sim-add-words-btn">+125 كلمة اليوم</button>
-            </div>
-
-            <div class="notif-preview" id="notif-preview">
-              <div class="notif-top">
-                <span id="notif-title">مؤقت الكتابة الصارم · موريومي</span>
-                <span id="notif-count">مهلة 2 دقيقة</span>
-              </div>
-              <div class="notif-msg" id="notif-msg">تذكّر لماذا بدأت روايتك — ارجع واكتب 50 كلمة الآن!</div>
-              <div class="notif-sub" id="notif-sub">تقدمك اليوم: 250 / 500 كلمة · ستريك الهدف: 4 أيام · تصعيد تلقائي (+50 كلمة كل 7 أيام)</div>
-              <div class="goal-progress-track">
-                <div class="goal-progress-fill" id="sim-goal-fill" style="width:50%;"></div>
+          <div id="pane-studio" class="world-pane" role="tabpanel">
+            <textarea id="live-note" class="composer-area" aria-label="مسودة تجربة الكتابة" rows="5">أفكار الفجر
+اربط [[الفصل الأول]] مع [[دفتر التأملات]] لتنمو شجرة الفكرة بصمت.
+#كتابة #أفكار #فاليث</textarea>
+            <div class="composer-footer">
+              <span id="live-word-count" class="composer-count">13 كلمة</span>
+              <div id="live-extracted" class="chip-row" aria-live="polite">
+                <span class="idea-chip">[[الفصل الأول]]</span>
+                <span class="idea-chip">[[دفتر التأملات]]</span>
+                <span class="idea-chip">#كتابة</span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- ASYMMETRIC EDITORIAL BENTO GRID -->
-    <section class="section" id="pillars">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">Architecture &amp; Craft · v7.0.0 «رين» (Ren)</span>
-          <h2>كل ركيزة في «رين» صُمّمت لتكون استثنائية ومحلية 100%</h2>
-        </div>
-
-        <div class="bento-grid">
-          <article class="bento-card span-7">
-            <span class="card-tag amber">النظام الشمسي 3D + الأقمار + خريطة كوكب الأرض</span>
-            <h3>نظام شمسي واقعي، كواكب قابلة للتخصيص، وخريطة الدول في كوكب الأرض</h3>
-            <p>
-              دوران واقعي حول الشمس وفق <strong>قانون كبلر الثالث</strong> مع <code>10</code> أقمار حقيقية، وإمكانية <strong>إضافة كواكب وتغيير حجم أي كوكب</strong>، وتثبيت الملاحظات ونقلها بين أي كوكب أو قمر أو دولة، وحركة سفر فضائي سينمائية سلسة. كما <strong>تم إضافة خريطة الدول في كوكب الأرض</strong> بحركة طيران سلسة بين القارات والدول وأقواس ربط <code>[[WikiLinks]]</code>!
-            </p>
-          </article>
-
-          <article class="bento-card span-5">
-            <span class="card-tag">RPG Skill Tree + Home Widgets</span>
-            <h3>شجرة المهارات الفاخرة RPG</h3>
-            <p>
-              مظهر خامس كوكبي فاخر لشجرة الأفكار: مسارات طاقة مضيئة بشرارات متحركة، جوهرة جذر معينية (<code>Keystone</code>)، ميداليات ندرة متعددة الحلقات، خريطة مصغّرة (<code>Minimap</code>)، وعرض حيّ مباشر في ويدجت الشاشة الرئيسية.
-            </p>
-          </article>
-
-          <article class="bento-card span-7">
-            <span class="card-tag amber">Jnotes Ink Studio + Pro PDF + Synced Audio</span>
-            <h3>دفاتر حبر، تعليق وتصدير PDF، وعلامات الصوت المتزامن</h3>
-            <p>
-              دفاتر حبر متعددة الصفحات بـ <code>5</code> قوالب ورق (<code>فارغ · مسطّر · مربعات · نقطي · كورنيل</code>)، مقلمة أقلام مخصصة، قفل راحة اليد، <strong>شريط المذاكرة التفاعلي</strong>، <strong>مؤشر الليزر</strong>، كتابة وتظليل فوق <code>PDF</code> مع تصدير <code>PDF</code> مدمج، الوضع الليلي والسيبيا، رابط العودة لصفحة الـ <code>PDF</code>، وعلامات <code>[⏱ MM:SS]</code> للقفز الفوري في التسجيل الصوتي!
-            </p>
-          </article>
-
-          <article class="bento-card span-5">
-            <span class="card-tag">ColorNote + Calendar + Kanban</span>
-            <h3>ألوان، شبكة لاصقة، كانبان، تقويم وتذكيرات</h3>
-            <p>
-              <code>9</code> ألوان زجاجية للملاحظات مع فلتر فوري، <code>3</code> طرق عرض للرئيسية (<code>قائمة · شبكة لاصقة · لوحة كانبان</code>)، قوائم مهام تفاعلية، تقويم عربي وخريطة حرارية لـ <code>12</code> أسبوعاً، ذكريات «في مثل هذا اليوم»، تذكيرات محلية وتثبيت في شريط الإشعارات، وويدجت لاصق ملوّن!
-            </p>
-          </article>
-
-          <article class="bento-card span-6" id="docs-hub">
-            <span class="card-tag">SM-2 Flashcards · Quote PNG · Secret Lock · Time Capsule</span>
-            <h3>بطاقات الحفظ، اقتباسات PNG، الخزنة السرية وأصوات التركيز</h3>
-            <p>
-              تحويل تلقائي لسطور <code>السؤال :: الإجابة</code> إلى بطاقات حفظ متباعد <code>SM-2</code>، تصميم بطاقات اقتباس فنية <code>1080×1350 PNG</code>، قفل سري لكل ملاحظة، كبسولة زمنية لمستقبلك، أصوات تركيز محيطية مولّدة محلياً (مطر / ضوضاء بنية / ريح)، ومُجمّع الكتب من أي مجلد!
-            </p>
-          </article>
-
-          <article class="bento-card span-6">
-            <span class="card-tag amber">Zero-Internet Power · Bionic · Tables · SAF Mirror</span>
-            <h3>قراءة سريعة Bionic، جداول مرئية، ومزامنة SAF بلا إنترنت</h3>
-            <p>
-              فهرس عناوين تلقائي، قراءة سريعة <code>Bionic</code> مع طيّ الأقسام، صانع جداول مرئي، لصق وسحب الصور من المتصفح عبر مشاركة أندرويد والحافظة، زر تحقق ذكي من التحديثات عبر المتصفح، ومطابقة مجلد <code>Markdown</code> محلي (<code>SAF</code>) — كل ذلك بـ <strong>0 أذونات إنترنت</strong>!
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 105 COLLECTIBLE STICKERS -->
-    <section class="section" id="stickers">
-      <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">105 Collectible Stickers · 5 Rarity Tiers</span>
-          <h2>ألبوم 105 ملصق — مع 5 ملصقات نباتية حصرية لمكافآت الأشجار</h2>
-          <p class="section-desc">
-            افتح الملصقات بالكتابة اليومية، وإكمال أشجار الأفكار، واستيراد المستندات — وعيّن ملصقك المفضّل كشعار لخزنتك.
-          </p>
-        </div>
-
-        <div class="tier-grid">
-          <div class="tier-pill"><strong style="color:#8EA0B5;">35</strong><span>شائع · +10 XP</span></div>
-          <div class="tier-pill"><strong style="color:#4FD1B8;">29</strong><span>نادر · +25 XP</span></div>
-          <div class="tier-pill"><strong style="color:#A78BFA;">21</strong><span>ملحمي · +50 XP</span></div>
-          <div class="tier-pill"><strong style="color:#E8B04A;">14</strong><span>أسطوري · +100 XP</span></div>
-          <div class="tier-pill" style="border-color:color-mix(in srgb, var(--amber) 65%, var(--border));"><strong style="color:var(--amber);">6</strong><span>خرافي Mythic · +250 XP</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CREATOR & IDEA CONTRIBUTORS -->
-    <section class="section" id="contributors">
-      <div class="container">
-        <div class="download-box reveal">
-          <div style="width:100%;">
-            <span class="section-kicker">Creator, Contributors &amp; Bug Hunters</span>
-            <h2 style="margin: 0.35rem 0 0.5rem;">المطور الرئيسي والمساهمون في الأفكار والجودة</h2>
-            <p class="section-desc">
-              من تطوير <strong>عبدالعظيم الشريقي / موري</strong> مع شكر وتقدير لكل من ساهم بأفكاره ومميزاته في صناعة <strong>موريومي</strong>:
-            </p>
-            <div class="contrib-group-label">المطور الرئيسي وصاحب المشروع (Creator &amp; Lead Developer):</div>
-            <div class="contrib-row" style="margin-top:0;">
-              <div class="contrib-badge" style="border-color:color-mix(in srgb, var(--amber) 85%, var(--border));">عبدالعظيم الشريقي / موري <span>Abdelazim Al-Shuraiki / Mory</span></div>
-            </div>
-            <div class="contrib-group-label">المساهمون في الميزات والأفكار (Feature &amp; Idea Contributors):</div>
-            <div class="contrib-row" style="margin-top:0;">
-              <div class="contrib-badge" style="border-color:color-mix(in srgb, var(--jade) 75%, var(--border));">مروان ابلول <span>مساهم ميزات v7 «رين»</span></div>
-              <div class="contrib-badge" style="border-color:color-mix(in srgb, var(--amber) 68%, var(--border));">morax21hp <span>مساهم ميزات v6 «ريماي»</span></div>
-              <div class="contrib-badge">رانيا طلحان <span>Rania Talhan</span></div>
-              <div class="contrib-badge">زياد مفرح <span>Ziad Mofreh</span></div>
-              <div class="contrib-badge">ريان فلكي <span>Rayan Falaki</span></div>
-            </div>
-            <div class="contrib-group-label">مكتشفو الأخطاء وتحسين الجودة (Bug Hunters):</div>
-            <div class="contrib-row" style="margin-top:0;">
-              <div class="contrib-badge" style="border-color:color-mix(in srgb, var(--jade) 45%, var(--border));">محمد أمين <span>Mohamed Amine</span></div>
-              <div class="contrib-badge" style="border-color:color-mix(in srgb, var(--amber) 45%, var(--border));">موسى علي <span>Moussa Ali</span></div>
+          <div id="pane-ink" class="world-pane" role="tabpanel" hidden>
+            <div class="visual-canvas">
+              <svg viewBox="0 0 360 120" fill="none" aria-hidden="true">
+                <line x1="20" y1="30" x2="340" y2="30" stroke="currentColor" stroke-opacity="0.14"/>
+                <line x1="20" y1="60" x2="340" y2="60" stroke="currentColor" stroke-opacity="0.14"/>
+                <line x1="20" y1="90" x2="340" y2="90" stroke="currentColor" stroke-opacity="0.14"/>
+                <path d="M36 74 C 74 28, 122 92, 168 48 S 254 22, 318 68" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+                <path d="M62 90 C 110 72, 178 104, 240 82" stroke="#e8dcc8" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+              </svg>
+              <p class="visual-note">دفاتر حبر بخمسة قوالب ورقية، مع التظليل والكتابة المباشرة فوق مستنداتك.</p>
             </div>
           </div>
+
+          <div id="pane-cosmos" class="world-pane" role="tabpanel" hidden>
+            <div class="visual-canvas">
+              <svg viewBox="0 0 360 120" fill="none" aria-hidden="true">
+                <ellipse cx="180" cy="60" rx="132" ry="38" stroke="currentColor" stroke-opacity="0.22"/>
+                <ellipse cx="180" cy="60" rx="82" ry="24" stroke="#a78bfa" stroke-opacity="0.48"/>
+                <circle cx="180" cy="60" r="14" fill="#e8dcc8"/>
+                <circle cx="98" cy="54" r="6" fill="#a78bfa"/>
+                <circle cx="272" cy="74" r="7" fill="#c9c6d6"/>
+                <circle cx="228" cy="39" r="4.5" fill="#a78bfa"/>
+              </svg>
+              <p class="visual-note">شاهد ملاحظاتك تنمو كأشجار مترابطة وتدور في مدار هادئ يجمع عوالمك المعرفية.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="experience" class="chapter">
+      <div class="container">
+        <div class="chapter-header">
+          <h2 class="chapter-title">مصمم لصفاء الذهن والعمق</h2>
+          <p class="chapter-desc">كل تفصيل في فاليث صيغ ليختفي الضجيج وتبقى أفكارك وحدها في الواجهة.</p>
+        </div>
+
+        <div class="editorial-rows">
+          <article class="editorial-row">
+            <div>
+              <h3>الكتابة بلا حدود وبلا تشتيت</h3>
+              <p>محرر انسيابي يتعامل بهدوء مع اليوميات القصيرة والروايات الطويلة على حد سواء، مع قوائم المهام، التقويم، والربط التلقائي بين الملاحظات.</p>
+            </div>
+            <div class="editorial-motif" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="20" x2="52" y2="20"/>
+                <line x1="12" y1="32" x2="40" y2="32"/>
+                <line x1="12" y1="44" x2="46" y2="44"/>
+              </svg>
+            </div>
+          </article>
+
+          <article class="editorial-row reverse">
+            <div class="editorial-motif" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 48 L46 18 L52 24 L22 54 L14 56 Z"/>
+                <line x1="38" y1="26" x2="44" y2="32"/>
+              </svg>
+            </div>
+            <div>
+              <h3>دفتر الحبر، الدراسة، والصوت المتزامن</h3>
+              <p>اكتب بخط يدك على صفحات مسطّرة أو نقطية، علّق على ملفات PDF مباشرة، وولّد بطاقات مراجعة تلقائية وملاحظات صوتية مرتبطة بكتاباتك.</p>
+            </div>
+          </article>
+
+          <article class="editorial-row">
+            <div>
+              <h3>أفكارك تنمو كعالم حي</h3>
+              <p>حوّل مسوداتك إلى أشجار مهارات متفرعة، استعرض شبكة علاقاتك المعرفية، وتنقّل بين كواكب أفكارك في فضاء بصري هادئ وسلس.</p>
+            </div>
+            <div class="editorial-motif" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="32" cy="32" r="9"/>
+                <ellipse cx="32" cy="32" rx="24" ry="10"/>
+                <circle cx="52" cy="28" r="3" fill="currentColor"/>
+              </svg>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- SIGNED OFFICIAL DOWNLOAD -->
-    <section class="section" id="download">
+    <section id="privacy" class="chapter">
       <div class="container">
-        <div class="download-box">
-          <div style="flex:1;min-width:280px;">
-            <span class="section-kicker">Android 7.0+ · Official Permanent RSA-2048 Signing · Zero Network Permissions</span>
-            <h2 style="margin: 0.35rem 0 0.5rem;">حمّل Moriyumi v7.0.1 «رين» الموقّع رسمياً</h2>
-            <p class="section-desc">
-              حزمة أندرويد <code>moriyumi-v7.0.1-kotlin.apk</code> (<code>9.95 MB</code>) وحزمة متجر بلاي <code>moriyumi-v7.0.1-play.aab</code> (<code>13.96 MB</code>) موقّعتان بشهادة دائمة عبر <code>GitHub Actions</code> للترقية السلسة فوق <code>v6.0.0</code> و<code>v7.0.0</code> دون فقدان أي ملاحظة (مع نسختَي ويندوز <code>v6.0.0</code> المستقلتين ذاتياً).
-            </p>
-            <div class="sig-box">
-              <strong>بصمة شهادة التوقيع الدائم (APK v2/v3 SHA-256):</strong><br />
-              <code>19:AB:3E:7D:1B:44:A4:9F:51:D5:6B:A3:C7:C2:6D:D9:0C:B6:03:7E:19:11:34:9E:72:B5:79:0C:CA:01:70:FB</code><br /><br />
-              <strong>بصمة ملف APK v7.0.1 «رين» (SHA-256 · 10,429,542 bytes):</strong><br />
-              <code>ff99bbc0abf2a4eea32bc0066221574e7e34159307eeb9d3c318f643a2240152</code><br /><br />
-              <strong>بصمة حزمة Play AAB v7.0.1 «رين» (SHA-256 · 14,634,052 bytes):</strong><br />
-              <code>6a225de39edbd11253f21c239b17fa14e5f56fc453e011ae53f24ccf026947bf</code><br /><br />
-              <strong>نسخة ويندوز الحالية (v6.0.0 «ريماي»):</strong><br />
-              <code>Setup.exe: 7cd35c32c504dc92c99c8ba8a6c4f19fedaca9623edbceeda5106cfa041c9404</code>
+        <div class="chapter-header">
+          <h2 class="chapter-title">خصوصية صامتة لا تساوم</h2>
+          <p class="chapter-desc">لأن أفكارك تخصّك وحدك، صُمّم فاليث ليعمل بمعزل كامل عن الشبكة.</p>
+        </div>
+
+        <ul class="covenant-list">
+          <li>
+            <h3>دون اتصال بالإنترنت</h3>
+            <p>لا يطلب التطبيق إذن الإنترنت، ولا يضم إعلانات أو تتبّعاً أو حسابات سحابية إجبارية.</p>
+          </li>
+          <li>
+            <h3>ملاحظات خاصة مشفّرة</h3>
+            <p>احمِ مساحتك بالبصمة أو الرمز السري مع تشفير فعلي لملاحظاتك السرية على جهازك.</p>
+          </li>
+          <li>
+            <h3>حرية كاملة في بياناتك</h3>
+            <p>احتفظ بنسخ احتياطية مشفّرة بيدك، وصدّر ملاحظاتك وقتما تشاء دون قيود أو اشتراكات.</p>
+          </li>
+          <li>
+            <h3>سلاسة على كل الأجهزة</h3>
+            <p>هندسة خفيفة تحافظ على هدوء الذاكرة وسرعة التمرير حتى مع آلاف الملاحظات.</p>
+          </li>
+        </ul>
+
+        <p class="covenant-link">
+          <a href="privacy.html">اقرأ سياسة الخصوصية الكاملة</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="download" class="chapter">
+      <div class="container">
+        <div class="chapter-header">
+          <h2 class="chapter-title">ابدأ رحلتك مع فاليث</h2>
+          <p class="chapter-desc">الإصدار الأول 1.0 «رين» متاح مجاناً مع ترقية سلسة تحفظ كامل ملاحظات المستخدمين السابقين.</p>
+        </div>
+
+        <div class="platforms-grid">
+          <article class="platform-slab featured">
+            <div>
+              <h3>فاليث لأندرويد</h3>
+              <p>التجربة الكاملة: المرسم، دفتر الحبر، قارئ PDF المعلّق، غابة الأفكار، المدار ثلاثي الأبعاد، والملاحظات السرية المشفّرة.</p>
             </div>
-            <div class="sig-box" style="margin-top:0.85rem;border-color:rgba(255,193,7,0.45);background:rgba(255,193,7,0.08);">
-              <strong>تنبيه مهم لمستخدمي ويندوز (Windows Desktop Notice):</strong><br />
-              نسخة ويندوز المتاحة حالياً هي <code>v6.0.0</code> ولا تدعم بعد استيراد النسخ الاحتياطية المشفّرة من أندرويد <code>v7 / MYV3</code> أو ميزات التشفير المحلي المحدّثة (يتم رفض نسخ <code>v7/MYV3</code> برسالة واضحة منعاً لفقدان الحقول). تحديث التحصين الأمني والتوافق الكامل لنسخة ويندوز مجدول ضمن المرحلة القادمة (<code>Stage W</code>).<br />
-              <span style="opacity:0.85;">Note: The current Windows build is <code>v6.0.0</code> and does not yet support Android <code>v7 / MYV3</code> backups or the upcoming desktop security hardening (scheduled for <code>Stage W</code>).</span>
+            <div class="platform-actions">
+              <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">تحميل لأندرويد</a>
+              <a class="btn btn-outline" href="https://github.com/Moryjin/Moriyumi/releases">كل الإصدارات</a>
             </div>
-          </div>
-          <div class="cta-row" style="margin-bottom: 0;">
-            <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.1/moriyumi-v7.0.1-kotlin.apk">تحميل أندرويد v7.0.1 APK</a>
-            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi/releases/download/v7.0.1/moriyumi-v7.0.1-play.aab">📦 حزمة Play AAB</a>
-            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi/releases/download/v6.0.0/Moriyumi-v6.0.0-Remai-Setup.exe">💻 ويندوز Setup.exe (v6.0)</a>
-            <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.1">صفحة الإصدار v7.0.1</a>
-          </div>
+          </article>
+
+          <article class="platform-slab">
+            <div>
+              <h3>فاليث لويندوز</h3>
+              <p>تطبيق سطح مكتب سريع يعمل مباشرةً من جهازك أو من فلاشة USB محمولة، مع حماية محلية للخزنة.</p>
+            </div>
+            <div class="platform-actions">
+              <a class="btn btn-outline" href="https://github.com/Moryjin/Moriyumi/releases">تحميل لويندوز</a>
+            </div>
+          </article>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span><strong>Moriyumi v7.0.0 «رين» (Ren)</strong> — 100% Offline Signed Second-Brain Vault · Zen Mori Glass · MIT License</span>
-      <span>تطوير <strong>عبدالعظيم الشريقي / موري</strong> (<a href="https://github.com/Moryjin">Moryjin</a>) · شكر لـ <strong>مروان ابلول · morax21hp · رانيا طلحان · زياد مفرح · ريان فلكي · محمد أمين · موسى علي</strong></span>
+    <div class="container footer-grid">
+      <p class="footer-credit">
+        <strong>VÆLITH (فاليث)</strong>: صُمّم وطُوّر بعناية بواسطة <strong>عبدالعظيم الشريقي / موري</strong>، مع شكر خاص للمساهمين مروان ابلول، رانيا طلحان، زياد مفرح، ريان فلكي، محمد أمين، موسى علي، وmorax21hp.
+      </p>
+      <div class="footer-links">
+        <a href="privacy.html">الخصوصية</a>
+        <a href="https://github.com/Moryjin/Moriyumi">المشروع المفتوح</a>
+      </div>
     </div>
   </footer>
 
   <script>
     (function () {
-      const root = document.documentElement;
-      const themeBtns = document.querySelectorAll("[data-set-theme]");
-      themeBtns.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const mode = btn.getAttribute("data-set-theme");
-          root.setAttribute("data-theme", mode);
-          themeBtns.forEach((b) => b.classList.toggle("active", b === btn));
-          if (typeof drawTreeCanvas === "function") drawTreeCanvas();
-        });
-      });
+      var root = document.documentElement;
+      var toggle = document.getElementById("theme-toggle");
+      var editor = document.getElementById("live-note");
+      var wordCountEl = document.getElementById("live-word-count");
+      var extractedEl = document.getElementById("live-extracted");
+      var worldTabs = document.querySelectorAll(".world-tab");
+      var panes = {
+        studio: document.getElementById("pane-studio"),
+        ink: document.getElementById("pane-ink"),
+        cosmos: document.getElementById("pane-cosmos")
+      };
 
-      // 1. Real Emulator Screenshots Interactive Switcher
-      const screens = [
-        {
-          id: "tablet",
-          label: "التابليت بشاشتين",
-          tag: "Adaptive Two-Pane Studio · >= 840dp",
-          title: "قائمة الخزنة والمحرّر المفتوح جنباً إلى جنب",
-          img: "assets/screens/tablet-two-pane.png",
-          desc: "على التابليت والشاشات القابلة للطي يتحول موريومي تلقائياً إلى استوديو من 3 أعمدة: شريط تنقل جانبي ثابت + قائمة الملاحظات + محرر النص الصافي.",
-          bullets: [
-            "تنقّل فوري بين الملاحظات دون إغلاق المحرر",
-            "شريط أدوات تنسيق وروابط معرفية مضبوط فوق أزرار النظام",
-            "دعم كامل لـ resizeableActivity وتعدد النوافذ"
-          ]
-        },
-        {
-          id: "vault",
-          label: "الخزنة والهدف اليومي",
-          tag: "Live Goal Strip & Focus Pill · v5.1.0",
-          title: "شريط الهدف اليومي ومؤقت الكتابة مباشرة في الخزنة",
-          img: "assets/screens/phone-vault-goal.png",
-          desc: "تابع كلماتك المكتوبة اليوم أمام هدفك اليومي وابدأ مؤقت الكتابة الصارم بضغطة واحدة من أعلى الخزنة.",
-          bullets: [
-            "عدّاد حيّ لكلمات اليوم مع شريط تقدم وستريك",
-            "استيراد فوري لملفات MD و PDF و Word",
-            "بحث سريع وفلترة بالمفضلة والمثبّتة والمترابطة"
-          ]
-        },
-        {
-          id: "focus",
-          label: "مؤقت الكتابة الصارم",
-          tag: "Strict Leave-App Warnings · Zero Network",
-          title: "تحذيرات مستمرة برسالتك الخاصة إذا غادرت التطبيق",
-          img: "assets/screens/phone-focus-timer.png",
-          desc: "حدّد مهلة المغادرة (1 إلى 5 دقائق) وتكرار التنبيه واكتب الرسالة التي تحفّزك شخصياً للعودة فوراً إلى الصفحة.",
-          bullets: [
-            "يعمل محلياً عبر AlarmManager بلا أي إذن إنترنت",
-            "يتوقف تلقائياً فور عودتك إلى موريومي",
-            "إعدادات الهدف اليومي والتصعيد التدريجي في نفس النافذة"
-          ]
-        },
-        {
-          id: "tour",
-          label: "مساعد الجولة التفاعلي",
-          tag: "First-Launch Guided Assistant · 5 Steps",
-          title: "انطلاقة واضحة تضبط هدفك ورسالتك من أول دقيقة",
-          img: "assets/screens/phone-guided-tour.png",
-          desc: "عند أول فتح يرافقك المساعد في 5 خطوات موجزة ويضبط هدفك اليومي ورسالة التذكير قبل أن تبدأ أول سطر.",
-          bullets: [
-            "حفظ فوري ومستمر في DataStore بعد الإغلاق",
-            "ضبط الهدف اليومي ورسالة العودة مباشرة داخل الخطوة 4",
-            "قابل لإعادة التشغيل في أي وقت من الإعدادات"
-          ]
-        },
-        {
-          id: "forest",
-          label: "غابة الأفكار",
-          tag: "Seed -> Sapling -> Blooming Tree",
-          title: "ازرع بذرة فكرة وراقبها تتفرع وتزهر",
-          img: "assets/screens/phone-forest.png",
-          desc: "تبدأ كل فكرة كبذرة، ثم تنبت شتلة تتوقف بانتظار التفريع لتنمو شجرة متكاملة تمنحك مكافآت عند 500–1,000 كلمة حقيقية.",
-          bullets: [
-            "حماية ضد الحشو والكلمات المكررة",
-            "مكافأة فضية (+300 XP) وذهبية أسطورية (+650 XP)",
-            "5 ملصقات نباتية حصرية لإكمال الأشجار"
-          ]
-        },
-        {
-          id: "diagrams",
-          label: "استوديو الخطاطات",
-          tag: "Interactive Flowchart Canvas · PNG Export",
-          title: "ارسم مخططاتك وصدّرها كصور عالية الدقة",
-          img: "assets/screens/phone-diagrams.png",
-          desc: "لوحة رسم حرة بالتحريك والتكبير و5 أشكال هندسية وأسهم مُعنونة محفوظة في قاعدة بيانات Room v4.",
-          bullets: [
-            "5 أشكال: بداية/نهاية، خطوة، قرار، ملحوظة، ورابط ملاحظة",
-            "سحب وإفلات سلس مع شبكة محاذاة",
-            "تصدير مباشر بصيغة PNG عالية الدقة"
-          ]
-        }
-      ];
-
-      const tabsEl = document.getElementById("screen-tabs");
-      const imgEl = document.getElementById("active-screen-img");
-      const tagEl = document.getElementById("active-screen-tag");
-      const titleEl = document.getElementById("active-screen-title");
-      const descEl = document.getElementById("active-screen-desc");
-      const bulletsEl = document.getElementById("active-screen-bullets");
-
-      function selectScreen(idx) {
-        const s = screens[idx];
-        imgEl.classList.add("is-switching");
-        setTimeout(() => {
-          imgEl.src = s.img;
-          imgEl.alt = s.title;
-          imgEl.classList.remove("is-switching");
-        }, 110);
-        tagEl.textContent = s.tag;
-        titleEl.textContent = s.title;
-        descEl.textContent = s.desc;
-        bulletsEl.innerHTML = s.bullets.map((b) =>
-          '<li><svg class="icon-svg" style="color:var(--jade);margin-top:3px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg><span>' + b + '</span></li>'
-        ).join("");
-        tabsEl.querySelectorAll("button").forEach((btn, i) => btn.classList.toggle("active", i === idx));
+      function syncThemeButton() {
+        var isIvory = root.getAttribute("data-theme") === "ivory";
+        toggle.textContent = isIvory ? "مظهر أوبسيديان" : "مظهر العاج";
       }
 
-      // Scroll-triggered staggered waterfall reveals & subtle specular card spotlight
-      const revealTargets = document.querySelectorAll(".bento-card, .playground-card, .gallery-shell, .tier-pill, .reveal");
-      revealTargets.forEach((el, i) => {
-        el.classList.add("reveal");
-        el.style.setProperty("--delay", ((i % 4) * 55) + "ms");
-      });
-      if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              io.unobserve(entry.target);
-            }
+      if (toggle) {
+        toggle.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "ivory" ? "obsidian" : "ivory";
+          root.setAttribute("data-theme", next);
+          syncThemeButton();
+        });
+        syncThemeButton();
+      }
+
+      worldTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var key = tab.getAttribute("data-world");
+          if (!panes[key]) return;
+          worldTabs.forEach(function (t) { t.setAttribute("aria-selected", "false"); });
+          tab.setAttribute("aria-selected", "true");
+          Object.keys(panes).forEach(function (k) {
+            if (panes[k]) panes[k].hidden = (k !== key);
           });
-        }, { threshold: 0.12 });
-        revealTargets.forEach((el) => io.observe(el));
-      } else {
-        revealTargets.forEach((el) => el.classList.add("is-visible"));
-      }
-      document.querySelectorAll(".bento-card, .playground-card").forEach((card) => {
-        card.addEventListener("pointermove", (e) => {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty("--mx", (e.clientX - rect.left) + "px");
-          card.style.setProperty("--my", (e.clientY - rect.top) + "px");
         });
       });
 
-      screens.forEach((s, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "waypoint-btn" + (idx === 0 ? " active" : "");
-        btn.textContent = s.label;
-        btn.addEventListener("click", () => selectScreen(idx));
-        tabsEl.appendChild(btn);
-      });
-      selectScreen(0);
+      function renderLivePreview() {
+        if (!editor || !wordCountEl || !extractedEl) return;
+        var text = editor.value || "";
+        var words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        wordCountEl.textContent = words + " كلمة";
 
-      // 0. Zero-Permission Smart Update Checker (?check_update=7.0.0&code=70000)
-      (function initSmartUpdateChecker() {
-        const params = new URLSearchParams(window.location.search);
-        const curVer = params.get("check_update");
-        if (!curVer) return;
-        const banner = document.getElementById("update-checker-banner");
-        const textEl = document.getElementById("update-checker-text");
-        const actionsEl = document.getElementById("update-checker-actions");
-        if (!banner || !textEl || !actionsEl) return;
-        banner.style.display = "block";
-        textEl.innerHTML = "🔍 جارٍ التحقق من أحدث إصدار رسمي لـ <strong>Moriyumi</strong> (نسختك المثبّتة: <code>v" + curVer.replace(/</g, "") + "</code>)…";
-
-        function parseSemver(v) {
-          return String(v || "0.0.0").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
-        }
-        function isNewer(latest, current) {
-          const a = parseSemver(latest), b = parseSemver(current);
-          for (let i = 0; i < 3; i++) {
-            if ((a[i] || 0) > (b[i] || 0)) return true;
-            if ((a[i] || 0) < (b[i] || 0)) return false;
-          }
-          return false;
-        }
-        function renderStatus(latestTag, apkUrl, releaseUrl) {
-          const cleanCur = curVer.replace(/^v/i, "").replace(/</g, "");
-          const cleanLatest = String(latestTag || "v7.0.0").replace(/^v/i, "");
-          if (isNewer(cleanLatest, cleanCur)) {
-            textEl.innerHTML = "🚀 <strong>يتوفر تحديث جديد!</strong> نسختك الحالية <code>v" + cleanCur + "</code>، وأحدث إصدار موقّع هو <strong><code>v" + cleanLatest + "</code></strong> (ترقية سلسة دون فقدان أي ملاحظة).";
-            actionsEl.innerHTML = '<a class="btn btn-primary" href="' + apkUrl + '">⬇️ تحميل v' + cleanLatest + ' APK</a><a class="btn btn-ghost" href="' + releaseUrl + '">تفاصيل الإصدار</a>';
-          } else {
-            textEl.innerHTML = "✅ <strong>تطبيقك محدّث بالكامل!</strong> أنت تستخدم أحدث إصدار رسمي موقّع: <strong><code>Moriyumi v" + cleanCur + "</code></strong> (0 أذونات إنترنت).";
-            actionsEl.innerHTML = '<a class="btn btn-ghost" href="' + releaseUrl + '">عرض سجل التحديثات</a>';
-          }
+        while (extractedEl.firstChild) {
+          extractedEl.removeChild(extractedEl.firstChild);
         }
 
-        fetch("https://api.github.com/repos/Moryjin/Moriyumi/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status))))
-          .then((data) => {
-            const tag = data.tag_name || "v7.0.0";
-            const apkAsset = (data.assets || []).find((a) => /\.apk$/i.test(a.name));
-            const apkUrl = apkAsset ? apkAsset.browser_download_url : "https://github.com/Moryjin/Moriyumi/releases/download/v7.0.0/moriyumi-v7.0.0-kotlin.apk";
-            renderStatus(tag, apkUrl, data.html_url || "https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.0");
-          })
-          .catch(() => {
-            renderStatus("v7.0.1", "https://github.com/Moryjin/Moriyumi/releases/download/v7.0.1/moriyumi-v7.0.1-kotlin.apk", "https://github.com/Moryjin/Moriyumi/releases/tag/v7.0.1");
-          });
-      })();
-
-      // 2. Live Multi-Shape Idea Forest + RPG Skill Tree Canvas Simulator (v7.0.0 Ren)
-      let treeWords = 520, treeBranches = 4, treeShape = "rpg";
-      const treeCanvas = document.getElementById("tree-canvas");
-      const treeCtx = treeCanvas ? treeCanvas.getContext("2d") : null;
-      const treeBar = document.getElementById("tree-status-bar");
-      const treeHint = document.getElementById("tree-stage-hint");
-      const shapePalette = ["#7BE3FF", "#F5C469", "#66E6B0", "#A882FF", "#FF8EA1", "#60A5FA"];
-
-      function cubicPt(p0, p1, p2, p3, t) {
-        const u = 1 - t, tt = t * t, uu = u * u;
-        return {
-          x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
-          y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y
-        };
-      }
-
-      function drawTreeCanvas() {
-        if (!treeCtx) return;
-        const styles = getComputedStyle(root);
-        const primary = styles.getPropertyValue("--amber").trim() || "#7be3ff";
-        const secondary = styles.getPropertyValue("--jade").trim() || "#f5c469";
-        const w = treeCanvas.width, h = treeCanvas.height;
-        const cx = w / 2, cy = h / 2;
-        treeCtx.clearRect(0, 0, w, h);
-
-        const growth = Math.max(0.18, Math.min(1, treeWords / 1000));
-        const visibleBranches = Math.max(2, Math.min(treeBranches, 8));
-
-        if (treeShape === "rpg") {
-          // Luxury RPG Constellation Skill Tree with Keystone Diamond, Energy Conduits & Rarity Medallions
-          const rOuter = Math.min(w, h) * 0.42;
-          treeCtx.strokeStyle = primary + "26";
-          treeCtx.lineWidth = 1.2;
-          treeCtx.setLineDash([4, 6]);
-          treeCtx.beginPath(); treeCtx.arc(cx, cy, rOuter, 0, Math.PI * 2); treeCtx.stroke();
-          treeCtx.beginPath(); treeCtx.arc(cx, cy, rOuter * 0.58, 0, Math.PI * 2); treeCtx.stroke();
-          treeCtx.setLineDash([]);
-
-          const rootPt = { x: cx, y: h - 42 };
-          const skillNodes = [];
-          for (let i = 0; i < visibleBranches; i++) {
-            const tier = i < 3 ? 1 : 2;
-            const ringR = tier === 1 ? rOuter * 0.58 : rOuter * 0.94;
-            const spanCount = tier === 1 ? Math.min(3, visibleBranches) : Math.max(1, visibleBranches - 3);
-            const idx = tier === 1 ? i : (i - 3);
-            const frac = spanCount === 1 ? 0.5 : idx / (spanCount - 1);
-            const angle = -Math.PI * 0.85 + frac * (Math.PI * 0.70);
-            skillNodes.push({
-              x: cx + Math.cos(angle) * ringR * 1.15,
-              y: rootPt.y + Math.sin(angle) * ringR * 0.95 - 12,
-              col: i >= 4 ? "#F5C469" : shapePalette[i % shapePalette.length],
-              tier,
-              unlocked: treeWords >= (i + 1) * 120,
-            });
-          }
-
-          // Glowing Energy Conduits
-          skillNodes.forEach((sn, idx) => {
-            const parent = sn.tier === 1 ? rootPt : (skillNodes[idx % Math.min(3, skillNodes.length)] || rootPt);
-            treeCtx.strokeStyle = sn.unlocked ? sn.col + "cc" : "#ffffff28";
-            treeCtx.lineWidth = sn.unlocked ? 3.2 : 1.6;
-            treeCtx.beginPath();
-            treeCtx.moveTo(parent.x, parent.y);
-            treeCtx.quadraticCurveTo((parent.x + sn.x) / 2, parent.y - 16, sn.x, sn.y);
-            treeCtx.stroke();
-            if (sn.unlocked) {
-              const mx = (parent.x + sn.x) / 2, my = (parent.y + sn.y) / 2 - 5;
-              treeCtx.fillStyle = "#ffffff";
-              treeCtx.beginPath(); treeCtx.arc(mx, my, 2.8, 0, Math.PI * 2); treeCtx.fill();
-            }
-          });
-
-          // Multi-Ring Rarity Medallions
-          skillNodes.forEach((sn) => {
-            treeCtx.fillStyle = sn.col + (sn.unlocked ? "33" : "14");
-            treeCtx.beginPath(); treeCtx.arc(sn.x, sn.y, 17, 0, Math.PI * 2); treeCtx.fill();
-            treeCtx.fillStyle = "#0A1328";
-            treeCtx.beginPath(); treeCtx.arc(sn.x, sn.y, 10, 0, Math.PI * 2); treeCtx.fill();
-            treeCtx.strokeStyle = sn.unlocked ? sn.col : "#64748b";
-            treeCtx.lineWidth = 2.4;
-            treeCtx.stroke();
-            treeCtx.fillStyle = sn.unlocked ? sn.col : "#64748b";
-            treeCtx.beginPath(); treeCtx.arc(sn.x, sn.y, 4.5, 0, Math.PI * 2); treeCtx.fill();
-          });
-
-          // Keystone Diamond Root
-          treeCtx.fillStyle = secondary + "38";
-          treeCtx.beginPath();
-          treeCtx.moveTo(rootPt.x, rootPt.y - 20);
-          treeCtx.lineTo(rootPt.x + 20, rootPt.y);
-          treeCtx.lineTo(rootPt.x, rootPt.y + 20);
-          treeCtx.lineTo(rootPt.x - 20, rootPt.y);
-          treeCtx.closePath();
-          treeCtx.fill();
-          treeCtx.strokeStyle = secondary;
-          treeCtx.lineWidth = 2.2;
-          treeCtx.stroke();
-          treeCtx.fillStyle = secondary;
-          treeCtx.beginPath();
-          treeCtx.moveTo(rootPt.x, rootPt.y - 10);
-          treeCtx.lineTo(rootPt.x + 10, rootPt.y);
-          treeCtx.lineTo(rootPt.x, rootPt.y + 10);
-          treeCtx.lineTo(rootPt.x - 10, rootPt.y);
-          treeCtx.closePath();
-          treeCtx.fill();
-          return;
+        var items = [];
+        var wikiRe = /\[\[([^\[\]]+)\]\]/g;
+        var match;
+        while ((match = wikiRe.exec(text)) !== null && items.length < 4) {
+          items.push("[[" + match[1].trim() + "]]");
+        }
+        var tagRe = /(?:^|\s)#([\p{L}\p{N}_\-]{1,28})/gu;
+        while ((match = tagRe.exec(text)) !== null && items.length < 6) {
+          items.push("#" + match[1]);
         }
 
-        if (treeShape === "pie") {
-          const r = Math.min(w, h) * 0.38;
-          const sweep = (Math.PI * 2) / visibleBranches;
-          for (let i = 0; i < visibleBranches; i++) {
-            const col = shapePalette[i % shapePalette.length];
-            const a0 = -Math.PI / 2 + i * sweep + 0.04;
-            const a1 = -Math.PI / 2 + (i + 1) * sweep - 0.04;
-            treeCtx.strokeStyle = col + "cc";
-            treeCtx.lineWidth = r * 0.44;
-            treeCtx.beginPath();
-            treeCtx.arc(cx, cy, r * 0.72, a0, a1);
-            treeCtx.stroke();
-            const mid = (a0 + a1) / 2;
-            const nx = cx + Math.cos(mid) * r * 0.72;
-            const ny = cy + Math.sin(mid) * r * 0.72;
-            treeCtx.fillStyle = "#ffffff";
-            treeCtx.beginPath();
-            treeCtx.arc(nx, ny, 5.5, 0, Math.PI * 2);
-            treeCtx.fill();
-          }
-          treeCtx.fillStyle = secondary;
-          treeCtx.beginPath();
-          treeCtx.arc(cx, cy, r * 0.30, 0, Math.PI * 2);
-          treeCtx.fill();
-          treeCtx.strokeStyle = "#ffffffaa";
-          treeCtx.lineWidth = 2;
-          treeCtx.stroke();
-          return;
-        }
-
-        if (treeShape === "pyramid") {
-          const topY = 26, botY = h - 26, halfW = w * 0.34;
-          const grad = treeCtx.createLinearGradient(cx, topY, cx, botY);
-          grad.addColorStop(0, primary + "44");
-          grad.addColorStop(1, secondary + "55");
-          treeCtx.fillStyle = grad;
-          treeCtx.beginPath();
-          treeCtx.moveTo(cx - halfW, topY);
-          treeCtx.lineTo(cx + halfW, topY);
-          treeCtx.lineTo(cx, botY);
-          treeCtx.closePath();
-          treeCtx.fill();
-          treeCtx.strokeStyle = primary;
-          treeCtx.lineWidth = 2.2;
-          treeCtx.stroke();
-          for (let t = 1; t <= 2; t++) {
-            const f = t / 3;
-            const y = botY - (botY - topY) * f;
-            treeCtx.strokeStyle = "#ffffff33";
-            treeCtx.lineWidth = 1.2;
-            treeCtx.beginPath();
-            treeCtx.moveTo(cx - halfW * f, y);
-            treeCtx.lineTo(cx + halfW * f, y);
-            treeCtx.stroke();
-          }
-          const pts = [{ x: cx, y: botY - 26, c: secondary, r: 10 }];
-          for (let i = 0; i < visibleBranches; i++) {
-            const tier = i < 3 ? 1 : 2;
-            const f = tier === 1 ? 0.54 : 0.84;
-            const y = botY - (botY - topY) * f;
-            const span = halfW * f * 0.72;
-            const idxInTier = tier === 1 ? i : (i - 3);
-            const totalInTier = tier === 1 ? Math.min(3, visibleBranches) : Math.max(1, visibleBranches - 3);
-            const frac = totalInTier === 1 ? 0.5 : idxInTier / (totalInTier - 1);
-            pts.push({ x: cx - span + frac * span * 2, y, c: shapePalette[i % shapePalette.length], r: 7.5 });
-          }
-          pts.slice(1).forEach((p) => {
-            treeCtx.strokeStyle = p.c + "88";
-            treeCtx.lineWidth = 1.6;
-            treeCtx.beginPath();
-            treeCtx.moveTo(pts[0].x, pts[0].y);
-            treeCtx.lineTo(p.x, p.y);
-            treeCtx.stroke();
-          });
-          pts.forEach((p) => {
-            treeCtx.fillStyle = p.c;
-            treeCtx.beginPath();
-            treeCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            treeCtx.fill();
-            treeCtx.strokeStyle = "#ffffffcc";
-            treeCtx.lineWidth = 1.5;
-            treeCtx.stroke();
-          });
-          return;
-        }
-
-        if (treeShape === "sphere") {
-          const r = Math.min(w, h) * 0.39;
-          const halo = treeCtx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.2, cx, cy, r * 1.25);
-          halo.addColorStop(0, primary + "40");
-          halo.addColorStop(1, "transparent");
-          treeCtx.fillStyle = halo;
-          treeCtx.beginPath();
-          treeCtx.arc(cx, cy, r * 1.25, 0, Math.PI * 2);
-          treeCtx.fill();
-          treeCtx.strokeStyle = primary + "aa";
-          treeCtx.lineWidth = 2;
-          treeCtx.beginPath();
-          treeCtx.arc(cx, cy, r, 0, Math.PI * 2);
-          treeCtx.stroke();
-          treeCtx.strokeStyle = primary + "38";
-          treeCtx.lineWidth = 1.1;
-          treeCtx.beginPath(); treeCtx.ellipse(cx, cy, r, r * 0.36, 0, 0, Math.PI * 2); treeCtx.stroke();
-          treeCtx.beginPath(); treeCtx.ellipse(cx, cy, r * 0.44, r, 0, 0, Math.PI * 2); treeCtx.stroke();
-          const golden = Math.PI * (3 - Math.sqrt(5));
-          for (let i = 0; i <= visibleBranches; i++) {
-            const y = 1 - ((i + 0.5) / (visibleBranches + 1)) * 2;
-            const rl = Math.sqrt(Math.max(0, 1 - y * y));
-            const th = i * golden + 0.5;
-            const px = cx + Math.cos(th) * rl * r * 0.84;
-            const py = cy + y * r * 0.84;
-            const col = i === 0 ? secondary : shapePalette[i % shapePalette.length];
-            treeCtx.fillStyle = col;
-            treeCtx.beginPath();
-            treeCtx.arc(px, py, i === 0 ? 9.5 : 6.8, 0, Math.PI * 2);
-            treeCtx.fill();
-            treeCtx.strokeStyle = "#ffffffcc";
-            treeCtx.lineWidth = 1.4;
-            treeCtx.stroke();
-          }
-          return;
-        }
-
-        // Default: Organic Tree with exact Cubic Bézier joined branches!
-        const groundY = h - 24;
-        treeCtx.fillStyle = "#34D39926";
-        treeCtx.beginPath();
-        treeCtx.ellipse(cx, groundY + 4, 150, 16, 0, 0, Math.PI * 2);
-        treeCtx.fill();
-
-        const trunkH = 72 + growth * 116;
-        const p0 = { x: cx, y: groundY };
-        const p1 = { x: cx - 10, y: groundY - trunkH * 0.35 };
-        const p2 = { x: cx + 12, y: groundY - trunkH * 0.72 };
-        const p3 = { x: cx, y: groundY - trunkH };
-
-        treeCtx.strokeStyle = treeWords >= 1000 ? secondary : "#C29867";
-        treeCtx.lineWidth = 7 + growth * 5;
-        treeCtx.lineCap = "round";
-        treeCtx.beginPath();
-        treeCtx.moveTo(p0.x, p0.y);
-        treeCtx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
-        treeCtx.stroke();
-
-        for (let i = 0; i < treeBranches && i < 8; i++) {
-          const side = i % 2 === 0 ? -1 : 1;
-          const t = Math.min(0.95, 0.38 + (i / Math.max(2, treeBranches)) * 0.55);
-          const anchor = cubicPt(p0, p1, p2, p3, t);
-          const endX = anchor.x + side * (62 + (i % 3) * 26);
-          const endY = anchor.y - 26 - Math.floor(i / 2) * 14;
-          const col = shapePalette[i % shapePalette.length];
-          treeCtx.strokeStyle = col;
-          treeCtx.lineWidth = 3.8;
-          treeCtx.beginPath();
-          treeCtx.moveTo(anchor.x, anchor.y);
-          treeCtx.quadraticCurveTo(anchor.x + side * 26, anchor.y - 10, endX, endY);
-          treeCtx.stroke();
-          treeCtx.fillStyle = col + "38";
-          treeCtx.beginPath(); treeCtx.arc(endX, endY, 16, 0, Math.PI * 2); treeCtx.fill();
-          treeCtx.fillStyle = col;
-          treeCtx.beginPath(); treeCtx.arc(endX, endY, 8.5, 0, Math.PI * 2); treeCtx.fill();
-          treeCtx.strokeStyle = "#ffffffcc";
-          treeCtx.lineWidth = 1.5;
-          treeCtx.stroke();
-        }
-        // Crown & Root medallions
-        treeCtx.fillStyle = secondary;
-        treeCtx.beginPath(); treeCtx.arc(p3.x, p3.y, 10, 0, Math.PI * 2); treeCtx.fill();
-        treeCtx.strokeStyle = "#ffffffcc"; treeCtx.lineWidth = 1.6; treeCtx.stroke();
-      }
-
-      document.querySelectorAll("#tree-shape-row [data-tree-shape]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          treeShape = btn.getAttribute("data-tree-shape") || "tree";
-          document.querySelectorAll("#tree-shape-row [data-tree-shape]").forEach((b) => b.classList.toggle("active", b === btn));
-          drawTreeCanvas();
+        items.forEach(function (label) {
+          var span = document.createElement("span");
+          span.className = "idea-chip";
+          span.textContent = label;
+          extractedEl.appendChild(span);
         });
-      });
-
-      function updateTreeSim() {
-        let stage = "بذرة فكرة";
-        let hint = "اكتب في البذرة الأساسية حتى تبلغ 120 كلمة لتنبت شتلة.";
-        if (treeWords >= 120 && treeBranches < 2) {
-          stage = "شتلة متوقفة بانتظار التفريع";
-          hint = "توقفت الشتلة عند حدها! اضغط «فرّع غصناً» مرتين على الأقل لتتطور إلى شجرة.";
-        } else if (treeBranches >= 2 && treeWords < 500) {
-          stage = "شجرة نامية";
-          hint = "تفرّعت الشجرة بنجاح! واصل الكتابة عبر الأغصان للوصول إلى 500–1,000 كلمة للإزهار.";
-        } else if (treeBranches >= 2 && treeWords >= 1000) {
-          stage = "شجرة ذهبية أسطورية مزهرة (+650 XP)";
-          hint = "أكملت شجرة متماسكة بأكثر من 1,000 كلمة وفتحت المكافأة الذهبية والملصق النباتي النادر!";
-        } else if (treeBranches >= 2 && treeWords >= 500) {
-          stage = "شجرة مزهرة فضّية (+300 XP)";
-          hint = "حقّقت شرط 500+ كلمة وفتحت مكافأة الإزهار الفضي — واصل إلى 1,000 كلمة للذهبية!";
-        }
-        treeBar.innerHTML = "<strong>المرحلة:</strong> " + stage + " · <strong>الكلمات:</strong> " + treeWords + " / 1,000 · <strong>الفروع:</strong> " + treeBranches;
-        treeHint.textContent = hint;
-        drawTreeCanvas();
-      }
-      document.getElementById("sim-tree-write")?.addEventListener("click", () => { treeWords += 150; updateTreeSim(); });
-      document.getElementById("sim-tree-branch")?.addEventListener("click", () => { treeBranches += 1; treeWords += 60; updateTreeSim(); });
-      document.getElementById("sim-tree-reset")?.addEventListener("click", () => { treeWords = 0; treeBranches = 0; updateTreeSim(); });
-      updateTreeSim();
-
-      // 3. Live Strict Focus Timer & Adaptive Goal Simulator
-      let simGoal = 500, simWords = 250, simWarnings = 0, simStreak = 4;
-      const msgInput = document.getElementById("sim-custom-msg");
-      const notifPreview = document.getElementById("notif-preview");
-      const notifTitle = document.getElementById("notif-title");
-      const notifCount = document.getElementById("notif-count");
-      const notifMsg = document.getElementById("notif-msg");
-      const notifSub = document.getElementById("notif-sub");
-      const goalFill = document.getElementById("sim-goal-fill");
-
-      function updateFocusSim(ring) {
-        const custom = (msgInput?.value || "").trim() || "أفكارك بانتظارك — ارجع الآن وأضف سطراً جديداً!";
-        const pct = Math.min(100, Math.round((simWords / simGoal) * 100));
-        notifMsg.textContent = custom;
-        notifTitle.textContent = simWarnings > 0
-          ? "تذكير #" + simWarnings + " — ارجع للكتابة في موريومي!"
-          : "مؤقت الكتابة الصارم · موريومي";
-        notifCount.textContent = simWords >= simGoal ? "أُنجز هدف اليوم (+120 XP)" : "مهلة 2 دقيقة";
-        notifSub.textContent = "تقدمك اليوم: " + simWords + " / " + simGoal + " كلمة · ستريك: " + (simWords >= simGoal ? simStreak + 1 : simStreak) + " أيام · تصعيد تلقائي (+50 كلمة كل 7 أيام)";
-        goalFill.style.width = pct + "%";
-        if (ring) {
-          notifPreview.classList.add("ringing");
-          setTimeout(() => notifPreview.classList.remove("ringing"), 550);
-        }
       }
 
-      document.querySelectorAll("#goal-preset-row [data-goal]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          simGoal = parseInt(btn.getAttribute("data-goal"), 10);
-          document.querySelectorAll("#goal-preset-row [data-goal]").forEach((b) => b.classList.toggle("active", b === btn));
-          updateFocusSim(false);
-        });
-      });
-      msgInput?.addEventListener("input", () => updateFocusSim(false));
-      document.getElementById("sim-leave-btn")?.addEventListener("click", () => { simWarnings += 1; updateFocusSim(true); });
-      document.getElementById("sim-add-words-btn")?.addEventListener("click", () => { simWords += 125; updateFocusSim(false); });
-      updateFocusSim(false);
-
-      // 4. Interactive 3D Rotating Knowledge Globe on HTML5 Canvas
-      const canvas = document.getElementById("globe-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const waypointRow = document.getElementById("waypoint-row");
-      const readout = document.getElementById("globe-readout");
-
-      const nodes = [
-        { id: 0, label: "موري غلاس", lat: 0.30, lon: 0.15, desc: "هوية الزجاج السائل (Liquid Glass) بحواف انكسار ضوئي وشفافية طبقية في البطاقات والشريط العائم والقائمة الجانبية." },
-        { id: 1, label: "غابة الأفكار (4 أشكال)", lat: -0.34, lon: 1.25, desc: "أشجار غير محدودة بـ 4 أشكال (شجرة، فطيرة، هرم مقلوب، كرة 3D) مع تحديد موضع الملاحظة وإضافة الصور على العقد." },
-        { id: 2, label: "معيار Minimum", lat: 0.48, lon: 2.35, desc: "واجهة رئيسية نقية بـ 3 تبويبات فقط وشريط مجلدات مباشر، مع تنظيم باقي الأدوات في القائمة الجانبية الزجاجية." },
-        { id: 3, label: "ودجات الشجرة والكوكب", lat: -0.22, lon: 3.45, desc: "ودجات أندرويد حيّة للشاشة الرئيسية تعرض شجرتك بشكلها المختار وكوكب المعرفة 3D بلمسة فورية." },
-        { id: 4, label: "إنجازات هادئة", lat: 0.22, lon: 4.55, desc: "إلغاء إزعاج كل 40 كلمة واستبداله بمحطات حقيقية متزنة وصالة إنجازات أنيقة في القائمة الجانبية." },
-        { id: 5, label: "نصوص وهمية ومجلدات", lat: -0.14, lon: 5.55, desc: "نصوص توضيحية وهمية حقيقية تختفي مع أول حرف + مجلدات فورية وتصنيف سريع وحفظ تلقائي ثلاثي." }
-      ];
-      const edges = [[0,1],[0,5],[1,2],[2,3],[3,4],[4,5],[1,4],[0,3]];
-
-      let yaw = 0.25, pitch = -0.16, targetYaw = 0.25, targetPitch = -0.16;
-      let lockedId = null, dragging = false, lastX = 0, lastY = 0, phase = 0;
-
-      nodes.forEach((n) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "waypoint-btn";
-        b.textContent = n.label;
-        b.addEventListener("click", () => lockNode(n.id));
-        waypointRow.appendChild(b);
-      });
-
-      function lockNode(id) {
-        lockedId = id;
-        const n = nodes[id];
-        targetYaw = -n.lon;
-        targetPitch = -n.lat;
-        waypointRow.querySelectorAll(".waypoint-btn").forEach((el, i) => el.classList.toggle("active", i === id));
-        readout.innerHTML = "<strong>" + n.label + ":</strong> " + n.desc;
+      if (editor) {
+        editor.addEventListener("input", renderLivePreview);
+        renderLivePreview();
       }
-
-      canvas.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        lockedId = null;
-        lastX = e.clientX;
-        lastY = e.clientY;
-        canvas.setPointerCapture(e.pointerId);
-      });
-      canvas.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - lastX, dy = e.clientY - lastY;
-        lastX = e.clientX; lastY = e.clientY;
-        yaw += dx * 0.009;
-        pitch = Math.max(-1.15, Math.min(1.15, pitch + dy * 0.009));
-        targetYaw = yaw; targetPitch = pitch;
-      });
-      canvas.addEventListener("pointerup", () => { dragging = false; });
-
-      function project(lat, lon, alt, cx, cy, r) {
-        const cl = Math.cos(lat);
-        const x0 = cl * Math.sin(lon) * alt;
-        const y0 = Math.sin(lat) * alt;
-        const z0 = cl * Math.cos(lon) * alt;
-        const cyw = Math.cos(yaw), syw = Math.sin(yaw);
-        const cp = Math.cos(pitch), sp = Math.sin(pitch);
-        const x1 = x0 * cyw + z0 * syw;
-        const z1 = -x0 * syw + z0 * cyw;
-        const y2 = y0 * cp - z1 * sp;
-        const z2 = y0 * sp + z1 * cp;
-        return { x: cx + x1 * r, y: cy - y2 * r, z: z2 };
-      }
-
-      function render() {
-        const styles = getComputedStyle(root);
-        const primary = styles.getPropertyValue("--amber").trim() || "#e8b04a";
-        const jade = styles.getPropertyValue("--jade").trim() || "#4fd1b8";
-        const fg = styles.getPropertyValue("--fg").trim() || "#f3f5f8";
-
-        if (lockedId !== null && !dragging) {
-          let dy = (targetYaw - yaw) % (Math.PI * 2);
-          if (dy > Math.PI) dy -= Math.PI * 2;
-          if (dy < -Math.PI) dy += Math.PI * 2;
-          yaw += dy * 0.09;
-          pitch += (targetPitch - pitch) * 0.09;
-        } else if (!dragging) {
-          yaw += 0.004;
-          targetYaw = yaw;
-        }
-        phase = (phase + 0.012) % 1;
-
-        const w = canvas.width, h = canvas.height;
-        const cx = w / 2, cy = h / 2, r = Math.min(w, h) * 0.37;
-        ctx.clearRect(0, 0, w, h);
-
-        const halo = ctx.createRadialGradient(cx, cy, r * 0.7, cx, cy, r * 1.35);
-        halo.addColorStop(0, primary + "2c");
-        halo.addColorStop(1, "transparent");
-        ctx.fillStyle = halo;
-        ctx.beginPath(); ctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2); ctx.fill();
-
-        ctx.strokeStyle = primary + "77";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-
-        [-50, -25, 0, 25, 50].forEach((deg) => {
-          const lat = (deg * Math.PI) / 180;
-          for (let s = 0; s < 36; s++) {
-            const p1 = project(lat, (s / 36) * Math.PI * 2, 1, cx, cy, r);
-            const p2 = project(lat, ((s + 1) / 36) * Math.PI * 2, 1, cx, cy, r);
-            ctx.strokeStyle = (deg === 0 ? primary : jade) + ((p1.z + p2.z) > 0 ? "40" : "12");
-            ctx.lineWidth = deg === 0 ? 1.3 : 0.85;
-            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-          }
-        });
-        for (let m = 0; m < 10; m++) {
-          const lon = (m / 10) * Math.PI * 2;
-          for (let s = 0; s < 24; s++) {
-            const p1 = project(-Math.PI / 2 + (s / 24) * Math.PI, lon, 1, cx, cy, r);
-            const p2 = project(-Math.PI / 2 + ((s + 1) / 24) * Math.PI, lon, 1, cx, cy, r);
-            ctx.strokeStyle = primary + ((p1.z + p2.z) > 0 ? "34" : "10");
-            ctx.lineWidth = 0.85;
-            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
-          }
-        }
-
-        edges.forEach(([a, b]) => {
-          const nA = nodes[a], nB = nodes[b];
-          const active = lockedId === a || lockedId === b;
-          ctx.beginPath();
-          let photon = null;
-          const pStep = Math.floor(phase * 16);
-          for (let s = 0; s <= 16; s++) {
-            const t = s / 16;
-            const lat = nA.lat + (nB.lat - nA.lat) * t;
-            let dl = nB.lon - nA.lon;
-            if (dl > Math.PI) dl -= Math.PI * 2;
-            if (dl < -Math.PI) dl += Math.PI * 2;
-            const lon = nA.lon + dl * t;
-            const lift = 1 + Math.sin(t * Math.PI) * 0.24;
-            const p = project(lat, lon, lift, cx, cy, r);
-            if (s === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-            if (s === pStep) photon = p;
-          }
-          ctx.strokeStyle = active ? primary : jade + "66";
-          ctx.lineWidth = active ? 2.4 : 1.3;
-          ctx.stroke();
-          if (active && photon) {
-            ctx.fillStyle = "#ffffff";
-            ctx.beginPath(); ctx.arc(photon.x, photon.y, 3.4, 0, Math.PI * 2); ctx.fill();
-          }
-        });
-
-        const projected = nodes.map((n) => ({ n, p: project(n.lat, n.lon, 1.03, cx, cy, r) }))
-          .sort((u, v) => u.p.z - v.p.z);
-
-        projected.forEach(({ n, p }) => {
-          const sel = lockedId === n.id;
-          const front = p.z > -0.1;
-          const nr = sel ? 9 : (front ? 7 : 4.5);
-          if (sel) {
-            ctx.strokeStyle = primary;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath(); ctx.arc(p.x, p.y, nr * (2 + phase * 1.35), 0, Math.PI * 2); ctx.stroke();
-            ctx.strokeStyle = jade;
-            ctx.setLineDash([5, 5]);
-            ctx.beginPath(); ctx.arc(p.x, p.y, nr * 2.05, 0, Math.PI * 2); ctx.stroke();
-            ctx.setLineDash([]);
-          }
-          ctx.fillStyle = sel ? primary : (front ? jade : primary + "44");
-          ctx.beginPath(); ctx.arc(p.x, p.y, nr, 0, Math.PI * 2); ctx.fill();
-          if (front || sel) {
-            ctx.fillStyle = fg;
-            ctx.font = sel ? "700 12.5px 'IBM Plex Sans Arabic', sans-serif" : "600 11px 'IBM Plex Sans Arabic', sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText(n.label, p.x, p.y + nr + 15);
-          }
-        });
-
-        requestAnimationFrame(render);
-      }
-      render();
     })();
   </script>
 </body>
