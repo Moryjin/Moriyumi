@@ -123,7 +123,7 @@ fun ObsidianVaultDrawerContent(
     val c = MoriyumiTheme.colors
     val settings by vm.settings.collectAsState()
     val gam by vm.gamification.collectAsState()
-    val notes by vm.activeNotes.collectAsState()
+    val notes by vm.activeSummaries.collectAsState()
     val folders by vm.folders.collectAsState()
     val selectedFolderId by vm.selectedFolderFilter.collectAsState()
     val selectedTag by vm.selectedInlineTagFilter.collectAsState()
@@ -132,10 +132,19 @@ fun ObsidianVaultDrawerContent(
         MORIYUMI_STICKERS_POOL.firstOrNull { it.id == settings.pinnedEmblemId }
     }
     val expandedFolders = remember { mutableStateMapOf<String, Boolean>() }
-    val inlineTags = remember(notes) { MoriyumiKnowledgeEngine.collectVaultTagCounts(notes) }
-    val totalLinks = remember(notes) { notes.sumOf { MoriyumiKnowledgeEngine.extractWikiLinks(it.content).size } }
-    val totalWords = remember(notes) { notes.sumOf { it.wordCount } }
+    val inlineTags = remember(notes) {
+        val counts = LinkedHashMap<String, Int>()
+        notes.forEach { n ->
+            if (!n.isSecretLocked) {
+                n.cachedInlineTags.forEach { t -> counts[t] = (counts[t] ?: 0) + 1 }
+            }
+        }
+        counts.entries.sortedByDescending { it.value }.map { it.key to it.value }
+    }
+    val totalLinks = remember(notes) { notes.sumOf { if (it.isSecretLocked) 0 else it.cachedLinkCount } }
+    val totalWords = remember(notes) { notes.sumOf { if (it.isSecretLocked) 0 else it.cachedWordCount } }
     val pinnedNotes = remember(notes) { notes.filter { it.isPinned }.take(5) }
+    val notesByFolder = remember(notes) { notes.groupBy { it.folderId } }
 
     ModalDrawerSheet(
         modifier = Modifier
@@ -424,7 +433,7 @@ fun ObsidianVaultDrawerContent(
                         DrawerRowItem(
                             icon = Icons.Rounded.PushPin,
                             iconTint = c.primary,
-                            label = deriveDisplayTitle(note.title, note.content),
+                            label = if (note.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(note.title, note.excerpt),
                             selected = false,
                             onClick = {
                                 onCloseDrawer()
@@ -457,7 +466,7 @@ fun ObsidianVaultDrawerContent(
                 }
 
                 items(folders, key = { "fld-${it.id}" }) { folder ->
-                    val folderNotes = remember(notes, folder.id) { notes.filter { it.folderId == folder.id } }
+                    val folderNotes = notesByFolder[folder.id].orEmpty()
                     val isExpanded = expandedFolders[folder.id] ?: false
                     val folderColor = parseHexColor(folder.colorHex, c.primary)
                     val isSelected = selectedFolderId == folder.id
@@ -532,7 +541,7 @@ fun ObsidianVaultDrawerContent(
                                                 .background(folderColor.copy(alpha = 0.7f)),
                                         )
                                         Text(
-                                            text = deriveDisplayTitle(nested.title, nested.content),
+                                            text = if (nested.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(nested.title, nested.excerpt),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = c.foreground.copy(alpha = 0.88f),
                                             maxLines = 1,
@@ -720,7 +729,7 @@ fun QuickSwitcherDialog(
     onImportDocument: () -> Unit,
 ) {
     val c = MoriyumiTheme.colors
-    val notes by vm.activeNotes.collectAsState()
+    val notes by vm.activeSummaries.collectAsState()
     var query by remember { mutableStateOf("") }
     val trimmed = query.trim()
 
@@ -749,7 +758,7 @@ fun QuickSwitcherDialog(
             notes.take(8)
         } else {
             notes.filter {
-                it.title.contains(trimmed, true) || it.content.contains(trimmed, true)
+                !it.isSecretLocked && (it.title.contains(trimmed, true) || it.excerpt.contains(trimmed, true))
             }.take(12)
         }
     }
@@ -896,15 +905,15 @@ fun QuickSwitcherDialog(
                                 ) {
                                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                         Text(
-                                            text = deriveDisplayTitle(note.title, note.content),
+                                            text = if (note.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(note.title, note.excerpt),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = c.foreground,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
-                                        if (note.content.isNotBlank()) {
+                                        if (!note.isSecretLocked && note.excerpt.isNotBlank()) {
                                             Text(
-                                                text = note.content.replace("\n", " ").take(90),
+                                                text = note.excerpt.replace("\n", " ").take(90),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = c.muted,
                                                 maxLines = 1,

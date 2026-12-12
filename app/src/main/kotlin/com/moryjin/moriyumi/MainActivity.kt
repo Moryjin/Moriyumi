@@ -442,41 +442,53 @@ private fun MoriyumiShell(
         (1f - (abs(drawerOffset) / drawerWidthPx).coerceIn(0f, 1f))
     }
 
+    val shouldComposeDrawerContent = drawerState.isOpen ||
+        drawerState.targetValue == DrawerValue.Open ||
+        drawerState.isAnimationRunning
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = currentRoute in topRoutes,
         drawerContent = {
-            ObsidianVaultDrawerContent(
-                vm = vm,
-                onCloseDrawer = { scope.launch { drawerState.close() } },
-                onOpenNote = { id -> openNoteRoute(id) },
-                onOpenDailyNote = {
-                    scope.launch {
-                        val id = vm.openOrCreateDailyNote()
-                        openNoteRoute(id)
-                    }
-                },
-                onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
-                onOpenForest = { navigateTopTab(MoriyumiTab.FOREST) },
-                onOpenDiagrams = { navigateTopTab(MoriyumiTab.DIAGRAMS) },
-                onOpenCalendar = { navController.navigate("calendar") { launchSingleTop = true } },
-                onOpenInkNotebooks = { navController.navigate("ink_notebooks") { launchSingleTop = true } },
-                onOpenFlashcards = { navController.navigate("flashcards") { launchSingleTop = true } },
-                onOpenRewards = { navigateTopTab(MoriyumiTab.REWARDS) },
-                onOpenQuickSwitcher = { showQuickSwitcher = true },
-                onOpenTemplates = { showTemplatesDialog = true },
-                onImportDocument = { launchDocumentImporter() },
-                onOpenFolders = { navController.navigate("folders") },
-                onOpenTrash = { navController.navigate("trash") },
-                onOpenSettings = { navigateTopTab(MoriyumiTab.SETTINGS) },
-                onOpenFocusTimer = { showFocusGoalSheet = true },
-                onCreateNote = {
-                    scope.launch {
-                        val id = vm.createNewNote()
-                        openNoteRoute(id)
-                    }
-                },
-            )
+            if (shouldComposeDrawerContent) {
+                ObsidianVaultDrawerContent(
+                    vm = vm,
+                    onCloseDrawer = { scope.launch { drawerState.close() } },
+                    onOpenNote = { id -> openNoteRoute(id) },
+                    onOpenDailyNote = {
+                        scope.launch {
+                            val id = vm.openOrCreateDailyNote()
+                            openNoteRoute(id)
+                        }
+                    },
+                    onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
+                    onOpenForest = { navigateTopTab(MoriyumiTab.FOREST) },
+                    onOpenDiagrams = { navigateTopTab(MoriyumiTab.DIAGRAMS) },
+                    onOpenCalendar = { navController.navigate("calendar") { launchSingleTop = true } },
+                    onOpenInkNotebooks = { navController.navigate("ink_notebooks") { launchSingleTop = true } },
+                    onOpenFlashcards = { navController.navigate("flashcards") { launchSingleTop = true } },
+                    onOpenRewards = { navigateTopTab(MoriyumiTab.REWARDS) },
+                    onOpenQuickSwitcher = { showQuickSwitcher = true },
+                    onOpenTemplates = { showTemplatesDialog = true },
+                    onImportDocument = { launchDocumentImporter() },
+                    onOpenFolders = { navController.navigate("folders") },
+                    onOpenTrash = { navController.navigate("trash") },
+                    onOpenSettings = { navigateTopTab(MoriyumiTab.SETTINGS) },
+                    onOpenFocusTimer = { showFocusGoalSheet = true },
+                    onCreateNote = {
+                        scope.launch {
+                            val id = vm.createNewNote()
+                            openNoteRoute(id)
+                        }
+                    },
+                )
+            } else {
+                androidx.compose.material3.ModalDrawerSheet(
+                    modifier = Modifier
+                        .width(316.dp)
+                        .fillMaxHeight(),
+                ) {}
+            }
         },
     ) {
         SharedTransitionLayout {

@@ -199,6 +199,7 @@ import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteColorPalette
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.NoteKind
+import com.moryjin.moriyumi.core.model.NoteSummary
 import com.moryjin.moriyumi.core.model.countWords
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.moriyumi.core.model.estimateReadingTimeMinutes
@@ -249,6 +250,14 @@ private data class EditorAsyncIndex(
 )
 
 private const val MASSIVE_TEXT_THRESHOLD_CHARS = 18_000
+private val LIST_EXCERPT_MD_REGEX = Regex("[#>`*]")
+private val LIST_CALLOUT_PREFIX_REGEX = Regex("""\[![a-zA-Z]+\]\s*""")
+
+private fun cleanSummaryExcerpt(raw: String, maxChars: Int): String =
+    raw.take(maxChars)
+        .replace(LIST_CALLOUT_PREFIX_REGEX, "")
+        .replace(LIST_EXCERPT_MD_REGEX, "")
+        .trim()
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -271,7 +280,7 @@ fun NotesStudioScreen(
     val reduceMotion = LocalReduceMotion.current
     val scope = rememberCoroutineScope()
     val settings by vm.settings.collectAsState()
-    val notes by vm.activeNotes.collectAsState()
+    val notes by vm.activeSummaries.collectAsState()
     val folders by vm.folders.collectAsState()
     val drawerFolderFilter by vm.selectedFolderFilter.collectAsState()
     val drawerTagFilter by vm.selectedInlineTagFilter.collectAsState()
@@ -280,39 +289,56 @@ fun NotesStudioScreen(
     val solarPlanets = remember(customPlanets) { DefaultSolarSystem.mergeWithCustom(customPlanets) }
 
     var searchQuery by remember { mutableStateOf("") }
+    var sqlSearchMatchedIds by remember { mutableStateOf<Set<String>?>(null) }
     var showSearchBar by remember { mutableStateOf(false) }
     var showFilterPanel by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf(VaultNotesFilter.ALL) }
-    var notePendingDelete by remember { mutableStateOf<NoteItem?>(null) }
-    var notePendingMoveFolder by remember { mutableStateOf<NoteItem?>(null) }
+    var notePendingDelete by remember { mutableStateOf<NoteSummary?>(null) }
+    var notePendingMoveFolder by remember { mutableStateOf<NoteSummary?>(null) }
     var showQuickCreateFolder by remember { mutableStateOf(false) }
     var showQuickCreateNoteSheet by remember { mutableStateOf(false) }
     var newFolderNameDraft by remember { mutableStateOf("") }
     var newFolderColorDraft by remember { mutableStateOf("#A78BFA") }
     val vaultContext = LocalContext.current
 
+    // H1: Run full-content SQL search off the Main thread with debounce; never read full content in list rows
+    LaunchedEffect(searchQuery) {
+        val q = searchQuery.trim()
+        if (q.isBlank()) {
+            sqlSearchMatchedIds = null
+        } else {
+            delay(180L)
+            sqlSearchMatchedIds = vm.searchActiveNoteIds(q).toHashSet()
+        }
+    }
+
     val folderById = remember(folders) { folders.associateBy { it.id } }
     val folderCounts = remember(notes) { notes.groupingBy { it.folderId }.eachCount() }
 
-    val filtered = remember(notes, searchQuery, filter, drawerFolderFilter, drawerTagFilter, selectedColorFilter) {
+    val filtered = remember(notes, searchQuery, sqlSearchMatchedIds, filter, drawerFolderFilter, drawerTagFilter, selectedColorFilter) {
         val q = searchQuery.trim()
+        val sqlHits = sqlSearchMatchedIds
         notes.filter { note ->
             val matchFolder = drawerFolderFilter == null || note.folderId == drawerFolderFilter
             val matchColor = selectedColorFilter == null || note.colorHex.equals(selectedColorFilter, ignoreCase = true)
             val matchTag = drawerTagFilter == null ||
-                MoriyumiKnowledgeEngine.extractInlineTags("${note.title}\n${note.content}")
-                    .any { it.equals(drawerTagFilter, ignoreCase = true) }
+                note.cachedInlineTags.any { it.equals(drawerTagFilter, ignoreCase = true) }
             val matchTab = when (filter) {
                 VaultNotesFilter.ALL -> true
                 VaultNotesFilter.PINNED -> note.isPinned
                 VaultNotesFilter.FAVORITES -> note.isFavorite
-                VaultNotesFilter.LINKED -> MoriyumiKnowledgeEngine.extractWikiLinks(note.content).isNotEmpty()
+                VaultNotesFilter.LINKED -> note.cachedLinkCount > 0
             }
             val matchQuery = q.isBlank() ||
-                (!note.isSecretLocked && (note.title.contains(q, ignoreCase = true) || note.content.contains(q, ignoreCase = true)))
+                (!note.isSecretLocked && (
+                    note.title.contains(q, ignoreCase = true) ||
+                        note.excerpt.contains(q, ignoreCase = true) ||
+                        (sqlHits != null && note.id in sqlHits)
+                    ))
             matchFolder && matchColor && matchTag && matchTab && matchQuery
         }
     }
+    val kanbanGrouped = remember(filtered) { filtered.groupBy { it.kanbanStatus } }
 
     val hasActiveFilter = filter != VaultNotesFilter.ALL || selectedColorFilter != null
 
@@ -658,7 +684,7 @@ fun NotesStudioScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(KanbanStatus.entries, key = { it.name }) { columnStatus ->
-                        val colNotes = filtered.filter { it.kanbanStatus == columnStatus }
+                        val colNotes = kanbanGrouped[columnStatus].orEmpty()
                         Surface(
                             shape = RoundedCornerShape(22.dp),
                             color = c.surface.copy(alpha = 0.72f),
@@ -692,7 +718,7 @@ fun NotesStudioScreen(
                                             },
                                         ) {
                                             Text(
-                                                text = if (note.isSecretLocked) "🔒 ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                                text = if (note.isSecretLocked) "ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
                                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                                 color = c.foreground,
                                                 maxLines = 2,
@@ -701,13 +727,10 @@ fun NotesStudioScreen(
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
                                                 text = when {
-                                                    sealed -> "⏳ كبسولة زمنية مختومة"
-                                                    note.isSecretLocked -> "🔒 ملاحظة سرية محمية"
-                                                    note.noteKind == NoteKind.CHECKLIST -> {
-                                                        val (d, t) = ChecklistEngine.progress(note.checklistItems)
-                                                        "☑️ $d / $t مهام منجزة"
-                                                    }
-                                                    else -> note.content.take(90).replace(Regex("[#>`*]"), "").trim().ifBlank { "ملاحظة فارغة" }
+                                                    sealed -> "كبسولة زمنية مختومة"
+                                                    note.isSecretLocked -> "ملاحظة سرّية محمية"
+                                                    note.noteKind == NoteKind.CHECKLIST -> "${note.cachedChecklistDone} / ${note.cachedChecklistTotal} مهام منجزة"
+                                                    else -> cleanSummaryExcerpt(note.excerpt, 90).ifBlank { "ملاحظة فارغة" }
                                                 },
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = c.muted,
@@ -767,7 +790,7 @@ fun NotesStudioScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = if (note.isSecretLocked) "🔒 ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                    text = if (note.isSecretLocked) "ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = c.foreground,
                                     maxLines = 2,
@@ -783,11 +806,8 @@ fun NotesStudioScreen(
                                 text = when {
                                     sealed -> "كبسولة زمنية مختومة"
                                     note.isSecretLocked -> "ملاحظة سرّية محمية"
-                                    note.noteKind == NoteKind.CHECKLIST -> {
-                                        val (d, t) = ChecklistEngine.progress(note.checklistItems)
-                                        "قائمة مهام ($d/$t)"
-                                    }
-                                    else -> note.content.take(120).replace(Regex("[#>`*]"), "").trim().ifBlank { "اضغط للكتابة..." }
+                                    note.noteKind == NoteKind.CHECKLIST -> "قائمة مهام (${note.cachedChecklistDone}/${note.cachedChecklistTotal})"
+                                    else -> cleanSummaryExcerpt(note.excerpt, 120).ifBlank { "اضغط للكتابة..." }
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.muted,
@@ -823,19 +843,14 @@ fun NotesStudioScreen(
                             when {
                                 sealed -> "كبسولة زمنية مختومة — ستُفتح في موعدها المحدد"
                                 note.isSecretLocked -> "ملاحظة سرّية محمية — اضغط لفتح الخزنة"
-                                note.noteKind == NoteKind.CHECKLIST -> {
-                                    val (d, t) = ChecklistEngine.progress(note.checklistItems)
-                                    "قائمة مهام تفاعلية ($d / $t منجز)"
-                                }
-                                else -> note.content.take(260).replace(Regex("[#>`*]"), "").trim()
+                                note.noteKind == NoteKind.CHECKLIST -> "قائمة مهام تفاعلية (${note.cachedChecklistDone} / ${note.cachedChecklistTotal} منجز)"
+                                else -> cleanSummaryExcerpt(note.excerpt, 240)
                             }
                         }
-                        val noteWordCount = remember(note.id, note.updatedAtMs) { note.wordCount }
-                        val wikiLinksCount = remember(note.id, note.updatedAtMs) {
-                            if (note.isSecretLocked || sealed || note.content.length > 60_000) 0 else MoriyumiKnowledgeEngine.extractWikiLinks(note.content).size
-                        }
-                        val inlineTags = remember(note.id, note.updatedAtMs) {
-                            if (note.isSecretLocked || sealed) emptyList() else MoriyumiKnowledgeEngine.extractInlineTags(note.content.take(4000)).take(3)
+                        val noteWordCount = note.cachedWordCount
+                        val wikiLinksCount = if (note.isSecretLocked || sealed) 0 else note.cachedLinkCount
+                        val inlineTags = remember(note.id, note.updatedAtMs, note.isSecretLocked, sealed) {
+                            if (note.isSecretLocked || sealed) emptyList() else note.cachedInlineTags.take(3)
                         }
 
                         val cardModifier = with(sharedTransitionScope) {
@@ -859,7 +874,7 @@ fun NotesStudioScreen(
                         StaggeredReveal(index = index, modifier = cardModifier) {
                             SwipeableNoteActionRow(
                                 isPinned = note.isPinned,
-                                onSwipePin = { vm.togglePin(note) },
+                                onSwipePin = { vm.togglePinById(note.id) },
                                 onSwipeTrash = { notePendingDelete = note },
                             ) {
                                 AtelierCard(
@@ -890,7 +905,7 @@ fun NotesStudioScreen(
                                                 Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.secondary, modifier = Modifier.size(15.dp))
                                             }
                                             Text(
-                                                text = if (note.isSecretLocked) "ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                                text = if (note.isSecretLocked) "ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = c.foreground,
                                                 maxLines = 1,
@@ -911,7 +926,7 @@ fun NotesStudioScreen(
                                                     modifier = Modifier.size(17.dp),
                                                 )
                                             }
-                                            IconButton(onClick = { vm.toggleFavorite(note) }, modifier = Modifier.size(30.dp)) {
+                                            IconButton(onClick = { vm.toggleFavoriteById(note.id) }, modifier = Modifier.size(30.dp)) {
                                                 Icon(
                                                     imageVector = if (note.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                                                     contentDescription = "مفضلة",
@@ -936,15 +951,9 @@ fun NotesStudioScreen(
                                     }
 
                                     if (excerptSample.isNotBlank()) {
-                                        val cleanExcerpt = remember(excerptSample) {
-                                            excerptSample
-                                                .replace(Regex("""\[![a-zA-Z]+\]\s*"""), "")
-                                                .replace("> ", "")
-                                                .trim()
-                                        }
                                         Spacer(modifier = Modifier.height(5.dp))
                                         Text(
-                                            text = cleanExcerpt,
+                                            text = excerptSample,
                                             style = MaterialTheme.typography.bodySmall,
                                             color = c.muted,
                                             maxLines = 2,
@@ -1113,7 +1122,7 @@ fun NotesStudioScreen(
                 title = { Text("تأكيد حذف الملاحظة", color = c.foreground) },
                 text = {
                     Text(
-                        text = "هل تريد نقل «${if (toDelete.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(toDelete.title, toDelete.content)}» إلى سلة المحذوفات؟ يمكنك استعادتها لاحقاً من السلة.",
+                        text = "هل تريد نقل «${if (toDelete.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(toDelete.title, toDelete.excerpt)}» إلى سلة المحذوفات؟ يمكنك استعادتها لاحقاً من السلة.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.muted,
                     )
@@ -1121,7 +1130,7 @@ fun NotesStudioScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            vm.moveToTrash(toDelete)
+                            vm.moveToTrashById(toDelete.id)
                             notePendingDelete = null
                             Toast.makeText(vaultContext, "تم نقل الملاحظة إلى سلة المحذوفات", Toast.LENGTH_SHORT).show()
                         },
@@ -1196,7 +1205,7 @@ fun NotesStudioScreen(
                             color = if (toMove.folderId == null) c.surfaceTint else c.background.copy(alpha = 0.5f),
                             border = BorderStroke(1.dp, if (toMove.folderId == null) c.primary else c.border),
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
-                                vm.moveNoteToFolder(toMove, null)
+                                vm.moveNoteToFolderById(toMove.id, null)
                                 notePendingMoveFolder = null
                                 Toast.makeText(vaultContext, "تم إخراج الملاحظة إلى «الكل»", Toast.LENGTH_SHORT).show()
                             },
@@ -1211,7 +1220,7 @@ fun NotesStudioScreen(
                                 color = if (selected) fColor.copy(alpha = 0.22f) else c.background.copy(alpha = 0.5f),
                                 border = BorderStroke(1.dp, if (selected) fColor else c.border),
                                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
-                                    vm.moveNoteToFolder(toMove, fld.id)
+                                    vm.moveNoteToFolderById(toMove.id, fld.id)
                                     notePendingMoveFolder = null
                                     Toast.makeText(vaultContext, "تم النقل إلى «${fld.name}»", Toast.LENGTH_SHORT).show()
                                 },
