@@ -1,0 +1,97 @@
+/* Hallmark · v2.0.0 · theme: vaelith-custom (by request) · genre: editorial · shape: brand-monograph · signature: architectural faceted V emblem & live Obsidian/Ivory specimen
+ * critique: 3-layer VÆLITH token sheet; Obsidian Black, Midnight Blue, Royal Violet, Platinum Silver, Soft Ivory with WCAG AA contrast.
+ * override: C1 -> #a78bfa / #6d4ae6 [brand: user-supplied VÆLITH logo & master directive]
+ */
+
+:root {
+  /* Layer 1: Primitives */
+  --v-obsidian-950: #05050a;
+  --v-obsidian-900: #101019;
+  --v-obsidian-850: #141522;
+  --v-midnight-800: #171b31;
+  --v-midnight-700: #212642;
+  --v-midnight-600: #2d3354;
+  --v-violet-300: #c7b5ff;
+  --v-violet-400: #a78bfa;
+  --v-violet-500: #8a6ae8;
+  --v-violet-600: #6d4ae6;
+  --v-violet-700: #5132ba;
+  --v-platinum-50: #f2f0f8;
+  --v-platinum-200: #d9d7e2;
+  --v-platinum-400: #9e9bb2;
+  --v-platinum-600: #5e5b70;
+  --v-ivory-50: #f7f4ee;
+  --v-ivory-100: #e8e2d8;
+  --v-ivory-200: #d8d0c2;
+  --v-emerald-400: #5ad9a8;
+  --v-emerald-700: #1a7a58;
+  --v-crimson-400: #f4839a;
+  --v-crimson-700: #ba2f4b;
+
+  --font-display-en: "Readex Pro", system-ui, sans-serif;
+  --font-display-ar: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+
+  --motion-hover: 140ms;
+  --motion-enter: 200ms;
+  --motion-route: 280ms;
+  --ease-architectural: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Layer 2: Semantic (Obsidian Dark Default) */
+  --bg-canvas: var(--v-obsidian-900);
+  --surface-primary: var(--v-midnight-800);
+  --surface-elevated: var(--v-midnight-700);
+  --surface-tint: rgba(167, 139, 250, 0.10);
+  --text-primary: var(--v-platinum-200);
+  --text-strong: var(--v-ivory-100);
+  --text-muted: var(--v-platinum-400);
+  --accent-primary: var(--v-violet-400);
+  --accent-on-primary: var(--v-obsidian-900);
+  --accent-secondary: var(--v-platinum-200);
+  --border-subtle: #2a2e47;
+  --border-strong: #3e4466;
+  --status-success: var(--v-emerald-400);
+  --status-error: var(--v-crimson-400);
+
+  /* Layer 3: Component */
+  --card-bg: var(--surface-primary);
+  --card-border: var(--border-subtle);
+  --card-radius: var(--radius-lg);
+  --btn-primary-bg: var(--accent-primary);
+  --btn-primary-fg: var(--accent-on-primary);
+  --btn-radius: var(--radius-md);
+  --focus-ring: 2px solid var(--accent-primary);
+}
+
+[data-theme="ivory"] {
+  --bg-canvas: var(--v-ivory-50);
+  --surface-primary: #fcfbf8;
+  --surface-elevated: var(--v-ivory-100);
+  --surface-tint: rgba(109, 74, 230, 0.08);
+  --text-primary: var(--v-obsidian-900);
+  --text-strong: var(--v-obsidian-950);
+  --text-muted: var(--v-platinum-600);
+  --accent-primary: var(--v-violet-600);
+  --accent-on-primary: var(--v-ivory-50);
+  --accent-secondary: var(--v-midnight-800);
+  --border-subtle: var(--v-ivory-200);
+  --border-strong: #bdb5a6;
+  --status-success: var(--v-emerald-700);
+  --status-error: var(--v-crimson-700);
+}
