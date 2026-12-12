@@ -468,6 +468,11 @@ fun InkAnnotationCanvasOverlay(
     var tapeDragStart by remember { mutableStateOf<Offset?>(null) }
     var tapeDragCurrent by remember { mutableStateOf<Offset?>(null) }
 
+    val currentOnStrokeCommitted by androidx.compose.runtime.rememberUpdatedState(onStrokeCommitted)
+    val currentOnEraseAt by androidx.compose.runtime.rememberUpdatedState(onEraseAt)
+    val currentOnAddStudyTape by androidx.compose.runtime.rememberUpdatedState(onAddStudyTape)
+    val currentOnToggleStudyTapeAt by androidx.compose.runtime.rememberUpdatedState(onToggleStudyTapeAt)
+
     // Smooth fading decay for Laser Pointer trail
     LaunchedEffect(laserTrail.size) {
         if (laserTrail.isNotEmpty()) {
@@ -477,7 +482,7 @@ fun InkAnnotationCanvasOverlay(
     }
 
     Canvas(
-        modifier = modifier.pointerInput(activeTool, activePreset, stylusOnlyLock) {
+        modifier = modifier.pointerInput(page.pageIndex, activeTool, activePreset, stylusOnlyLock) {
             awaitPointerEventScope {
                 while (true) {
                     val downEvent = awaitPointerEvent()
@@ -497,13 +502,13 @@ fun InkAnnotationCanvasOverlay(
 
                     when (activeTool) {
                         InkToolType.ERASER -> {
-                            onEraseAt(startNx, startNy)
+                            currentOnEraseAt(startNx, startNy)
                             while (true) {
                                 val ev = awaitPointerEvent()
                                 val ch = ev.changes.firstOrNull() ?: break
                                 if (!ch.pressed) break
                                 ch.consume()
-                                onEraseAt((ch.position.x / w).coerceIn(0f, 1f), (ch.position.y / h).coerceIn(0f, 1f))
+                                currentOnEraseAt((ch.position.x / w).coerceIn(0f, 1f), (ch.position.y / h).coerceIn(0f, 1f))
                             }
                         }
                         InkToolType.LASER_POINTER -> {
@@ -534,13 +539,13 @@ fun InkAnnotationCanvasOverlay(
                             tapeDragCurrent = null
                             if (movedDist < 18f) {
                                 // Tap toggles reveal/hide on existing Study Tape strip!
-                                onToggleStudyTapeAt(startNx, startNy)
+                                currentOnToggleStudyTapeAt(startNx, startNy)
                             } else {
                                 val left = min(startPos.x, endPos.x) / w
                                 val top = min(startPos.y, endPos.y) / h
                                 val widthNorm = (abs(endPos.x - startPos.x) / w).coerceAtLeast(0.08f)
                                 val heightNorm = (abs(endPos.y - startPos.y) / h).coerceAtLeast(0.04f)
-                                onAddStudyTape(
+                                currentOnAddStudyTape(
                                     StudyTapeStrip(
                                         id = UUID.randomUUID().toString(),
                                         x = left.coerceIn(0f, 0.92f),
@@ -571,9 +576,9 @@ fun InkAnnotationCanvasOverlay(
                             }
                             if (!moved) {
                                 // Allow tapping a Study Tape even while holding a pen for instant active-recall check!
-                                onToggleStudyTapeAt(startNx, startNy)
+                                currentOnToggleStudyTapeAt(startNx, startNy)
                             } else if (livePoints.size >= 2) {
-                                onStrokeCommitted(
+                                currentOnStrokeCommitted(
                                     InkStroke(
                                         id = UUID.randomUUID().toString(),
                                         tool = activePreset.tool,

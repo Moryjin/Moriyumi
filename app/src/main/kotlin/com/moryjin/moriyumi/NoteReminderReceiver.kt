@@ -13,39 +13,99 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.moryjin.moriyumi.core.database.MoriyumiStorage
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.ReminderRepeat
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.util.Calendar
+import java.util.TimeZone
 
 /**
- * 100% Offline ColorNote-style Note Reminders (AlarmManager) & Status Bar Pinning.
- * Zero network permissions; degrades safely on Android 13+ if POST_NOTIFICATIONS is not granted.
+ * 100% Offline Note Reminders (AlarmManager) & Status Bar Pinning.
+ * - SEC-06: Never stores private note text inside AlarmManager Intents; fetches latest note state
+ *   from Room at fire time and redacts secret or sealed time-capsule notes to a generic alert.
+ * - DATA-04: DST-safe wall-clock recurrence, updates Room reminderAtMs on fire, and reschedules
+ *   across device reboot, package replacement, timezone, and clock changes.
  */
 class NoteReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         when (intent?.action) {
             ACTION_FIRE_REMINDER -> {
                 val noteId = intent.getStringExtra(EXTRA_NOTE_ID) ?: return
-                val title = intent.getStringExtra(EXTRA_TITLE).orEmpty().ifBlank { "تذكير موريومي" }
-                val preview = intent.getStringExtra(EXTRA_PREVIEW).orEmpty()
-                val repeatRaw = intent.getStringExtra(EXTRA_REPEAT) ?: ReminderRepeat.NONE.name
-                val repeat = runCatching { ReminderRepeat.valueOf(repeatRaw) }.getOrDefault(ReminderRepeat.NONE)
+                val pending = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val storage = MoriyumiStorage(context.applicationContext)
+                        val note = storage.getNoteById(noteId)
+                        if (note == null || note.isTrashed) {
+                            NoteReminderScheduler.cancelReminder(context, noteId)
+                            return@launch
+                        }
+                        val nowMs = System.currentTimeMillis()
+                        val isSealedCapsule = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
+                        val isPrivate = note.isSecretLocked || isSealedCapsule
+                        val title = if (isPrivate) "🔒 تذكير بملاحظة محمية" else deriveDisplayTitle(note.title, note.content)
+                        val preview = if (isPrivate) {
+                            "افتح موريومي للتحقق وعرض الملاحظة"
+                        } else {
+                            note.content.trim().take(160)
+                        }
+                        NoteReminderScheduler.postReminderNotification(context, noteId, title, preview)
 
-                NoteReminderScheduler.postReminderNotification(context, noteId, title, preview)
-
-                // Reschedule recurring reminders cleanly without tight loops
-                val nextTrigger = when (repeat) {
-                    ReminderRepeat.DAILY -> System.currentTimeMillis() + 86_400_000L
-                    ReminderRepeat.WEEKLY -> System.currentTimeMillis() + 7L * 86_400_000L
-                    ReminderRepeat.NONE -> null
-                }
-                if (nextTrigger != null) {
-                    NoteReminderScheduler.scheduleReminder(context, noteId, title, preview, nextTrigger, repeat)
+                        val scheduledAnchor = note.reminderAtMs ?: nowMs
+                        val nextTrigger = NoteReminderScheduler.computeNextRecurrenceMs(
+                            anchorAtMs = scheduledAnchor,
+                            nowMs = nowMs,
+                            repeat = note.reminderRepeat,
+                        )
+                        storage.updateNoteReminderAt(noteId, nextTrigger)
+                        if (nextTrigger != null) {
+                            NoteReminderScheduler.scheduleReminder(
+                                context = context,
+                                noteId = noteId,
+                                triggerAtMs = nextTrigger,
+                                repeat = note.reminderRepeat,
+                            )
+                        }
+                    } finally {
+                        pending.finish()
+                    }
                 }
             }
             ACTION_UNPIN_STATUS_BAR -> {
                 val noteId = intent.getStringExtra(EXTRA_NOTE_ID) ?: return
                 NoteReminderScheduler.unpinFromStatusBar(context, noteId)
+            }
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            -> {
+                val pending = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val storage = MoriyumiStorage(context.applicationContext)
+                        val active = storage.getNotesWithActiveReminders()
+                        val nowMs = System.currentTimeMillis()
+                        active.forEach { note ->
+                            val at = note.reminderAtMs ?: return@forEach
+                            val targetMs = if (at > nowMs + 3_000L) {
+                                at
+                            } else {
+                                NoteReminderScheduler.computeNextRecurrenceMs(at, nowMs, note.reminderRepeat)
+                            }
+                            if (targetMs != null) {
+                                if (targetMs != at) storage.updateNoteReminderAt(note.id, targetMs)
+                                NoteReminderScheduler.scheduleReminder(context, note.id, targetMs, note.reminderRepeat)
+                            }
+                        }
+                    } finally {
+                        pending.finish()
+                    }
+                }
             }
         }
     }
@@ -56,19 +116,45 @@ class NoteReminderReceiver : BroadcastReceiver() {
         const val ACTION_FIRE_REMINDER = "com.moryjin.moriyumi.ACTION_FIRE_NOTE_REMINDER"
         const val ACTION_UNPIN_STATUS_BAR = "com.moryjin.moriyumi.ACTION_UNPIN_STATUS_BAR"
         const val EXTRA_NOTE_ID = "extra_note_id"
-        const val EXTRA_TITLE = "extra_title"
-        const val EXTRA_PREVIEW = "extra_preview"
         const val EXTRA_REPEAT = "extra_repeat"
     }
 }
 
 object NoteReminderScheduler {
-    private fun canPostNotifications(context: Context): Boolean {
+    fun canPostNotifications(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
         return ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.POST_NOTIFICATIONS,
         ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    /**
+     * DST-safe wall-clock recurrence calculator: anchors hour/minute/second to the original
+     * scheduled timestamp and advances calendar days/weeks until strictly after `nowMs`.
+     */
+    fun computeNextRecurrenceMs(
+        anchorAtMs: Long,
+        nowMs: Long,
+        repeat: ReminderRepeat,
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): Long? {
+        if (repeat == ReminderRepeat.NONE) return null
+        val cal = Calendar.getInstance(timeZone).apply { timeInMillis = anchorAtMs }
+        val stepField = if (repeat == ReminderRepeat.DAILY) Calendar.DAY_OF_YEAR else Calendar.WEEK_OF_YEAR
+        var guard = 0
+        while (cal.timeInMillis <= nowMs + 3_000L && guard < 10_000) {
+            cal.add(stepField, 1)
+            guard++
+        }
+        return cal.timeInMillis
+    }
+
+    private fun stableRequestCode(prefix: String, noteId: String): Int {
+        var h = 1125899906842597L
+        val key = "$prefix:$noteId"
+        for (ch in key) h = 31L * h + ch.code
+        return ((h xor (h ushr 32)).toInt() and 0x7FFFFFFF)
     }
 
     private fun ensureChannels(context: Context) {
@@ -94,11 +180,19 @@ object NoteReminderScheduler {
         }
     }
 
+    /** Backward-compatible overload ignoring title/preview so private text is never placed in alarm Intents. */
     fun scheduleReminder(
         context: Context,
         noteId: String,
-        title: String,
-        preview: String,
+        @Suppress("UNUSED_PARAMETER") title: String,
+        @Suppress("UNUSED_PARAMETER") preview: String,
+        triggerAtMs: Long,
+        repeat: ReminderRepeat,
+    ) = scheduleReminder(context, noteId, triggerAtMs, repeat)
+
+    fun scheduleReminder(
+        context: Context,
+        noteId: String,
         triggerAtMs: Long,
         repeat: ReminderRepeat,
     ) {
@@ -107,11 +201,9 @@ object NoteReminderScheduler {
         val intent = Intent(context, NoteReminderReceiver::class.java).apply {
             action = NoteReminderReceiver.ACTION_FIRE_REMINDER
             putExtra(NoteReminderReceiver.EXTRA_NOTE_ID, noteId)
-            putExtra(NoteReminderReceiver.EXTRA_TITLE, title)
-            putExtra(NoteReminderReceiver.EXTRA_PREVIEW, preview.take(160))
             putExtra(NoteReminderReceiver.EXTRA_REPEAT, repeat.name)
         }
-        val reqCode = ("rem_$noteId").hashCode()
+        val reqCode = stableRequestCode("rem", noteId)
         val pi = PendingIntent.getBroadcast(
             context,
             reqCode,
@@ -130,7 +222,7 @@ object NoteReminderScheduler {
         }
         val pi = PendingIntent.getBroadcast(
             context,
-            ("rem_$noteId").hashCode(),
+            stableRequestCode("rem", noteId),
             intent,
             PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -149,7 +241,7 @@ object NoteReminderScheduler {
         }
         val openPending = PendingIntent.getActivity(
             context,
-            ("open_$noteId").hashCode(),
+            stableRequestCode("open", noteId),
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -163,15 +255,17 @@ object NoteReminderScheduler {
             .setContentIntent(openPending)
             .build()
         runCatching {
-            NotificationManagerCompat.from(context).notify(("rem_n_$noteId").hashCode(), notif)
+            NotificationManagerCompat.from(context).notify(stableRequestCode("rem_n", noteId), notif)
         }
     }
 
     fun pinNoteToStatusBar(context: Context, note: NoteItem) {
         if (!canPostNotifications(context)) return
         ensureChannels(context)
-        val title = if (note.isSecretLocked) "🔒 ملاحظة سرّية" else deriveDisplayTitle(note.title, note.content)
-        val body = if (note.isSecretLocked) {
+        val isSealed = (note.timeCapsuleUnlockAtMs ?: 0L) > System.currentTimeMillis()
+        val isPrivate = note.isSecretLocked || isSealed
+        val title = if (isPrivate) "🔒 ملاحظة محمية" else deriveDisplayTitle(note.title, note.content)
+        val body = if (isPrivate) {
             "اضغط لفتح الملاحظة بعد التحقق"
         } else if (note.checklistItems.isNotEmpty()) {
             val done = note.checklistItems.count { it.isDone }
@@ -188,7 +282,7 @@ object NoteReminderScheduler {
         }
         val openPending = PendingIntent.getActivity(
             context,
-            ("pin_open_${note.id}").hashCode(),
+            stableRequestCode("pin_open", note.id),
             openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -198,7 +292,7 @@ object NoteReminderScheduler {
         }
         val unpinPending = PendingIntent.getBroadcast(
             context,
-            ("pin_off_${note.id}").hashCode(),
+            stableRequestCode("pin_off", note.id),
             unpinIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -215,13 +309,13 @@ object NoteReminderScheduler {
             .addAction(0, "إلغاء التثبيت", unpinPending)
             .build()
         runCatching {
-            NotificationManagerCompat.from(context).notify(("pin_${note.id}").hashCode(), notif)
+            NotificationManagerCompat.from(context).notify(stableRequestCode("pin", note.id), notif)
         }
     }
 
     fun unpinFromStatusBar(context: Context, noteId: String) {
         runCatching {
-            NotificationManagerCompat.from(context).cancel(("pin_$noteId").hashCode())
+            NotificationManagerCompat.from(context).cancel(stableRequestCode("pin", noteId))
         }
     }
 }

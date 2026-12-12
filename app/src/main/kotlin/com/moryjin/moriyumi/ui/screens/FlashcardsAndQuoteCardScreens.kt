@@ -413,7 +413,8 @@ private fun renderQuoteCardPng(
     }
     canvas.drawText("Moriyumi v7.0 «رين»", 130f, h - 205f, brandPaint)
 
-    val outFile = File(cacheDir, "moriyumi_quote_${System.currentTimeMillis()}.png")
+    val exportDir = File(cacheDir, "exports").apply { mkdirs() }
+    val outFile = File(exportDir, "moriyumi_quote_${System.currentTimeMillis()}.png")
     outFile.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 96, it) }
     bmp.recycle()
     return outFile
