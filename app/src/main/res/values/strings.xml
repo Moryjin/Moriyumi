@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Moriyumi</string>
-    <string name="widget_quick_label">موريومي · ملاحظة سريعة</string>
-    <string name="widget_tree_label">موريومي · شجرة المهارات والأفكار</string>
-    <string name="widget_planet_label">موريومي · المجموعة الشمسية والأرض 3D</string>
-    <string name="widget_sticky_label">موريومي · ملاحظة لاصقة ملونة</string>
+    <string name="app_name">VÆLITH</string>
+    <string name="widget_quick_label">VÆLITH · ملاحظة سريعة</string>
+    <string name="widget_tree_label">VÆLITH · شجرة المهارات والأفكار</string>
+    <string name="widget_planet_label">VÆLITH · المجموعة الشمسية والأرض 3D</string>
+    <string name="widget_sticky_label">VÆLITH · ملاحظة لاصقة ملونة</string>
     <string name="shortcut_new_note_short">ملاحظة سريعة</string>
     <string name="shortcut_new_note_long">إنشاء ملاحظة نصية جديدة</string>
     <string name="shortcut_checklist_short">قائمة مهام</string>
