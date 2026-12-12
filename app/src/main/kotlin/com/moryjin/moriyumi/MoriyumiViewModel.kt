@@ -154,35 +154,25 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             if (initialSettings.securityEnabled) {
                 _isLocked.value = true
             }
-            // Start 100% clean with zero demo data — and auto-clean untouched legacy starter items on upgrade
-            val (existingNotes, existingFolders, existingTags) = storage.snapshotAllForBackup()
-            val legacyDemoNoteIds = setOf("welcome-note-v4", "guide-wikilinks-v4", "starter-projects-v4")
-            val legacyDemoFolderIds = setOf("folder-work", "folder-ideas", "folder-journal")
-            val legacyDemoTagIds = setOf("tag-important", "tag-knowledge")
-
-            val deletedDemoIds = mutableSetOf<String>()
-            existingNotes.forEach { n ->
-                if (n.id in legacyDemoNoteIds) {
-                    storage.deleteNoteForever(n.id)
-                    deletedDemoIds.add(n.id)
-                }
-            }
-            if (deletedDemoIds.isNotEmpty()) {
-                val remainingNotes = existingNotes.filterNot { it.id in deletedDemoIds }
-                val usedFolders = remainingNotes.mapNotNull { it.folderId }.toSet()
-                val usedTags = remainingNotes.flatMap { it.tagIds }.toSet()
-                existingFolders.forEach { f ->
-                    if (f.id in legacyDemoFolderIds && f.id !in usedFolders) {
-                        storage.deleteFolder(f.id)
+            // EXTRA-02: Never scan all notes (`snapshotAllForBackup`) on cold start.
+            // Perform one-shot indexed PK cleanup of legacy v4 starter items on Dispatchers.IO only once.
+            withContext(Dispatchers.IO) {
+                val bootstrapPrefs = appContext.getSharedPreferences("vaelith_bootstrap", android.content.Context.MODE_PRIVATE)
+                if (!bootstrapPrefs.getBoolean("legacy_demo_cleaned_v1", false)) {
+                    val legacyDemoNoteIds = listOf("welcome-note-v4", "guide-wikilinks-v4", "starter-projects-v4")
+                    val deletedDemoIds = mutableSetOf<String>()
+                    legacyDemoNoteIds.forEach { demoId ->
+                        if (storage.getNoteById(demoId) != null) {
+                            storage.deleteNoteForever(demoId)
+                            deletedDemoIds.add(demoId)
+                        }
                     }
-                }
-                existingTags.forEach { t ->
-                    if (t.id in legacyDemoTagIds && t.id !in usedTags) {
-                        storage.deleteTag(t.id)
+                    if (deletedDemoIds.isNotEmpty()) {
+                        storage.updateSettings { s ->
+                            s.copy(openTabIds = s.openTabIds.filterNot { it in deletedDemoIds })
+                        }
                     }
-                }
-                storage.updateSettings { s ->
-                    s.copy(openTabIds = s.openTabIds.filterNot { it in deletedDemoIds })
+                    bootstrapPrefs.edit().putBoolean("legacy_demo_cleaned_v1", true).apply()
                 }
             }
         }
