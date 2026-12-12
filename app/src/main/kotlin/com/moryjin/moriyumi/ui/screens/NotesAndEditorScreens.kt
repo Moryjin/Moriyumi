@@ -1051,7 +1051,7 @@ fun NotesStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(Icons.Rounded.Description, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
                                 Column {
-                                    Text("ملاحظة نصية و Markdown", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                                    Text("ملاحظة نصية", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                                     Text("كتابة حرة تدعم الروابط [[...]] والبطاقات والجداول", style = MaterialTheme.typography.labelSmall, color = c.muted)
                                 }
                             }
@@ -2018,12 +2018,12 @@ fun NoteEditorScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.secondary, modifier = Modifier.size(44.dp))
-                        Text("🔒 ملاحظة سرية مشفّرة (AES-256-GCM)", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                        Text("ملاحظة خاصة مقفلة", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                         Text(
                             text = if (settings.securityEnabled) {
-                                "محتوى هذه الملاحظة مشفّر فعلياً على القرص بمفتاح Keystore + رمزك السري. أدخل الرمز لفك التشفير."
+                                "محتوى هذه الملاحظة محمي ومشفّر على جهازك. أدخل رمزك السري لفتحها."
                             } else {
-                                "محتوى هذه الملاحظة مشفّر بمفتاح أمان الجهاز (Android Keystore). يُنصح بتعيين رمز سري من الإعدادات لحماية مضاعفة."
+                                "محتوى هذه الملاحظة محمي بمفتاح أمان جهازك. يمكنك إضافة رمز سري من الإعدادات لحماية إضافية."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = c.muted,
@@ -3003,7 +3003,7 @@ fun NoteEditorScreen(
                                         attachments = refreshed.attachments
                                         loadedNote = refreshed
                                     }
-                                    Toast.makeText(context, "تم لصق الصورة وحفظها محلياً 100% دون إنترنت 🖼️", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "تم حفظ الصورة داخل الملاحظة", Toast.LENGTH_SHORT).show()
                                 }
                             } else {
                                 Toast.makeText(context, "انسخ صورة من المتصفح أو شاركها إلى فاليث لإضافتها فوراً دون إنترنت", Toast.LENGTH_LONG).show()
@@ -3426,7 +3426,7 @@ fun NoteEditorScreen(
         val safeBaseName = deriveDisplayTitle(title, bodyField.text)
             .replace(Regex("""[\\/:*?"<>|]"""), "_")
             .take(40)
-            .ifBlank { "moriyumi_note" }
+            .ifBlank { "vaelith_note" }
         ModalBottomSheet(onDismissRequest = { showExportSheet = false }, containerColor = c.surface) {
             Column(
                 modifier = Modifier

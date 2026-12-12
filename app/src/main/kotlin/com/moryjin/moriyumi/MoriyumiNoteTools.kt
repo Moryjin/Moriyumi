@@ -149,7 +149,7 @@ object MoriyumiNoteTools {
      */
     fun shareBackupToGoogleDrive(context: Context, jsonPayload: String, dateKey: String): Result<Unit> = runCatching {
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
-        val file = File(dir, "Moriyumi_Backup_$dateKey.json")
+        val file = File(dir, "Vaelith_Backup_$dateKey.json")
         file.writeText(jsonPayload, Charsets.UTF_8)
         shareCacheFile(
             context = context,
