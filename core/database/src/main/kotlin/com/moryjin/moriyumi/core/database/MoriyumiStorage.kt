@@ -37,8 +37,10 @@ import com.moryjin.moriyumi.core.model.ReminderRepeat
 import com.moryjin.moriyumi.core.model.SolarMoonDef
 import com.moryjin.moriyumi.core.model.TagItem
 import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -167,7 +169,7 @@ class MoriyumiStorage(context: Context) {
                 cachedChecklistTotal = it.cachedChecklistTotal,
             )
         }
-    }
+    }.flowOn(Dispatchers.Default)
     val trashedNotes: Flow<List<NoteItem>> = db.noteDao().observeTrashedNotes().map { list -> list.map { it.toModel() } }
     val folders: Flow<List<FolderItem>> = db.folderDao().observeAll().map { list ->
         list.map { FolderItem(it.id, it.name, it.colorHex, it.createdAtMs) }

@@ -50,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -110,13 +111,14 @@ fun StaggeredReveal(
     content: @Composable () -> Unit,
 ) {
     val reduceMotion = LocalReduceMotion.current
-    if (reduceMotion) {
+    // H2: Only animate the initial above-the-fold cards; never allocate Animatable/LaunchedEffect/graphicsLayer while flinging!
+    if (reduceMotion || index >= 6) {
         Box(modifier = modifier) { content() }
         return
     }
     val progress = remember(index) { Animatable(0f) }
     LaunchedEffect(index) {
-        delay((index.coerceAtMost(8) * 32L))
+        delay(index * 28L)
         progress.animateTo(
             targetValue = 1f,
             animationSpec = spring(dampingRatio = 0.82f, stiffness = 360f),
@@ -125,7 +127,7 @@ fun StaggeredReveal(
     Box(
         modifier = modifier.graphicsLayer {
             alpha = progress.value
-            translationY = (1f - progress.value) * 26f
+            translationY = (1f - progress.value) * 20f
         },
     ) {
         content()
@@ -307,42 +309,47 @@ fun AtelierAmbientOrbBackdrop(
 ) {
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
-    val pulse = if (reduceMotion) {
-        0.5f
+    val pulseState = if (reduceMotion) {
+        null
     } else {
         val infinite = rememberInfiniteTransition(label = "ambientOrb")
-        val value by infinite.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
+        infinite.animateFloat(
+            initialValue = 0.82f,
+            targetValue = 1.0f,
             animationSpec = infiniteRepeatable(
                 animation = tween(durationMillis = 5400, easing = MoriyumiMotion.EaseOut),
                 repeatMode = RepeatMode.Reverse,
             ),
             label = "orbPulse",
         )
-        value
     }
 
-    Canvas(modifier = modifier.fillMaxSize()) {
-        val r1 = size.minDimension * (0.48f + pulse * 0.09f)
-        val r2 = size.minDimension * (0.40f + (1f - pulse) * 0.08f)
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(c.primary.copy(alpha = 0.11f), Color.Transparent),
-                center = Offset(size.width * 0.82f, size.height * 0.16f),
-                radius = r1,
-            ),
-            radius = r1,
-            center = Offset(size.width * 0.82f, size.height * 0.16f),
-        )
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(c.secondary.copy(alpha = 0.09f), Color.Transparent),
-                center = Offset(size.width * 0.18f, size.height * 0.78f),
-                radius = r2,
-            ),
-            radius = r2,
-            center = Offset(size.width * 0.18f, size.height * 0.78f),
-        )
-    }
+    // H3 + EXTRA-01: Cache radial gradient shaders via drawWithCache and read pulseState ONLY in graphicsLayer (draw phase!)
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                alpha = pulseState?.value ?: 0.92f
+            }
+            .drawWithCache {
+                val r1 = (size.minDimension * 0.52f).coerceAtLeast(1f)
+                val r2 = (size.minDimension * 0.44f).coerceAtLeast(1f)
+                val c1 = Offset(size.width * 0.82f, size.height * 0.16f)
+                val c2 = Offset(size.width * 0.18f, size.height * 0.78f)
+                val b1 = Brush.radialGradient(
+                    colors = listOf(c.primary.copy(alpha = 0.11f), Color.Transparent),
+                    center = c1,
+                    radius = r1,
+                )
+                val b2 = Brush.radialGradient(
+                    colors = listOf(c.secondary.copy(alpha = 0.09f), Color.Transparent),
+                    center = c2,
+                    radius = r2,
+                )
+                onDrawBehind {
+                    drawCircle(brush = b1, radius = r1, center = c1)
+                    drawCircle(brush = b2, radius = r2, center = c2)
+                }
+            },
+    )
 }

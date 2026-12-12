@@ -275,7 +275,7 @@ fun SolarSystemAndEarthScreen(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(stage, activePlanetId, planets, simElapsedSec, orreryTilt, orreryZoom, globeLatDeg, globeLonDeg, globeZoom) {
+                .pointerInput(stage, activePlanetId) {
                     detectDragGestures { change, dragAmount ->
                         change.consume()
                         if (stage == CelestialStage.ORRERY) {
@@ -286,7 +286,7 @@ fun SolarSystemAndEarthScreen(
                         }
                     }
                 }
-                .pointerInput(stage, activePlanetId, planets, simElapsedSec, orreryTilt, orreryZoom, globeLatDeg, globeLonDeg, globeZoom) {
+                .pointerInput(stage, activePlanetId, planets, earthNotePins) {
                     detectTapGestures { tap ->
                         val cx = size.width * 0.5f
                         val cy = size.height * 0.42f

@@ -109,16 +109,14 @@ fun AtelierCard(
         )
         return
     }
-    val interaction = remember { MutableInteractionSource() }
     Surface(
         modifier = modifier
             .fillMaxWidth()
             .then(
                 if (onClick != null) {
                     Modifier
-                        .tactilePressScale(interaction, pressedScale = 0.985f)
                         .clip(RoundedCornerShape(22.dp))
-                        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                        .clickable(onClick = onClick)
                 } else {
                     Modifier
                 },

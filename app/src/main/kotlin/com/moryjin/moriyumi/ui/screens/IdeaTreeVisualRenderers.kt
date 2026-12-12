@@ -16,6 +16,11 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -60,6 +65,7 @@ import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.PI
 import kotlin.math.acos
 import kotlin.math.cos
@@ -167,29 +173,39 @@ fun InteractiveIdeaTreeCanvas(
     onSelectNode: (String) -> Unit,
     onDragCommitPosition: (noteId: String, normX: Float, normY: Float) -> Unit,
     modifier: Modifier = Modifier,
+    allowSingleFingerPan: Boolean = false,
 ) {
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
     val bitmaps = rememberTreeNodeBitmaps(tree.nodes)
 
-    val animGrowth by animateFloatAsState(
+    val animGrowthState = animateFloatAsState(
         targetValue = tree.overallProgress.coerceAtLeast(0.16f),
         animationSpec = if (reduceMotion) tween(0) else spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = 200f),
         label = "v6TreeGrowth",
     )
-    val infinite = rememberInfiniteTransition(label = "v6TreeAmbient")
-    val sway by infinite.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Reverse),
-        label = "sway",
-    )
-    val shimmer by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = (2.0 * PI).toFloat(),
-        animationSpec = infiniteRepeatable(tween(5400, easing = LinearEasing), RepeatMode.Restart),
-        label = "shimmer",
-    )
+    val swayState = if (reduceMotion) {
+        remember { mutableFloatStateOf(0f) }
+    } else {
+        val infinite = rememberInfiniteTransition(label = "v6TreeAmbient")
+        infinite.animateFloat(
+            initialValue = -1f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Reverse),
+            label = "sway",
+        )
+    }
+    val shimmerState = if (reduceMotion) {
+        remember { mutableFloatStateOf(0f) }
+    } else {
+        val infinite = rememberInfiniteTransition(label = "v6TreeShimmer")
+        infinite.animateFloat(
+            initialValue = 0f,
+            targetValue = (2.0 * PI).toFloat(),
+            animationSpec = infiniteRepeatable(tween(5400, easing = LinearEasing), RepeatMode.Restart),
+            label = "shimmer",
+        )
+    }
 
     var zoom by remember(tree.treeId, tree.visualStyle) { mutableFloatStateOf(1f) }
     var panOffset by remember(tree.treeId, tree.visualStyle) { mutableStateOf(Offset.Zero) }
@@ -198,8 +214,9 @@ fun InteractiveIdeaTreeCanvas(
 
     var draggingNodeId by remember { mutableStateOf<String?>(null) }
     var dragPreviewPos by remember { mutableStateOf<Offset?>(null) }
-    var latestHits by remember { mutableStateOf<List<RenderedTreeNodeHit>>(emptyList()) }
-    var canvasSize by remember { mutableStateOf(Size.Zero) }
+    // EXTRA-03: Non-state refs updated inside draw scope so drawing NEVER triggers Compose recomposition or pointerInput restarts!
+    val latestHitsRef = remember { AtomicReference<List<RenderedTreeNodeHit>>(emptyList()) }
+    val canvasSizeRef = remember { AtomicReference(Size.Zero) }
 
     val labelPaint = remember {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -232,9 +249,9 @@ fun InteractiveIdeaTreeCanvas(
         modifier = modifier
             .clip(RoundedCornerShape(24.dp))
             .background(backdropBrush)
-            .pointerInput(tree.treeId, tree.visualStyle, isPlacementDragMode, latestHits) {
+            .pointerInput(tree.treeId, tree.visualStyle, isPlacementDragMode) {
                 detectTapGestures { tap ->
-                    val hit = latestHits
+                    val hit = latestHitsRef.get()
                         .sortedByDescending { it.depthZ }
                         .firstOrNull { hypot(tap.x - it.center.x, tap.y - it.center.y) <= (it.radius + 20f) }
                     if (hit != null) {
@@ -242,11 +259,11 @@ fun InteractiveIdeaTreeCanvas(
                     }
                 }
             }
-            .pointerInput(tree.treeId, tree.visualStyle, isPlacementDragMode, latestHits, canvasSize) {
+            .pointerInput(tree.treeId, tree.visualStyle, isPlacementDragMode, allowSingleFingerPan) {
                 if (isPlacementDragMode && tree.visualStyle != IdeaTreeVisualStyle.SPHERE_3D) {
                     detectDragGestures(
                         onDragStart = { start ->
-                            val hit = latestHits.firstOrNull {
+                            val hit = latestHitsRef.get().firstOrNull {
                                 hypot(start.x - it.center.x, start.y - it.center.y) <= (it.radius + 28f)
                             }
                             if (hit != null) {
@@ -258,19 +275,21 @@ fun InteractiveIdeaTreeCanvas(
                         onDrag = { change, dragAmount ->
                             if (draggingNodeId != null) {
                                 change.consume()
+                                val sz = canvasSizeRef.get()
                                 val prev = dragPreviewPos ?: change.position
                                 dragPreviewPos = Offset(
-                                    (prev.x + dragAmount.x).coerceIn(28f, (canvasSize.width - 28f).coerceAtLeast(28f)),
-                                    (prev.y + dragAmount.y).coerceIn(28f, (canvasSize.height - 28f).coerceAtLeast(28f)),
+                                    (prev.x + dragAmount.x).coerceIn(28f, (sz.width - 28f).coerceAtLeast(28f)),
+                                    (prev.y + dragAmount.y).coerceIn(28f, (sz.height - 28f).coerceAtLeast(28f)),
                                 )
                             }
                         },
                         onDragEnd = {
                             val id = draggingNodeId
                             val pos = dragPreviewPos
-                            if (id != null && pos != null && canvasSize.width > 1f && canvasSize.height > 1f) {
-                                val nx = ((pos.x - panOffset.x - canvasSize.width / 2f) / zoom + canvasSize.width / 2f) / canvasSize.width
-                                val ny = ((pos.y - panOffset.y - canvasSize.height / 2f) / zoom + canvasSize.height / 2f) / canvasSize.height
+                            val sz = canvasSizeRef.get()
+                            if (id != null && pos != null && sz.width > 1f && sz.height > 1f) {
+                                val nx = ((pos.x - panOffset.x - sz.width / 2f) / zoom + sz.width / 2f) / sz.width
+                                val ny = ((pos.y - panOffset.y - sz.height / 2f) / zoom + sz.height / 2f) / sz.height
                                 onDragCommitPosition(id, nx.coerceIn(0.06f, 0.94f), ny.coerceIn(0.08f, 0.92f))
                             }
                             draggingNodeId = null
@@ -281,33 +300,68 @@ fun InteractiveIdeaTreeCanvas(
                             dragPreviewPos = null
                         },
                     )
-                } else if (tree.visualStyle == IdeaTreeVisualStyle.SPHERE_3D) {
+                } else if (allowSingleFingerPan && tree.visualStyle == IdeaTreeVisualStyle.SPHERE_3D) {
                     detectTransformGestures { _, pan, gestureZoom, _ ->
                         sphereYaw += pan.x * 0.0085f
                         spherePitch = (spherePitch + pan.y * 0.0065f).coerceIn(-1.25f, 1.25f)
                         zoom = (zoom * gestureZoom).coerceIn(0.75f, 2.2f)
                     }
-                } else {
+                } else if (allowSingleFingerPan) {
                     detectTransformGestures { _, pan, gestureZoom, _ ->
                         val nextZoom = (zoom * gestureZoom).coerceIn(0.72f, 2.5f)
                         zoom = nextZoom
-                        val maxPanX = canvasSize.width * 0.45f * nextZoom
-                        val maxPanY = canvasSize.height * 0.45f * nextZoom
+                        val sz = canvasSizeRef.get()
+                        val maxPanX = sz.width * 0.45f * nextZoom
+                        val maxPanY = sz.height * 0.45f * nextZoom
                         panOffset = Offset(
                             (panOffset.x + pan.x).coerceIn(-maxPanX, maxPanX),
                             (panOffset.y + pan.y).coerceIn(-maxPanY, maxPanY),
                         )
                     }
+                } else {
+                    // H8: Inside scrolling LazyColumn, 1-finger vertical drags MUST pass through to parent scroll!
+                    // Only 2-finger pinch/pan gestures manipulate the inline canvas so the page NEVER gets stuck.
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        do {
+                            val event = awaitPointerEvent()
+                            val pressedCount = event.changes.count { it.pressed }
+                            if (pressedCount >= 2) {
+                                val gestureZoom = event.calculateZoom()
+                                val pan = event.calculatePan()
+                                if (gestureZoom != 1f || pan != Offset.Zero) {
+                                    if (tree.visualStyle == IdeaTreeVisualStyle.SPHERE_3D) {
+                                        sphereYaw += pan.x * 0.0085f
+                                        spherePitch = (spherePitch + pan.y * 0.0065f).coerceIn(-1.25f, 1.25f)
+                                        zoom = (zoom * gestureZoom).coerceIn(0.75f, 2.2f)
+                                    } else {
+                                        val nextZoom = (zoom * gestureZoom).coerceIn(0.72f, 2.5f)
+                                        zoom = nextZoom
+                                        val sz = canvasSizeRef.get()
+                                        val maxPanX = sz.width * 0.45f * nextZoom
+                                        val maxPanY = sz.height * 0.45f * nextZoom
+                                        panOffset = Offset(
+                                            (panOffset.x + pan.x).coerceIn(-maxPanX, maxPanX),
+                                            (panOffset.y + pan.y).coerceIn(-maxPanY, maxPanY),
+                                        )
+                                    }
+                                    event.changes.forEach { if (it.pressed) it.consume() }
+                                }
+                            }
+                        } while (event.changes.any { it.pressed })
+                    }
                 }
             },
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            canvasSize = size
+            canvasSizeRef.set(size)
             val w = size.width
             val h = size.height
             val cx = w / 2f
             val cy = h / 2f
-            val effectiveSway = if (reduceMotion) 0f else sway
+            val animGrowth = animGrowthState.value
+            val shimmer = shimmerState.value
+            val effectiveSway = if (reduceMotion) 0f else swayState.value
 
             fun toScreen(raw: Offset): Offset = Offset(
                 cx + (raw.x - cx) * zoom + panOffset.x,
@@ -378,7 +432,7 @@ fun InteractiveIdeaTreeCanvas(
                     labelPaint = labelPaint,
                 )
             }
-            latestHits = computedHits
+            latestHitsRef.set(computedHits)
         }
     }
 }
