@@ -375,7 +375,7 @@ interface CustomPlanetDao {
         CustomPlanetEntity::class,
     ],
     version = 6,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class MoriyumiDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
