@@ -35,12 +35,17 @@ class VoiceNoteRecorderPlayer(context: Context) {
     fun currentRecordingElapsedSec(): Int =
         if (_isRecording.value && startedAtMs > 0L) ((System.currentTimeMillis() - startedAtMs) / 1000L).toInt().coerceAtLeast(0) else 0
 
+    internal fun isSafeAudioSource(pathOrUri: String): Boolean =
+        isSafeAudioSourcePath(pathOrUri, appContext.filesDir)
+
     fun playOrSeekTo(pathOrUri: String, targetSeconds: Int) {
-        val targetMs = (targetSeconds.coerceAtLeast(0)) * 1000
+        if (!isSafeAudioSource(pathOrUri)) return
+        val targetMs = secondsToSeekMs(targetSeconds)
         val activePlayer = player
         if (_playingUri.value == pathOrUri && activePlayer != null) {
             runCatching {
-                activePlayer.seekTo(targetMs)
+                val safeTarget = targetMs.coerceAtMost((activePlayer.duration - 100).coerceAtLeast(0))
+                activePlayer.seekTo(safeTarget)
                 if (!activePlayer.isPlaying) activePlayer.start()
             }
             return
@@ -48,11 +53,21 @@ class VoiceNoteRecorderPlayer(context: Context) {
         stopPlayback()
         runCatching {
             val mp = MediaPlayer().apply {
-                setDataSource(pathOrUri)
-                prepare()
-                if (targetMs > 0 && targetMs < duration) seekTo(targetMs)
+                if (pathOrUri.startsWith("content://")) {
+                    setDataSource(appContext, android.net.Uri.parse(pathOrUri))
+                } else {
+                    setDataSource(pathOrUri)
+                }
+                setOnPreparedListener { ready ->
+                    if (targetMs > 0 && targetMs < ready.duration) ready.seekTo(targetMs)
+                    ready.start()
+                }
+                setOnErrorListener { _, _, _ ->
+                    stopPlayback()
+                    true
+                }
                 setOnCompletionListener { stopPlayback() }
-                start()
+                prepareAsync()
             }
             player = mp
             _playingUri.value = pathOrUri
@@ -100,13 +115,22 @@ class VoiceNoteRecorderPlayer(context: Context) {
             stopPlayback()
             return
         }
+        if (!isSafeAudioSource(pathOrUri)) return
         stopPlayback()
         runCatching {
             val mp = MediaPlayer().apply {
-                setDataSource(pathOrUri)
-                prepare()
+                if (pathOrUri.startsWith("content://")) {
+                    setDataSource(appContext, android.net.Uri.parse(pathOrUri))
+                } else {
+                    setDataSource(pathOrUri)
+                }
+                setOnPreparedListener { it.start() }
+                setOnErrorListener { _, _, _ ->
+                    stopPlayback()
+                    true
+                }
                 setOnCompletionListener { stopPlayback() }
-                start()
+                prepareAsync()
             }
             player = mp
             _playingUri.value = pathOrUri
@@ -124,6 +148,21 @@ class VoiceNoteRecorderPlayer(context: Context) {
         runCatching { recorder?.release() }
         recorder = null
         stopPlayback()
+    }
+
+    companion object {
+        fun secondsToSeekMs(targetSeconds: Int): Int =
+            (targetSeconds.coerceAtLeast(0).toLong() * 1000L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+
+        fun isSafeAudioSourcePath(pathOrUri: String, allowedRootDir: File): Boolean {
+            val trimmed = pathOrUri.trim()
+            if (trimmed.isEmpty()) return false
+            if (trimmed.startsWith("content://")) return true
+            if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("file://")) return false
+            val file = runCatching { File(trimmed).canonicalFile }.getOrNull() ?: return false
+            val allowedRoot = runCatching { allowedRootDir.canonicalFile }.getOrNull() ?: return false
+            return file.path.startsWith(allowedRoot.path + File.separator) || file.path == allowedRoot.path
+        }
     }
 }
 
