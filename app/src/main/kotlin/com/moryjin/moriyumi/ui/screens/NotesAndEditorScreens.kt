@@ -1569,6 +1569,7 @@ fun NoteEditorScreen(
 
     var showExportSheet by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showAudioPermissionRationale by remember { mutableStateOf(false) }
 
     val txtExportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain"),
@@ -2983,7 +2984,7 @@ fun NoteEditorScreen(
                                     vm.voiceRecorder.startRecording()
                                     isRecording = true
                                 } else {
-                                    audioPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                                    showAudioPermissionRationale = true
                                 }
                             }
                         }
@@ -3390,6 +3391,34 @@ fun NoteEditorScreen(
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }
+    }
+
+    if (showAudioPermissionRationale) {
+        AlertDialog(
+            onDismissRequest = { showAudioPermissionRationale = false },
+            containerColor = c.surface,
+            title = { Text("إذن الميكروفون للتسجيل المحلي", color = c.foreground) },
+            text = {
+                Text(
+                    "يستخدم فاليث الميكروفون حصراً عند ضغطك على زر التسجيل لحفظ ملاحظة صوتية داخل التخزين الخاص على جهازك فقط. لا يملك التطبيق إذن إنترنت ولا يرسل أي صوت لأي خادم.",
+                    color = c.muted,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showAudioPermissionRationale = false
+                        audioPermLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                ) { Text("متابعة ومنح الإذن") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAudioPermissionRationale = false }) {
+                    Text("ليس الآن", color = c.muted)
+                }
+            },
+        )
     }
 
     // Moriyumi v5.0 Export Note Sheet (PDF / Word .docx / Plain Text .txt / Markdown .md + Plant as Seed Tree)
