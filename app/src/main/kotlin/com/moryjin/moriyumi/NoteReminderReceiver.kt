@@ -253,8 +253,12 @@ object NoteReminderScheduler {
             .setAutoCancel(true)
             .setContentIntent(openPending)
             .build()
-        runCatching {
+        try {
             NotificationManagerCompat.from(context).notify(stableRequestCode("rem_n", noteId), notif)
+        } catch (_: SecurityException) {
+            // POST_NOTIFICATIONS denied or revoked at runtime — degrade quietly
+        } catch (_: Throwable) {
+            // Ignore platform notification manager glitches
         }
     }
 
@@ -300,8 +304,12 @@ object NoteReminderScheduler {
             .setContentIntent(openPending)
             .addAction(0, "إلغاء التثبيت", unpinPending)
             .build()
-        runCatching {
+        try {
             NotificationManagerCompat.from(context).notify(stableRequestCode("pin", note.id), notif)
+        } catch (_: SecurityException) {
+            // POST_NOTIFICATIONS denied or revoked at runtime — degrade quietly
+        } catch (_: Throwable) {
+            // Ignore platform notification manager glitches
         }
     }
 
