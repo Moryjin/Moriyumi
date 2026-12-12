@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
@@ -14,7 +15,16 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
-@Entity(tableName = "notes")
+@Entity(
+    tableName = "notes",
+    indices = [
+        Index(value = ["isTrashed", "isPinned", "updatedAtMs"], name = "idx_notes_active_sort"),
+        Index(value = ["folderId"], name = "idx_notes_folder"),
+        Index(value = ["treeId"], name = "idx_notes_tree"),
+        Index(value = ["calendarDateKey"], name = "idx_notes_calendar"),
+        Index(value = ["planetId"], name = "idx_notes_planet"),
+    ],
+)
 data class NoteEntity(
     @PrimaryKey val id: String,
     val title: String,
@@ -56,6 +66,14 @@ data class NoteEntity(
     val timeCapsuleUnlockAtMs: Long? = null,
     val sourcePdfUri: String? = null,
     val sourcePdfPage: Int? = null,
+    // Unified RC1 v7 columns: SEC-03 encrypted secret payload + H1 precomputed summary metadata
+    val encryptedPayload: String? = null,
+    val encryptionVersion: Int = 0,
+    val cachedExcerpt: String = "",
+    val cachedWikiLinksCount: Int = 0,
+    val cachedInlineTagsJson: String = "[]",
+    val cachedChecklistDone: Int = 0,
+    val cachedChecklistTotal: Int = 0,
 )
 
 data class NoteSummaryRow(
@@ -85,6 +103,10 @@ data class NoteSummaryRow(
     val countryCode: String? = null,
     val isSecretLocked: Boolean = false,
     val timeCapsuleUnlockAtMs: Long? = null,
+    val cachedWikiLinksCount: Int = 0,
+    val cachedInlineTagsJson: String = "[]",
+    val cachedChecklistDone: Int = 0,
+    val cachedChecklistTotal: Int = 0,
 )
 
 @Entity(tableName = "folders")
@@ -102,7 +124,10 @@ data class TagEntity(
     val colorHex: String,
 )
 
-@Entity(tableName = "note_snapshots")
+@Entity(
+    tableName = "note_snapshots",
+    indices = [Index(value = ["noteId"], name = "idx_snapshots_note")],
+)
 data class NoteSnapshotEntity(
     @PrimaryKey val id: String,
     val noteId: String,
@@ -137,7 +162,10 @@ data class InkNotebookEntity(
     val updatedAtMs: Long,
 )
 
-@Entity(tableName = "flashcards")
+@Entity(
+    tableName = "flashcards",
+    indices = [Index(value = ["noteId"], name = "idx_flashcards_note")],
+)
 data class FlashcardEntity(
     @PrimaryKey val id: String,
     val noteId: String,
@@ -175,11 +203,19 @@ interface NoteDao {
 
     @Query(
         """
-        SELECT id, title, SUBSTR(content, 1, 240) AS excerpt, cachedWordCount,
-               LENGTH(content) AS charCount, folderId, isFavorite, isPinned,
+        SELECT id,
+               CASE WHEN isSecretLocked = 1 THEN '' ELSE title END AS title,
+               CASE WHEN isSecretLocked = 1 THEN '' WHEN cachedExcerpt != '' THEN cachedExcerpt ELSE SUBSTR(content, 1, 240) END AS excerpt,
+               CASE WHEN isSecretLocked = 1 THEN 0 ELSE cachedWordCount END AS cachedWordCount,
+               CASE WHEN isSecretLocked = 1 THEN 0 ELSE LENGTH(content) END AS charCount,
+               folderId, isFavorite, isPinned,
                timeSpentSec, createdAtMs, updatedAtMs, treeId, parentNoteId, treeNodeImageUri,
                colorHex, noteKind, moodEmoji, kanbanStatus, reminderAtMs, isStatusBarPinned,
-               calendarDateKey, planetId, moonId, countryCode, isSecretLocked, timeCapsuleUnlockAtMs
+               calendarDateKey, planetId, moonId, countryCode, isSecretLocked, timeCapsuleUnlockAtMs,
+               CASE WHEN isSecretLocked = 1 THEN 0 ELSE cachedWikiLinksCount END AS cachedWikiLinksCount,
+               CASE WHEN isSecretLocked = 1 THEN '[]' ELSE cachedInlineTagsJson END AS cachedInlineTagsJson,
+               CASE WHEN isSecretLocked = 1 THEN 0 ELSE cachedChecklistDone END AS cachedChecklistDone,
+               CASE WHEN isSecretLocked = 1 THEN 0 ELSE cachedChecklistTotal END AS cachedChecklistTotal
         FROM notes
         WHERE isTrashed = 0
         ORDER BY isPinned DESC, updatedAtMs DESC
@@ -220,6 +256,24 @@ interface NoteDao {
 
     @Query("UPDATE notes SET folderId = NULL WHERE folderId = :folderId")
     suspend fun clearFolderFromNotes(folderId: String)
+
+    @Query("UPDATE notes SET parentNoteId = NULL WHERE parentNoteId = :parentId")
+    suspend fun detachChildrenOfNote(parentId: String)
+
+    @Query("UPDATE notes SET parentNoteId = NULL WHERE parentNoteId IN (SELECT id FROM notes WHERE isTrashed = 1)")
+    suspend fun detachChildrenOfTrashedNotes()
+
+    @Query("SELECT id FROM notes WHERE isTrashed = 1")
+    suspend fun getTrashedNoteIds(): List<String>
+
+    @Query("SELECT * FROM notes WHERE isTrashed = 0 AND reminderAtMs IS NOT NULL")
+    suspend fun getNotesWithActiveReminders(): List<NoteEntity>
+
+    @Query("UPDATE notes SET reminderAtMs = :reminderAtMs WHERE id = :noteId")
+    suspend fun updateReminderAt(noteId: String, reminderAtMs: Long?)
+
+    @Query("SELECT * FROM notes WHERE isSecretLocked = 1 AND encryptionVersion = 0")
+    suspend fun getLegacyPlaintextSecretNotes(): List<NoteEntity>
 }
 
 @Dao
@@ -274,6 +328,9 @@ interface NoteSnapshotDao {
 
     @Query("DELETE FROM note_snapshots WHERE noteId = :noteId")
     suspend fun deleteForNote(noteId: String)
+
+    @Query("DELETE FROM note_snapshots WHERE noteId IN (SELECT id FROM notes WHERE isTrashed = 1)")
+    suspend fun deleteForTrashedNotes()
 }
 
 @Dao
@@ -319,6 +376,12 @@ interface InkNotebookDao {
 
     @Query("DELETE FROM ink_notebooks WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("UPDATE ink_notebooks SET linkedNoteId = NULL WHERE linkedNoteId = :noteId")
+    suspend fun clearLinkedNote(noteId: String)
+
+    @Query("UPDATE ink_notebooks SET linkedNoteId = NULL WHERE linkedNoteId IN (SELECT id FROM notes WHERE isTrashed = 1)")
+    suspend fun clearLinkedNotesForTrashedNotes()
 }
 
 @Dao
@@ -343,6 +406,9 @@ interface FlashcardDao {
 
     @Query("DELETE FROM flashcards WHERE noteId = :noteId")
     suspend fun deleteForNote(noteId: String)
+
+    @Query("DELETE FROM flashcards WHERE noteId IN (SELECT id FROM notes WHERE isTrashed = 1)")
+    suspend fun deleteForTrashedNotes()
 }
 
 @Dao
@@ -374,7 +440,7 @@ interface CustomPlanetDao {
         FlashcardEntity::class,
         CustomPlanetEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 abstract class MoriyumiDatabase : RoomDatabase() {
@@ -525,6 +591,33 @@ abstract class MoriyumiDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Unified RC1 Schema Migration (v6 -> v7):
+         * Single non-destructive schema step combining:
+         * 1. SEC-03 encrypted secret-note columns (`encryptedPayload`, `encryptionVersion`).
+         * 2. H1 precomputed summary metadata columns (`cachedExcerpt`, `cachedWikiLinksCount`,
+         *    `cachedInlineTagsJson`, `cachedChecklistDone`, `cachedChecklistTotal`).
+         * 3. Declared `@Entity(indices = [...])` for notes, note_snapshots, and flashcards.
+         */
+        val MIGRATION_6_7: Migration = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE notes ADD COLUMN encryptedPayload TEXT")
+                db.execSQL("ALTER TABLE notes ADD COLUMN encryptionVersion INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN cachedExcerpt TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE notes ADD COLUMN cachedWikiLinksCount INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN cachedInlineTagsJson TEXT NOT NULL DEFAULT '[]'")
+                db.execSQL("ALTER TABLE notes ADD COLUMN cachedChecklistDone INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE notes ADD COLUMN cachedChecklistTotal INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_active_sort ON notes (isTrashed, isPinned, updatedAtMs)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_folder ON notes (folderId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_tree ON notes (treeId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_calendar ON notes (calendarDateKey)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_notes_planet ON notes (planetId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_snapshots_note ON note_snapshots (noteId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS idx_flashcards_note ON flashcards (noteId)")
+            }
+        }
+
         @Volatile
         private var INSTANCE: MoriyumiDatabase? = null
 
@@ -535,7 +628,14 @@ abstract class MoriyumiDatabase : RoomDatabase() {
                     MoriyumiDatabase::class.java,
                     "moriyumi_studio_v2.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                    .addMigrations(
+                        MIGRATION_1_2,
+                        MIGRATION_2_3,
+                        MIGRATION_3_4,
+                        MIGRATION_4_5,
+                        MIGRATION_5_6,
+                        MIGRATION_6_7,
+                    )
                     .build()
                     .also { INSTANCE = it }
             }
