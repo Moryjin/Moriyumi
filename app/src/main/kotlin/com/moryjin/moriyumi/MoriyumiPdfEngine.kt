@@ -182,7 +182,7 @@ object MoriyumiPdfEngine {
         var canvas = page.canvas
 
         fun drawFooter() {
-            canvas.drawText("Moriyumi v4.0  ·  $pageNum", margin.toFloat(), (pageHeight - 24).toFloat(), footerPaint)
+            canvas.drawText("VÆLITH  ·  $pageNum", margin.toFloat(), (pageHeight - 24).toFloat(), footerPaint)
         }
 
         fun nextPage(): Float {

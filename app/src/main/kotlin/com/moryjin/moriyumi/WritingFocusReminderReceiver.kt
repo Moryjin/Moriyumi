@@ -99,9 +99,9 @@ class WritingFocusReminderReceiver : BroadcastReceiver() {
 
         val defaultMessages = DEFAULT_RETURN_REMINDERS
         val headline = if (warningCount == 1) {
-            "ارجع للكتابة الآن! مؤقت موريومي يعمل"
+            "ارجع للكتابة الآن! مؤقت فاليث يعمل"
         } else {
-            "تذكير #$warningCount — صفحتك بانتظارك في موريومي!"
+            "تذكير #$warningCount — صفحتك بانتظارك في فاليث!"
         }
         val bodyMessage = if (customMessage.isNotBlank()) {
             "$customMessage\nتقدمك اليوم: $todayWords / $dailyGoal كلمة"
@@ -152,7 +152,7 @@ class WritingFocusReminderReceiver : BroadcastReceiver() {
 
         val DEFAULT_RETURN_REMINDERS: List<String> = listOf(
             "أفكارك لا تزال حية — ارجع الآن واكتب بضعة أسطر قبل أن تبرد!",
-            "التشتيت لحظي، لكن ما تكتبه يبقى! عُد إلى موريومي وأكمل جلستك.",
+            "التشتيت لحظي، لكن ما تكتبه يبقى! عُد إلى فاليث وأكمل جلستك.",
             "مؤقت الكتابة الصارم يناديك — حافظ على الستريك اليومي ولا تكسر السلسلة!",
             "خطوة واحدة صغيرة الآن تصنع فصلاً كاملاً — ارجع لصفحتك فوراً.",
         )

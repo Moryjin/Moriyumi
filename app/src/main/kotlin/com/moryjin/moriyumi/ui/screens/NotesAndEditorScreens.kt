@@ -1313,7 +1313,7 @@ fun NoteEditorScreen(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
         if (!granted) {
-            Toast.makeText(context, "يرجى تفعيل إذن الإشعارات ليتمكن موريومي من عرض التذكيرات", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, "يرجى تفعيل إذن الإشعارات ليتمكن فاليث من عرض التذكيرات", Toast.LENGTH_LONG).show()
         }
     }
     var viewingPdfInitialPage by remember(noteId) { mutableStateOf<Int?>(null) }
@@ -3006,7 +3006,7 @@ fun NoteEditorScreen(
                                     Toast.makeText(context, "تم لصق الصورة وحفظها محلياً 100% دون إنترنت 🖼️", Toast.LENGTH_SHORT).show()
                                 }
                             } else {
-                                Toast.makeText(context, "انسخ صورة من المتصفح أو شاركها إلى موريومي لإضافتها فوراً دون إنترنت", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "انسخ صورة من المتصفح أو شاركها إلى فاليث لإضافتها فوراً دون إنترنت", Toast.LENGTH_LONG).show()
                             }
                         }
                     }

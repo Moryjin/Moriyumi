@@ -11,7 +11,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Moriyumi · «ريماي»"
+        android:text="VÆLITH · فاليث"
         android:textColor="#7BE3FF"
         android:textSize="15sp"
         android:textStyle="bold" />
