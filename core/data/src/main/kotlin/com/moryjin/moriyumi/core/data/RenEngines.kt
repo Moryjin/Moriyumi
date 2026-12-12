@@ -388,7 +388,7 @@ object NoteTextPowerEngine {
  */
 object BookCompilerEngine {
     fun compileToMarkdown(bookTitle: String, authorName: String, chapters: List<NoteItem>): String {
-        val cleanTitle = bookTitle.trim().ifBlank { "مخطوطة موريومي" }
+        val cleanTitle = bookTitle.trim().ifBlank { "مخطوطة فاليث" }
         val sb = StringBuilder()
         sb.appendLine("# $cleanTitle")
         if (authorName.isNotBlank()) {

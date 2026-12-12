@@ -51,7 +51,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="اضغط لفتح غابة الأفكار في موريومي"
+        android:text="اضغط لفتح غابة الأفكار في فاليث"
         android:textColor="#A7B7D4"
         android:textSize="11sp" />
 

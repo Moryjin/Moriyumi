@@ -206,7 +206,7 @@ fun SettingsScreen(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text("خزنة محلية نقية بدون إنترنت", style = MaterialTheme.typography.titleSmall, color = c.secondary)
                                 Text(
-                                    text = "لا يطلب موريومي أي إذن للاتصال بالإنترنت. جميع ملاحظاتك وروابطك ورسومك المعرفية تبقى على جهازك وحدك.",
+                                    text = "لا يطلب فاليث (VÆLITH) أي إذن للاتصال بالإنترنت. جميع ملاحظاتك وروابطك ورسومك المعرفية تبقى على جهازك وحدك.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = c.foreground,
                                 )
@@ -699,7 +699,7 @@ fun SettingsScreen(
                                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
                                         val send = Intent(Intent.ACTION_SEND).apply {
                                             type = "application/json"
-                                            putExtra(Intent.EXTRA_SUBJECT, "Moriyumi Backup")
+                                            putExtra(Intent.EXTRA_SUBJECT, "Vaelith Backup")
                                             putExtra(Intent.EXTRA_STREAM, uri)
                                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                         }
@@ -897,7 +897,7 @@ fun SettingsScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Favorite, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
-                            Text("عن موريومي والمطوّر والمساهمين", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                            Text("عن فاليث (VÆLITH) والمطوّر والمساهمين", style = MaterialTheme.typography.titleSmall, color = c.primary)
                         }
                         AtelierChip(
                             label = com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR,

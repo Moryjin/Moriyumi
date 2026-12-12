@@ -13,7 +13,8 @@ if ($PackageName -eq "com.moryjin.moriyumi") {
 
 Write-Host "=== Stage 3P On-Device Storage Byte-Search ($PackageName) ==="
 # Check whether package is installed and debuggable (run-as works on debuggable builds)
-$pkgCheck = (& adb -s $Serial shell pm path $PackageName 2>$null).Trim()
+$pkgRaw = & adb -s $Serial shell pm path $PackageName 2>$null
+$pkgCheck = if ($pkgRaw) { ($pkgRaw -join "`n").Trim() } else { "" }
 if (-not $pkgCheck) {
     throw "Package '$PackageName' is not installed on device '$Serial'."
 }

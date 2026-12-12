@@ -274,7 +274,7 @@ object MoriyumiNoteTools {
             textSize = 24f
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("${diagram.title} · Moriyumi v5.0 Studio", w / 2f, h - 32f, brandPaint)
+        canvas.drawText("${diagram.title} · VÆLITH Studio", w / 2f, h - 32f, brandPaint)
 
         val dir = File(context.cacheDir, "exports").apply { mkdirs() }
         val file = File(dir, "moriyumi_diagram_${System.currentTimeMillis()}.png")
@@ -337,7 +337,7 @@ object MoriyumiNoteTools {
                 .setLineSpacing(3f, 1.25f)
                 .build()
             if (cursorY + layout.height > pageHeight - 64) {
-                canvas.drawText("Moriyumi · $pageNum", margin.toFloat(), (pageHeight - 26).toFloat(), footerPaint)
+                canvas.drawText("VÆLITH · $pageNum", margin.toFloat(), (pageHeight - 26).toFloat(), footerPaint)
                 doc.finishPage(page)
                 pageNum += 1
                 page = doc.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNum).create())
@@ -351,7 +351,7 @@ object MoriyumiNoteTools {
             cursorY += layout.height + 6f
         }
 
-        canvas.drawText("Moriyumi · $pageNum", margin.toFloat(), (pageHeight - 26).toFloat(), footerPaint)
+        canvas.drawText("VÆLITH · $pageNum", margin.toFloat(), (pageHeight - 26).toFloat(), footerPaint)
         doc.finishPage(page)
         try {
             doc.writeTo(out)
