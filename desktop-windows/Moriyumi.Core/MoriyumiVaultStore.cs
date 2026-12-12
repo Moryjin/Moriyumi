@@ -49,16 +49,30 @@ public sealed class MoriyumiVaultStore
         Directory.CreateDirectory(MediaDirectory);
     }
 
-    public MoriyumiVaultDocument Load()
+    public MoriyumiVaultDocument Load(string? portablePassphrase = null)
     {
         foreach (var path in new[] { VaultFilePath, BackupFilePath })
         {
             if (!File.Exists(path)) continue;
             try
             {
-                var raw = File.ReadAllText(path, Encoding.UTF8);
-                var doc = JsonSerializer.Deserialize<MoriyumiVaultDocument>(raw, JsonOpts);
+                var raw = File.ReadAllText(path, Encoding.UTF8).Trim();
+                var json = raw switch
+                {
+                    var s when s.StartsWith(WindowsDpapiProtector.EnvelopePrefix, StringComparison.Ordinal) =>
+                        WindowsDpapiProtector.UnprotectText(s),
+                    var s when s.StartsWith("MYV3:", StringComparison.Ordinal) || s.StartsWith("MYV2:", StringComparison.Ordinal) =>
+                        string.IsNullOrWhiteSpace(portablePassphrase)
+                            ? throw new UnauthorizedAccessException("الخزنة المحمولة مشفّرة وتتطلب عبارة المرور لفتحها.")
+                            : MoriyumiCryptoEngine.DecryptAesGcmHex(s, portablePassphrase),
+                    _ => raw,
+                };
+                var doc = JsonSerializer.Deserialize<MoriyumiVaultDocument>(json, JsonOpts);
                 if (doc != null) return doc;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw;
             }
             catch
             {
@@ -68,12 +82,27 @@ public sealed class MoriyumiVaultStore
         return new MoriyumiVaultDocument();
     }
 
-    public void Save(MoriyumiVaultDocument doc)
+    public void Save(MoriyumiVaultDocument doc, string? portablePassphrase = null)
     {
         Directory.CreateDirectory(VaultDirectory);
         var json = JsonSerializer.Serialize(doc, JsonOpts);
+        string payloadToDisk;
+        if (!string.IsNullOrWhiteSpace(portablePassphrase))
+        {
+            payloadToDisk = MoriyumiCryptoEngine.EncryptAesGcmHex(json, portablePassphrase.Trim());
+        }
+        else if (!IsPortableMode && WindowsDpapiProtector.IsSupported)
+        {
+            // SEC-08: Genuine Windows DPAPI at-rest encryption for standard installations
+            payloadToDisk = WindowsDpapiProtector.ProtectText(json);
+        }
+        else
+        {
+            payloadToDisk = json;
+        }
+
         var tmpPath = Path.Combine(VaultDirectory, $"vault.{Guid.NewGuid():N}.tmp");
-        File.WriteAllText(tmpPath, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        File.WriteAllText(tmpPath, payloadToDisk, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
         if (File.Exists(VaultFilePath))
         {
@@ -136,13 +165,7 @@ public sealed class MoriyumiVaultStore
     public MoriyumiBackupBundle DecodeBackupString(string rawOrEncrypted, string? passphrase)
     {
         var trimmed = rawOrEncrypted.Trim();
-        if (trimmed.StartsWith("MYV3:", StringComparison.Ordinal))
-        {
-            throw new NotSupportedException(
-                "هذه النسخة مشفّرة بتنسيق MYV3 / v7 من تطبيق أندرويد الحديث، ونسخة ويندوز الحالية (v6) لا تدعمه بعد لحماية بياناتك من الفقدان الصامت. " +
-                "(This MYV3 / v7 Android backup is refused by Windows v6 to prevent silent data loss; full cross-platform support arrives in Stage W.)");
-        }
-        var plainJson = trimmed.StartsWith("MYV2:", StringComparison.Ordinal)
+        var plainJson = (trimmed.StartsWith("MYV3:", StringComparison.Ordinal) || trimmed.StartsWith("MYV2:", StringComparison.Ordinal))
             ? MoriyumiCryptoEngine.DecryptAesGcmHex(trimmed, passphrase ?? "")
             : trimmed;
 

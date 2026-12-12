@@ -15,6 +15,7 @@ public partial class MainWindow : Window
 {
     private readonly MoriyumiVaultStore _store = new();
     private MoriyumiVaultDocument _vault;
+    private readonly WindowsSessionGuard _sessionGuard;
     private readonly bool _launchInInstallMode;
     private readonly string? _pendingLaunchFilePath;
     private static readonly JsonSerializerOptions JsonOpts = new()
@@ -32,12 +33,13 @@ public partial class MainWindow : Window
         {
             WindowsPortableIntegrator.RemoveIntegration();
             MessageBox.Show(
-                "تمت إزالة اختصارات موريومي وربط ملفات (.mori) من ويندوز بنجاح.\nملاحظاتك وخزنتك لم تُمس وتبقى محفوظة بأمان.",
-                "Moriyumi v6.0.0 «ريماي»",
+                "تمت إزالة اختصارات فاليث (VÆLITH) وربط ملفات (.mori) من ويندوز بنجاح.\nملاحظاتك وخزنتك لم تُمس وتبقى محفوظة بأمان.",
+                MoriyumiReleaseInfo.DisplayTagAr,
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             Application.Current.Shutdown();
             _vault = new MoriyumiVaultDocument();
+            _sessionGuard = new WindowsSessionGuard(securityEnabled: false);
             return;
         }
 
@@ -46,6 +48,7 @@ public partial class MainWindow : Window
 
         InitializeComponent();
         _vault = _store.Load();
+        _sessionGuard = new WindowsSessionGuard(_vault.Settings.SecurityEnabled);
         SourceInitialized += (_, _) => ApplyWindows11DarkChrome();
         Loaded += async (_, _) => await InitializeWebViewAsync();
     }
@@ -88,6 +91,34 @@ public partial class MainWindow : Window
                 _store.MediaDirectory,
                 CoreWebView2HostResourceAccessKind.Allow);
 
+            // SEC-01: Restrict WebView2 navigation strictly to https://app.moriyumi.local/
+            core.NavigationStarting += (_, navArgs) =>
+            {
+                var decision = WindowsHostSecurityPolicy.ClassifyNavigation(navArgs.Uri);
+                if (decision == NavigationDecision.AllowInternal) return;
+                navArgs.Cancel = true;
+                if (decision == NavigationDecision.OpenExternalBrowser)
+                {
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo(navArgs.Uri) { UseShellExecute = true });
+                    }
+                    catch { /* ignore external browser launch failures */ }
+                }
+            };
+            core.NewWindowRequested += (_, nwArgs) =>
+            {
+                nwArgs.Handled = true;
+                if (WindowsHostSecurityPolicy.ClassifyNavigation(nwArgs.Uri) == NavigationDecision.OpenExternalBrowser)
+                {
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo(nwArgs.Uri) { UseShellExecute = true });
+                    }
+                    catch { /* ignore */ }
+                }
+            };
+
             core.WebMessageReceived += OnWebMessageReceived;
             core.Navigate("https://app.moriyumi.local/index.html");
         }
@@ -95,7 +126,7 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(
                 $"تعذر تشغيل واجهة WebView2:\n{ex.Message}\n\nتأكد من تثبيت Microsoft Edge WebView2 Runtime.",
-                "Moriyumi v6.0.0 «ريماي»",
+                MoriyumiReleaseInfo.DisplayTagAr,
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
         }
@@ -106,15 +137,29 @@ public partial class MainWindow : Window
         string? reqId = null;
         try
         {
+            // SEC-01: Validate exact sender origin and payload size before parsing any host message
+            if (!WindowsHostSecurityPolicy.IsAllowedMessageSource(e.Source))
+            {
+                throw new UnauthorizedAccessException("مصدر الرسالة غير مصرح به.");
+            }
+            if (!WindowsHostSecurityPolicy.IsWithinMessageSizeLimit(e.WebMessageAsJson))
+            {
+                throw new InvalidOperationException("حجم رسالة الجسر يتجاوز الحد الآمن (10 MB).");
+            }
+
             using var doc = JsonDocument.Parse(e.WebMessageAsJson);
             var root = doc.RootElement;
             reqId = root.TryGetProperty("id", out var idEl) ? idEl.GetString() : null;
             var action = root.TryGetProperty("action", out var actEl) ? actEl.GetString() : "";
             var payload = root.TryGetProperty("payload", out var pEl) ? pEl : default;
 
+            // SEC-02: Enforce native C# authentication before executing any sensitive host action
+            _sessionGuard.RequireAuthorizedForAction(action, _vault.Settings.SecurityEnabled);
+
             object? result = action switch
             {
                 "loadVault" => BuildVaultSnapshot(),
+                "lockVault" => HandleLockVault(),
                 "saveVault" => HandleSaveVault(payload),
                 "recordWords" => HandleRecordWords(payload),
                 "deleteFolder" => HandleDeleteFolder(payload),
@@ -127,7 +172,7 @@ public partial class MainWindow : Window
                 "openVaultFolder" => HandleOpenVaultFolder(),
                 "setPin" => HandleSetPin(payload),
                 "verifyPin" => HandleVerifyPin(payload),
-                "disablePin" => HandleDisablePin(),
+                "disablePin" => HandleDisablePin(payload),
                 "getIntegrationStatus" => WindowsPortableIntegrator.GetStatus(_store.IsPortableMode, _store.VaultDirectory),
                 "pickInstallFolder" => HandlePickInstallFolder(),
                 "installPortable" => HandleInstallPortable(payload),
@@ -144,24 +189,52 @@ public partial class MainWindow : Window
         }
     }
 
-    private object BuildVaultSnapshot() => new
+    private object HandleLockVault()
     {
-        vault = _vault,
-        milestones = MoriyumiDomainEngines.BuildMilestoneProgress(_vault.Gamification),
-        vaultDir = _store.VaultDirectory,
-        isPortableMode = _store.IsPortableMode,
-        launchInInstallMode = _launchInInstallMode,
-        pendingLaunchFile = _pendingLaunchFilePath,
-        integration = WindowsPortableIntegrator.GetStatus(_store.IsPortableMode, _store.VaultDirectory),
-        release = new
+        _sessionGuard.Lock(_vault.Settings.SecurityEnabled);
+        return new { locked = !_sessionGuard.IsUnlocked };
+    }
+
+    private object BuildVaultSnapshot()
+    {
+        var isLocked = _vault.Settings.SecurityEnabled && !_sessionGuard.IsUnlocked;
+        // SEC-02: Never send plaintext notes, folders, tags, or diagrams to WebView2 while locked!
+        var visibleVault = isLocked
+            ? new MoriyumiVaultDocument
+            {
+                Version = _vault.Version,
+                Settings = new MoriyumiSettings
+                {
+                    ThemeMode = _vault.Settings.ThemeMode,
+                    FontSizeSp = _vault.Settings.FontSizeSp,
+                    VaultName = _vault.Settings.VaultName,
+                    ReduceMotion = _vault.Settings.ReduceMotion,
+                    QuietAchievements = _vault.Settings.QuietAchievements,
+                    SecurityEnabled = true,
+                },
+            }
+            : _vault;
+
+        return new
         {
-            version = MoriyumiReleaseInfo.VersionName,
-            codenameAr = MoriyumiReleaseInfo.CodenameAr,
-            codenameEn = MoriyumiReleaseInfo.CodenameEn,
-            displayTagAr = MoriyumiReleaseInfo.DisplayTagAr,
-            displayTagFull = MoriyumiReleaseInfo.DisplayTagFull,
-        },
-    };
+            isLocked,
+            vault = visibleVault,
+            milestones = isLocked ? Array.Empty<MilestoneProgress>() : MoriyumiDomainEngines.BuildMilestoneProgress(_vault.Gamification),
+            vaultDir = isLocked ? "" : _store.VaultDirectory,
+            isPortableMode = _store.IsPortableMode,
+            launchInInstallMode = _launchInInstallMode,
+            pendingLaunchFile = isLocked ? null : _pendingLaunchFilePath,
+            integration = WindowsPortableIntegrator.GetStatus(_store.IsPortableMode, _store.VaultDirectory),
+            release = new
+            {
+                version = MoriyumiReleaseInfo.VersionName,
+                codenameAr = MoriyumiReleaseInfo.CodenameAr,
+                codenameEn = MoriyumiReleaseInfo.CodenameEn,
+                displayTagAr = MoriyumiReleaseInfo.DisplayTagAr,
+                displayTagFull = MoriyumiReleaseInfo.DisplayTagFull,
+            },
+        };
+    }
 
     private object HandleSaveVault(JsonElement payload)
     {
@@ -323,29 +396,54 @@ public partial class MainWindow : Window
     private object HandleSetPin(JsonElement payload)
     {
         var pin = payload.GetProperty("pin").GetString()?.Trim() ?? "";
-        if (pin.Length < 4) throw new InvalidOperationException("يجب أن يتكون الرمز السري من 4 خانات على الأقل");
+        if (!MoriyumiCryptoEngine.ValidateNewPin(pin))
+            throw new InvalidOperationException($"يجب أن يتكون الرمز السري الجديد من {MoriyumiCryptoEngine.MinNewPinLength} خانات على الأقل");
+
+        if (_vault.Settings.SecurityEnabled)
+        {
+            var currentPin = payload.TryGetProperty("currentPin", out var cp) ? cp.GetString()?.Trim() ?? "" : "";
+            var check = _sessionGuard.VerifyAndUnlock(currentPin, _vault.Settings.PinSaltHex, _vault.Settings.PinHashHex);
+            if (!check.Valid)
+                throw new UnauthorizedAccessException(check.Error ?? "يرجى إدخال الرمز السري الحالي بشكل صحيح أولاً.");
+        }
+
         var salt = MoriyumiCryptoEngine.GenerateSaltHex(16);
         var hash = MoriyumiCryptoEngine.HashPin(pin, salt);
         _vault.Settings.SecurityEnabled = true;
         _vault.Settings.PinSaltHex = salt;
         _vault.Settings.PinHashHex = hash;
         _store.Save(_vault);
+        _sessionGuard.MarkUnlockedAfterAuthChange();
         return new { enabled = true };
     }
 
     private object HandleVerifyPin(JsonElement payload)
     {
         var pin = payload.GetProperty("pin").GetString()?.Trim() ?? "";
-        var ok = MoriyumiCryptoEngine.VerifyPin(pin, _vault.Settings.PinSaltHex, _vault.Settings.PinHashHex);
-        return new { valid = ok };
+        var (valid, lockoutSec, error) = _sessionGuard.VerifyAndUnlock(pin, _vault.Settings.PinSaltHex, _vault.Settings.PinHashHex);
+        if (valid)
+        {
+            return new { valid = true, lockoutRemainingSec = 0L, snapshot = BuildVaultSnapshot() };
+        }
+        return new { valid = false, lockoutRemainingSec = lockoutSec, error };
     }
 
-    private object HandleDisablePin()
+    private object HandleDisablePin(JsonElement payload)
     {
+        if (_vault.Settings.SecurityEnabled)
+        {
+            var currentPin = payload.ValueKind == JsonValueKind.Object && payload.TryGetProperty("currentPin", out var cp)
+                ? cp.GetString()?.Trim() ?? ""
+                : "";
+            var check = _sessionGuard.VerifyAndUnlock(currentPin, _vault.Settings.PinSaltHex, _vault.Settings.PinHashHex);
+            if (!check.Valid)
+                throw new UnauthorizedAccessException(check.Error ?? "يرجى إدخال الرمز السري الحالي لإيقاف القفل.");
+        }
         _vault.Settings.SecurityEnabled = false;
         _vault.Settings.PinSaltHex = "";
         _vault.Settings.PinHashHex = "";
         _store.Save(_vault);
+        _sessionGuard.MarkUnlockedAfterAuthChange();
         return new { enabled = false };
     }
 
@@ -384,6 +482,9 @@ public partial class MainWindow : Window
     private object HandleImportBackupFromPath(JsonElement payload)
     {
         var path = payload.GetProperty("path").GetString() ?? "";
+        // SEC-01: Never allow arbitrary filesystem reads from JS; restrict strictly to the OS launch-argument file!
+        if (!WindowsHostSecurityPolicy.IsAllowedLaunchImportPath(path, _pendingLaunchFilePath))
+            throw new UnauthorizedAccessException("لا يُسمح بقراءة مسار ملف عشوائي عبر جسر الواجهة.");
         var passphrase = payload.TryGetProperty("passphrase", out var pp) ? pp.GetString() : null;
         if (!File.Exists(path)) throw new FileNotFoundException("تعذر العثور على الملف", path);
 
