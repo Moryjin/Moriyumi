@@ -199,7 +199,6 @@ import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteColorPalette
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.NoteKind
-import com.moryjin.moriyumi.core.model.WorldCountryDirectory
 import com.moryjin.moriyumi.core.model.countWords
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.moriyumi.core.model.estimateReadingTimeMinutes
@@ -282,13 +281,14 @@ fun NotesStudioScreen(
 
     var searchQuery by remember { mutableStateOf("") }
     var showSearchBar by remember { mutableStateOf(false) }
+    var showFilterPanel by remember { mutableStateOf(false) }
     var filter by remember { mutableStateOf(VaultNotesFilter.ALL) }
     var notePendingDelete by remember { mutableStateOf<NoteItem?>(null) }
     var notePendingMoveFolder by remember { mutableStateOf<NoteItem?>(null) }
     var showQuickCreateFolder by remember { mutableStateOf(false) }
     var showQuickCreateNoteSheet by remember { mutableStateOf(false) }
     var newFolderNameDraft by remember { mutableStateOf("") }
-    var newFolderColorDraft by remember { mutableStateOf("#7BE3FF") }
+    var newFolderColorDraft by remember { mutableStateOf("#A78BFA") }
     val vaultContext = LocalContext.current
 
     val folderById = remember(folders) { folders.associateBy { it.id } }
@@ -314,25 +314,24 @@ fun NotesStudioScreen(
         }
     }
 
+    val hasActiveFilter = filter != VaultNotesFilter.ALL || selectedColorFilter != null
+
     Box(modifier = Modifier.fillMaxSize().background(c.background)) {
         MoriGlassBackdrop()
-        AtelierAmbientOrbBackdrop()
-        AtelierDotBackdrop(dotColor = c.primary.copy(alpha = 0.06f))
 
         Column(modifier = Modifier.fillMaxSize()) {
-            // Moriyumi v6.0 «ريماي» Minimum-Standard Top Bar (3 calm controls only!)
+            // VÆLITH Architectural Top Bar: 2-tier calm header (zero stacked chrome clutter)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                MoriGlassSurface(
-                    shape = CircleShape,
-                    containerColor = c.surface,
-                    accentColor = c.primary,
-                    shadowElevation = 4.dp,
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.border),
                     modifier = Modifier.size(40.dp),
                     onClick = onOpenDrawer,
                 ) {
@@ -349,17 +348,51 @@ fun NotesStudioScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RollingOdometerText(value = filtered.size, suffix = "ملاحظة", style = MaterialTheme.typography.labelSmall, color = c.primary)
+                        RollingOdometerText(value = filtered.size, suffix = "ملاحظة", style = MaterialTheme.typography.labelSmall, color = c.muted)
                         if (drawerTagFilter != null) {
-                            Text("· #$drawerTagFilter", style = MaterialTheme.typography.labelSmall, color = c.secondary)
+                            Text("· #$drawerTagFilter", style = MaterialTheme.typography.labelSmall, color = c.primary)
                         }
                     }
                 }
-                MoriGlassSurface(
-                    shape = CircleShape,
-                    containerColor = if (showSearchBar) c.primary.copy(alpha = 0.22f) else c.surface,
-                    accentColor = c.primary,
-                    shadowElevation = 4.dp,
+                // Compact 1-tap View Mode cycle (LIST -> GRID -> KANBAN)
+                val (nextMode, currentViewIcon, currentViewDesc) = when (settings.homeViewMode) {
+                    "GRID" -> Triple("KANBAN", Icons.Rounded.GridView, "تبديل العرض (الشبكة)")
+                    "KANBAN" -> Triple("LIST", Icons.Rounded.ViewWeek, "تبديل العرض (كانبان)")
+                    else -> Triple("GRID", Icons.Rounded.ViewList, "تبديل العرض (القائمة)")
+                }
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = c.surface,
+                    border = BorderStroke(1.dp, c.border),
+                    modifier = Modifier.size(40.dp),
+                    onClick = { vm.setHomeViewMode(nextMode) },
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(currentViewIcon, contentDescription = currentViewDesc, tint = c.foreground, modifier = Modifier.size(19.dp))
+                    }
+                }
+                // Filter & Color Tray Toggle (keeps filter/swatch controls out of sight until needed)
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (showFilterPanel || hasActiveFilter) c.primary.copy(alpha = 0.16f) else c.surface,
+                    border = BorderStroke(1.dp, if (showFilterPanel || hasActiveFilter) c.primary.copy(alpha = 0.55f) else c.border),
+                    modifier = Modifier.size(40.dp),
+                    onClick = { showFilterPanel = !showFilterPanel },
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = "تصفية وألوان",
+                            tint = if (showFilterPanel || hasActiveFilter) c.primary else c.foreground,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                }
+                // Expandable Search Toggle
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (showSearchBar) c.primary.copy(alpha = 0.16f) else c.surface,
+                    border = BorderStroke(1.dp, if (showSearchBar) c.primary.copy(alpha = 0.55f) else c.border),
                     modifier = Modifier.size(40.dp),
                     onClick = {
                         showSearchBar = !showSearchBar
@@ -371,7 +404,7 @@ fun NotesStudioScreen(
                             imageVector = if (showSearchBar) Icons.Rounded.Close else Icons.Rounded.Search,
                             contentDescription = "بحث",
                             tint = if (showSearchBar) c.primary else c.foreground,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(19.dp),
                         )
                     }
                 }
@@ -380,8 +413,8 @@ fun NotesStudioScreen(
             // Expandable Search Bar (appears cleanly only when needed)
             AnimatedVisibility(
                 visible = showSearchBar,
-                enter = expandVertically(MoriyumiMotion.snappySpring()) + fadeIn(),
-                exit = shrinkVertically(MoriyumiMotion.snappySpring()) + fadeOut(),
+                enter = expandVertically(tween(180)) + fadeIn(tween(140)),
+                exit = shrinkVertically(tween(160)) + fadeOut(tween(120)),
             ) {
                 Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
                     AtelierSearchBar(
@@ -392,7 +425,7 @@ fun NotesStudioScreen(
                 }
             }
 
-            // First-Class Mori Glass Folders Rail (Effortless Classification!)
+            // Tier 2: Crisp Architectural Folders Rail
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
@@ -401,15 +434,14 @@ fun NotesStudioScreen(
             ) {
                 item(key = "fld-all") {
                     val active = drawerFolderFilter == null && drawerTagFilter == null
-                    MoriGlassSurface(
-                        shape = RoundedCornerShape(50),
-                        containerColor = if (active) c.primary.copy(alpha = 0.22f) else c.surface,
-                        accentColor = if (active) c.primary else c.border,
-                        shadowElevation = 2.dp,
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (active) c.primary.copy(alpha = 0.16f) else c.surface,
+                        border = BorderStroke(1.dp, if (active) c.primary.copy(alpha = 0.55f) else c.border),
                         onClick = { vm.clearWorkspaceFilters() },
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
@@ -427,19 +459,18 @@ fun NotesStudioScreen(
                     val active = drawerFolderFilter == fld.id
                     val fColor = parseHexColor(fld.colorHex, c.primary)
                     val count = folderCounts[fld.id] ?: 0
-                    MoriGlassSurface(
-                        shape = RoundedCornerShape(50),
-                        containerColor = if (active) fColor.copy(alpha = 0.24f) else c.surface,
-                        accentColor = if (active) fColor else c.border,
-                        shadowElevation = 2.dp,
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (active) fColor.copy(alpha = 0.18f) else c.surface,
+                        border = BorderStroke(1.dp, if (active) fColor.copy(alpha = 0.65f) else c.border),
                         onClick = { vm.selectFolderFilter(if (active) null else fld.id) },
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Icon(Icons.Rounded.Folder, contentDescription = null, tint = fColor, modifier = Modifier.size(15.dp))
+                            Icon(Icons.Rounded.Folder, contentDescription = null, tint = fColor, modifier = Modifier.size(14.dp))
                             Text(
                                 text = fld.name,
                                 style = MaterialTheme.typography.labelMedium,
@@ -453,125 +484,160 @@ fun NotesStudioScreen(
                     }
                 }
                 item(key = "fld-add") {
-                    MoriGlassSurface(
-                        shape = RoundedCornerShape(50),
-                        containerColor = c.surfaceTint,
-                        accentColor = c.secondary,
-                        shadowElevation = 2.dp,
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, c.border),
                         onClick = {
                             newFolderNameDraft = ""
                             showQuickCreateFolder = true
                         },
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = "مجلد جديد", tint = c.secondary, modifier = Modifier.size(15.dp))
-                            Text("مجلد", style = MaterialTheme.typography.labelMedium, color = c.secondary)
+                            Icon(Icons.Rounded.Add, contentDescription = "مجلد جديد", tint = c.muted, modifier = Modifier.size(14.dp))
+                            Text("مجلد", style = MaterialTheme.typography.labelMedium, color = c.muted)
                         }
                     }
                 }
             }
 
-            // Minimal Filter Row (only shown when user has >= 4 notes or active search)
-            if (notes.size >= 4 || showSearchBar) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    items(VaultNotesFilter.entries) { f ->
-                        val active = filter == f
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (active) c.primary.copy(alpha = 0.18f) else Color.Transparent,
-                            border = BorderStroke(1.dp, if (active) c.primary.copy(alpha = 0.5f) else c.border.copy(alpha = 0.4f)),
-                            modifier = Modifier.clip(RoundedCornerShape(50)).clickable { filter = f },
-                        ) {
-                            Text(
-                                text = f.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (active) c.primary else c.muted,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Moriyumi v7.0 «رين» ColorNote Color Filter + 3-Way Home View Switcher (List / Sticky Grid / Kanban)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // Collapsible Filter + Color Swatch Tray (zero permanent vertical clutter!)
+            AnimatedVisibility(
+                visible = showFilterPanel,
+                enter = expandVertically(tween(180)) + fadeIn(tween(140)),
+                exit = shrinkVertically(tween(160)) + fadeOut(tween(120)),
             ) {
-                LazyRow(
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    item(key = "col-all") {
-                        val active = selectedColorFilter == null
-                        Surface(
-                            shape = CircleShape,
-                            color = if (active) c.primary.copy(alpha = 0.22f) else c.surface,
-                            border = BorderStroke(1.2.dp, if (active) c.primary else c.border),
-                            modifier = Modifier.size(24.dp).clip(CircleShape).clickable { vm.setColorFilter(null) },
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text("∞", style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.muted)
-                            }
-                        }
-                    }
-                    items(NoteColorPalette.ALL.filter { it.hex != null }, key = { it.id }) { swatch ->
-                        val hex = swatch.hex ?: return@items
-                        val col = parseHexColor(hex, c.primary)
-                        val active = selectedColorFilter.equals(hex, ignoreCase = true)
-                        Surface(
-                            shape = CircleShape,
-                            color = col,
-                            border = if (active) BorderStroke(2.2.dp, c.foreground) else BorderStroke(1.dp, c.border.copy(alpha = 0.45f)),
-                            modifier = Modifier
-                                .size(if (active) 24.dp else 20.dp)
-                                .clip(CircleShape)
-                                .clickable { vm.setColorFilter(hex) },
-                        ) {}
-                    }
-                }
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = c.surface,
                     border = BorderStroke(1.dp, c.border),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
                 ) {
-                    Row(modifier = Modifier.padding(2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        listOf(
-                            Triple("LIST", Icons.Rounded.ViewList, "قائمة"),
-                            Triple("GRID", Icons.Rounded.GridView, "شبكة"),
-                            Triple("KANBAN", Icons.Rounded.ViewWeek, "كانبان"),
-                        ).forEach { (mode, icon, desc) ->
-                            val active = settings.homeViewMode == mode
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (active) c.primary.copy(alpha = 0.22f) else Color.Transparent,
-                                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { vm.setHomeViewMode(mode) },
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        // Filter Pills
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(VaultNotesFilter.entries) { f ->
+                                val active = filter == f
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (active) c.primary.copy(alpha = 0.18f) else c.background.copy(alpha = 0.6f),
+                                    border = BorderStroke(1.dp, if (active) c.primary.copy(alpha = 0.55f) else c.border),
+                                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { filter = f },
+                                ) {
+                                    Text(
+                                        text = f.label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (active) c.primary else c.muted,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+                        }
+                        // Color Filter Row + Explicit View Selector
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            LazyRow(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Icon(
-                                    imageVector = icon,
-                                    contentDescription = desc,
-                                    tint = if (active) c.primary else c.muted,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp).size(16.dp),
-                                )
+                                item(key = "col-all") {
+                                    val active = selectedColorFilter == null
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = if (active) c.primary.copy(alpha = 0.18f) else c.background,
+                                        border = BorderStroke(1.2.dp, if (active) c.primary else c.border),
+                                        modifier = Modifier.size(24.dp).clip(CircleShape).clickable { vm.setColorFilter(null) },
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text("كل", style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.muted)
+                                        }
+                                    }
+                                }
+                                items(NoteColorPalette.ALL.filter { it.hex != null }, key = { it.id }) { swatch ->
+                                    val hex = swatch.hex ?: return@items
+                                    val col = parseHexColor(hex, c.primary)
+                                    val active = selectedColorFilter.equals(hex, ignoreCase = true)
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = col,
+                                        border = if (active) BorderStroke(2.2.dp, c.foreground) else BorderStroke(1.dp, c.border.copy(alpha = 0.45f)),
+                                        modifier = Modifier
+                                            .size(if (active) 24.dp else 20.dp)
+                                            .clip(CircleShape)
+                                            .clickable { vm.setColorFilter(hex) },
+                                    ) {}
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                listOf(
+                                    Triple("LIST", Icons.Rounded.ViewList, "قائمة"),
+                                    Triple("GRID", Icons.Rounded.GridView, "شبكة"),
+                                    Triple("KANBAN", Icons.Rounded.ViewWeek, "كانبان"),
+                                ).forEach { (mode, icon, desc) ->
+                                    val active = settings.homeViewMode == mode
+                                    Surface(
+                                        shape = RoundedCornerShape(9.dp),
+                                        color = if (active) c.primary.copy(alpha = 0.20f) else Color.Transparent,
+                                        border = BorderStroke(1.dp, if (active) c.primary.copy(alpha = 0.5f) else c.border.copy(alpha = 0.6f)),
+                                        modifier = Modifier.clip(RoundedCornerShape(9.dp)).clickable { vm.setHomeViewMode(mode) },
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = desc,
+                                            tint = if (active) c.primary else c.muted,
+                                            modifier = Modifier.padding(6.dp).size(15.dp),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
+            // Quiet 1-line active-filter summary pill when panel is collapsed
+            if (!showFilterPanel && hasActiveFilter) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (filter != VaultNotesFilter.ALL) {
+                        AtelierChip(label = filter.label, containerColor = c.surfaceTint, contentColor = c.primary)
+                    }
+                    if (selectedColorFilter != null) {
+                        AtelierChip(label = "تصفية لونية", containerColor = c.surfaceTint, contentColor = c.primary)
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = {
+                            filter = VaultNotesFilter.ALL
+                            vm.setColorFilter(null)
+                        },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    ) {
+                        Text("مسح التصفية", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
 
             val nowMs = remember(filtered.size) { System.currentTimeMillis() }
 
@@ -715,11 +781,11 @@ fun NotesStudioScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = when {
-                                    sealed -> "⏳ كبسولة زمنية مختومة"
-                                    note.isSecretLocked -> "🔒 ملاحظة سرية محمية"
+                                    sealed -> "كبسولة زمنية مختومة"
+                                    note.isSecretLocked -> "ملاحظة سرّية محمية"
                                     note.noteKind == NoteKind.CHECKLIST -> {
                                         val (d, t) = ChecklistEngine.progress(note.checklistItems)
-                                        "☑️ قائمة مهام ($d/$t)"
+                                        "قائمة مهام ($d/$t)"
                                     }
                                     else -> note.content.take(120).replace(Regex("[#>`*]"), "").trim().ifBlank { "اضغط للكتابة..." }
                                 },
@@ -729,9 +795,7 @@ fun NotesStudioScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Spacer(modifier = Modifier.height(8.dp))
-                            val planetLabel = note.countryCode?.let { code ->
-                                WorldCountryDirectory.byCode(code)?.let { "${it.flagEmoji} ${it.nameAr}" }
-                            } ?: solarPlanets.firstOrNull { it.id == note.planetId }?.nameAr
+                            val planetLabel = solarPlanets.firstOrNull { it.id == note.planetId }?.nameAr
                             if (planetLabel != null) {
                                 Text(
                                     text = planetLabel,
@@ -757,11 +821,11 @@ fun NotesStudioScreen(
                         val sealed = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
                         val excerptSample = remember(note.id, note.updatedAtMs, note.isSecretLocked, sealed) {
                             when {
-                                sealed -> "⏳ كبسولة زمنية مختومة — ستُفتح في موعدها المحدد"
-                                note.isSecretLocked -> "🔒 ملاحظة سرية — اضغط لفتح الخزنة الخاصة"
+                                sealed -> "كبسولة زمنية مختومة — ستُفتح في موعدها المحدد"
+                                note.isSecretLocked -> "ملاحظة سرّية محمية — اضغط لفتح الخزنة"
                                 note.noteKind == NoteKind.CHECKLIST -> {
                                     val (d, t) = ChecklistEngine.progress(note.checklistItems)
-                                    "☑️ قائمة مهام تفاعلية ($d / $t منجز)"
+                                    "قائمة مهام تفاعلية ($d / $t منجز)"
                                 }
                                 else -> note.content.take(260).replace(Regex("[#>`*]"), "").trim()
                             }
@@ -826,7 +890,7 @@ fun NotesStudioScreen(
                                                 Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.secondary, modifier = Modifier.size(15.dp))
                                             }
                                             Text(
-                                                text = if (note.isSecretLocked) "🔒 ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                                text = if (note.isSecretLocked) "ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = c.foreground,
                                                 maxLines = 1,
@@ -898,25 +962,15 @@ fun NotesStudioScreen(
                                             item {
                                                 AtelierChip(
                                                     label = folder.name,
-                                                    containerColor = fColor.copy(alpha = 0.16f),
+                                                    containerColor = fColor.copy(alpha = 0.14f),
                                                     contentColor = fColor,
-                                                )
-                                            }
-                                        }
-                                        val countryMeta = note.countryCode?.let { WorldCountryDirectory.byCode(it) }
-                                        if (countryMeta != null) {
-                                            item {
-                                                AtelierChip(
-                                                    label = "${countryMeta.flagEmoji} ${countryMeta.nameAr}",
-                                                    containerColor = c.surfaceTint,
-                                                    contentColor = c.primary,
                                                 )
                                             }
                                         }
                                         if (note.kanbanStatus != KanbanStatus.IDEA) {
                                             item {
                                                 AtelierChip(
-                                                    label = "${note.kanbanStatus.badgeEmoji} ${note.kanbanStatus.labelAr}",
+                                                    label = note.kanbanStatus.labelAr,
                                                     containerColor = c.secondarySoft,
                                                     contentColor = c.secondary,
                                                 )
@@ -962,7 +1016,7 @@ fun NotesStudioScreen(
             interactionSource = fabInteraction,
             containerColor = c.primary,
             contentColor = c.onPrimary,
-            shape = CircleShape,
+            shape = RoundedCornerShape(18.dp),
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
@@ -973,22 +1027,22 @@ fun NotesStudioScreen(
                         Modifier.padding(end = 20.dp, bottom = 20.dp)
                     },
                 )
-                .tactilePressScale(fabInteraction, pressedScale = 0.9f),
+                .tactilePressScale(fabInteraction, pressedScale = 0.94f),
         ) {
-            Icon(Icons.Rounded.Add, contentDescription = "إنشاء جديد")
+            Icon(Icons.Rounded.Edit, contentDescription = "إنشاء جديد", modifier = Modifier.size(22.dp))
         }
 
-        // Moriyumi v7.0 «رين» 3-Way Quick Create Sheet (Text Note / ColorNote Checklist / Jnotes Ink Notebook)
+        // VÆLITH 3-Way Quick Create Dialog (Clean Vector Icons, Zero Emoji Clutter)
         if (showQuickCreateNoteSheet) {
             AlertDialog(
                 onDismissRequest = { showQuickCreateNoteSheet = false },
                 containerColor = c.surface,
-                title = { Text("إنشاء جديد في خزنتك ✨", color = c.foreground, fontWeight = FontWeight.Bold) },
+                title = { Text("إنشاء في خزنتك", color = c.foreground, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         AtelierCard(
-                            containerColor = c.surfaceTint.copy(alpha = 0.7f),
-                            borderColor = c.primary.copy(alpha = 0.5f),
+                            containerColor = c.surfaceTint.copy(alpha = 0.65f),
+                            borderColor = c.primary.copy(alpha = 0.45f),
                             contentPadding = PaddingValues(14.dp),
                             onClick = {
                                 showQuickCreateNoteSheet = false
@@ -998,12 +1052,17 @@ fun NotesStudioScreen(
                                 }
                             },
                         ) {
-                            Text("📝 ملاحظة نصية و Markdown", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                            Text("كتابة حرة تدعم [[الروابط]] والبطاقات :: والجداول", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Rounded.Description, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
+                                Column {
+                                    Text("ملاحظة نصية و Markdown", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                                    Text("كتابة حرة تدعم الروابط [[...]] والبطاقات والجداول", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                }
+                            }
                         }
                         AtelierCard(
-                            containerColor = c.secondarySoft.copy(alpha = 0.55f),
-                            borderColor = c.secondary.copy(alpha = 0.5f),
+                            containerColor = c.secondarySoft.copy(alpha = 0.45f),
+                            borderColor = c.border,
                             contentPadding = PaddingValues(14.dp),
                             onClick = {
                                 showQuickCreateNoteSheet = false
@@ -1013,11 +1072,16 @@ fun NotesStudioScreen(
                                 }
                             },
                         ) {
-                            Text("☑️ قائمة مهام تفاعلية (ColorNote)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                            Text("مربعات إنجاز وفرز تلقائي للمهام المنجزة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Rounded.CheckBox, contentDescription = null, tint = c.secondary, modifier = Modifier.size(20.dp))
+                                Column {
+                                    Text("قائمة مهام تفاعلية", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                                    Text("مربعات إنجاز وفرز تلقائي للمهام المنجزة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                }
+                            }
                         }
                         AtelierCard(
-                            containerColor = c.surfaceTint.copy(alpha = 0.45f),
+                            containerColor = c.background.copy(alpha = 0.5f),
                             borderColor = c.border,
                             contentPadding = PaddingValues(14.dp),
                             onClick = {
@@ -1025,8 +1089,13 @@ fun NotesStudioScreen(
                                 onOpenInkNotebooks()
                             },
                         ) {
-                            Text("✒️ دفتر حبر وقلم متعدد الصفحات (Jnotes)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                            Text("ورق مسطّر / كورنيل / شبكي + شريط مذاكرة + ليزر", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(Icons.Rounded.DriveFileRenameOutline, contentDescription = null, tint = c.foreground, modifier = Modifier.size(20.dp))
+                                Column {
+                                    Text("دفتر حبر وقلم متعدد الصفحات", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                                    Text("ورق مسطّر أو شبكي أو كورنيل مع شريط المذاكرة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                }
+                            }
                         }
                     }
                 },
@@ -1532,7 +1601,7 @@ fun NoteEditorScreen(
         }
     }
 
-    // Off-Main-Thread Debounced Indexing (keeps typing 60/120fps even on 150,000-word books!)
+    // Off-Main-Thread Debounced Indexing to keep main-thread work off the typing path
     var asyncIndex by remember(noteId) { mutableStateOf(EditorAsyncIndex()) }
     LaunchedEffect(bodyField.text, title, allNotes) {
         val textSnapshot = bodyField.text
@@ -2443,7 +2512,7 @@ fun NoteEditorScreen(
                 label = "pureCanvasMode",
             ) { reading ->
             if (reading) {
-                // Virtualized 120fps LazyColumn Reading Engine + Bionic Fast-Reading & Collapsible Sections!
+                // Virtualized LazyColumn Reading Engine with Bionic Reading & Collapsible Sections
                 LazyColumn(
                     state = readingListState,
                     modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
@@ -2557,7 +2626,7 @@ fun NoteEditorScreen(
                     }
                 }
             } else if (useSectionedMode && sections.isNotEmpty()) {
-                // Smart Sectioned Massive-Text Editor: 0ms typing latency on 200,000-word books!
+                // Sectioned Long-Document Editor: edits one section at a time to reduce per-keystroke text layout work
                 val sec = sections[activeSectionIndex.coerceIn(0, sections.lastIndex)]
                 var sectionText by remember(sec.index, sec.content) { mutableStateOf(sec.content) }
                 Column(

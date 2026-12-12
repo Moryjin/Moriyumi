@@ -8,7 +8,7 @@
 
 **Tech Stack:** Kotlin 2.1.20, Jetpack Compose (`Mori Glass`), Room SQLite v6, kotlinx.serialization, Android `PdfRenderer` / `PdfDocument`, `MediaRecorder` / `MediaPlayer`, `AlarmManager`, Android `AppWidget`, GitHub Actions permanent `RSA-2048` signing.
 
-**Spec:** `C:\Users\mori\.gemini\antigravity\brain\60c094c3-ef6f-41e5-a245-e3b8d1c7c533\design_v7_ren.md`
+**Spec:** `docs/superpowers/specs/design_v7_ren.md`
 
 ## Global Constraints
 
