@@ -648,10 +648,10 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     else -> {
                         val size = queryUriSizeBytes(uri)
                         require(size <= MAX_IMPORT_TEXT_BYTES) { "حجم الملف النصي يتجاوز الحد الآمن (15 ميجابايت)" }
-                        val raw = appContext.contentResolver.openInputStream(uri)?.use { stream ->
-                            readBoundedUtf8(stream, MAX_IMPORT_TEXT_BYTES)
+                        val rawBytes = appContext.contentResolver.openInputStream(uri)?.use { stream ->
+                            readBoundedBytes(stream, MAX_IMPORT_TEXT_BYTES)
                         } ?: error("تعذر قراءة الملف النصي")
-                        MoriyumiMarkdownVaultEngine.importMarkdown(raw, fileName)
+                        MoriyumiMarkdownVaultEngine.importMarkdownSafe(fileName, rawBytes).getOrThrow()
                     }
                 }
 
@@ -1428,29 +1428,47 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     }
 
     suspend fun copyImageUriToLocalFile(sourceUri: Uri): Pair<String, Long>? = withContext(Dispatchers.IO) {
+        var outFile: java.io.File? = null
         runCatching {
             val reportedSize = queryUriSizeBytes(sourceUri)
             require(reportedSize <= MAX_IMPORT_IMAGE_BYTES) { "حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)" }
             val mediaDir = java.io.File(appContext.filesDir, "moriyumi_media").apply { mkdirs() }
-            val outFile = java.io.File(mediaDir, "img_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}.png")
+            val buf = ByteArray(16 * 1024)
             var totalBytes = 0L
             appContext.contentResolver.openInputStream(sourceUri)?.use { input ->
-                outFile.outputStream().use { output ->
-                    val buf = ByteArray(16 * 1024)
+                val firstRead = input.read(buf)
+                require(firstRead > 0) { "ملف الصورة فارغ" }
+                val detected = com.moryjin.moriyumi.core.data.ImageSafetyValidator.detectImageFormat(buf, firstRead)
+                    ?: error("صيغة الملف ليست صورة مدعومة")
+                val target = java.io.File(
+                    mediaDir,
+                    "img_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}.${detected.extension}",
+                )
+                outFile = target
+                target.outputStream().use { output ->
+                    output.write(buf, 0, firstRead)
+                    totalBytes += firstRead
                     while (true) {
                         val read = input.read(buf)
                         if (read <= 0) break
                         totalBytes += read
                         if (totalBytes > MAX_IMPORT_IMAGE_BYTES) {
-                            output.close()
-                            outFile.delete()
                             error("حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)")
                         }
                         output.write(buf, 0, read)
                     }
                 }
             } ?: return@withContext null
-            outFile.absolutePath to outFile.length()
+
+            val finalFile = outFile ?: return@withContext null
+            val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeFile(finalFile.absolutePath, opts)
+            com.moryjin.moriyumi.core.data.ImageSafetyValidator
+                .validateImageDimensions(opts.outWidth, opts.outHeight)
+                .getOrThrow()
+            finalFile.absolutePath to finalFile.length()
+        }.onFailure {
+            runCatching { outFile?.delete() }
         }.getOrNull()
     }
 
@@ -1466,7 +1484,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         return -1L
     }
 
-    private fun readBoundedUtf8(input: java.io.InputStream, maxBytes: Long): String {
+    private fun readBoundedBytes(input: java.io.InputStream, maxBytes: Long): ByteArray {
         val baos = java.io.ByteArrayOutputStream()
         val buf = ByteArray(16 * 1024)
         var total = 0L
@@ -1477,8 +1495,11 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             require(total <= maxBytes) { "حجم الملف النصي يتجاوز الحد الآمن" }
             baos.write(buf, 0, read)
         }
-        return baos.toString(Charsets.UTF_8.name())
+        return baos.toByteArray()
     }
+
+    private fun readBoundedUtf8(input: java.io.InputStream, maxBytes: Long): String =
+        String(readBoundedBytes(input, maxBytes), Charsets.UTF_8)
 
     suspend fun createOrAttachSharedImage(sourceUri: Uri, targetNoteId: String? = null): String? {
         val copied = copyImageUriToLocalFile(sourceUri) ?: return null
