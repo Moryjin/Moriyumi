@@ -192,6 +192,7 @@ import com.moryjin.moriyumi.core.data.SolarWorldKeplerEngine
 import com.moryjin.moriyumi.core.data.UnlinkedMentionMatch
 import com.moryjin.moriyumi.core.data.WikiLinkRef
 import com.moryjin.moriyumi.core.model.AttachmentType
+import com.moryjin.moriyumi.core.model.AudioTimestampMarker
 import com.moryjin.moriyumi.core.model.ChecklistItem
 import com.moryjin.moriyumi.core.model.DefaultSolarSystem
 import com.moryjin.moriyumi.core.model.KanbanStatus
@@ -245,8 +246,7 @@ private data class EditorAsyncIndex(
     val outline: List<OutlineHeading> = emptyList(),
     val readingBlocks: List<ReadingBlock> = emptyList(),
     val checklistItems: List<ChecklistLineItem> = emptyList(),
-    val backlinks: List<BacklinkMatch> = emptyList(),
-    val unlinkedMentions: List<UnlinkedMentionMatch> = emptyList(),
+    val audioMarkers: List<AudioTimestampMarker> = emptyList(),
 )
 
 private const val MASSIVE_TEXT_THRESHOLD_CHARS = 18_000
@@ -1288,13 +1288,14 @@ fun NoteEditorScreen(
 
     val settings by vm.settings.collectAsState()
     val focusSession by vm.focusSession.collectAsState()
-    val allNotes by vm.activeNotes.collectAsState()
+    val allSummaries by vm.activeSummaries.collectAsState()
     val folders by vm.folders.collectAsState()
     val snapshots by vm.observeSnapshots(noteId).collectAsState(initial = emptyList())
 
     var loadedNote by remember(noteId) { mutableStateOf<NoteItem?>(null) }
     var title by remember(noteId) { mutableStateOf("") }
     var bodyField by remember(noteId) { mutableStateOf(TextFieldValue("")) }
+    var externalEditVersion by remember(noteId) { mutableIntStateOf(0) }
     var folderId by remember(noteId) { mutableStateOf<String?>(null) }
     var isPinned by remember(noteId) { mutableStateOf(false) }
     var isFavorite by remember(noteId) { mutableStateOf(false) }
@@ -1302,7 +1303,8 @@ fun NoteEditorScreen(
     var noteKind by remember(noteId) { mutableStateOf(NoteKind.TEXT) }
     var checklistItems by remember(noteId) { mutableStateOf<List<ChecklistItem>>(emptyList()) }
     var initialWordCount by remember(noteId) { mutableStateOf(0) }
-    var elapsedSec by remember(noteId) { mutableLongStateOf(0L) }
+    // H4: Track elapsed seconds in a non-state holder so the 1s timer never recomposes the entire editor!
+    val elapsedSecHolder = remember(noteId) { LongArray(1) }
     var hasUnsavedChanges by remember(noteId) { mutableStateOf(false) }
     var autoSavedOnce by remember(noteId) { mutableStateOf(false) }
 
@@ -1334,9 +1336,14 @@ fun NoteEditorScreen(
     val redoStack = remember(noteId) { mutableStateListOf<String>() }
     var lastRecordedUndoText by remember(noteId) { mutableStateOf("") }
 
-    // Massive-text Smart Sectioned Editor state
+    // Massive-text Smart Sectioned Editor state (decoupled from per-keystroke 200k join/split!)
     var useSectionedMode by remember(noteId) { mutableStateOf(false) }
     var activeSectionIndex by remember(noteId) { mutableIntStateOf(0) }
+    var sections by remember(noteId) { mutableStateOf<List<DocumentSection>>(emptyList()) }
+    var activeSectionDraft by remember(noteId) { mutableStateOf("") }
+    var activeSectionDirty by remember(noteId) { mutableStateOf(false) }
+    var backlinksState by remember(noteId) { mutableStateOf<List<BacklinkMatch>>(emptyList()) }
+    var unlinkedMentionsState by remember(noteId) { mutableStateOf<List<UnlinkedMentionMatch>>(emptyList()) }
 
     // In-Note Find & Replace state
     var showFindReplace by remember(noteId) { mutableStateOf(false) }
@@ -1370,6 +1377,7 @@ fun NoteEditorScreen(
             loadedNote = n
             title = n.title
             bodyField = TextFieldValue(n.content, selection = TextRange(0))
+            externalEditVersion += 1
             lastRecordedUndoText = n.content
             folderId = n.folderId
             isPinned = n.isPinned
@@ -1378,16 +1386,55 @@ fun NoteEditorScreen(
             noteKind = n.noteKind
             checklistItems = n.checklistItems
             initialWordCount = n.wordCount
-            elapsedSec = n.timeSpentSec
+            elapsedSecHolder[0] = n.timeSpentSec
             useSectionedMode = n.content.length >= MASSIVE_TEXT_THRESHOLD_CHARS
         }
     }
 
-    // Track focused writing seconds
+    // Track focused writing seconds without triggering Compose recomposition every 1s
     LaunchedEffect(noteId) {
         while (true) {
             delay(1_000L)
-            elapsedSec += 1L
+            elapsedSecHolder[0] += 1L
+        }
+    }
+
+    // H4: Split massive documents off the Main thread only when loaded, mode toggled, or externally mutated
+    LaunchedEffect(noteId, useSectionedMode, externalEditVersion) {
+        if (useSectionedMode && bodyField.text.length >= 4_000) {
+            val snapshot = bodyField.text
+            val split = withContext(Dispatchers.Default) {
+                MoriyumiMarkdownVaultEngine.splitIntoSections(snapshot, maxCharsPerSection = 8_000)
+            }
+            sections = split
+            val clampedIdx = activeSectionIndex.coerceIn(0, (split.lastIndex).coerceAtLeast(0))
+            activeSectionIndex = clampedIdx
+            activeSectionDraft = split.getOrNull(clampedIdx)?.content.orEmpty()
+            activeSectionDirty = false
+        } else {
+            sections = emptyList()
+            activeSectionDirty = false
+        }
+    }
+
+    fun flushActiveSectionToBody(): String {
+        if (!useSectionedMode || !activeSectionDirty || sections.isEmpty()) return bodyField.text
+        val idx = activeSectionIndex.coerceIn(0, sections.lastIndex)
+        val updated = sections.toMutableList()
+        updated[idx] = updated[idx].copy(content = activeSectionDraft)
+        sections = updated
+        activeSectionDirty = false
+        val joined = MoriyumiMarkdownVaultEngine.joinSections(updated)
+        bodyField = TextFieldValue(joined)
+        return joined
+    }
+
+    // Debounced flush of active section draft (never joins 200k text on individual keystrokes)
+    LaunchedEffect(activeSectionDraft, activeSectionDirty) {
+        if (useSectionedMode && activeSectionDirty && sections.isNotEmpty()) {
+            hasUnsavedChanges = true
+            delay(500L)
+            flushActiveSectionToBody()
         }
     }
 
@@ -1412,6 +1459,7 @@ fun NoteEditorScreen(
             redoStack.clear()
             lastRecordedUndoText = newText
             bodyField = TextFieldValue(newText, TextRange(cursorPos.coerceIn(0, newText.length)))
+            externalEditVersion += 1
         }
     }
 
@@ -1419,7 +1467,7 @@ fun NoteEditorScreen(
         val base = loadedNote ?: return
         // SEC-03: Never overwrite encrypted secret note payload while locked or unverified!
         if (base.isSecretLocked && (!isSecretUnlockedInSession || base.isLockedContentUnavailable)) return
-        val contentText = bodyField.text
+        val contentText = flushActiveSectionToBody()
         val next = base.copy(
             title = title,
             content = contentText,
@@ -1429,7 +1477,7 @@ fun NoteEditorScreen(
             attachments = attachments,
             noteKind = noteKind,
             checklistItems = checklistItems,
-            timeSpentSec = elapsedSec,
+            timeSpentSec = elapsedSecHolder[0],
         )
         loadedNote = next
         vm.saveNoteWithGamification(next, initialWordCount)
@@ -1612,25 +1660,33 @@ fun NoteEditorScreen(
 
     // Off-Main-Thread Debounced Indexing to keep main-thread work off the typing path
     var asyncIndex by remember(noteId) { mutableStateOf(EditorAsyncIndex()) }
-    LaunchedEffect(bodyField.text, title, allNotes) {
+    LaunchedEffect(bodyField.text, title, isReadingMode) {
         val textSnapshot = bodyField.text
-        val titleSnapshot = title
-        val notesSnapshot = allNotes
-        if (textSnapshot.length > 4_000) delay(240L)
+        val readingModeNow = isReadingMode
+        if (textSnapshot.length > 4_000) delay(280L)
         val computed = withContext(Dispatchers.Default) {
             val wc = countWords(textSnapshot)
             val mins = estimateReadingTimeMinutes(textSnapshot)
-            val links = MoriyumiKnowledgeEngine.extractWikiLinks(textSnapshot)
-            val tags = MoriyumiKnowledgeEngine.extractInlineTags(textSnapshot)
-            val outlineList = MoriyumiKnowledgeEngine.extractOutline(textSnapshot)
-            val blocks = MoriyumiKnowledgeEngine.parseReadingBlocks(textSnapshot)
-            val checks = MoriyumiNoteTools.parseChecklistItems(textSnapshot)
-            val probeNote = NoteItem(id = noteId, title = deriveDisplayTitle(titleSnapshot, textSnapshot), content = textSnapshot)
-            val back = MoriyumiKnowledgeEngine.findBacklinks(probeNote, notesSnapshot)
-            val unlinked = MoriyumiKnowledgeEngine.findUnlinkedMentions(probeNote, notesSnapshot)
-            EditorAsyncIndex(wc, mins, links, tags, outlineList, blocks, checks, back, unlinked)
+            val links = if (textSnapshot.contains("[[")) MoriyumiKnowledgeEngine.extractWikiLinks(textSnapshot) else emptyList()
+            val tags = if (textSnapshot.contains("#")) MoriyumiKnowledgeEngine.extractInlineTags(textSnapshot) else emptyList()
+            val outlineList = if (textSnapshot.contains("#")) MoriyumiKnowledgeEngine.extractOutline(textSnapshot) else emptyList()
+            val blocks = if (readingModeNow) MoriyumiKnowledgeEngine.parseReadingBlocks(textSnapshot) else emptyList()
+            val checks = if (textSnapshot.contains("[ ]") || textSnapshot.contains("[x]", true)) {
+                MoriyumiNoteTools.parseChecklistItems(textSnapshot)
+            } else emptyList()
+            val markers = if (textSnapshot.contains("[⏱")) AudioMarkerParser.extractMarkers(textSnapshot) else emptyList()
+            EditorAsyncIndex(wc, mins, links, tags, outlineList, blocks, checks, markers)
         }
         asyncIndex = computed
+    }
+
+    // H4: Compute backlinks & unlinked mentions lazily on Dispatchers.IO only when expanded
+    LaunchedEffect(noteId, title, showBacklinksExpanded) {
+        if (!showBacklinksExpanded) return@LaunchedEffect
+        val displayTitle = deriveDisplayTitle(title, bodyField.text.take(240))
+        val (back, unlinked) = vm.computeEditorBacklinks(noteId, displayTitle)
+        backlinksState = back
+        unlinkedMentionsState = unlinked
     }
 
     // Find matches off main thread
@@ -1658,18 +1714,8 @@ fun NoteEditorScreen(
         if (currentMatchIdx >= matches.size) currentMatchIdx = 0
     }
 
-    // Massive-text sections
+    // Massive-text flag
     val isMassiveText = bodyField.text.length >= MASSIVE_TEXT_THRESHOLD_CHARS
-    val sections: List<DocumentSection> = remember(bodyField.text, useSectionedMode) {
-        if (useSectionedMode && bodyField.text.length >= 4_000) {
-            MoriyumiMarkdownVaultEngine.splitIntoSections(bodyField.text, maxCharsPerSection = 8_000)
-        } else {
-            emptyList()
-        }
-    }
-    if (sections.isNotEmpty() && activeSectionIndex >= sections.size) {
-        activeSectionIndex = sections.lastIndex
-    }
 
     // Live [[ Autocomplete state
     val activeWikiQuery = remember(bodyField, isReadingMode, useSectionedMode) {
@@ -1679,17 +1725,25 @@ fun NoteEditorScreen(
             null
         }
     }
-    val wikiSuggestions = remember(activeWikiQuery, allNotes, noteId) {
+    val wikiSuggestions = remember(activeWikiQuery, allSummaries, noteId) {
         val q = activeWikiQuery ?: return@remember emptyList()
-        allNotes.filter {
-            it.id != noteId && deriveDisplayTitle(it.title, it.content).isNotBlank() &&
-                (q.query.isBlank() || deriveDisplayTitle(it.title, it.content).contains(q.query, ignoreCase = true))
+        allSummaries.filter {
+            it.id != noteId && !it.isSecretLocked && deriveDisplayTitle(it.title, it.excerpt).isNotBlank() &&
+                (q.query.isBlank() || deriveDisplayTitle(it.title, it.excerpt).contains(q.query, ignoreCase = true))
         }.take(6)
     }
 
-    val openTabNotes = remember(settings.openTabIds, allNotes) {
-        val byId = allNotes.associateBy { it.id }
+    val openTabNotes = remember(settings.openTabIds, allSummaries) {
+        val byId = allSummaries.associateBy { it.id }
         settings.openTabIds.mapNotNull { byId[it] }
+    }
+
+    val existingTitlesLower = remember(allSummaries) {
+        allSummaries.asSequence()
+            .filterNot { it.isSecretLocked }
+            .map { deriveDisplayTitle(it.title, it.excerpt).trim().lowercase() }
+            .filter { it.isNotBlank() }
+            .toHashSet()
     }
 
     val readingScrollProgress by remember {
@@ -1759,7 +1813,7 @@ fun NoteEditorScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
-                                text = if (tabNote.isSecretLocked) "🔒 سرّية" else deriveDisplayTitle(tabNote.title, tabNote.content),
+                                text = if (tabNote.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(tabNote.title, tabNote.excerpt),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                                 color = if (active) c.primary else c.muted,
@@ -2027,6 +2081,7 @@ fun NoteEditorScreen(
                                                 loadedNote = decrypted
                                                 title = decrypted.title
                                                 bodyField = TextFieldValue(decrypted.content, selection = TextRange(0))
+                                                externalEditVersion += 1
                                                 lastRecordedUndoText = decrypted.content
                                                 attachments = decrypted.attachments
                                                 checklistItems = decrypted.checklistItems
@@ -2091,8 +2146,8 @@ fun NoteEditorScreen(
             }
         }
 
-        // Synced Audio Timestamp Marker Jump Chips ([⏱ MM:SS] tap-to-seek!)
-        val audioMarkers = remember(bodyField.text) { AudioMarkerParser.extractMarkers(bodyField.text) }
+        // Synced Audio Timestamp Marker Jump Chips (computed off-main in asyncIndex)
+        val audioMarkers = asyncIndex.audioMarkers
         val primaryAudioAttachment = remember(attachments) { attachments.firstOrNull { it.type == AttachmentType.AUDIO } }
         if (!isZenMode && audioMarkers.isNotEmpty() && primaryAudioAttachment != null) {
             LazyRow(
@@ -2132,9 +2187,9 @@ fun NoteEditorScreen(
                 else -> "اكتب بحرية هنا... (يدعم [[الروابط]] و #الوسوم)"
             }
         }
-        val parentBranchNote = remember(loadedNote?.parentNoteId, allNotes) {
+        val parentBranchNote = remember(loadedNote?.parentNoteId, allSummaries) {
             val pid = loadedNote?.parentNoteId ?: return@remember null
-            allNotes.firstOrNull { it.id == pid }
+            allSummaries.firstOrNull { it.id == pid }
         }
         if (!isZenMode && parentBranchNote != null) {
             Row(
@@ -2157,7 +2212,7 @@ fun NoteEditorScreen(
                     ) {
                         Icon(Icons.Rounded.Park, contentDescription = null, tint = c.secondary, modifier = Modifier.size(14.dp))
                         Text(
-                            text = "متفرّع من: ${deriveDisplayTitle(parentBranchNote.title, parentBranchNote.content)}",
+                            text = "متفرّع من: ${deriveDisplayTitle(parentBranchNote.title, parentBranchNote.excerpt)}",
                             style = MaterialTheme.typography.labelSmall,
                             color = c.secondary,
                             maxLines = 1,
@@ -2336,7 +2391,10 @@ fun NoteEditorScreen(
                         if (isMassiveText) {
                             Spacer(modifier = Modifier.height(6.dp))
                             OutlinedButton(
-                                onClick = { useSectionedMode = !useSectionedMode },
+                                onClick = {
+                                    flushActiveSectionToBody()
+                                    useSectionedMode = !useSectionedMode
+                                },
                                 border = BorderStroke(1.dp, c.secondary),
                                 modifier = Modifier.fillMaxWidth(),
                                 contentPadding = PaddingValues(vertical = 4.dp),
@@ -2436,7 +2494,14 @@ fun NoteEditorScreen(
                         shape = RoundedCornerShape(50),
                         color = if (active) c.secondary else c.surface,
                         border = BorderStroke(1.dp, if (active) c.secondary else c.border),
-                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { activeSectionIndex = sec.index },
+                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
+                            if (!active) {
+                                flushActiveSectionToBody()
+                                activeSectionIndex = sec.index
+                                activeSectionDraft = sections.getOrNull(sec.index)?.content.orEmpty()
+                                activeSectionDirty = false
+                            }
+                        },
                     ) {
                         Text(
                             text = sec.label,
@@ -2480,7 +2545,7 @@ fun NoteEditorScreen(
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             wikiSuggestions.forEach { target ->
-                                val targetLabel = deriveDisplayTitle(target.title, target.content)
+                                val targetLabel = deriveDisplayTitle(target.title, target.excerpt)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -2611,9 +2676,9 @@ fun NoteEditorScreen(
                             EditorLinksAndAttachmentsFooter(
                                 attachments = attachments,
                                 outgoingLinks = asyncIndex.outgoingLinks,
-                                backlinks = asyncIndex.backlinks,
-                                unlinkedMentions = asyncIndex.unlinkedMentions,
-                                allNotes = allNotes,
+                                backlinks = backlinksState,
+                                unlinkedMentions = unlinkedMentionsState,
+                                existingTitlesLower = existingTitlesLower,
                                 showBacklinksExpanded = showBacklinksExpanded,
                                 onToggleBacklinks = { showBacklinksExpanded = !showBacklinksExpanded },
                                 onPlayAudio = { vm.voiceRecorder.togglePlayback(it) },
@@ -2635,9 +2700,7 @@ fun NoteEditorScreen(
                     }
                 }
             } else if (useSectionedMode && sections.isNotEmpty()) {
-                // Sectioned Long-Document Editor: edits one section at a time to reduce per-keystroke text layout work
-                val sec = sections[activeSectionIndex.coerceIn(0, sections.lastIndex)]
-                var sectionText by remember(sec.index, sec.content) { mutableStateOf(sec.content) }
+                // H4: Sectioned Long-Document Editor — edits ONLY activeSectionDraft on keystrokes (0 full-doc join/split!)
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -2645,13 +2708,10 @@ fun NoteEditorScreen(
                         .padding(horizontal = 20.dp, vertical = 8.dp),
                 ) {
                     BasicTextField(
-                        value = sectionText,
+                        value = activeSectionDraft,
                         onValueChange = { updatedSec ->
-                            sectionText = updatedSec
-                            val nextSections = sections.map {
-                                if (it.index == sec.index) it.copy(content = updatedSec) else it
-                            }
-                            bodyField = TextFieldValue(MoriyumiMarkdownVaultEngine.joinSections(nextSections))
+                            activeSectionDraft = updatedSec
+                            activeSectionDirty = true
                         },
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
                             color = c.foreground,
@@ -2661,7 +2721,7 @@ fun NoteEditorScreen(
                         cursorBrush = SolidColor(c.primary),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 420.dp),
                         decorationBox = { inner ->
-                            if (sectionText.isEmpty()) {
+                            if (activeSectionDraft.isEmpty()) {
                                 Text(
                                     text = editorGhostPlaceholder,
                                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = settings.fontSizeSp.sp),
@@ -2674,7 +2734,7 @@ fun NoteEditorScreen(
                     Spacer(modifier = Modifier.height(48.dp))
                 }
             } else if (isMassiveText) {
-                // Contiguous Native Android EditText for ultra-fast full-book scrolling & editing!
+                // Contiguous Native Android EditText — uses externalEditVersion so update never copies 200k chars during typing!
                 val textColorArgb = c.foreground.toArgb()
                 val hintColorArgb = c.muted.copy(alpha = 0.5f).toArgb()
                 AndroidView(
@@ -2689,6 +2749,7 @@ fun NoteEditorScreen(
                             setLineSpacing(8f, 1.35f)
                             setPadding(52, 24, 52, 96)
                             isVerticalScrollBarEnabled = true
+                            tag = externalEditVersion
                             setText(bodyField.text)
                             addTextChangedListener(object : TextWatcher {
                                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -2705,7 +2766,8 @@ fun NoteEditorScreen(
                     update = { et ->
                         et.setTextColor(textColorArgb)
                         et.textSize = settings.fontSizeSp
-                        if (et.text.toString() != bodyField.text) {
+                        if (et.tag != externalEditVersion) {
+                            et.tag = externalEditVersion
                             val sel = bodyField.selection.start.coerceIn(0, bodyField.text.length)
                             et.setText(bodyField.text)
                             et.setSelection(sel)
@@ -2781,9 +2843,9 @@ fun NoteEditorScreen(
                         EditorLinksAndAttachmentsFooter(
                             attachments = attachments,
                             outgoingLinks = asyncIndex.outgoingLinks,
-                            backlinks = asyncIndex.backlinks,
-                            unlinkedMentions = asyncIndex.unlinkedMentions,
-                            allNotes = allNotes,
+                            backlinks = backlinksState,
+                            unlinkedMentions = unlinkedMentionsState,
+                            existingTitlesLower = existingTitlesLower,
                             showBacklinksExpanded = showBacklinksExpanded,
                             onToggleBacklinks = { showBacklinksExpanded = !showBacklinksExpanded },
                             onPlayAudio = { vm.voiceRecorder.togglePlayback(it) },
@@ -3219,30 +3281,36 @@ fun NoteEditorScreen(
         }
     }
 
-    // Local Mini-Graph Bottom Sheet
+    // Local Mini-Graph Bottom Sheet (computed lazily off-main only when opened)
     if (showLocalGraphSheet) {
-        val localGraph = remember(noteId, allNotes) { MoriyumiKnowledgeEngine.buildLocalGraph(noteId, allNotes, depth = 2) }
+        var localGraph by remember(noteId) { mutableStateOf<com.moryjin.moriyumi.core.data.KnowledgeGraphData?>(null) }
+        LaunchedEffect(noteId) {
+            localGraph = vm.buildLocalGraphForNote(noteId)
+        }
+        val graph = localGraph
         ModalBottomSheet(onDismissRequest = { showLocalGraphSheet = false }, containerColor = c.surface) {
             Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
                 Text("الشبكة الموضعية لهذه الملاحظة", style = MaterialTheme.typography.titleLarge, color = c.foreground)
-                Text("${localGraph.nodes.size} عقدة متصلة · انقر مرتين على أي عقدة لفتحها", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                Text("${graph?.nodes?.size ?: 0} عقدة متصلة · انقر مرتين على أي عقدة لفتحها", style = MaterialTheme.typography.bodySmall, color = c.muted)
                 Spacer(modifier = Modifier.height(10.dp))
                 Box(
                     modifier = Modifier.fillMaxWidth().height(310.dp).clip(RoundedCornerShape(20.dp)).background(c.background),
                 ) {
-                    InteractivePhysicsGraphCanvas(
-                        graphData = localGraph,
-                        selectedNodeId = noteId,
-                        onSelectNode = {},
-                        onDoubleTapNode = { targetId ->
-                            if (targetId != noteId) {
-                                showLocalGraphSheet = false
-                                persistCurrent()
-                                onOpenNote(targetId)
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    if (graph != null) {
+                        InteractivePhysicsGraphCanvas(
+                            graphData = graph,
+                            selectedNodeId = noteId,
+                            onSelectNode = {},
+                            onDoubleTapNode = { targetId ->
+                                if (targetId != noteId) {
+                                    showLocalGraphSheet = false
+                                    persistCurrent()
+                                    onOpenNote(targetId)
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.height(20.dp))
             }
@@ -3468,7 +3536,7 @@ private fun EditorLinksAndAttachmentsFooter(
     outgoingLinks: List<WikiLinkRef>,
     backlinks: List<BacklinkMatch>,
     unlinkedMentions: List<UnlinkedMentionMatch>,
-    allNotes: List<NoteItem>,
+    existingTitlesLower: Set<String>,
     showBacklinksExpanded: Boolean,
     onToggleBacklinks: () -> Unit,
     onPlayAudio: (String) -> Unit,
@@ -3518,7 +3586,7 @@ private fun EditorLinksAndAttachmentsFooter(
                 Text("الروابط الصادرة (${outgoingLinks.size})", style = MaterialTheme.typography.labelMedium, color = c.muted)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(outgoingLinks, key = { it.raw }) { ref ->
-                        val exists = MoriyumiKnowledgeEngine.resolveTargetNote(ref.targetTitle, allNotes) != null
+                        val exists = ref.targetTitle.trim().lowercase() in existingTitlesLower
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = if (exists) c.surfaceTint else c.surfaceElevated,
