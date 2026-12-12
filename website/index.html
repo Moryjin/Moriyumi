@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VÆLITH | فاليث: خزنة معرفة محلية بالكامل</title>
-  <meta name="description" content="فاليث (VÆLITH): استوديو ملاحظات وروابط وحبر وعلوم يعمل محلياً بالكامل على أندرويد وويندوز دون إذن إنترنت.">
+  <title>VÆLITH | فاليث: ما وراء المألوف</title>
+  <meta name="description" content="فاليث (VÆLITH): مساحة هادئة للكتابة والتفكير، دفاتر الحبر، وبناء المعرفة على جهازك بخصوصية تامة ودون اتصال بالإنترنت.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -15,17 +15,17 @@
     <div class="container topbar-inner">
       <a class="brand-mark" href="#top" aria-label="VÆLITH فاليث">
         <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-          <path d="M12 14L32 52L52 14" stroke="currentColor" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
-          <path d="M22 14L32 34L42 14" stroke="#a78bfa" stroke-width="4.5" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M12 14L32 52L52 14" stroke="currentColor" stroke-width="5.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          <path d="M22 14L32 34L42 14" stroke="#a78bfa" stroke-width="4.4" stroke-linecap="square" stroke-linejoin="miter"/>
         </svg>
         <span>VÆLITH</span>
       </a>
+
       <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a href="#capabilities">القدرات</a>
-        <a href="#downloads">التحميل</a>
-        <a href="#security">الأمان</a>
-        <a href="privacy.html">سياسة الخصوصية</a>
-        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="تبديل مظهر الموقع">مظهر العاج</button>
+        <a href="#experience">التجربة</a>
+        <a href="#privacy">الخصوصية</a>
+        <a href="#download">التحميل</a>
+        <button id="theme-toggle" class="btn btn-subtle" type="button" aria-label="تبديل المظهر">مظهر العاج</button>
       </nav>
     </div>
   </header>
@@ -34,177 +34,194 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <h1 class="hero-title">فاليث: خزنة معرفة محلية بالكامل</h1>
-          <p class="hero-lead">استوديو ملاحظات وروابط وحبر وعلوم يعمل على جهازك بلا خوادم وبلا إذن إنترنت، بهوية VÆLITH 1.0 «رين» وتوافق ترقية مباشر لمستخدمي Moriyumi.</p>
+          <p class="hero-crest">فاليث، ما وراء المألوف</p>
+          <h1 class="hero-title">عالمك الخاص للكتابة والتفكير</h1>
+          <p class="hero-lead">مساحة هادئة تجمع الملاحظات، الدفاتر اليدوية، وخرائط الأفكار في مكان واحد يعمل بالكامل على جهازك دون اتصال بالإنترنت.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#downloads">تحميل نسخة أندرويد</a>
-            <a class="btn btn-ghost" href="privacy.html">سياسة الخصوصية</a>
+            <a class="btn btn-primary" href="#download">تحميل فاليث</a>
+            <a class="btn btn-outline" href="#experience">استكشف التجربة</a>
           </div>
-          <p class="hero-note">المطور: عبدالعظيم الشريقي / موري، ترخيص مفتوح MIT.</p>
         </div>
 
-        <aside class="studio-panel" aria-label="معاينة محرر فاليث المحلي">
-          <div class="studio-head">
-            <h2 class="studio-title">مسودة فاليث الحية (تعمل في المتصفح فقط)</h2>
-            <div class="studio-tabs" role="tablist" aria-label="قوالب المسودة">
-              <button class="tab-btn" type="button" role="tab" aria-selected="true" data-preset="note">ملاحظة</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-preset="study">مذاكرة</button>
+        <aside class="atelier-stage" aria-label="معاينة تفاعلية لعالم فاليث">
+          <div class="stage-bar">
+            <h2 class="stage-caption">معاينة فاليث</h2>
+            <div class="world-switcher" role="tablist" aria-label="عوالم فاليث">
+              <button class="world-tab" type="button" role="tab" aria-selected="true" data-world="studio">المرسم</button>
+              <button class="world-tab" type="button" role="tab" aria-selected="false" data-world="ink">الحبر</button>
+              <button class="world-tab" type="button" role="tab" aria-selected="false" data-world="cosmos">المدار</button>
             </div>
           </div>
-          <label for="live-note" class="hero-note">اكتب نصاً أو روابط ويكي مثل [[المعمارية]] ووسوماً مثل #أفكار لترى التحليل الفوري:</label>
-          <textarea id="live-note" class="studio-editor" rows="5"># خريطة الأفكار في فاليث
-اربط بين [[خزنة المعرفة]] و[[دفتر الحبر]] دون أي اتصال بالشبكة.
-#فاليث #معرفة #محلي</textarea>
-          <div class="studio-meta">
-            <span id="live-word-count">14 كلمة</span>
-            <span>تخزين محلي فقط</span>
+
+          <div id="pane-studio" class="world-pane" role="tabpanel">
+            <textarea id="live-note" class="composer-area" aria-label="مسودة تجربة الكتابة" rows="5">أفكار الفجر
+اربط [[الفصل الأول]] مع [[دفتر التأملات]] لتنمو شجرة الفكرة بصمت.
+#كتابة #أفكار #فاليث</textarea>
+            <div class="composer-footer">
+              <span id="live-word-count" class="composer-count">13 كلمة</span>
+              <div id="live-extracted" class="chip-row" aria-live="polite">
+                <span class="idea-chip">[[الفصل الأول]]</span>
+                <span class="idea-chip">[[دفتر التأملات]]</span>
+                <span class="idea-chip">#كتابة</span>
+              </div>
+            </div>
           </div>
-          <div id="live-extracted" class="studio-links" aria-live="polite">
-            <span class="chip">[[خزنة المعرفة]]</span>
-            <span class="chip">[[دفتر الحبر]]</span>
-            <span class="chip">#فاليث</span>
+
+          <div id="pane-ink" class="world-pane" role="tabpanel" hidden>
+            <div class="visual-canvas">
+              <svg viewBox="0 0 360 120" fill="none" aria-hidden="true">
+                <line x1="20" y1="30" x2="340" y2="30" stroke="currentColor" stroke-opacity="0.14"/>
+                <line x1="20" y1="60" x2="340" y2="60" stroke="currentColor" stroke-opacity="0.14"/>
+                <line x1="20" y1="90" x2="340" y2="90" stroke="currentColor" stroke-opacity="0.14"/>
+                <path d="M36 74 C 74 28, 122 92, 168 48 S 254 22, 318 68" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>
+                <path d="M62 90 C 110 72, 178 104, 240 82" stroke="#e8dcc8" stroke-width="2" stroke-opacity="0.7" stroke-linecap="round"/>
+              </svg>
+              <p class="visual-note">دفاتر حبر بخمسة قوالب ورقية، مع التظليل والكتابة المباشرة فوق مستنداتك.</p>
+            </div>
+          </div>
+
+          <div id="pane-cosmos" class="world-pane" role="tabpanel" hidden>
+            <div class="visual-canvas">
+              <svg viewBox="0 0 360 120" fill="none" aria-hidden="true">
+                <ellipse cx="180" cy="60" rx="132" ry="38" stroke="currentColor" stroke-opacity="0.22"/>
+                <ellipse cx="180" cy="60" rx="82" ry="24" stroke="#a78bfa" stroke-opacity="0.48"/>
+                <circle cx="180" cy="60" r="14" fill="#e8dcc8"/>
+                <circle cx="98" cy="54" r="6" fill="#a78bfa"/>
+                <circle cx="272" cy="74" r="7" fill="#c9c6d6"/>
+                <circle cx="228" cy="39" r="4.5" fill="#a78bfa"/>
+              </svg>
+              <p class="visual-note">شاهد ملاحظاتك تنمو كأشجار مترابطة وتدور في مدار هادئ يجمع عوالمك المعرفية.</p>
+            </div>
           </div>
         </aside>
       </div>
     </section>
 
-    <section id="capabilities" class="section">
+    <section id="experience" class="chapter">
       <div class="container">
-        <div class="section-head">
-          <h2 class="section-title">أربع ركائز في استوديو واحد</h2>
-          <p class="section-desc">كل أداة مصممة للعمل السلس مع الخزائن الضخمة (10,000 ملاحظة وملفات 200,000 حرف) مع دعم أصيل للغة العربية RTL.</p>
+        <div class="chapter-header">
+          <h2 class="chapter-title">مصمم لصفاء الذهن والعمق</h2>
+          <p class="chapter-desc">كل تفصيل في فاليث صيغ ليختفي الضجيج وتبقى أفكارك وحدها في الواجهة.</p>
         </div>
 
-        <div class="grid-2">
-          <article class="panel">
-            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M4 5h16M4 12h10M4 19h14"/>
-            </svg>
-            <h3>محرر عميق وملاحظات وروابط ويكي</h3>
-            <p>تحرير سلس للمستندات الطويلة بتقسيم ذكي للأقسام، دعم Markdown والجداول وقوائم المهام ولوحة كانبان والتقويم والبحث السريع عبر SQLite.</p>
-          </article>
-
-          <article class="panel">
-            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>
-            </svg>
-            <h3>دفتر الحبر وقارئ PDF المعلّق</h3>
-            <p>خمسة قوالب ورق متجهية، الكتابة والتظليل فوق ملفات PDF وتصديرها محلياً، بالإضافة إلى بطاقات التكرار المتباعد SM-2 والتسجيل الصوتي المتزامن.</p>
-          </article>
-
-          <article class="panel">
-            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"/>
-              <ellipse cx="12" cy="12" rx="9" ry="3.5"/>
-            </svg>
-            <h3>غابة الأفكار والنظام الشمسي ثلاثي الأبعاد</h3>
-            <p>أشجار مهارات حية تنمو بكتابتك، ورسم بياني للمعرفة، ونظام شمسي تفاعلي بكواكب وأقمار مخصصة وحركة دوران وفق قانون كبلر الثالث.</p>
-          </article>
-
-          <article class="panel">
-            <svg class="panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <rect x="4" y="11" width="16" height="10" rx="2"/>
-              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-            </svg>
-            <h3>ملاحظات سرية مشفّرة ونسخ MYV3</h3>
-            <p>تشفير فعلي على القرص بـ AES-256-GCM وجذر AndroidKeyStore مقترن برمز PIN، مع نسخ احتياطية مشفّرة بـ 600,000 دورة PBKDF2 وربط AAD.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="downloads" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-title">التحميل والمنصات</h2>
-          <p class="section-desc">الإصدارات الرسمية تُبنى وتُوقَّع عبر GitHub Actions مع ملفات تحقق SHA256SUMS.txt لكل إصدار.</p>
-        </div>
-
-        <div class="grid-2">
-          <article class="panel">
-            <h3>أندرويد (الإصدار الرسمي الرئيسي)</h3>
-            <p>مبني بلغة Kotlin وJetpack Compose ومُحسَّن بملف ART Baseline Profile، ويدعم التثبيت المباشر فوق إصدارات Moriyumi السابقة دون فقدان أي ملاحظة.</p>
-            <div class="download-actions">
-              <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">أحدث إصدار (GitHub)</a>
-              <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi/releases">كل الإصدارات</a>
+        <div class="editorial-rows">
+          <article class="editorial-row">
+            <div>
+              <h3>الكتابة بلا حدود وبلا تشتيت</h3>
+              <p>محرر انسيابي يتعامل بهدوء مع اليوميات القصيرة والروايات الطويلة على حد سواء، مع قوائم المهام، التقويم، والربط التلقائي بين الملاحظات.</p>
+            </div>
+            <div class="editorial-motif" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="12" y1="20" x2="52" y2="20"/>
+                <line x1="12" y1="32" x2="40" y2="32"/>
+                <line x1="12" y1="44" x2="46" y2="44"/>
+              </svg>
             </div>
           </article>
 
-          <article class="panel">
-            <h3>ويندوز (إصدار سطح المكتب المحصّن)</h3>
-            <p>تطبيق سطح مكتب WPF (.NET 8) يدعم الوضع المحمول (MoriyumiData) والتشفير المحلي بـ Windows DPAPI للوضع القياسي وتنسيق MYV3.</p>
-            <div class="download-actions">
-              <a class="btn btn-ghost" href="https://github.com/Moryjin/Moriyumi/releases">نسخة ويندوز (Releases)</a>
+          <article class="editorial-row reverse">
+            <div class="editorial-motif" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 48 L46 18 L52 24 L22 54 L14 56 Z"/>
+                <line x1="38" y1="26" x2="44" y2="32"/>
+              </svg>
             </div>
-            <p class="notice-line">تنبيه توافق النسخ: يرفض إصدار ويندوز الحالي استيراد نسخ أندرويد v7 التي تحوي حقولاً غير مدعومة على ويندوز (مثل دفاتر الحبر والبطاقات) منعاً لأي فقدان صامت للبيانات.</p>
+            <div>
+              <h3>دفتر الحبر، الدراسة، والصوت المتزامن</h3>
+              <p>اكتب بخط يدك على صفحات مسطّرة أو نقطية، علّق على ملفات PDF مباشرة، وولّد بطاقات مراجعة تلقائية وملاحظات صوتية مرتبطة بكتاباتك.</p>
+            </div>
+          </article>
+
+          <article class="editorial-row">
+            <div>
+              <h3>أفكارك تنمو كعالم حي</h3>
+              <p>حوّل مسوداتك إلى أشجار مهارات متفرعة، استعرض شبكة علاقاتك المعرفية، وتنقّل بين كواكب أفكارك في فضاء بصري هادئ وسلس.</p>
+            </div>
+            <div class="editorial-motif" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="32" cy="32" r="9"/>
+                <ellipse cx="32" cy="32" rx="24" ry="10"/>
+                <circle cx="52" cy="28" r="3" fill="currentColor"/>
+              </svg>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <section id="security" class="section">
+    <section id="privacy" class="chapter">
       <div class="container">
-        <div class="section-head">
-          <h2 class="section-title">أمان قابل للتحقق بالأوامر</h2>
-          <p class="section-desc">لا نعتمد على الادعاءات التسويقية؛ يمكنك فحص المانيفست والمكونات المصدّرة والاختبارات العدائية محلياً بنفسك.</p>
+        <div class="chapter-header">
+          <h2 class="chapter-title">خصوصية صامتة لا تساوم</h2>
+          <p class="chapter-desc">لأن أفكارك تخصّك وحدك، صُمّم فاليث ليعمل بمعزل كامل عن الشبكة.</p>
         </div>
 
-        <div class="table-wrap">
-          <table class="ledger-table">
-            <thead>
-              <tr>
-                <th>الضمان الهندسي</th>
-                <th>أمر التحقق المباشر</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>غياب إذن INTERNET ومطابقة أذونات المانيفست المدمج</td>
-                <td><code>powershell -ExecutionPolicy Bypass -File .\scripts\security\dump_and_diff_manifest.ps1</code></td>
-              </tr>
-              <tr>
-                <td>حصر المكونات المصدّرة وحماية ACTION_SEND وFileProvider</td>
-                <td><code>powershell -ExecutionPolicy Bypass -File .\scripts\security\check_exported_components.ps1</code></td>
-              </tr>
-              <tr>
-                <td>اختبارات العينات العدائية (DOCX / PDF / الصور / MYV3 / SAF)</td>
-                <td><code>.\gradlew.bat :app:testDebugUnitTest --tests "com.moryjin.moriyumi.Stage3pHostileInputFixturesTest"</code></td>
-              </tr>
-              <tr>
-                <td>تشغيل حزمة التدقيق الأمني الشاملة (اختبارات + Lint + أسرار)</td>
-                <td><code>powershell -ExecutionPolicy Bypass -File .\scripts\security\run_security_suite.ps1</code></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="credits" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-title">المطور والمساهمون</h2>
-          <p class="section-desc">فاليث (VÆLITH) هو التطور الرسمي لتطبيق Moriyumi السابق، مع الحفاظ الكامل على تاريخه ومستخدميه.</p>
-        </div>
-
-        <ul class="credits-list">
-          <li><strong>عبدالعظيم الشريقي / موري (Abdelazim Al-Shuraiki / Mory)</strong>: المؤسس والمعماري والمطور الرئيسي</li>
-          <li><strong>مروان ابلول (Marwan Abloul)</strong>: المساهمة في أفكار وميزات تحديث «رين»</li>
-          <li><strong>morax21hp</strong>: المساهمة في ميزات وتجربة «ريماي»</li>
-          <li><strong>رانيا طلحان، زياد مفرح، ريان فلكي</strong>: المساهمة في الأفكار وتطوير التجربة</li>
-          <li><strong>محمد أمين، موسى علي</strong>: اكتشاف أخطاء المحرّر وتحسين الاستقرار</li>
+        <ul class="covenant-list">
+          <li>
+            <h3>دون اتصال بالإنترنت</h3>
+            <p>لا يطلب التطبيق إذن الإنترنت، ولا يضم إعلانات أو تتبّعاً أو حسابات سحابية إجبارية.</p>
+          </li>
+          <li>
+            <h3>ملاحظات خاصة مشفّرة</h3>
+            <p>احمِ مساحتك بالبصمة أو الرمز السري مع تشفير فعلي لملاحظاتك السرية على جهازك.</p>
+          </li>
+          <li>
+            <h3>حرية كاملة في بياناتك</h3>
+            <p>احتفظ بنسخ احتياطية مشفّرة بيدك، وصدّر ملاحظاتك وقتما تشاء دون قيود أو اشتراكات.</p>
+          </li>
+          <li>
+            <h3>سلاسة على كل الأجهزة</h3>
+            <p>هندسة خفيفة تحافظ على هدوء الذاكرة وسرعة التمرير حتى مع آلاف الملاحظات.</p>
+          </li>
         </ul>
+
+        <p class="covenant-link">
+          <a href="privacy.html">اقرأ سياسة الخصوصية الكاملة</a>
+        </p>
+      </div>
+    </section>
+
+    <section id="download" class="chapter">
+      <div class="container">
+        <div class="chapter-header">
+          <h2 class="chapter-title">ابدأ رحلتك مع فاليث</h2>
+          <p class="chapter-desc">الإصدار الأول 1.0 «رين» متاح مجاناً مع ترقية سلسة تحفظ كامل ملاحظات المستخدمين السابقين.</p>
+        </div>
+
+        <div class="platforms-grid">
+          <article class="platform-slab featured">
+            <div>
+              <h3>فاليث لأندرويد</h3>
+              <p>التجربة الكاملة: المرسم، دفتر الحبر، قارئ PDF المعلّق، غابة الأفكار، المدار ثلاثي الأبعاد، والملاحظات السرية المشفّرة.</p>
+            </div>
+            <div class="platform-actions">
+              <a class="btn btn-primary" href="https://github.com/Moryjin/Moriyumi/releases/latest">تحميل لأندرويد</a>
+              <a class="btn btn-outline" href="https://github.com/Moryjin/Moriyumi/releases">كل الإصدارات</a>
+            </div>
+          </article>
+
+          <article class="platform-slab">
+            <div>
+              <h3>فاليث لويندوز</h3>
+              <p>تطبيق سطح مكتب سريع يعمل مباشرةً من جهازك أو من فلاشة USB محمولة، مع حماية محلية للخزنة.</p>
+            </div>
+            <div class="platform-actions">
+              <a class="btn btn-outline" href="https://github.com/Moryjin/Moriyumi/releases">تحميل لويندوز</a>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>VÆLITH (فاليث، سابقاً Moriyumi)، ترخيص MIT</span>
+    <div class="container footer-grid">
+      <p class="footer-credit">
+        <strong>VÆLITH (فاليث)</strong>: صُمّم وطُوّر بعناية بواسطة <strong>عبدالعظيم الشريقي / موري</strong>، مع شكر خاص للمساهمين مروان ابلول، رانيا طلحان، زياد مفرح، ريان فلكي، محمد أمين، موسى علي، وmorax21hp.
+      </p>
       <div class="footer-links">
-        <a href="privacy.html">سياسة الخصوصية</a>
-        <a href="https://github.com/Moryjin/Moriyumi/blob/main/SECURITY.md">سياسة الأمان</a>
-        <a href="https://github.com/Moryjin/Moriyumi">المستودع على GitHub</a>
+        <a href="privacy.html">الخصوصية</a>
+        <a href="https://github.com/Moryjin/Moriyumi">المشروع المفتوح</a>
       </div>
     </div>
   </footer>
@@ -216,14 +233,14 @@
       var editor = document.getElementById("live-note");
       var wordCountEl = document.getElementById("live-word-count");
       var extractedEl = document.getElementById("live-extracted");
-      var tabButtons = document.querySelectorAll(".tab-btn");
-
-      var presets = {
-        note: "# خريطة الأفكار في فاليث\nاربط بين [[خزنة المعرفة]] و[[دفتر الحبر]] دون أي اتصال بالشبكة.\n#فاليث #معرفة #محلي",
-        study: "# مراجعة التشفير المحلي\nما خوارزمية تشفير الملاحظات السرية؟ :: AES-256-GCM مع AndroidKeyStore\nاربط مع [[نموذج التهديدات]] #أمان #دراسة"
+      var worldTabs = document.querySelectorAll(".world-tab");
+      var panes = {
+        studio: document.getElementById("pane-studio"),
+        ink: document.getElementById("pane-ink"),
+        cosmos: document.getElementById("pane-cosmos")
       };
 
-      function updateThemeLabel() {
+      function syncThemeButton() {
         var isIvory = root.getAttribute("data-theme") === "ivory";
         toggle.textContent = isIvory ? "مظهر أوبسيديان" : "مظهر العاج";
       }
@@ -232,12 +249,23 @@
         toggle.addEventListener("click", function () {
           var next = root.getAttribute("data-theme") === "ivory" ? "obsidian" : "ivory";
           root.setAttribute("data-theme", next);
-          updateThemeLabel();
+          syncThemeButton();
         });
-        updateThemeLabel();
+        syncThemeButton();
       }
 
-      // WEB-01 safe DOM rendering: textContent & createElement only (zero innerHTML)
+      worldTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var key = tab.getAttribute("data-world");
+          if (!panes[key]) return;
+          worldTabs.forEach(function (t) { t.setAttribute("aria-selected", "false"); });
+          tab.setAttribute("aria-selected", "true");
+          Object.keys(panes).forEach(function (k) {
+            if (panes[k]) panes[k].hidden = (k !== key);
+          });
+        });
+      });
+
       function renderLivePreview() {
         if (!editor || !wordCountEl || !extractedEl) return;
         var text = editor.value || "";
@@ -251,17 +279,17 @@
         var items = [];
         var wikiRe = /\[\[([^\[\]]+)\]\]/g;
         var match;
-        while ((match = wikiRe.exec(text)) !== null && items.length < 6) {
+        while ((match = wikiRe.exec(text)) !== null && items.length < 4) {
           items.push("[[" + match[1].trim() + "]]");
         }
-        var tagRe = /(?:^|\s)#([\p{L}\p{N}_\-]{1,32})/gu;
-        while ((match = tagRe.exec(text)) !== null && items.length < 8) {
+        var tagRe = /(?:^|\s)#([\p{L}\p{N}_\-]{1,28})/gu;
+        while ((match = tagRe.exec(text)) !== null && items.length < 6) {
           items.push("#" + match[1]);
         }
 
         items.forEach(function (label) {
           var span = document.createElement("span");
-          span.className = "chip";
+          span.className = "idea-chip";
           span.textContent = label;
           extractedEl.appendChild(span);
         });
@@ -271,17 +299,6 @@
         editor.addEventListener("input", renderLivePreview);
         renderLivePreview();
       }
-
-      tabButtons.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var key = btn.getAttribute("data-preset");
-          if (!presets[key] || !editor) return;
-          tabButtons.forEach(function (b) { b.setAttribute("aria-selected", "false"); });
-          btn.setAttribute("aria-selected", "true");
-          editor.value = presets[key];
-          renderLivePreview();
-        });
-      });
     })();
   </script>
 </body>
