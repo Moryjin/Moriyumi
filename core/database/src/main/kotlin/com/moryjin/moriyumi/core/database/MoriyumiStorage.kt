@@ -198,6 +198,8 @@ class MoriyumiStorage(context: Context) {
     suspend fun recordSnapshot(noteId: String, title: String, content: String) {
         val trimmedContent = content.trim()
         if (title.isBlank() && trimmedContent.isBlank()) return
+        // SEC-03: Never persist plaintext version snapshots for secret-locked notes
+        if (db.noteDao().getById(noteId)?.isSecretLocked == true) return
         val existing = db.noteSnapshotDao().getForNoteOnce(noteId)
         val latest = existing.firstOrNull()
         if (latest != null && latest.title == title && latest.content == content) return
@@ -510,8 +512,16 @@ class MoriyumiStorage(context: Context) {
     suspend fun deleteCustomPlanet(id: String) = db.customPlanetDao().deleteById(id)
     suspend fun getAllCustomPlanetsOnce(): List<CustomPlanetRecord> = db.customPlanetDao().getAllOnce().map { it.toModel() }
 
-    suspend fun snapshotAllForBackup(): Triple<List<NoteItem>, List<FolderItem>, List<TagItem>> {
-        val allNotes = db.noteDao().getAllNotesOnce().map { it.toModel() }
+    suspend fun snapshotAllForBackup(
+        includeDecryptedSecrets: Boolean = false,
+    ): Triple<List<NoteItem>, List<FolderItem>, List<TagItem>> {
+        val allNotes = db.noteDao().getAllNotesOnce().map { entity ->
+            if (includeDecryptedSecrets && entity.isSecretLocked && entity.encryptionVersion >= 1) {
+                getUnlockedNoteById(entity.id).getOrNull() ?: entity.toModel()
+            } else {
+                entity.toModel()
+            }
+        }
         val allFolders = db.folderDao().getAllOnce().map { FolderItem(it.id, it.name, it.colorHex, it.createdAtMs) }
         val allTags = db.tagDao().getAllOnce().map { TagItem(it.id, it.name, it.colorHex) }
         return Triple(allNotes, allFolders, allTags)
