@@ -782,8 +782,17 @@ fun SettingsScreen(
                             Button(
                                 onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    cm?.setPrimaryClip(ClipData.newPlainText("Vaelith Recovery Key", recKey))
-                                    Toast.makeText(context, "تم نسخ مفتاح الاسترداد", Toast.LENGTH_SHORT).show()
+                                    val clip = ClipData.newPlainText("Vaelith Recovery Key", recKey).apply {
+                                        description.extras = android.os.PersistableBundle().apply {
+                                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+                                            } else {
+                                                putBoolean("android.content.extra.IS_SENSITIVE", true)
+                                            }
+                                        }
+                                    }
+                                    cm?.setPrimaryClip(clip)
+                                    Toast.makeText(context, "تم نسخ مفتاح الاسترداد كعنصر حساس", Toast.LENGTH_SHORT).show()
                                     generatedRecoveryKey = null
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),

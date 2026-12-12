@@ -131,6 +131,9 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vm = ViewModelProvider(this)[MoriyumiViewModel::class.java]
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            MoriyumiNoteTools.cleanupStaleExportCache(cacheDir)
+        }
         runCatching {
             ContextCompat.registerReceiver(
                 this,
