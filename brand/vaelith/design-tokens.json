@@ -1,0 +1,111 @@
+{
+  "brand": {
+    "name": "VÆLITH",
+    "asciiName": "Vaelith",
+    "tagline": "Beyond the Ordinary.",
+    "taglineAr": "ما وراء المألوف",
+    "legacyName": "Moriyumi",
+    "version": "1.0.0",
+    "codename": "Ren (رين)",
+    "creator": "Abdelazim Al-Shuraiki / Mory (عبدالعظيم الشريقي / موري)"
+  },
+  "primitive": {
+    "color": {
+      "obsidian-950": "#05050A",
+      "obsidian-900": "#101019",
+      "obsidian-850": "#141522",
+      "midnight-800": "#171B31",
+      "midnight-700": "#212642",
+      "midnight-600": "#2D3354",
+      "violet-300": "#C7B5FF",
+      "violet-400": "#A78BFA",
+      "violet-500": "#8A6AE8",
+      "violet-600": "#6D4AE6",
+      "violet-700": "#5132BA",
+      "platinum-50": "#F2F0F8",
+      "platinum-200": "#D9D7E2",
+      "platinum-400": "#9E9BB2",
+      "platinum-600": "#5E5B70",
+      "ivory-50": "#F7F4EE",
+      "ivory-100": "#E8E2D8",
+      "ivory-200": "#D8D0C2",
+      "emerald-400": "#5AD9A8",
+      "emerald-700": "#1A7A58",
+      "crimson-400": "#F4839A",
+      "crimson-700": "#BA2F4B"
+    },
+    "spacing": {
+      "1": "4px",
+      "2": "8px",
+      "3": "12px",
+      "4": "16px",
+      "5": "20px",
+      "6": "24px",
+      "8": "32px",
+      "12": "48px",
+      "16": "64px"
+    },
+    "radius": {
+      "sm": "8px",
+      "md": "14px",
+      "lg": "20px",
+      "xl": "26px"
+    },
+    "motion": {
+      "hover": "140ms",
+      "enter": "200ms",
+      "transition": "280ms",
+      "easing": "cubic-bezier(0.23, 1, 0.32, 1)"
+    }
+  },
+  "semantic": {
+    "dark": {
+      "bg-canvas": "{primitive.color.obsidian-900}",
+      "bg-surface": "{primitive.color.midnight-800}",
+      "bg-elevated": "{primitive.color.midnight-700}",
+      "text-primary": "{primitive.color.platinum-200}",
+      "text-warm": "{primitive.color.ivory-100}",
+      "text-muted": "{primitive.color.platinum-400}",
+      "accent-primary": "{primitive.color.violet-400}",
+      "accent-on-primary": "{primitive.color.obsidian-900}",
+      "accent-secondary": "{primitive.color.platinum-200}",
+      "border-subtle": "#2A2E47",
+      "border-strong": "#3E4466",
+      "status-success": "{primitive.color.emerald-400}",
+      "status-error": "{primitive.color.crimson-400}"
+    },
+    "light": {
+      "bg-canvas": "{primitive.color.ivory-50}",
+      "bg-surface": "#FCFBF8",
+      "bg-elevated": "{primitive.color.ivory-100}",
+      "text-primary": "{primitive.color.obsidian-900}",
+      "text-warm": "#222130",
+      "text-muted": "{primitive.color.platinum-600}",
+      "accent-primary": "{primitive.color.violet-600}",
+      "accent-on-primary": "#FFFFFF",
+      "accent-secondary": "{primitive.color.midnight-800}",
+      "border-subtle": "{primitive.color.ivory-200}",
+      "border-strong": "#BDB5A6",
+      "status-success": "{primitive.color.emerald-700}",
+      "status-error": "{primitive.color.crimson-700}"
+    }
+  },
+  "component": {
+    "card": {
+      "bg": "var(--surface-primary)",
+      "border": "var(--border-subtle)",
+      "radius": "var(--radius-lg)",
+      "padding": "var(--space-5)"
+    },
+    "button-primary": {
+      "bg": "var(--accent-primary)",
+      "fg": "var(--accent-on-primary)",
+      "radius": "var(--radius-md)"
+    },
+    "input": {
+      "bg": "var(--surface-elevated)",
+      "border": "var(--border-subtle)",
+      "focus-ring": "var(--accent-primary)"
+    }
+  }
+}
