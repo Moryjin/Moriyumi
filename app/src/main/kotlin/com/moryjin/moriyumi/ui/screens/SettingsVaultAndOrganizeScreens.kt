@@ -12,7 +12,9 @@ import java.io.File
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -1155,13 +1157,17 @@ fun LockScreenOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Surface(shape = CircleShape, color = c.surfaceTint, modifier = Modifier.size(64.dp)) {
+                Surface(shape = CircleShape, color = c.surfaceTint, modifier = Modifier.size(72.dp)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.primary, modifier = Modifier.size(30.dp))
+                        Image(
+                            painter = painterResource(id = com.moryjin.moriyumi.core.ui.R.drawable.ic_vaelith_emblem),
+                            contentDescription = "VÆLITH",
+                            modifier = Modifier.size(46.dp),
+                        )
                     }
                 }
                 Text(
-                    text = if (recoveryMode) "استرداد الخزنة" else "خزنة موريومي مقفلة",
+                    text = if (recoveryMode) "استرداد خزنة VÆLITH" else "خزنة VÆLITH مقفلة",
                     style = MaterialTheme.typography.headlineSmall,
                     color = c.foreground,
                 )

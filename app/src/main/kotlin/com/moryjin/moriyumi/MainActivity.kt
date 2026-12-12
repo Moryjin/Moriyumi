@@ -20,17 +20,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
@@ -142,12 +150,38 @@ class MainActivity : FragmentActivity() {
                 reduceMotion = settings.reduceMotion,
             ) {
                 if (!isSettingsLoaded) {
-                    // SEC-07: Hold a neutral splash until security state finishes loading so notes never flash on cold start
+                    // VÆLITH Architectural Splash (also enforces SEC-07 cold-start lock hold)
+                    val c = MoriyumiTheme.colors
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(MoriyumiTheme.colors.background),
-                    )
+                            .background(c.background),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Image(
+                                painter = painterResource(id = com.moryjin.moriyumi.core.ui.R.drawable.ic_vaelith_emblem),
+                                contentDescription = "VÆLITH",
+                                modifier = Modifier.size(84.dp),
+                            )
+                            Text(
+                                text = com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.BRAND_NAME,
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 5.sp,
+                                ),
+                                color = c.foreground,
+                            )
+                            Text(
+                                text = com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.TAGLINE_EN,
+                                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
+                                color = c.muted,
+                            )
+                        }
+                    }
                 } else if (isLocked) {
                     LockScreenOverlay(
                         biometricEnabled = settings.biometricEnabled,
@@ -260,7 +294,7 @@ class MainActivity : FragmentActivity() {
                 },
             )
             val info = BiometricPrompt.PromptInfo.Builder()
-                .setTitle("فتح خزنة موريومي")
+                .setTitle("فتح خزنة VÆLITH")
                 .setSubtitle("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك")
                 .setNegativeButtonText("استخدام الرمز السري")
                 .build()
