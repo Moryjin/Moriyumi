@@ -869,7 +869,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = {
-                            val checkUrl = "https://moryjin.github.io/Moriyumi/?check_update=${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME}&code=${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE}"
+                            val checkUrl = "https://moryjin.github.io/Vaelith/?check_update=${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME}&code=${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE}"
                             runCatching {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(checkUrl)))
                             }.onFailure {
