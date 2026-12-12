@@ -277,7 +277,7 @@ fun SettingsScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = "${MoriyumiThemeMode.MORI_GLASS.labelAr} · Liquid Glass ✨",
+                                            text = MoriyumiThemeMode.MORI_GLASS.labelAr,
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = if (glassActive) c.primary else c.foreground,
@@ -589,7 +589,7 @@ fun SettingsScreen(
                             Button(
                                 onClick = {
                                     val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                                    exportFileLauncher.launch("moriyumi-backup-$stamp.json")
+                                    exportFileLauncher.launch("vaelith-backup-$stamp.json")
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                                 modifier = Modifier.weight(1f),
@@ -635,7 +635,7 @@ fun SettingsScreen(
                                                     }
                                                     .onFailure {
                                                         Toast.makeText(context, "اختر Google Drive من قائمة الحفظ", Toast.LENGTH_SHORT).show()
-                                                        exportFileLauncher.launch("Moriyumi_Drive_Backup_$stamp.json")
+                                                        exportFileLauncher.launch("Vaelith_Drive_Backup_$stamp.json")
                                                     }
                                             }
                                         },
@@ -662,11 +662,11 @@ fun SettingsScreen(
                         OutlinedButton(
                             onClick = {
                                 val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-                                obsidianZipLauncher.launch("moriyumi-obsidian-vault-$stamp.zip")
+                                obsidianZipLauncher.launch("vaelith-vault-$stamp.zip")
                             },
                             border = BorderStroke(1.dp, c.secondary),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("تصدير الخزنة كـ Obsidian Markdown (.zip)", color = c.secondary) }
+                        ) { Text("تصدير الخزنة كملف مضغوط (.zip)", color = c.secondary) }
                         Spacer(modifier = Modifier.height(6.dp))
                         val safMirrorLauncher = rememberLauncherForActivityResult(
                             contract = ActivityResultContracts.OpenDocumentTree(),
@@ -675,7 +675,7 @@ fun SettingsScreen(
                             scope.launch {
                                 vm.mirrorVaultMarkdownToSafFolder(treeUri)
                                     .onSuccess { cnt ->
-                                        backupFeedback = "تمت مزامنة $cnt ملف Markdown (.md) في المجلد المحلي بنجاح (جاهز لـ Syncthing / Obsidian)"
+                                        backupFeedback = "تمت مزامنة $cnt ملاحظة داخل المجلد المحلي بنجاح"
                                     }
                                     .onFailure { err ->
                                         backupFeedback = "تعذرت المزامنة المحلية: ${err.message}"
@@ -686,7 +686,7 @@ fun SettingsScreen(
                             onClick = { safMirrorLauncher.launch(null) },
                             border = BorderStroke(1.dp, c.primary),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("📂 مزامنة مجلد Markdown محلي (Syncthing / Obsidian)", color = c.primary) }
+                        ) { Text("مزامنة مع مجلد محلي على الجهاز", color = c.primary) }
                         Spacer(modifier = Modifier.height(6.dp))
                         OutlinedButton(
                             onClick = {
@@ -694,16 +694,14 @@ fun SettingsScreen(
                                     runCatching {
                                         val exported = vm.exportBackupJson(backupPass.ifBlank { null })
                                         val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
-                                        val outFile = File(exportDir, "moriyumi_backup_${System.currentTimeMillis()}.json")
+                                        val outFile = File(exportDir, "vaelith_backup_${System.currentTimeMillis()}.json")
                                         outFile.writeText(exported, Charsets.UTF_8)
-                                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
-                                        val send = Intent(Intent.ACTION_SEND).apply {
-                                            type = "application/json"
-                                            putExtra(Intent.EXTRA_SUBJECT, "Vaelith Backup")
-                                            putExtra(Intent.EXTRA_STREAM, uri)
-                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                        }
-                                        context.startActivity(Intent.createChooser(send, "مشاركة ملف النسخة الاحتياطية"))
+                                        MoriyumiNoteTools.shareCacheFile(
+                                            context = context,
+                                            file = outFile,
+                                            mimeType = "application/json",
+                                            chooserTitle = "مشاركة ملف النسخة الاحتياطية",
+                                        ).getOrThrow()
                                     }.onFailure { err ->
                                         backupFeedback = "تعذرت مشاركة النسخة: ${err.message}"
                                     }
@@ -725,7 +723,7 @@ fun SettingsScreen(
                         title = { Text("تحذير هام — مفتاح الاسترداد", color = c.foreground) },
                         text = {
                             Text(
-                                text = "يسمح لك مفتاح الاسترداد باسترجاع ملاحظاتك السرية المشفّرة إذا نسيت الرمز السري.\n\n⚠️ تحذير صريح: احفظه في مكان آمن خارج الجهاز؛ نسيان الرمز السري وفقدان مفتاح الاسترداد معاً يعني تعذر استرجاع الملاحظات السرية نهائياً.",
+                                text = "يسمح لك مفتاح الاسترداد باسترجاع ملاحظاتك السرية المحمية إذا نسيت الرمز السري.\n\nتنبيه مهم: احفظه في مكان آمن خارج الجهاز؛ نسيان الرمز السري وفقدان مفتاح الاسترداد معاً يعني تعذر استرجاع الملاحظات السرية نهائياً.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.muted,
                             )
@@ -859,10 +857,10 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("🔄 التحقق من التحديثات", style = MaterialTheme.typography.titleSmall, color = c.secondary)
+                            Text("التحقق من التحديثات", style = MaterialTheme.typography.titleSmall, color = c.secondary)
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "إصدارك المثبّت: ${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR} (Build ${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_CODE}) · يتم الفحص عبر متصفحك دون إضافة أي إذن إنترنت للتطبيق.",
+                                text = "الإصدار المثبّت: ${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR} — يفتح صفحة التحميل الرسمية في متصفحك دون أي اتصال داخل التطبيق.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.muted,
                             )
@@ -923,7 +921,7 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_FULL} (المعروف سابقاً باسم Moriyumi) — هوية VÆLITH المعمارية، محرر ملاحظات متقدم، قوائم مهام وكانبان وتقويم وتذكيرات محلية، تشفير AES-256-GCM للملاحظات السرية، دفاتر الحبر وقارئ PDF، بطاقات الحفظ SM-2، شجرة المهارات والأفكار، والمجموعة الشمسية التفاعلية ثلاثية الأبعاد — يعمل محلياً بالكامل بدون إذن إنترنت.",
+                        text = "فاليث (VÆLITH) — مساحتك الخاصة والهادئة للكتابة والتفكير ودفاتر الحبر وبناء المعرفة. يعمل محلياً بالكامل على جهازك بخصوصية تامة.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )
@@ -1031,7 +1029,7 @@ fun FoldersAndTagsScreen(
                                         Toast.makeText(ctx, "تم تجميع «${f.name}» ككتاب منسّق في ملاحظاتك!", Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                            ) { Text("📚 كتاب", color = c.primary, style = MaterialTheme.typography.labelSmall) }
+                            ) { Text("تجميع ككتاب", color = c.primary, style = MaterialTheme.typography.labelSmall) }
                         }
                         IconButton(onClick = { vm.deleteFolder(f.id) }) {
                             Icon(Icons.Rounded.Delete, contentDescription = "حذف", tint = c.error)

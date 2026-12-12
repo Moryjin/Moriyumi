@@ -72,4 +72,30 @@ class VaelithBrandContractTest {
             offenders.isEmpty(),
         )
     }
+
+    @Test
+    fun noInternalDeveloperJargonInUserFacingUiText() {
+        val root = repoRoot()
+        val forbiddenTokens = listOf("AES-256-GCM", "Android Keystore", "Liquid Glass", "Syncthing", "(Build ")
+        val uiDir = File(root, "app/src/main/kotlin/com/moryjin/moriyumi/ui")
+        val leaks = mutableListOf<String>()
+        uiDir.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .forEach { file ->
+                file.readLines().forEachIndexed { idx, line ->
+                    val trimmed = line.trim()
+                    if (!trimmed.startsWith("//") && !trimmed.startsWith("*")) {
+                        forbiddenTokens.forEach { token ->
+                            if (line.contains(token)) {
+                                leaks += "${file.relativeTo(root).path}:${idx + 1} ($token)"
+                            }
+                        }
+                    }
+                }
+            }
+        assertTrue(
+            "Internal developer jargon must not appear in user-facing UI: $leaks",
+            leaks.isEmpty(),
+        )
+    }
 }
