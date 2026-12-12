@@ -364,7 +364,7 @@ fun AtelierTabletNavigationRail(
 }
 
 /**
- * Floating Obsidian-Atelier Bottom Navigation with a liquid spring-animated sliding pill indicator.
+ * Floating VÆLITH Architectural Bottom Navigation with a restrained hairline capsule indicator.
  */
 @Composable
 fun AtelierFloatingBottomBar(
@@ -384,38 +384,38 @@ fun AtelierFloatingBottomBar(
             .padding(horizontal = 24.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        MoriGlassSurface(
+        Surface(
             modifier = Modifier
-                .widthIn(max = 320.dp)
+                .widthIn(max = 316.dp)
                 .fillMaxWidth(),
-            shape = RoundedCornerShape(32.dp),
-            containerColor = c.surface,
-            accentColor = c.primary,
-            shadowElevation = 16.dp,
+            shape = RoundedCornerShape(24.dp),
+            color = c.surface.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, c.border),
+            shadowElevation = 6.dp,
         ) {
             BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(62.dp)
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .height(58.dp)
+                    .padding(horizontal = 6.dp, vertical = 5.dp),
             ) {
                 val tabWidth = maxWidth / tabs.size
                 val pillOffset by animateDpAsState(
                     targetValue = tabWidth * selectedIdx,
-                    animationSpec = if (reduceMotion) tween(100) else MoriyumiMotion.bouncyPillSpring(),
+                    animationSpec = tween(durationMillis = if (reduceMotion) 80 else 200),
                     label = "slidingPillOffset",
                 )
 
-                // Liquid Glass active refractive capsule
+                // Restrained Royal Violet architectural active capsule
                 Box(
                     modifier = Modifier
                         .offset(x = pillOffset)
                         .width(tabWidth)
                         .fillMaxHeight()
-                        .padding(horizontal = 3.dp)
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(c.primary.copy(alpha = if (c.isGlass) 0.22f else 0.16f))
-                        .border(BorderStroke(1.dp, c.primary.copy(alpha = if (c.isGlass) 0.48f else 0.30f)), RoundedCornerShape(24.dp)),
+                        .padding(horizontal = 2.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(c.primary.copy(alpha = 0.16f))
+                        .border(BorderStroke(1.dp, c.primary.copy(alpha = 0.42f)), RoundedCornerShape(18.dp)),
                 )
 
                 Row(
@@ -425,22 +425,17 @@ fun AtelierFloatingBottomBar(
                     tabs.forEach { tab ->
                         val selected = tab.route == currentRoute
                         val interaction = remember { MutableInteractionSource() }
-                        val iconScale by animateFloatAsState(
-                            targetValue = if (selected && !reduceMotion) 1.12f else 1f,
-                            animationSpec = MoriyumiMotion.bouncyPillSpring(),
-                            label = "tabIconScale",
-                        )
                         val tint by animateColorAsState(
                             targetValue = if (selected) c.primary else c.muted,
-                            animationSpec = tween(220),
+                            animationSpec = tween(180),
                             label = "tabTint",
                         )
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .tactilePressScale(interaction, pressedScale = 0.92f)
-                                .clip(RoundedCornerShape(20.dp))
+                                .tactilePressScale(interaction, pressedScale = 0.95f)
+                                .clip(RoundedCornerShape(18.dp))
                                 .clickable(interactionSource = interaction, indication = null) {
                                     if (!selected) {
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -454,12 +449,7 @@ fun AtelierFloatingBottomBar(
                                 imageVector = tab.icon,
                                 contentDescription = tab.label,
                                 tint = tint,
-                                modifier = Modifier
-                                    .size(21.dp)
-                                    .graphicsLayer {
-                                        scaleX = iconScale
-                                        scaleY = iconScale
-                                    },
+                                modifier = Modifier.size(20.dp),
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(

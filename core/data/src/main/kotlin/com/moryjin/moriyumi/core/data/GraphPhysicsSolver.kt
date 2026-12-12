@@ -15,7 +15,7 @@ data class PhysicsNodeState(
 )
 
 /**
- * Real-time 60/120fps Force-Directed Spring Physics Solver for Moriyumi Knowledge Graph.
+ * Force-Directed Spring Physics Solver for VÆLITH Knowledge Graph.
  * Combines Coulomb repulsion, Hooke edge springs, gentle center gravity, and velocity damping
  * so dragging any node organically pulls and bounces connected neighbors like Obsidian Graph View.
  */

@@ -3,7 +3,7 @@
 # وثيقة التصميم المعماري — `Moriyumi v6.0.0 «ريماي» (Remai)`
 
 **التاريخ:** `2026-12-08`  
-**المستودع:** `C:\Users\mori\.gemini\antigravity\scratch\Moriyumi`  
+**المستودع:** `Moryjin/Moriyumi`  
 **الإصدار:** `6.0.0` (`versionCode = 60000`) — الاسم الرسمي للتحديث: **«ريماي» (`Remai`)**  
 **المعمارية:** `Kotlin 2.1 + Jetpack Compose + Material 3 + Room v5 (MIGRATION_4_5) + DataStore + Native Canvas AppWidgets`  
 **القيود الثابتة:** أوفلاين `100%`، `0% AI`، بلا إعلانات أو تتبّع، دعم كامل لـ `RTL` والخطوط العربية المدمجة، وتوافق مع `minSdk = 24` و `targetSdk = 35`.
