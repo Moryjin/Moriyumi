@@ -5,13 +5,24 @@ import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class VaelithBrandContractTest {
+
+    private fun repoRoot(): File {
+        var dir = File(System.getProperty("user.dir") ?: ".").absoluteFile
+        repeat(4) {
+            if (File(dir, "settings.gradle.kts").exists()) return dir
+            dir = dir.parentFile ?: return dir
+        }
+        return dir
+    }
 
     @Test
     fun brandConstantsMatchVaelith100RenIdentity() {
         assertEquals("VÆLITH", MoriyumiReleaseInfo.BRAND_NAME)
         assertEquals("Vaelith", MoriyumiReleaseInfo.BRAND_ASCII)
+        assertEquals("فاليث", MoriyumiReleaseInfo.BRAND_AR)
         assertEquals("Beyond the Ordinary.", MoriyumiReleaseInfo.TAGLINE_EN)
         assertEquals("Moriyumi", MoriyumiReleaseInfo.LEGACY_NAME)
         assertEquals("1.0.0", MoriyumiReleaseInfo.VERSION_NAME)
@@ -30,5 +41,35 @@ class VaelithBrandContractTest {
         assertTrue("OBSIDIAN_VIOLET" in names)
         assertTrue("LIGHT" in names)
         assertTrue("AMOLED" in names)
+    }
+
+    @Test
+    fun zeroLegacyArabicBrandNameInUserFacingAndroidSources() {
+        val root = repoRoot()
+        val offenders = mutableListOf<String>()
+        listOf(
+            "app/src/main",
+            "core/ui/src/main",
+            "core/data/src/main",
+            "core/model/src/main",
+        ).map { File(root, it) }
+            .filter { it.exists() }
+            .forEach { src ->
+                src.walkTopDown()
+                    .filter { it.isFile && (it.extension == "kt" || it.extension == "xml") }
+                    .forEach { file ->
+                        val lines = file.readLines()
+                        lines.forEachIndexed { idx, line ->
+                            // Allow explicit historical attribution line if mentioning "سابقاً"
+                            if (line.contains("موريومي") && !line.contains("سابق")) {
+                                offenders += "${file.relativeTo(root).path}:${idx + 1}"
+                            }
+                        }
+                    }
+            }
+        assertTrue(
+            "Legacy Arabic brand name 'موريومي' must be replaced with 'فاليث' in user-facing sources: $offenders",
+            offenders.isEmpty(),
+        )
     }
 }

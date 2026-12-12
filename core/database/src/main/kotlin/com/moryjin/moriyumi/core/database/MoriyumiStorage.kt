@@ -74,7 +74,9 @@ class MoriyumiStorage(context: Context) {
                 MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.MORI_GLASS.name)
             }.getOrDefault(MoriyumiThemeMode.MORI_GLASS),
             fontSizeSp = (p[KEY_FONT_SIZE] ?: 17f).coerceIn(13f, 28f),
-            vaultName = (p[KEY_VAULT_NAME] ?: "خزنة موريومي").ifBlank { "خزنة موريومي" },
+            vaultName = (p[KEY_VAULT_NAME] ?: "خزنة فاليث").let {
+                if (it.isBlank() || it == "خزنة موريومي") "خزنة فاليث" else it
+            },
             pinnedEmblemId = p[KEY_PINNED_EMBLEM].orEmpty(),
             reduceMotion = p[KEY_REDUCE_MOTION] ?: false,
             securityEnabled = p[KEY_SEC_ENABLED] ?: false,
@@ -229,7 +231,7 @@ class MoriyumiStorage(context: Context) {
             val next = transform(cur)
             p[KEY_THEME] = next.themeMode.name
             p[KEY_FONT_SIZE] = next.fontSizeSp.coerceIn(13f, 28f)
-            p[KEY_VAULT_NAME] = next.vaultName.trim().ifBlank { "خزنة موريومي" }
+            p[KEY_VAULT_NAME] = next.vaultName.trim().ifBlank { "خزنة فاليث" }
             p[KEY_PINNED_EMBLEM] = next.pinnedEmblemId
             p[KEY_REDUCE_MOTION] = next.reduceMotion
             p[KEY_SEC_ENABLED] = next.securityEnabled

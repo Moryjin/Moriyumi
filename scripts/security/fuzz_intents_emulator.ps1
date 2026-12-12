@@ -27,7 +27,7 @@ Write-Host "=== Stage 3P Intent Fuzzing & Monkey (EMULATOR ONLY: $Serial / $Pack
 $cases = @(
     @{ Name = "ACTION_OPEN_NOTE traversal"; Args = @("-a", "com.moryjin.moriyumi.ACTION_OPEN_NOTE", "--es", "extra_open_note_id", "../../databases/moriyumi_db") },
     @{ Name = "ACTION_OPEN_NOTE SQLi"; Args = @("-a", "com.moryjin.moriyumi.ACTION_OPEN_NOTE", "--es", "extra_open_note_id", "1' OR '1'='1") },
-    @{ Name = "ACTION_SEND blank text"; Args = @("-a", "android.intent.action.SEND", "-t", "text/plain", "--es", "android.intent.extra.TEXT", "   ") },
+    @{ Name = "ACTION_SEND blank text"; Args = @("-a", "android.intent.action.SEND", "-t", "text/plain", "--es", "android.intent.extra.TEXT", "''") },
     @{ Name = "ACTION_SEND oversized subject"; Args = @("-a", "android.intent.action.SEND", "-t", "text/plain", "--es", "android.intent.extra.TEXT", "valid", "--es", "android.intent.extra.SUBJECT", ("S" * 2048)) },
     @{ Name = "ACTION_SEND file:// image URI"; Args = @("-a", "android.intent.action.SEND", "-t", "image/png", "--eu", "android.intent.extra.STREAM", "file:///data/data/$PackageName/databases/moriyumi_db") },
     @{ Name = "ACTION_SEND self FileProvider URI"; Args = @("-a", "android.intent.action.SEND", "-t", "image/png", "--eu", "android.intent.extra.STREAM", "content://$PackageName.fileprovider/exports/fake.png") },

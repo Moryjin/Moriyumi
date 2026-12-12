@@ -453,7 +453,7 @@ private fun MoriyumiShell(
     LaunchedEffect(pendingSharedTextTrigger) {
         val payload = pendingSharedTextTrigger?.second ?: return@LaunchedEffect
         val id = vm.createNoteFromSharedText(payload.first, payload.second)
-        Toast.makeText(shellContext, "تم التقاط النص المشترك داخل موريومي", Toast.LENGTH_SHORT).show()
+        Toast.makeText(shellContext, "تم التقاط النص المشترك داخل فاليث", Toast.LENGTH_SHORT).show()
         openNoteRoute(id)
     }
 
