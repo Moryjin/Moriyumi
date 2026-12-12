@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سياسة الخصوصية | VÆLITH 1.0.0 «رين»</title>
+  <meta name="description" content="سياسة الخصوصية الرسمية لتطبيق VÆLITH (المعروف سابقاً باسم Moriyumi) — تطبيق معرفة وملاحظات يعمل محلياً بالكامل دون اتصال بالإنترنت.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* Hallmark · v2.0.0 · theme: vaelith-custom (by request) · genre: editorial · shape: legal-document · signature: obsidian & ivory bilingual privacy charter with zero-network verification ledger
+ * critique: Calm editorial typography, clear bilingual sections (AR/EN), zero marketing fluff, accurate technical disclosures for Google Play Data Safety.
+ * override: C1 -> #a78bfa / #6d4ae6 [brand: user-supplied VÆLITH logo & master directive]
+ */
+    :root {
+      --bg-canvas: #101019;
+      --surface-primary: #171b31;
+      --surface-elevated: #212642;
+      --text-primary: #d9d7e2;
+      --text-strong: #e8e2d8;
+      --text-muted: #9e9bb2;
+      --accent-primary: #a78bfa;
+      --accent-on: #101019;
+      --border-subtle: #2a2e47;
+      --border-strong: #3e4466;
+      --status-ok: #5ad9a8;
+      --font-display: "Readex Pro", "IBM Plex Sans Arabic", system-ui, sans-serif;
+      --font-body: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    [data-theme="ivory"] {
+      --bg-canvas: #f7f4ee;
+      --surface-primary: #fcfbf8;
+      --surface-elevated: #e8e2d8;
+      --text-primary: #1a1b2b;
+      --text-strong: #101019;
+      --text-muted: #565368;
+      --accent-primary: #6d4ae6;
+      --accent-on: #f7f4ee;
+      --border-subtle: #d8d0c2;
+      --border-strong: #b9b0a0;
+      --status-ok: #1a7a58;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent-primary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    a:hover {
+      opacity: 0.86;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 3px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      color: var(--text-strong);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-link svg {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--surface-primary);
+      color: var(--text-strong);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.45rem 0.9rem;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4.5rem;
+    }
+
+    .hero {
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 2.25rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--accent-primary);
+      margin-bottom: 0.65rem;
+    }
+
+    h1 {
+      margin: 0 0 0.85rem;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 4vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.25;
+      text-wrap: balance;
+      color: var(--text-strong);
+    }
+
+    .lead {
+      margin: 0 0 1.4rem;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 68ch;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .meta-cell {
+      background-color: var(--surface-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      color: var(--text-strong);
+      font-size: 0.95rem;
+    }
+
+    .meta-value.mono {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .meta-value.ok {
+      color: var(--status-ok);
+    }
+
+    .section {
+      margin-bottom: 2.25rem;
+    }
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 600;
+      text-wrap: balance;
+      color: var(--text-strong);
+    }
+
+    p {
+      margin: 0 0 0.9rem;
+    }
+
+    ul {
+      margin: 0.5rem 0 1rem;
+      padding-inline-start: 1.35rem;
+    }
+
+    li {
+      margin-bottom: 0.55rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background-color: var(--surface-elevated);
+      color: var(--text-strong);
+      padding: 0.14rem 0.42rem;
+      border-radius: 6px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .ledger {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.85rem;
+      background-color: var(--surface-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .ledger th,
+    .ledger td {
+      padding: 0.85rem 1rem;
+      text-align: start;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: top;
+      font-size: 0.93rem;
+    }
+
+    .ledger tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ledger th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background-color: var(--surface-elevated);
+    }
+
+    .en-block {
+      margin-top: 3.5rem;
+      padding-top: 2.5rem;
+      border-top: 2px solid var(--border-strong);
+      direction: ltr;
+      text-align: left;
+    }
+
+    footer {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      border-top: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ledger thead {
+        display: none;
+      }
+      .ledger, .ledger tbody, .ledger tr, .ledger td {
+        display: block;
+        width: 100%;
+      }
+      .ledger tr {
+        border-bottom: 1px solid var(--border-strong);
+        padding: 0.5rem 0;
+      }
+      .ledger td {
+        border-bottom: none;
+        padding: 0.35rem 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand-link" href="./index.html" aria-label="العودة إلى صفحة VÆLITH الرئيسية">
+        <svg viewBox="0 0 512 512" aria-hidden="true">
+          <polygon points="78,168 154,168 164,186 112,186" fill="#F2F0F8"/>
+          <polygon points="78,168 112,186 186,314 174,338" fill="#D9D7E2"/>
+          <polygon points="112,186 138,186 199,291 186,314" fill="#A78BFA"/>
+          <polygon points="434,168 358,168 348,186 400,186" fill="#F2F0F8"/>
+          <polygon points="434,168 400,186 326,314 338,338" fill="#D9D7E2"/>
+          <polygon points="400,186 374,186 313,291 326,314" fill="#A78BFA"/>
+          <polygon points="270,224 344,108 384,88 284,248" fill="#F2F0F8"/>
+          <polygon points="284,248 384,88 376,134 299,272" fill="#A78BFA"/>
+          <polygon points="128,88 168,108 306,338 286,338" fill="#C7B5FF"/>
+          <polygon points="128,88 286,338 264,338 136,134" fill="#F2F0F8"/>
+          <polygon points="286,338 306,338 256,424 256,390" fill="#A78BFA"/>
+          <polygon points="256,424 196,324 212,298 256,372" fill="#D9D7E2"/>
+        </svg>
+        <span>VÆLITH</span>
+      </a>
+      <div class="controls">
+        <a class="btn-ghost" href="#english-policy">English Version</a>
+        <button class="btn-ghost" id="themeToggle" type="button">وضع العاجي / الليلي</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">ميثاق الخصوصية الرسمي · الإصدار 1.0.0 «رين»</p>
+      <h1>سياسة الخصوصية لتطبيق VÆLITH</h1>
+      <p class="lead">
+        تطبيق VÆLITH (المعروف سابقاً باسم Moriyumi، بالمعرّف <code>com.moryjin.moriyumi</code>) يعمل محلياً بالكامل على جهازك دون اتصال بالإنترنت. نحن لا نجمع، ولا نرسل، ولا نبيع، ولا نشارك أي بيانات شخصية أو ملاحظات مع أي خادم أو طرف ثالث.
+      </p>
+      <div class="meta-strip">
+        <div class="meta-cell">
+          <span class="meta-label">البيانات المرسلة عبر الإنترنت</span>
+          <span class="meta-value ok">صفر (لا يطلب إذن INTERNET)</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">المعرّف الرسمي للحزمة</span>
+          <span class="meta-value mono">com.moryjin.moriyumi</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">المطوّر المسؤول</span>
+          <span class="meta-value">عبدالعظيم الشريقي / موري</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">تاريخ السريان</span>
+          <span class="meta-value">ديسمبر 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>1. مبدأ العمل المحلي الكامل (Offline-First)</h2>
+      <p>
+        لا يحتوي تطبيق VÆLITH لنظام أندرويد على إذن <code>android.permission.INTERNET</code> في ملف <code>AndroidManifest.xml</code>. هذا يعني على مستوى نظام التشغيل نفسه أن التطبيق غير قادر تقنياً على فتح أي اتصال شبكي، أو إرسال تحليلات استخدام، أو عرض إعلانات، أو رفع ملاحظاتك أو تسجيلاتك إلى السحابة.
+      </p>
+      <ul>
+        <li>لا توجد حسابات سحابية أو تسجيل دخول إلزامي.</li>
+        <li>لا توجد مكتبات تتبّع أو إعلانات أو قياس سلوك (Analytics / Ads / Crash SDKs).</li>
+        <li>جميع الملاحظات، المجلدات، الرسومات، البطاقات التعليمية، والملفات الصوتية تبقى محفوظة محلياً داخل مساحة التخزين الخاصة بالتطبيق على جهازك.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>2. سجل الأذونات والغرض الحصري لكل إذن</h2>
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>الإذن</th>
+            <th>الغرض المحلي الحصري</th>
+            <th>هل تغادر البيانات جهازك؟</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>RECORD_AUDIO</code></td>
+            <td>تسجيل الملاحظات الصوتية محلياً داخل خزنتك عند ضغطك الصريح على زر التسجيل الصوتي فقط.</td>
+            <td>لا إطلاقاً. تُحفظ الملفات الصوتية محلياً فقط ولا تُرفع لأي جهة.</td>
+          </tr>
+          <tr>
+            <td><code>POST_NOTIFICATIONS</code></td>
+            <td>عرض التذكيرات المحلية التي تنشئها لملاحظاتك. تذكيرات الملاحظات السرية تُعرض بمحتوى عام محجوب دون إظهار العنوان أو النص.</td>
+            <td>لا. تُجدول وتُعرض محلياً بالكامل.</td>
+          </tr>
+          <tr>
+            <td><code>RECEIVE_BOOT_COMPLETED</code></td>
+            <td>إعادة جدولة التذكيرات المحلية تلقائياً بعد إعادة تشغيل الجهاز أو تحديث التطبيق.</td>
+            <td>لا. يعمل محلياً داخل نظام أندرويد.</td>
+          </tr>
+          <tr>
+            <td><code>USE_BIOMETRIC</code></td>
+            <td>فتح خزنتك ومفاتيح الملاحظات السرية باستخدام بصمة الإصبع أو المصادقة الحيوية للنظام عبر <code>AndroidKeyStore</code>.</td>
+            <td>لا. لا يصل التطبيق إلى بيانات البصمة أبداً.</td>
+          </tr>
+          <tr>
+            <td>مُنتقي الملفات (<code>SAF</code>)</td>
+            <td>استيراد أو تصدير النسخ الاحتياطية وملفات Markdown وPDF وDOCX والمزامنة مع مجلد تختاره أنت يدوياً.</td>
+            <td>لا. يتم الوصول فقط للملفات أو المجلدات التي تحددها صراحةً.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <h2>3. التشفير وحماية الملاحظات السرية والنسخ الاحتياطية</h2>
+      <ul>
+        <li><strong>الملاحظات السرية:</strong> تُشفّر فعلياً على القرص باستخدام خوارزمية <code>AES-256-GCM</code> الموثّقة، بمفاتيح محمية عبر <code>AndroidKeyStore</code> مقترنة برمز PIN المشتق عبر <code>PBKDF2-HMAC-SHA256</code> (600,000 دورة).</li>
+        <li><strong>النسخ الاحتياطية المشفرة (<code>MYV3</code> / <code>MYV2</code>):</strong> عند إنشاء نسخة احتياطية مشفرة، يتم التشفير محلياً بكلمة المرور التي تختارها أنت. يتحمل المستخدم وحده حفظ ملف النسخة الاحتياطية وكلمة مرورها، إذ لا نملك أي وسيلة لاستعادة كلمة مرور مفقودة.</li>
+        <li><strong>إشعارات الخصوصية ومنع الالتقاط:</strong> يمكن تفعيل <code>FLAG_SECURE</code> لحماية الخزنة والملاحظات السرية من لقطات الشاشة، وتُحجب عناوين ومحتوى الملاحظات السرية تلقائياً من الإشعارات والويدجت ونتائج البحث عند القفل.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>4. حقوق المستخدم وحذف البيانات</h2>
+      <p>
+        لأن جميع بياناتك موجودة على جهازك فقط وتحت سيطرتك المباشرة، يمكنك في أي لحظة تصدير كامل خزنتك (بصيغة <code>MYV3</code> أو <code>Markdown / Obsidian</code>)، أو حذف ملاحظات فردية وإفراغ سلة المهملات نهائياً، أو إزالة التطبيق بالكامل لحذف قاعدة البيانات المحلية نهائياً من جهازك.
+      </p>
+    </section>
+
+    <section class="section">
+      <h2>5. التواصل</h2>
+      <p>
+        لأي استفسار حول الخصوصية أو الإبلاغ عن ثغرة أمنية، يمكنك التواصل عبر مستودع المشروع الرسمي على GitHub:
+        <a href="https://github.com/Moryjin/Moriyumi" rel="noopener noreferrer">github.com/Moryjin/Moriyumi</a>.
+      </p>
+    </section>
+
+    <article id="english-policy" class="en-block" lang="en" dir="ltr">
+      <h2>VÆLITH Privacy Policy (Formerly Moriyumi)</h2>
+      <p>
+        <strong>Effective Date:</strong> December 2026 &nbsp;|&nbsp;
+        <strong>Developer:</strong> Abdelazim Al-Shuraiki (Mory) &nbsp;|&nbsp;
+        <strong>Package ID:</strong> <code>com.moryjin.moriyumi</code>
+      </p>
+      <p>
+        VÆLITH (formerly distributed as Moriyumi) is an offline-first personal knowledge and notes studio. The Android application does not request the <code>android.permission.INTERNET</code> permission, collects zero personal or diagnostic data, contains no third-party advertising or analytics SDKs, and never transmits your notes, audio recordings, files, or backups off your device.
+      </p>
+      <ul>
+        <li><strong>Data Collection &amp; Sharing:</strong> None. No personal data is collected, transmitted, or shared with third parties.</li>
+        <li><strong>Microphone (<code>RECORD_AUDIO</code>):</strong> Used strictly when you tap record to create local voice notes stored inside your on-device vault. Audio never leaves your device.</li>
+        <li><strong>Notifications &amp; Boot Receiver:</strong> Used strictly to deliver local reminders you schedule. Reminders tied to secret notes display generic redacted notifications without revealing note titles or contents.</li>
+        <li><strong>Biometrics &amp; Cryptography:</strong> Secret notes are encrypted at rest with <code>AES-256-GCM</code> using keys protected by <code>AndroidKeyStore</code> and a <code>PBKDF2-HMAC-SHA256</code> derived PIN factor. Encrypted backups (<code>MYV3</code> / <code>MYV2</code>) are encrypted locally under your chosen passphrase.</li>
+        <li><strong>User Control &amp; Deletion:</strong> All data lives exclusively on your device. You may export, delete individual items, empty the trash, or uninstall the app at any time to erase local storage completely.</li>
+        <li><strong>Contact:</strong> Security and privacy inquiries can be opened via the official repository at <a href="https://github.com/Moryjin/Moriyumi" rel="noopener noreferrer">github.com/Moryjin/Moriyumi</a>.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <span>VÆLITH 1.0.0 «رين» · تطوير عبدالعظيم الشريقي / موري</span>
+    <a href="./index.html">العودة إلى الموقع الرسمي</a>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "ivory" ? "obsidian" : "ivory";
+        root.setAttribute("data-theme", next);
+      });
+    })();
+  </script>
+</body>
+</html>
