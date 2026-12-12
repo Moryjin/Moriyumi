@@ -1,0 +1,48 @@
+# VÆLITH 1.0.0 «رين» — ART Baseline Profile (H7)
+# Compiled by AGP into assets/dexopt/baseline.prof for both release and benchmark variants
+# and installed at runtime via androidx.profileinstaller:1.4.1.
+# Covers: Cold startup, Room/DataStore bootstrap, Notes Studio list scrolling,
+# 200k-char Editor, Idea Forest, Knowledge Graph, and Solar System rendering paths.
+
+HSPLcom/moryjin/moriyumi/MainActivity;->**(**)**
+HSPLcom/moryjin/moriyumi/MainActivityKt;->**(**)**
+HSPLcom/moryjin/moriyumi/MoriyumiViewModel;->**(**)**
+HSPLcom/moryjin/moriyumi/MoriyumiViewModel$**;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/NotesAndEditorScreensKt;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/ObsidianVaultDrawerKt;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/IdeaForestScreenKt;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/IdeaTreeVisualRenderersKt;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/KnowledgeGraphScreenKt;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/SolarSystemAndEarthScreenKt;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/SettingsVaultAndOrganizeScreensKt;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/ChecklistAndEditorPowerUiKt;->**(**)**
+
+HSPLcom/moryjin/moriyumi/core/model/**;->**(**)**
+HSPLcom/moryjin/moriyumi/core/database/**;->**(**)**
+HSPLcom/moryjin/moriyumi/core/data/**;->**(**)**
+HSPLcom/moryjin/moriyumi/core/ui/**;->**(**)**
+HSPLcom/moryjin/moriyumi/core/security/**;->**(**)**
+
+Lcom/moryjin/moriyumi/MainActivity;
+Lcom/moryjin/moriyumi/MoriyumiViewModel;
+Lcom/moryjin/moriyumi/core/database/MoriyumiDatabase;
+Lcom/moryjin/moriyumi/core/database/MoriyumiDatabase_Impl;
+Lcom/moryjin/moriyumi/core/database/MoriyumiStorage;
+Lcom/moryjin/moriyumi/core/database/NoteDao_Impl;
+Lcom/moryjin/moriyumi/core/model/NoteSummary;
+Lcom/moryjin/moriyumi/core/model/NoteItem;
+Lcom/moryjin/moriyumi/core/model/FolderItem;
+Lcom/moryjin/moriyumi/core/model/MoriyumiSettings;
+Lcom/moryjin/moriyumi/core/ui/theme/MoriyumiThemeKt;
+Lcom/moryjin/moriyumi/core/ui/theme/VaelithPrimitives;
+Lcom/moryjin/moriyumi/core/ui/components/MoriGlassComponentsKt;
+Lcom/moryjin/moriyumi/core/ui/components/MoriyumiComponentsKt;
+Lcom/moryjin/moriyumi/core/ui/components/MoriyumiMotion;
+
+# Critical Compose runtime, LazyList, and Room startup classes
+HSPLandroidx/compose/foundation/lazy/**;->**(**)**
+HSPLandroidx/compose/runtime/ComposerImpl;->**(**)**
+HSPLandroidx/compose/runtime/Recomposer;->**(**)**
+HSPLandroidx/room/RoomDatabase;->**(**)**
+HSPLandroidx/room/RoomSQLiteQuery;->**(**)**
+HSPLandroidx/sqlite/db/framework/**;->**(**)**

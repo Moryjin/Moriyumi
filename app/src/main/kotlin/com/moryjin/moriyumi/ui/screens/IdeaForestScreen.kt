@@ -494,6 +494,7 @@ fun IdeaForestScreen(
                                         vm.updateTreeNodePlacement(id, n?.parentNoteId, n?.slotIndex ?: -1, nx, ny)
                                     },
                                     modifier = Modifier.fillMaxSize(),
+                                    allowSingleFingerPan = true,
                                 )
                                 Row(
                                     modifier = Modifier

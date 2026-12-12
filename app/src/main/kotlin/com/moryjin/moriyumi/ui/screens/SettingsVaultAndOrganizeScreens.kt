@@ -963,8 +963,12 @@ fun FoldersAndTagsScreen(
     onBack: () -> Unit,
 ) {
     val c = MoriyumiTheme.colors
+    val ctx = LocalContext.current
+    val folderScope = rememberCoroutineScope()
     val folders by vm.folders.collectAsState()
     val tags by vm.tags.collectAsState()
+    val summaries by vm.activeSummaries.collectAsState()
+    val folderCounts = remember(summaries) { summaries.groupingBy { it.folderId }.eachCount() }
     var newFolderName by remember { mutableStateOf("") }
     var newTagName by remember { mutableStateOf("") }
     val paletteSwatches = listOf("#F2B84B", "#A882FF", "#5CD6C0", "#E87A90", "#63A4FF")
@@ -1008,24 +1012,21 @@ fun FoldersAndTagsScreen(
                 }
             }
             items(folders, key = { it.id }) { f ->
-                val allNotes by vm.activeNotes.collectAsState()
-                val folderNotes = remember(allNotes, f.id) { allNotes.filter { it.folderId == f.id && !it.isTrashed } }
-                val ctx = LocalContext.current
-                val folderScope = rememberCoroutineScope()
+                val countInFolder = folderCounts[f.id] ?: 0
                 AtelierCard(contentPadding = PaddingValues(14.dp)) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.weight(1f)) {
                             Icon(Icons.Rounded.Folder, contentDescription = null, tint = parseHexColor(f.colorHex, c.primary))
                             Column {
                                 Text(f.name, style = MaterialTheme.typography.titleSmall, color = c.foreground)
-                                Text("${folderNotes.size} فصل/ملاحظة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                Text("$countInFolder فصل/ملاحظة", style = MaterialTheme.typography.labelSmall, color = c.muted)
                             }
                         }
-                        if (folderNotes.isNotEmpty()) {
+                        if (countInFolder > 0) {
                             TextButton(
                                 onClick = {
                                     folderScope.launch {
-                                        vm.compileFolderOrTreeIntoBookNote(f.name, folderNotes)
+                                        vm.compileFolderIntoBookNote(f.id, f.name)
                                         Toast.makeText(ctx, "تم تجميع «${f.name}» ككتاب منسّق في ملاحظاتك!", Toast.LENGTH_SHORT).show()
                                     }
                                 },

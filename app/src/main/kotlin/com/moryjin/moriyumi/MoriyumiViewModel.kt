@@ -154,35 +154,25 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             if (initialSettings.securityEnabled) {
                 _isLocked.value = true
             }
-            // Start 100% clean with zero demo data — and auto-clean untouched legacy starter items on upgrade
-            val (existingNotes, existingFolders, existingTags) = storage.snapshotAllForBackup()
-            val legacyDemoNoteIds = setOf("welcome-note-v4", "guide-wikilinks-v4", "starter-projects-v4")
-            val legacyDemoFolderIds = setOf("folder-work", "folder-ideas", "folder-journal")
-            val legacyDemoTagIds = setOf("tag-important", "tag-knowledge")
-
-            val deletedDemoIds = mutableSetOf<String>()
-            existingNotes.forEach { n ->
-                if (n.id in legacyDemoNoteIds) {
-                    storage.deleteNoteForever(n.id)
-                    deletedDemoIds.add(n.id)
-                }
-            }
-            if (deletedDemoIds.isNotEmpty()) {
-                val remainingNotes = existingNotes.filterNot { it.id in deletedDemoIds }
-                val usedFolders = remainingNotes.mapNotNull { it.folderId }.toSet()
-                val usedTags = remainingNotes.flatMap { it.tagIds }.toSet()
-                existingFolders.forEach { f ->
-                    if (f.id in legacyDemoFolderIds && f.id !in usedFolders) {
-                        storage.deleteFolder(f.id)
+            // EXTRA-02: Never scan all notes (`snapshotAllForBackup`) on cold start.
+            // Perform one-shot indexed PK cleanup of legacy v4 starter items on Dispatchers.IO only once.
+            withContext(Dispatchers.IO) {
+                val bootstrapPrefs = appContext.getSharedPreferences("vaelith_bootstrap", android.content.Context.MODE_PRIVATE)
+                if (!bootstrapPrefs.getBoolean("legacy_demo_cleaned_v1", false)) {
+                    val legacyDemoNoteIds = listOf("welcome-note-v4", "guide-wikilinks-v4", "starter-projects-v4")
+                    val deletedDemoIds = mutableSetOf<String>()
+                    legacyDemoNoteIds.forEach { demoId ->
+                        if (storage.getNoteById(demoId) != null) {
+                            storage.deleteNoteForever(demoId)
+                            deletedDemoIds.add(demoId)
+                        }
                     }
-                }
-                existingTags.forEach { t ->
-                    if (t.id in legacyDemoTagIds && t.id !in usedTags) {
-                        storage.deleteTag(t.id)
+                    if (deletedDemoIds.isNotEmpty()) {
+                        storage.updateSettings { s ->
+                            s.copy(openTabIds = s.openTabIds.filterNot { it in deletedDemoIds })
+                        }
                     }
-                }
-                storage.updateSettings { s ->
-                    s.copy(openTabIds = s.openTabIds.filterNot { it in deletedDemoIds })
+                    bootstrapPrefs.edit().putBoolean("legacy_demo_cleaned_v1", true).apply()
                 }
             }
         }
@@ -505,6 +495,38 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         storage.searchActiveNoteIds(query.trim())
     }
 
+    /**
+     * H4: Computes backlinks and unlinked mentions off the Main thread using SQL pre-filtering
+     * so opening a note in a 10,000-note vault never collects all full note bodies.
+     */
+    suspend fun computeEditorBacklinks(
+        noteId: String,
+        displayTitle: String,
+    ): Pair<List<com.moryjin.moriyumi.core.data.BacklinkMatch>, List<com.moryjin.moriyumi.core.data.UnlinkedMentionMatch>> =
+        withContext(Dispatchers.IO) {
+            val cleanTitle = displayTitle.trim()
+            if (cleanTitle.length < 2) return@withContext emptyList<com.moryjin.moriyumi.core.data.BacklinkMatch>() to emptyList()
+            val candidateIds = storage.searchActiveNoteIds(cleanTitle).take(80)
+            if (candidateIds.isEmpty()) return@withContext emptyList<com.moryjin.moriyumi.core.data.BacklinkMatch>() to emptyList()
+            val candidates = candidateIds.mapNotNull { id ->
+                if (id == noteId) null else storage.getNoteById(id)?.takeUnless { it.isTrashed || it.isSecretLocked }
+            }
+            val probe = NoteItem(id = noteId, title = cleanTitle, content = "")
+            val back = MoriyumiKnowledgeEngine.findBacklinks(probe, candidates)
+            val unlinked = MoriyumiKnowledgeEngine.findUnlinkedMentions(probe, candidates)
+            back to unlinked
+        }
+
+    /**
+     * H4: Lazily builds the local 2-hop graph on Dispatchers.Default only when the user opens the sheet.
+     */
+    suspend fun buildLocalGraphForNote(noteId: String): com.moryjin.moriyumi.core.data.KnowledgeGraphData =
+        withContext(Dispatchers.Default) {
+            val (notes, _, _) = storage.snapshotAllForBackup()
+            val active = notes.filterNot { it.isTrashed || it.isSecretLocked }.take(400)
+            MoriyumiKnowledgeEngine.buildLocalGraph(noteId, active, depth = 2)
+        }
+
     suspend fun createNewNote(
         folderId: String? = null,
         initialTitle: String = "",
@@ -737,8 +759,22 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { storage.saveNote(note.copy(isFavorite = !note.isFavorite, updatedAtMs = System.currentTimeMillis())) }
     }
 
+    fun toggleFavoriteById(noteId: String) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(isFavorite = !cur.isFavorite, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
     fun togglePin(note: NoteItem) {
         viewModelScope.launch { storage.saveNote(note.copy(isPinned = !note.isPinned, updatedAtMs = System.currentTimeMillis())) }
+    }
+
+    fun togglePinById(noteId: String) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(isPinned = !cur.isPinned, updatedAtMs = System.currentTimeMillis()))
+        }
     }
 
     fun moveToTrash(note: NoteItem) {
@@ -748,6 +784,29 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             NoteReminderScheduler.unpinFromStatusBar(appContext, note.id)
             closeTab(note.id)
         }
+    }
+
+    fun moveToTrashById(noteId: String) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(isTrashed = true, trashedAtMs = System.currentTimeMillis()))
+            NoteReminderScheduler.cancelReminder(appContext, noteId)
+            NoteReminderScheduler.unpinFromStatusBar(appContext, noteId)
+            closeTab(noteId)
+        }
+    }
+
+    fun moveNoteToFolderById(noteId: String, targetFolderId: String?) {
+        viewModelScope.launch {
+            val cur = storage.getNoteById(noteId) ?: return@launch
+            storage.saveNote(cur.copy(folderId = targetFolderId, updatedAtMs = System.currentTimeMillis()))
+        }
+    }
+
+    suspend fun compileFolderIntoBookNote(folderId: String, bookTitle: String): String = withContext(Dispatchers.IO) {
+        val (allNotes, _, _) = storage.snapshotAllForBackup()
+        val chapters = allNotes.filter { it.folderId == folderId && !it.isTrashed && !it.isSecretLocked }
+        compileFolderOrTreeIntoBookNote(bookTitle, chapters)
     }
 
     fun restoreFromTrash(note: NoteItem) {
