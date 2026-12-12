@@ -37,7 +37,7 @@ class MoriyumiSecurityUnitTest {
     fun aesGcmBackupEncryptionRoundTripsAndRejectsWrongPassphrase() {
         val secret = """{"notes":[{"title":"أفكار موريومي"}]}"""
         val encrypted = MoriyumiSecurityEngine.encryptAesGcmHex(secret, "AtelierKey#2026")
-        assertTrue(encrypted.startsWith("MYV2:"))
+        assertTrue(encrypted.startsWith("MYV3:600000:"))
         assertFalse(encrypted.contains("موريومي"))
 
         val decrypted = MoriyumiSecurityEngine.decryptAesGcmHex(encrypted, "AtelierKey#2026")
