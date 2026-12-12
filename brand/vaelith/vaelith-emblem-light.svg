@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="VÆLITH Emblem">
+  <g>
+    <polygon points="78,168 154,168 164,186 112,186" fill="#35374D"/>
+    <polygon points="78,168 112,186 186,314 174,338" fill="#1E1F30"/>
+    <polygon points="112,186 138,186 199,291 186,314" fill="#6D4AE6"/>
+    <polygon points="138,186 150,186 206,280 199,291" fill="#311C7A"/>
+    <polygon points="434,168 358,168 348,186 400,186" fill="#35374D"/>
+    <polygon points="434,168 400,186 326,314 338,338" fill="#1E1F30"/>
+    <polygon points="400,186 374,186 313,291 326,314" fill="#6D4AE6"/>
+    <polygon points="374,186 362,186 306,280 313,291" fill="#311C7A"/>
+    <polygon points="270,224 344,108 384,88 284,248" fill="#35374D"/>
+    <polygon points="284,248 384,88 376,134 299,272" fill="#6D4AE6"/>
+    <polygon points="299,272 376,134 369,146 293,282" fill="#4E2FB8"/>
+    <polygon points="128,88 168,108 306,338 286,338" fill="#8B6CE8"/>
+    <polygon points="128,88 286,338 264,338 136,134" fill="#35374D"/>
+    <polygon points="286,338 306,338 256,424 256,390" fill="#6D4AE6"/>
+    <polygon points="264,338 286,338 256,390 256,366" fill="#4E2FB8"/>
+    <polygon points="256,424 196,324 212,298 256,372" fill="#1E1F30"/>
+    <polygon points="212,298 222,314 256,372 256,394" fill="#35374D"/>
+  </g>
+</svg>

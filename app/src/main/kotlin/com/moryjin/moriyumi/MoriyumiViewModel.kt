@@ -208,36 +208,153 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         lastInteractionMs = System.currentTimeMillis()
     }
 
+    data class PinVerifyResult(
+        val success: Boolean,
+        val errorMessage: String? = null,
+        val lockoutRemainingSec: Long = 0L,
+    )
+
     fun checkAutoLockOnResume() {
         val s = settings.value
         if (MoriyumiSecurityEngine.shouldAutoLock(s.securityEnabled, lastInteractionMs, System.currentTimeMillis(), s.autoLockMinutes)) {
             _isLocked.value = true
+            storage.secretKeyManager.wipeActiveDek()
         }
     }
 
     fun lockNow() {
-        if (settings.value.securityEnabled) _isLocked.value = true
+        if (settings.value.securityEnabled) {
+            _isLocked.value = true
+            storage.secretKeyManager.wipeActiveDek()
+        }
     }
 
-    fun unlockWithBiometricSuccess() {
+    fun unlockWithBiometricSuccess(authenticatedCipher: javax.crypto.Cipher? = null) {
+        viewModelScope.launch(Dispatchers.Default) {
+            if (authenticatedCipher != null) {
+                storage.secretKeyManager.unlockWithBiometricCipher(authenticatedCipher)
+            }
+            storage.updateSettings { it.copy(failedPinAttempts = 0, pinLockoutUntilMs = 0L) }
+            if (storage.secretKeyManager.isUnlocked()) {
+                storage.migrateLegacyPlaintextSecretNotes()
+            }
+        }
         lastInteractionMs = System.currentTimeMillis()
         _isLocked.value = false
     }
 
-    fun verifyPinAndUnlock(pin: String): Boolean {
+    suspend fun verifyPinAndUnlock(pin: String): PinVerifyResult = withContext(Dispatchers.Default) {
         val s = settings.value
+        val nowMs = System.currentTimeMillis()
+        if (s.pinLockoutUntilMs > nowMs) {
+            val remSec = ((s.pinLockoutUntilMs - nowMs + 999L) / 1000L).coerceAtLeast(1L)
+            return@withContext PinVerifyResult(
+                success = false,
+                errorMessage = "تم تقييد المحاولات مؤقتاً — انتظر $remSec ثانية",
+                lockoutRemainingSec = remSec,
+            )
+        }
         val ok = MoriyumiSecurityEngine.verifyPin(pin, s.pinSaltHex, s.pinHashHex)
         if (ok) {
+            val upgradedHash = if (MoriyumiSecurityEngine.needsPinHashUpgrade(s.pinHashHex)) {
+                MoriyumiSecurityEngine.hashPin(pin, s.pinSaltHex)
+            } else {
+                s.pinHashHex
+            }
+            val recommendUpgrade = MoriyumiSecurityEngine.isLegacyShortPin(pin)
+            storage.updateSettings {
+                it.copy(
+                    pinHashHex = upgradedHash,
+                    failedPinAttempts = 0,
+                    pinLockoutUntilMs = 0L,
+                    pinUpgradeRecommended = recommendUpgrade,
+                )
+            }
+            storage.secretKeyManager.unlockWithPin(pin)
+            if (s.biometricEnabled) {
+                storage.secretKeyManager.syncBiometricWrappedDek()
+            }
+            storage.migrateLegacyPlaintextSecretNotes()
             lastInteractionMs = System.currentTimeMillis()
             _isLocked.value = false
+            PinVerifyResult(success = true)
+        } else {
+            val nextFails = s.failedPinAttempts + 1
+            val lockMs = MoriyumiSecurityEngine.computeLockoutDurationMs(nextFails)
+            val lockUntil = if (lockMs > 0L) nowMs + lockMs else 0L
+            storage.updateSettings {
+                it.copy(failedPinAttempts = nextFails, pinLockoutUntilMs = lockUntil)
+            }
+            val remSec = lockMs / 1000L
+            val msg = if (remSec > 0L) {
+                "الرمز غير صحيح — تم القفل المؤقت لمدة $remSec ثانية"
+            } else {
+                "الرمز السري غير صحيح"
+            }
+            PinVerifyResult(success = false, errorMessage = msg, lockoutRemainingSec = remSec)
         }
-        return ok
     }
 
-    fun configurePinLock(newPin: String, biometricEnabled: Boolean, autoLockMinutes: Int) {
-        viewModelScope.launch {
-            val salt = MoriyumiSecurityEngine.generateSaltHex()
+    suspend fun verifySecretNoteAccess(pin: String): PinVerifyResult = withContext(Dispatchers.Default) {
+        val s = settings.value
+        if (!s.securityEnabled) {
+            val provisioned = storage.secretKeyManager.getOrProvisionActiveDekForWrite()
+            val ok = provisioned != null
+            MoriyumiSecurityEngine.wipe(provisioned)
+            if (ok) storage.migrateLegacyPlaintextSecretNotes()
+            return@withContext if (ok) PinVerifyResult(true) else PinVerifyResult(false, "تعذر فتح خزنة الجهاز الآمنة")
+        }
+        verifyPinAndUnlock(pin)
+    }
+
+    suspend fun unlockSecretVaultWithDeviceKeystore(): Boolean = withContext(Dispatchers.Default) {
+        if (settings.value.securityEnabled) return@withContext false
+        val provisioned = storage.secretKeyManager.getOrProvisionActiveDekForWrite()
+        val ok = provisioned != null
+        MoriyumiSecurityEngine.wipe(provisioned)
+        if (ok) storage.migrateLegacyPlaintextSecretNotes()
+        ok
+    }
+
+    suspend fun loadUnlockedNote(noteId: String): Result<NoteItem?> = withContext(Dispatchers.IO) {
+        storage.getUnlockedNoteById(noteId)
+    }
+
+    suspend fun configurePinLock(
+        newPin: String,
+        biometricEnabled: Boolean,
+        autoLockMinutes: Int,
+        currentPin: String? = null,
+    ): Result<Unit> = withContext(Dispatchers.Default) {
+        runCatching {
+            val s = settings.value
+            if (s.securityEnabled) {
+                require(!currentPin.isNullOrBlank()) { "يرجى إدخال الرمز السري الحالي أولاً" }
+                val nowMs = System.currentTimeMillis()
+                require(s.pinLockoutUntilMs <= nowMs) {
+                    val rem = ((s.pinLockoutUntilMs - nowMs + 999L) / 1000L).coerceAtLeast(1L)
+                    "تم تقييد المحاولات مؤقتاً — انتظر $rem ثانية"
+                }
+                val verified = MoriyumiSecurityEngine.verifyPin(currentPin, s.pinSaltHex, s.pinHashHex)
+                if (!verified) {
+                    val nextFails = s.failedPinAttempts + 1
+                    val lockMs = MoriyumiSecurityEngine.computeLockoutDurationMs(nextFails)
+                    storage.updateSettings {
+                        it.copy(failedPinAttempts = nextFails, pinLockoutUntilMs = if (lockMs > 0L) nowMs + lockMs else 0L)
+                    }
+                    error("الرمز السري الحالي غير صحيح")
+                }
+                storage.secretKeyManager.unlockWithPin(currentPin)
+            }
+            require(MoriyumiSecurityEngine.validateNewPin(newPin)) {
+                "الرمز السري الجديد يجب أن يتكون من ${MoriyumiSecurityEngine.MIN_NEW_PIN_LENGTH} أرقام على الأقل"
+            }
+            val salt = MoriyumiSecurityEngine.generateSaltHex(16)
             val hash = MoriyumiSecurityEngine.hashPin(newPin, salt)
+            storage.secretKeyManager.configurePinProtection(newPin)
+            if (biometricEnabled) {
+                storage.secretKeyManager.syncBiometricWrappedDek()
+            }
             storage.updateSettings {
                 it.copy(
                     securityEnabled = true,
@@ -245,20 +362,85 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     autoLockMinutes = autoLockMinutes,
                     pinSaltHex = salt,
                     pinHashHex = hash,
+                    failedPinAttempts = 0,
+                    pinLockoutUntilMs = 0L,
+                    pinUpgradeRecommended = false,
                 )
             }
+            storage.migrateLegacyPlaintextSecretNotes()
             lastInteractionMs = System.currentTimeMillis()
         }
     }
 
-    fun disableSecurityLock() {
-        viewModelScope.launch {
+    suspend fun disableSecurityLock(currentPin: String): Result<Unit> = withContext(Dispatchers.Default) {
+        runCatching {
+            val s = settings.value
+            if (s.securityEnabled) {
+                val nowMs = System.currentTimeMillis()
+                require(s.pinLockoutUntilMs <= nowMs) {
+                    val rem = ((s.pinLockoutUntilMs - nowMs + 999L) / 1000L).coerceAtLeast(1L)
+                    "تم تقييد المحاولات مؤقتاً — انتظر $rem ثانية"
+                }
+                require(currentPin.isNotBlank()) { "أدخل الرمز السري الحالي لإيقاف القفل" }
+                val ok = MoriyumiSecurityEngine.verifyPin(currentPin, s.pinSaltHex, s.pinHashHex)
+                if (!ok) {
+                    val nextFails = s.failedPinAttempts + 1
+                    val lockMs = MoriyumiSecurityEngine.computeLockoutDurationMs(nextFails)
+                    storage.updateSettings {
+                        it.copy(failedPinAttempts = nextFails, pinLockoutUntilMs = if (lockMs > 0L) nowMs + lockMs else 0L)
+                    }
+                    error("الرمز السري الحالي غير صحيح")
+                }
+                storage.secretKeyManager.unlockWithPin(currentPin)
+                storage.secretKeyManager.downgradePinToDeviceKeystore()
+            }
             storage.updateSettings {
-                it.copy(securityEnabled = false, biometricEnabled = false, pinSaltHex = "", pinHashHex = "")
+                it.copy(
+                    securityEnabled = false,
+                    biometricEnabled = false,
+                    pinSaltHex = "",
+                    pinHashHex = "",
+                    failedPinAttempts = 0,
+                    pinLockoutUntilMs = 0L,
+                    pinUpgradeRecommended = false,
+                )
             }
             _isLocked.value = false
         }
     }
+
+    fun setFlagSecureEnabled(enabled: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(flagSecureEnabled = enabled) } }
+    }
+
+    suspend fun enableRecoveryKey(): Result<String> = withContext(Dispatchers.Default) {
+        storage.secretKeyManager.enableOptionalRecoveryKey().onSuccess {
+            storage.updateSettings { s -> s.copy(recoveryKeyEnabled = true) }
+        }
+    }
+
+    suspend fun recoverVaultWithRecoveryKey(recoveryKey: String, newPin: String): Result<Unit> =
+        withContext(Dispatchers.Default) {
+            storage.secretKeyManager.recoverWithRecoveryKey(recoveryKey, newPin).onSuccess {
+                val salt = MoriyumiSecurityEngine.generateSaltHex(16)
+                val hash = MoriyumiSecurityEngine.hashPin(newPin, salt)
+                storage.updateSettings { s ->
+                    s.copy(
+                        securityEnabled = true,
+                        pinSaltHex = salt,
+                        pinHashHex = hash,
+                        failedPinAttempts = 0,
+                        pinLockoutUntilMs = 0L,
+                        pinUpgradeRecommended = false,
+                    )
+                }
+                if (settings.value.biometricEnabled) {
+                    storage.secretKeyManager.syncBiometricWrappedDek()
+                }
+                lastInteractionMs = System.currentTimeMillis()
+                _isLocked.value = false
+            }
+        }
 
     fun setThemeMode(mode: MoriyumiThemeMode) {
         viewModelScope.launch { storage.updateSettings { it.copy(themeMode = mode) } }
@@ -397,13 +579,18 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                         } ?: error("تعذر قراءة ملف Word")
                     }
                     lower.endsWith(".pdf") || mime.contains("pdf") -> {
+                        val size = queryUriSizeBytes(uri)
+                        require(size <= MAX_IMPORT_PDF_BYTES) { "حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)" }
                         appContext.contentResolver.openInputStream(uri)?.use { stream ->
                             MoriyumiPdfEngine.importPdfText(appContext, stream, fileName).getOrThrow()
                         } ?: error("تعذر قراءة ملف PDF")
                     }
                     else -> {
-                        val raw = appContext.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                            ?: error("تعذر قراءة الملف النصي")
+                        val size = queryUriSizeBytes(uri)
+                        require(size <= MAX_IMPORT_TEXT_BYTES) { "حجم الملف النصي يتجاوز الحد الآمن (15 ميجابايت)" }
+                        val raw = appContext.contentResolver.openInputStream(uri)?.use { stream ->
+                            readBoundedUtf8(stream, MAX_IMPORT_TEXT_BYTES)
+                        } ?: error("تعذر قراءة الملف النصي")
                         MoriyumiMarkdownVaultEngine.importMarkdown(raw, fileName)
                     }
                 }
@@ -557,6 +744,8 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     fun moveToTrash(note: NoteItem) {
         viewModelScope.launch {
             storage.saveNote(note.copy(isTrashed = true, trashedAtMs = System.currentTimeMillis()))
+            NoteReminderScheduler.cancelReminder(appContext, note.id)
+            NoteReminderScheduler.unpinFromStatusBar(appContext, note.id)
             closeTab(note.id)
         }
     }
@@ -568,12 +757,26 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     fun deleteForever(noteId: String) {
         viewModelScope.launch {
             storage.deleteNoteForever(noteId)
+            NoteReminderScheduler.cancelReminder(appContext, noteId)
+            NoteReminderScheduler.unpinFromStatusBar(appContext, noteId)
             closeTab(noteId)
         }
     }
 
     fun emptyTrash() {
-        viewModelScope.launch { storage.emptyTrash() }
+        viewModelScope.launch {
+            val deletedIds = storage.emptyTrash()
+            deletedIds.forEach { id ->
+                NoteReminderScheduler.cancelReminder(appContext, id)
+                NoteReminderScheduler.unpinFromStatusBar(appContext, id)
+            }
+            if (deletedIds.isNotEmpty()) {
+                val idSet = deletedIds.toSet()
+                storage.updateSettings { s ->
+                    s.copy(openTabIds = s.openTabIds.filterNot { it in idSet })
+                }
+            }
+        }
     }
 
     fun createFolder(name: String, colorHex: String = "#7BE3FF") {
@@ -960,8 +1163,10 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
-    suspend fun exportBackupJson(passphrase: String? = null): String {
-        val (notes, flds, tgs) = storage.snapshotAllForBackup()
+    suspend fun exportBackupJson(passphrase: String? = null): String = withContext(Dispatchers.Default) {
+        val includeSecrets = !passphrase.isNullOrBlank()
+        val (notes, flds, tgs) = storage.snapshotAllForBackup(includeDecryptedSecrets = includeSecrets)
+        val safeNotes = if (includeSecrets) notes else notes.filterNot { it.isSecretLocked }
         val gam = storage.currentGamificationOnce()
         val allDiagrams = storage.getAllDiagramsOnce()
         val allNotebooks = storage.getAllInkNotebooksOnce()
@@ -970,7 +1175,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val raw = MoriyumiBackupEngine.encode(
             MoriyumiBackupBundle(
                 version = 7,
-                notes = notes,
+                notes = safeNotes,
                 folders = flds,
                 tags = tgs,
                 diagrams = allDiagrams,
@@ -980,29 +1185,32 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 gamification = gam,
             ),
         )
-        return if (!passphrase.isNullOrBlank()) MoriyumiSecurityEngine.encryptAesGcmHex(raw, passphrase) else raw
+        if (!passphrase.isNullOrBlank()) MoriyumiSecurityEngine.encryptAesGcmHex(raw, passphrase) else raw
     }
 
-    suspend fun importBackupJson(payload: String, passphrase: String? = null): Result<Int> = runCatching {
-        val plain = if (payload.trim().startsWith("MYV2:")) {
-            require(!passphrase.isNullOrBlank()) { "هذه النسخة مشفّرة وتتطلب كلمة المرور" }
-            MoriyumiSecurityEngine.decryptAesGcmHex(payload, passphrase).getOrThrow()
-        } else {
-            payload
+    suspend fun importBackupJson(payload: String, passphrase: String? = null): Result<Int> = withContext(Dispatchers.Default) {
+        runCatching {
+            val trimmed = payload.trim()
+            val plain = if (trimmed.startsWith("MYV3:") || trimmed.startsWith("MYV2:")) {
+                require(!passphrase.isNullOrBlank()) { "هذه النسخة مشفّرة وتتطلب كلمة المرور" }
+                MoriyumiSecurityEngine.decryptAesGcmHex(trimmed, passphrase).getOrThrow()
+            } else {
+                payload
+            }
+            val bundle = MoriyumiBackupEngine.decode(plain).getOrThrow()
+            storage.restoreFromBackup(
+                notes = bundle.notes,
+                folders = bundle.folders,
+                tags = bundle.tags,
+                gam = bundle.gamification,
+                diagrams = bundle.diagrams,
+                inkNotebooks = bundle.inkNotebooks,
+                flashcards = bundle.flashcards,
+                customPlanets = bundle.customPlanets,
+            )
+            MoriyumiStickyNoteWidget.refreshFromNotes(appContext, bundle.notes)
+            bundle.notes.size
         }
-        val bundle = MoriyumiBackupEngine.decode(plain).getOrThrow()
-        storage.restoreFromBackup(
-            notes = bundle.notes,
-            folders = bundle.folders,
-            tags = bundle.tags,
-            gam = bundle.gamification,
-            diagrams = bundle.diagrams,
-            inkNotebooks = bundle.inkNotebooks,
-            flashcards = bundle.flashcards,
-            customPlanets = bundle.customPlanets,
-        )
-        MoriyumiStickyNoteWidget.refreshFromNotes(appContext, bundle.notes)
-        bundle.notes.size
     }
 
     // ==================== v7.0 «رين» (Ren) Actions ====================
@@ -1110,13 +1318,55 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
 
     suspend fun copyImageUriToLocalFile(sourceUri: Uri): Pair<String, Long>? = withContext(Dispatchers.IO) {
         runCatching {
+            val reportedSize = queryUriSizeBytes(sourceUri)
+            require(reportedSize <= MAX_IMPORT_IMAGE_BYTES) { "حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)" }
             val mediaDir = java.io.File(appContext.filesDir, "moriyumi_media").apply { mkdirs() }
             val outFile = java.io.File(mediaDir, "img_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}.png")
+            var totalBytes = 0L
             appContext.contentResolver.openInputStream(sourceUri)?.use { input ->
-                outFile.outputStream().use { output -> input.copyTo(output) }
+                outFile.outputStream().use { output ->
+                    val buf = ByteArray(16 * 1024)
+                    while (true) {
+                        val read = input.read(buf)
+                        if (read <= 0) break
+                        totalBytes += read
+                        if (totalBytes > MAX_IMPORT_IMAGE_BYTES) {
+                            output.close()
+                            outFile.delete()
+                            error("حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)")
+                        }
+                        output.write(buf, 0, read)
+                    }
+                }
             } ?: return@withContext null
             outFile.absolutePath to outFile.length()
         }.getOrNull()
+    }
+
+    private fun queryUriSizeBytes(uri: Uri): Long {
+        runCatching {
+            appContext.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val idx = c.getColumnIndex(OpenableColumns.SIZE)
+                    if (idx >= 0 && !c.isNull(idx)) return c.getLong(idx)
+                }
+            }
+        }
+        return -1L
+    }
+
+    private fun readBoundedUtf8(input: java.io.InputStream, maxBytes: Long): String {
+        val baos = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        var total = 0L
+        while (true) {
+            val read = input.read(buf)
+            if (read <= 0) break
+            total += read
+            require(total <= maxBytes) { "حجم الملف النصي يتجاوز الحد الآمن" }
+            baos.write(buf, 0, read)
+        }
+        return baos.toString(Charsets.UTF_8.name())
     }
 
     suspend fun createOrAttachSharedImage(sourceUri: Uri, targetNoteId: String? = null): String? {
@@ -1184,9 +1434,19 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
 
     fun toggleNoteSecretLock(noteId: String) {
         viewModelScope.launch {
-            val cur = storage.getNoteById(noteId) ?: return@launch
+            val cur = storage.getUnlockedNoteById(noteId).getOrNull()
+                ?: storage.getNoteById(noteId)
+                ?: return@launch
+            if (cur.isSecretLocked && cur.isLockedContentUnavailable) {
+                // Never strip encryption flag while content is still encrypted/locked
+                return@launch
+            }
             val nextLocked = !cur.isSecretLocked
-            val updated = cur.copy(isSecretLocked = nextLocked, updatedAtMs = System.currentTimeMillis())
+            val updated = cur.copy(
+                isSecretLocked = nextLocked,
+                isLockedContentUnavailable = false,
+                updatedAtMs = System.currentTimeMillis(),
+            )
             storage.saveNote(updated)
             if (updated.isStatusBarPinned) NoteReminderScheduler.pinNoteToStatusBar(appContext, updated)
             refreshStickyWidgetAsync()
@@ -1213,8 +1473,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             val updated = cur.copy(reminderAtMs = triggerAtMs, reminderRepeat = repeat, updatedAtMs = System.currentTimeMillis())
             storage.saveNote(updated)
             if (triggerAtMs != null && triggerAtMs > System.currentTimeMillis()) {
-                val title = deriveDisplayTitle(updated.title, updated.content)
-                NoteReminderScheduler.scheduleReminder(appContext, noteId, title, updated.content.take(150), triggerAtMs, repeat)
+                NoteReminderScheduler.scheduleReminder(appContext, noteId, triggerAtMs, repeat)
             } else {
                 NoteReminderScheduler.cancelReminder(appContext, noteId)
             }
@@ -1457,8 +1716,15 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
 
     override fun onCleared() {
         super.onCleared()
+        storage.secretKeyManager.wipeActiveDek()
         ambientSounds.stop()
         voiceRecorder.release()
         ttsEngine.release()
+    }
+
+    companion object {
+        private const val MAX_IMPORT_TEXT_BYTES = 15L * 1024L * 1024L
+        private const val MAX_IMPORT_PDF_BYTES = 50L * 1024L * 1024L
+        private const val MAX_IMPORT_IMAGE_BYTES = 25L * 1024L * 1024L
     }
 }

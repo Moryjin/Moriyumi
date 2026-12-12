@@ -37,39 +37,49 @@ class MoriyumiMigrationContractTest {
     }
 
     @Test
-    fun migrationsNeverCreateUndeclaredIndicesThatCrashRoomValidation() {
-        val entityAnn = NoteEntity::class.java.getAnnotation(Entity::class.java)
-        val declaredIndexCount = entityAnn?.indices?.size ?: 0
-        val sql = recordMigrationSql(
-            MoriyumiDatabase.MIGRATION_1_2,
-            MoriyumiDatabase.MIGRATION_2_3,
-            MoriyumiDatabase.MIGRATION_3_4,
-            MoriyumiDatabase.MIGRATION_4_5,
-            MoriyumiDatabase.MIGRATION_5_6,
+    fun migrationsMatchExportedV7IndicesAndDropLegacyUndeclaredIndicesBeforeV7() {
+        val schema7File = java.io.File("schemas/com.moryjin.moriyumi.core.database.MoriyumiDatabase/7.json")
+        assertTrue("Exported v7 schema JSON must exist at ${schema7File.absolutePath}", schema7File.exists())
+        val schema7Text = schema7File.readText(Charsets.UTF_8)
+
+        val expectedIndices = listOf(
+            "idx_notes_active_sort",
+            "idx_notes_folder",
+            "idx_notes_tree",
+            "idx_notes_calendar",
+            "idx_notes_planet",
+            "idx_snapshots_note",
+            "idx_flashcards_note",
         )
-        if (declaredIndexCount == 0) {
-            val badCreateIndex = sql.filter { it.trim().uppercase().startsWith("CREATE INDEX") || it.trim().uppercase().startsWith("CREATE UNIQUE INDEX") }
+        expectedIndices.forEach { idxName ->
+            assertTrue("Expected index $idxName to be declared in exported 7.json", schema7Text.contains("\"$idxName\""))
+        }
+
+        val sql56 = recordMigrationSql(MoriyumiDatabase.MIGRATION_5_6).joinToString("\n")
+        assertTrue(sql56.contains("DROP INDEX IF EXISTS idx_notes_calendar"))
+        assertTrue(sql56.contains("DROP INDEX IF EXISTS idx_notes_planet"))
+        assertTrue(sql56.contains("DROP INDEX IF EXISTS idx_notes_country"))
+        assertTrue(sql56.contains("DROP INDEX IF EXISTS idx_notes_active_sort"))
+        assertTrue(sql56.contains("DROP INDEX IF EXISTS idx_notes_folder"))
+        assertTrue(sql56.contains("DROP INDEX IF EXISTS idx_notes_tree"))
+
+        val sql67 = recordMigrationSql(MoriyumiDatabase.MIGRATION_6_7).joinToString("\n")
+        expectedIndices.forEach { idxName ->
             assertTrue(
-                "Migrations must NOT execute CREATE INDEX when @Entity declares no indices! Found: $badCreateIndex",
-                badCreateIndex.isEmpty(),
+                "MIGRATION_6_7 must create declared index $idxName!",
+                sql67.contains("CREATE INDEX IF NOT EXISTS $idxName "),
             )
         }
-        val joined = sql.joinToString("\n")
-        assertTrue(joined.contains("DROP INDEX IF EXISTS idx_notes_calendar"))
-        assertTrue(joined.contains("DROP INDEX IF EXISTS idx_notes_planet"))
-        assertTrue(joined.contains("DROP INDEX IF EXISTS idx_notes_country"))
-        assertTrue(joined.contains("DROP INDEX IF EXISTS idx_notes_active_sort"))
-        assertTrue(joined.contains("DROP INDEX IF EXISTS idx_notes_folder"))
-        assertTrue(joined.contains("DROP INDEX IF EXISTS idx_notes_tree"))
     }
 
     @Test
-    fun migration5To6CoversEveryNewNoteColumnAndEveryV7TableField() {
+    fun migration1To7CoversEveryNewNoteColumnAndEveryV7TableField() {
         val sqlAll = recordMigrationSql(
             MoriyumiDatabase.MIGRATION_2_3,
             MoriyumiDatabase.MIGRATION_3_4,
             MoriyumiDatabase.MIGRATION_4_5,
             MoriyumiDatabase.MIGRATION_5_6,
+            MoriyumiDatabase.MIGRATION_6_7,
         ).joinToString("\n")
 
         val v1NoteColumns = setOf(

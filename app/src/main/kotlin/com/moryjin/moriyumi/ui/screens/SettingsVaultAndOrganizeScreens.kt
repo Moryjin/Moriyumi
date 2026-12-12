@@ -1,11 +1,20 @@
 package com.moryjin.moriyumi.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.core.content.FileProvider
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import java.io.File
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -102,7 +111,11 @@ fun SettingsScreen(
     val settings by vm.settings.collectAsState()
 
     var vaultNameInput by remember(settings.vaultName) { mutableStateOf(settings.vaultName) }
+    var currentPinInput by remember { mutableStateOf("") }
     var pinInput by remember { mutableStateOf("") }
+    var pinBusy by remember { mutableStateOf(false) }
+    var generatedRecoveryKey by remember { mutableStateOf<String?>(null) }
+    var showRecoveryConfirmDialog by remember { mutableStateOf(false) }
     var bioToggle by remember(settings.biometricEnabled) { mutableStateOf(settings.biometricEnabled) }
     var autoLockMin by remember(settings.autoLockMinutes) { mutableIntStateOf(settings.autoLockMinutes) }
 
@@ -401,15 +414,43 @@ fun SettingsScreen(
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = if (settings.securityEnabled) "القفل مفعّل — رمزك محمي والقفل التلقائي بعد $autoLockMin دقيقة." else "احمِ ملاحظاتك الخاصة برمز سري وبصمة جهازك.",
+                            text = if (settings.securityEnabled) "القفل مفعّل — رمزك محمي بـ PBKDF2 600k ومفتاح Keystore، والقفل التلقائي بعد $autoLockMin دقيقة." else "احمِ ملاحظاتك الخاصة برمز سري (6 أرقام على الأقل) وبصمة جهازك.",
                             style = MaterialTheme.typography.bodySmall,
                             color = c.muted,
                         )
+                        if (settings.pinUpgradeRecommended) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = c.primary.copy(alpha = 0.14f),
+                                border = BorderStroke(1.dp, c.primary.copy(alpha = 0.4f)),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = "توصية أمنية: رمزك الحالي أقصر من 6 أرقام — يُنصح بتحديثه إلى 6 أرقام على الأقل لحماية أقوى.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.primary,
+                                    modifier = Modifier.padding(10.dp),
+                                )
+                            }
+                        }
                         Spacer(modifier = Modifier.height(10.dp))
+                        if (settings.securityEnabled) {
+                            OutlinedTextField(
+                                value = currentPinInput,
+                                onValueChange = { currentPinInput = it.filter { ch -> ch.isDigit() }.take(12) },
+                                label = { Text("الرمز السري الحالي (مطلوب للتعديل أو الإيقاف)") },
+                                singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
                         OutlinedTextField(
                             value = pinInput,
-                            onValueChange = { pinInput = it.filter { ch -> ch.isDigit() }.take(8) },
-                            label = { Text("رمز سري جديد (4 إلى 8 أرقام)") },
+                            onValueChange = { pinInput = it.filter { ch -> ch.isDigit() }.take(12) },
+                            label = { Text("رمز سري جديد (6 إلى 12 رقم)") },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -425,6 +466,22 @@ fun SettingsScreen(
                             Switch(
                                 checked = bioToggle,
                                 onCheckedChange = { bioToggle = it },
+                                colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text("حماية الشاشة (FLAG_SECURE)", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                                Text("يمنع لقطات الشاشة ومعاينة التطبيقات الأخيرة", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                            }
+                            Switch(
+                                checked = settings.flagSecureEnabled || settings.securityEnabled,
+                                enabled = !settings.securityEnabled,
+                                onCheckedChange = { vm.setFlagSecureEnabled(it) },
                                 colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
                             )
                         }
@@ -444,26 +501,66 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
+                                enabled = !pinBusy,
                                 onClick = {
-                                    if (pinInput.length < 4) {
-                                        Toast.makeText(context, "أدخل 4 أرقام على الأقل", Toast.LENGTH_SHORT).show()
+                                    if (pinInput.length < 6) {
+                                        Toast.makeText(context, "أدخل 6 أرقام على الأقل للرمز الجديد", Toast.LENGTH_SHORT).show()
                                     } else {
-                                        vm.configurePinLock(pinInput, bioToggle, autoLockMin)
-                                        pinInput = ""
-                                        Toast.makeText(context, "تم تفعيل خزنة الأمان بنجاح", Toast.LENGTH_SHORT).show()
+                                        pinBusy = true
+                                        scope.launch {
+                                            val res = vm.configurePinLock(
+                                                newPin = pinInput,
+                                                biometricEnabled = bioToggle,
+                                                autoLockMinutes = autoLockMin,
+                                                currentPin = currentPinInput.ifBlank { null },
+                                            )
+                                            pinBusy = false
+                                            res.onSuccess {
+                                                pinInput = ""
+                                                currentPinInput = ""
+                                                Toast.makeText(context, "تم تفعيل/تحديث خزنة الأمان بنجاح", Toast.LENGTH_SHORT).show()
+                                            }.onFailure { err ->
+                                                Toast.makeText(context, err.message ?: "تعذر تحديث الرمز", Toast.LENGTH_LONG).show()
+                                            }
+                                        }
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                                 modifier = Modifier.weight(1f),
-                            ) { Text(if (settings.securityEnabled) "تحديث الرمز" else "تفعيل القفل") }
+                            ) { Text(if (pinBusy) "جارٍ التشفير..." else if (settings.securityEnabled) "تحديث الرمز" else "تفعيل القفل") }
                             if (settings.securityEnabled) {
                                 OutlinedButton(
+                                    enabled = !pinBusy,
                                     onClick = {
-                                        vm.disableSecurityLock()
-                                        Toast.makeText(context, "تم إيقاف القفل", Toast.LENGTH_SHORT).show()
+                                        pinBusy = true
+                                        scope.launch {
+                                            val res = vm.disableSecurityLock(currentPinInput)
+                                            pinBusy = false
+                                            res.onSuccess {
+                                                currentPinInput = ""
+                                                pinInput = ""
+                                                Toast.makeText(context, "تم إيقاف القفل بنجاح", Toast.LENGTH_SHORT).show()
+                                            }.onFailure { err ->
+                                                Toast.makeText(context, err.message ?: "الرمز الحالي مطلوب للإيقاف", Toast.LENGTH_LONG).show()
+                                            }
+                                        }
                                     },
                                     border = BorderStroke(1.dp, c.error),
                                 ) { Text("إيقاف", color = c.error) }
+                            }
+                        }
+                        if (settings.securityEnabled) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                enabled = !pinBusy,
+                                onClick = { showRecoveryConfirmDialog = true },
+                                border = BorderStroke(1.dp, c.secondary.copy(alpha = 0.6f)),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(
+                                    text = if (settings.recoveryKeyEnabled) "إعادة توليد مفتاح الاسترداد الاختياري" else "تفعيل مفتاح استرداد اختياري للطوارئ",
+                                    color = c.secondary,
+                                )
                             }
                         }
                     }
@@ -602,24 +699,109 @@ fun SettingsScreen(
                         OutlinedButton(
                             onClick = {
                                 scope.launch {
-                                    val exported = vm.exportBackupJson(backupPass.ifBlank { null })
-                                    val send = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_SUBJECT, "Moriyumi Backup")
-                                        putExtra(Intent.EXTRA_TEXT, exported)
+                                    runCatching {
+                                        val exported = vm.exportBackupJson(backupPass.ifBlank { null })
+                                        val exportDir = File(context.cacheDir, "exports").apply { mkdirs() }
+                                        val outFile = File(exportDir, "moriyumi_backup_${System.currentTimeMillis()}.json")
+                                        outFile.writeText(exported, Charsets.UTF_8)
+                                        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", outFile)
+                                        val send = Intent(Intent.ACTION_SEND).apply {
+                                            type = "application/json"
+                                            putExtra(Intent.EXTRA_SUBJECT, "Moriyumi Backup")
+                                            putExtra(Intent.EXTRA_STREAM, uri)
+                                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                        }
+                                        context.startActivity(Intent.createChooser(send, "مشاركة ملف النسخة الاحتياطية"))
+                                    }.onFailure { err ->
+                                        backupFeedback = "تعذرت مشاركة النسخة: ${err.message}"
                                     }
-                                    context.startActivity(Intent.createChooser(send, "مشاركة النسخة الاحتياطية"))
                                 }
                             },
                             border = BorderStroke(1.dp, c.border),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("مشاركة سريعة للنسخة", color = c.foreground) }
+                        ) { Text("مشاركة ملف النسخة الاحتياطية", color = c.foreground) }
                     }
                 }
             }
 
             // Quick Organization Buttons
             item {
+                if (showRecoveryConfirmDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showRecoveryConfirmDialog = false },
+                        containerColor = c.surface,
+                        title = { Text("تحذير هام — مفتاح الاسترداد", color = c.foreground) },
+                        text = {
+                            Text(
+                                text = "يسمح لك مفتاح الاسترداد باسترجاع ملاحظاتك السرية المشفّرة إذا نسيت الرمز السري.\n\n⚠️ تحذير صريح: احفظه في مكان آمن خارج الجهاز؛ نسيان الرمز السري وفقدان مفتاح الاسترداد معاً يعني تعذر استرجاع الملاحظات السرية نهائياً.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = c.muted,
+                            )
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    showRecoveryConfirmDialog = false
+                                    scope.launch {
+                                        vm.enableRecoveryKey()
+                                            .onSuccess { key -> generatedRecoveryKey = key }
+                                            .onFailure { err ->
+                                                Toast.makeText(context, err.message ?: "افتح الخزنة بالرمز السري أولاً", Toast.LENGTH_LONG).show()
+                                            }
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            ) { Text("أفهم — ولّد المفتاح") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showRecoveryConfirmDialog = false }) { Text("إلغاء", color = c.muted) }
+                        },
+                    )
+                }
+                val recKey = generatedRecoveryKey
+                if (recKey != null) {
+                    AlertDialog(
+                        onDismissRequest = { generatedRecoveryKey = null },
+                        containerColor = c.surface,
+                        title = { Text("مفتاح الاسترداد الخاص بك (يُعرض مرة واحدة)", color = c.primary) },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = "احتفظ بهذا المفتاح في مكان آمن الآن ولن يُعرض مجدداً:",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = c.muted,
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = c.background,
+                                    border = BorderStroke(1.dp, c.primary.copy(alpha = 0.5f)),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(
+                                        text = recKey,
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = c.foreground,
+                                        modifier = Modifier.padding(12.dp),
+                                    )
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            Button(
+                                onClick = {
+                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                    cm?.setPrimaryClip(ClipData.newPlainText("Vaelith Recovery Key", recKey))
+                                    Toast.makeText(context, "تم نسخ مفتاح الاسترداد", Toast.LENGTH_SHORT).show()
+                                    generatedRecoveryKey = null
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            ) { Text("نسخ وإغلاق") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { generatedRecoveryKey = null }) { Text("إغلاق", color = c.muted) }
+                        },
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(onClick = onOpenFolders, border = BorderStroke(1.dp, c.border), modifier = Modifier.weight(1f)) {
                         Icon(Icons.Rounded.Folder, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
@@ -944,12 +1126,19 @@ fun TrashScreen(
 @Composable
 fun LockScreenOverlay(
     biometricEnabled: Boolean,
-    onVerifyPin: (String) -> Boolean,
+    recoveryKeyEnabled: Boolean = false,
+    onVerifyPin: suspend (String) -> MoriyumiViewModel.PinVerifyResult,
     onTriggerBiometric: () -> Unit,
+    onRecoverWithKey: (suspend (String, String) -> Result<Unit>)? = null,
 ) {
     val c = MoriyumiTheme.colors
+    val scope = rememberCoroutineScope()
     var pin by remember { mutableStateOf("") }
     var errorMsg by remember { mutableStateOf<String?>(null) }
+    var verifying by remember { mutableStateOf(false) }
+    var recoveryMode by remember { mutableStateOf(false) }
+    var recoveryKeyInput by remember { mutableStateOf("") }
+    var recoveryNewPin by remember { mutableStateOf("") }
 
     Box(
         modifier = Modifier
@@ -968,44 +1157,118 @@ fun LockScreenOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Surface(shape = CircleShape, color = c.surfaceTint, modifier = Modifier.size(64.dp)) {
+                Surface(shape = CircleShape, color = c.surfaceTint, modifier = Modifier.size(72.dp)) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.primary, modifier = Modifier.size(30.dp))
+                        Image(
+                            painter = painterResource(id = com.moryjin.moriyumi.core.ui.R.drawable.ic_vaelith_emblem),
+                            contentDescription = "VÆLITH",
+                            modifier = Modifier.size(46.dp),
+                        )
                     }
                 }
-                Text("خزنة موريومي مقفلة", style = MaterialTheme.typography.headlineSmall, color = c.foreground)
-                Text("أدخل الرمز السري أو استخدم البصمة للمتابعة", style = MaterialTheme.typography.bodySmall, color = c.muted)
-                OutlinedTextField(
-                    value = pin,
-                    onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(8); errorMsg = null },
-                    label = { Text("الرمز السري") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                    modifier = Modifier.fillMaxWidth(),
+                Text(
+                    text = if (recoveryMode) "استرداد خزنة VÆLITH" else "خزنة VÆLITH مقفلة",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = c.foreground,
                 )
-                if (errorMsg != null) {
-                    Text(errorMsg!!, style = MaterialTheme.typography.bodySmall, color = c.error)
-                }
-                Button(
-                    onClick = {
-                        if (!onVerifyPin(pin)) {
-                            errorMsg = "الرمز السري غير صحيح"
-                            pin = ""
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("فتح الخزنة") }
-                if (biometricEnabled) {
-                    OutlinedButton(
-                        onClick = onTriggerBiometric,
-                        border = BorderStroke(1.dp, c.secondary),
+                if (!recoveryMode) {
+                    Text("أدخل الرمز السري أو استخدم البصمة للمتابعة", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    OutlinedTextField(
+                        value = pin,
+                        onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); errorMsg = null },
+                        label = { Text("الرمز السري") },
+                        singleLine = true,
+                        enabled = !verifying,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (errorMsg != null) {
+                        Text(errorMsg!!, style = MaterialTheme.typography.bodySmall, color = c.error)
+                    }
+                    Button(
+                        enabled = !verifying && pin.isNotBlank(),
+                        onClick = {
+                            verifying = true
+                            errorMsg = null
+                            val candidate = pin
+                            scope.launch {
+                                val res = onVerifyPin(candidate)
+                                verifying = false
+                                if (!res.success) {
+                                    errorMsg = res.errorMessage ?: "الرمز السري غير صحيح"
+                                    pin = ""
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Icon(Icons.Rounded.Fingerprint, contentDescription = null, tint = c.secondary)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("فتح بالبصمة", color = c.secondary)
+                        if (verifying) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = c.onPrimary)
+                        } else {
+                            Text("فتح الخزنة")
+                        }
+                    }
+                    if (biometricEnabled) {
+                        OutlinedButton(
+                            enabled = !verifying,
+                            onClick = onTriggerBiometric,
+                            border = BorderStroke(1.dp, c.secondary),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Icon(Icons.Rounded.Fingerprint, contentDescription = null, tint = c.secondary)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("فتح بالبصمة", color = c.secondary)
+                        }
+                    }
+                    if (recoveryKeyEnabled && onRecoverWithKey != null) {
+                        TextButton(onClick = { recoveryMode = true; errorMsg = null }) {
+                            Text("نسيت الرمز السري؟ استخدام مفتاح الاسترداد", color = c.muted)
+                        }
+                    }
+                } else {
+                    Text("أدخل مفتاح الاسترداد ورمزاً سرياً جديداً (6 أرقام على الأقل)", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    OutlinedTextField(
+                        value = recoveryKeyInput,
+                        onValueChange = { recoveryKeyInput = it; errorMsg = null },
+                        label = { Text("مفتاح الاسترداد") },
+                        singleLine = true,
+                        enabled = !verifying,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = recoveryNewPin,
+                        onValueChange = { recoveryNewPin = it.filter { ch -> ch.isDigit() }.take(12); errorMsg = null },
+                        label = { Text("الرمز السري الجديد (6 أرقام على الأقل)") },
+                        singleLine = true,
+                        enabled = !verifying,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (errorMsg != null) {
+                        Text(errorMsg!!, style = MaterialTheme.typography.bodySmall, color = c.error)
+                    }
+                    Button(
+                        enabled = !verifying && recoveryKeyInput.isNotBlank() && recoveryNewPin.length >= 6,
+                        onClick = {
+                            val recoverFn = onRecoverWithKey ?: return@Button
+                            verifying = true
+                            errorMsg = null
+                            scope.launch {
+                                val res = recoverFn(recoveryKeyInput.trim(), recoveryNewPin)
+                                verifying = false
+                                res.onFailure { err ->
+                                    errorMsg = err.message ?: "مفتاح الاسترداد غير صحيح"
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(if (verifying) "جارٍ التحقق..." else "استرداد وفتح الخزنة") }
+                    TextButton(onClick = { recoveryMode = false; errorMsg = null }) {
+                        Text("العودة إلى الرمز السري", color = c.muted)
                     }
                 }
             }

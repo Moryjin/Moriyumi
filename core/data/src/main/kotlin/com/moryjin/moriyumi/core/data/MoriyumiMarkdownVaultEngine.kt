@@ -101,7 +101,8 @@ object MoriyumiMarkdownVaultEngine {
         val folderNameById = folders.associate { it.id to sanitizePathSegment(it.name) }
         val usedPaths = HashSet<String>()
         ZipOutputStream(output).use { zos ->
-            notes.filter { !it.isTrashed }.forEach { note ->
+            // SEC-06: never export secret-locked notes into plaintext Obsidian ZIP archives
+            notes.filter { !it.isTrashed && !it.isSecretLocked }.forEach { note ->
                 val folderPrefix = note.folderId?.let { folderNameById[it] }?.takeIf { it.isNotBlank() }?.let { "$it/" } ?: ""
                 val baseName = sanitizePathSegment(deriveDisplayTitle(note.title, note.content)).ifBlank { note.id }
                 var path = "$folderPrefix$baseName.md"
@@ -118,8 +119,7 @@ object MoriyumiMarkdownVaultEngine {
     }
 
     /**
-     * Splits a massive document into logical heading/size sections so editing a 150,000-word book
-     * only lays out one crisp chapter at a time (0ms typing latency).
+     * Splits a large document into logical heading/size sections for sectioned editing.
      */
     fun splitIntoSections(content: String, maxCharsPerSection: Int = 8_000): List<DocumentSection> {
         if (content.length <= maxCharsPerSection) {

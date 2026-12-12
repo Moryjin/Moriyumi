@@ -2,6 +2,7 @@ package com.moryjin.moriyumi
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,17 +20,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -115,6 +125,15 @@ class MainActivity : FragmentActivity() {
         setContent {
             val settings by vm.settings.collectAsState()
             val isLocked by vm.isLocked.collectAsState()
+            val isSettingsLoaded by vm.isSettingsLoaded.collectAsState()
+
+            LaunchedEffect(settings.securityEnabled, settings.flagSecureEnabled) {
+                if (settings.securityEnabled || settings.flagSecureEnabled) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
 
             LaunchedEffect(settings.themeMode) {
                 val isDark = settings.themeMode != MoriyumiThemeMode.LIGHT
@@ -130,11 +149,48 @@ class MainActivity : FragmentActivity() {
                 mode = settings.themeMode,
                 reduceMotion = settings.reduceMotion,
             ) {
-                if (isLocked) {
+                if (!isSettingsLoaded) {
+                    // VÆLITH Architectural Splash (also enforces SEC-07 cold-start lock hold)
+                    val c = MoriyumiTheme.colors
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(c.background),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Image(
+                                painter = painterResource(id = com.moryjin.moriyumi.core.ui.R.drawable.ic_vaelith_emblem),
+                                contentDescription = "VÆLITH",
+                                modifier = Modifier.size(84.dp),
+                            )
+                            Text(
+                                text = com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.BRAND_NAME,
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 5.sp,
+                                ),
+                                color = c.foreground,
+                            )
+                            Text(
+                                text = com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.TAGLINE_EN,
+                                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
+                                color = c.muted,
+                            )
+                        }
+                    }
+                } else if (isLocked) {
                     LockScreenOverlay(
                         biometricEnabled = settings.biometricEnabled,
+                        recoveryKeyEnabled = settings.recoveryKeyEnabled,
                         onVerifyPin = { pin -> vm.verifyPinAndUnlock(pin) },
                         onTriggerBiometric = { promptBiometricUnlock() },
+                        onRecoverWithKey = { recoveryKey, newPin ->
+                            vm.recoverVaultWithRecoveryKey(recoveryKey, newPin)
+                        },
                     )
                 } else {
                     MoriyumiShell(
@@ -221,26 +277,35 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun promptBiometricUnlock() {
-        val executor = ContextCompat.getMainExecutor(this)
-        val prompt = BiometricPrompt(
-            this,
-            executor,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    vm.unlockWithBiometricSuccess()
-                }
+        lifecycleScope.launch {
+            val decryptCipher = vm.storage.secretKeyManager.prepareBiometricDecryptCipher()
+            val executor = ContextCompat.getMainExecutor(this@MainActivity)
+            val prompt = BiometricPrompt(
+                this@MainActivity,
+                executor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        vm.unlockWithBiometricSuccess(result.cryptoObject?.cipher)
+                    }
 
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    Toast.makeText(this@MainActivity, errString, Toast.LENGTH_SHORT).show()
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                        Toast.makeText(this@MainActivity, errString, Toast.LENGTH_SHORT).show()
+                    }
+                },
+            )
+            val info = BiometricPrompt.PromptInfo.Builder()
+                .setTitle("فتح خزنة VÆLITH")
+                .setSubtitle("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك")
+                .setNegativeButtonText("استخدام الرمز السري")
+                .build()
+            runCatching {
+                if (decryptCipher != null) {
+                    prompt.authenticate(info, BiometricPrompt.CryptoObject(decryptCipher))
+                } else {
+                    prompt.authenticate(info)
                 }
-            },
-        )
-        val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("فتح خزنة موريومي")
-            .setSubtitle("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك")
-            .setNegativeButtonText("استخدام الرمز السري")
-            .build()
-        runCatching { prompt.authenticate(info) }
+            }
+        }
     }
 }
 

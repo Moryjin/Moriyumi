@@ -3,26 +3,32 @@ package com.moryjin.moriyumi.core.model
 import kotlinx.serialization.Serializable
 
 /**
- * Moriyumi v7.0 «رين» (Ren) — Official Release Registry & Models.
+ * VÆLITH 1.0.0 «رين» (Ren) — Official Release Registry & Brand Constants.
+ * Formerly known as Moriyumi (v1–v7); maintains full in-place upgrade compatibility.
  */
 object MoriyumiReleaseInfo {
-    const val VERSION_NAME: String = "7.0.1"
-    const val VERSION_CODE: Int = 70001
+    const val BRAND_NAME: String = "VÆLITH"
+    const val BRAND_ASCII: String = "Vaelith"
+    const val TAGLINE_EN: String = "Beyond the Ordinary."
+    const val TAGLINE_AR: String = "ما وراء المألوف"
+    const val LEGACY_NAME: String = "Moriyumi"
+    const val VERSION_NAME: String = "1.0.0"
+    const val VERSION_CODE: Int = 80000
     const val CODENAME_AR: String = "رين"
     const val CODENAME_EN: String = "Ren"
-    const val DISPLAY_TAG_AR: String = "v7.0.1 «رين»"
-    const val DISPLAY_TAG_FULL: String = "Moriyumi v7.0.1 — رين (Ren)"
+    const val DISPLAY_TAG_AR: String = "VÆLITH v1.0.0 «رين»"
+    const val DISPLAY_TAG_FULL: String = "VÆLITH 1.0.0 — رين (Ren)"
     const val DEVELOPER_AR: String = "عبدالعظيم الشريقي / موري"
     const val DEVELOPER_EN: String = "Abdelazim Al-Shuraiki / Mory"
 }
 
 @Serializable
 enum class MoriyumiThemeMode(val labelAr: String, val subtitleAr: String) {
-    MORI_GLASS("موري غلاس", "زجاج سائل شفاف بلمعان وانكسار ضوئي"),
-    DARK("حبر الليل والعنبر", "داكن دافئ متوازن للكتابة الطويلة"),
-    OBSIDIAN_VIOLET("بنفسجي أوبسيديان", "غرافيت داكن مع وميض بنفسجي معرفي"),
-    LIGHT("ورق الاستوديو", "نهاري ناعم عالي الوضوح"),
-    AMOLED("ليل حالك", "أسود عميق موفّر للطاقة لشاشات OLED"),
+    MORI_GLASS("زجاج VÆLITH", "أوبسيديان زجاجي بحواف بلاتينية ووميض بنفسجي ملكي"),
+    DARK("أوبسيديان VÆLITH", "الأسود الأوبسيدياني الكلاسيكي مع الفضة والعاج"),
+    OBSIDIAN_VIOLET("أزرق منتصف الليل", "عمق سماوي ليلي هادئ للكتابة والتركيز الطويل"),
+    LIGHT("عاج VÆLITH", "عاج دافئ عالي التباين للقراءة والكتابة النهارية"),
+    AMOLED("فراغ OLED", "أسود عميق موفّر للطاقة لشاشات OLED"),
 }
 
 @Serializable
@@ -87,17 +93,18 @@ data class NoteItem(
     val timeCapsuleUnlockAtMs: Long? = null,
     val sourcePdfUri: String? = null,
     val sourcePdfPage: Int? = null,
+    val isLockedContentUnavailable: Boolean = false,
 ) {
     val wordCount: Int
-        get() = countWords("$title $content")
+        get() = if (isLockedContentUnavailable) 0 else countWords("$title $content")
 
     val readingTimeMinutes: Int
-        get() = estimateReadingTimeMinutes("$title $content")
+        get() = if (isLockedContentUnavailable) 1 else estimateReadingTimeMinutes("$title $content")
 }
 
 /**
- * Lightweight vault list projection so opening a vault with hundreds of book-length notes
- * stays instant (<30ms) and uses minimal RAM.
+ * Lightweight vault list projection so opening a vault with many notes
+ * stays responsive and avoids loading full note bodies into list memory.
  */
 data class NoteSummary(
     val id: String,
@@ -126,6 +133,10 @@ data class NoteSummary(
     val countryCode: String? = null,
     val isSecretLocked: Boolean = false,
     val timeCapsuleUnlockAtMs: Long? = null,
+    val cachedLinkCount: Int = 0,
+    val cachedInlineTags: List<String> = emptyList(),
+    val cachedChecklistDone: Int = 0,
+    val cachedChecklistTotal: Int = 0,
 ) {
     val displayTitle: String
         get() = if (isSecretLocked) "🔒 ملاحظة سرّية" else deriveDisplayTitle(title, excerpt)
@@ -380,6 +391,12 @@ data class MoriyumiSettings(
     val homeViewMode: String = "LIST",
     val bionicReadingEnabled: Boolean = false,
     val safMirrorTreeUri: String = "",
+    // Stage 3 Security Hardening (VÆLITH RC1)
+    val flagSecureEnabled: Boolean = true,
+    val failedPinAttempts: Int = 0,
+    val pinLockoutUntilMs: Long = 0L,
+    val pinUpgradeRecommended: Boolean = false,
+    val recoveryKeyEnabled: Boolean = false,
 )
 
 @Serializable

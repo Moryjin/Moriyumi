@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="obsidian">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="نظام الهوية البصرية الرسمي لعلامة VÆLITH: الشعار الهندسي، لوحة الألوان المعمارية ذات الطبقات الثلاث، وعائلة المنتجات.">
+  <title>VÆLITH: الهوية البصرية ونظام التصميم</title>
+  <link rel="stylesheet" href="./design-tokens.css">
+  <style>
+/* Hallmark · v2.0.0 · theme: vaelith-custom (by request) · genre: editorial · shape: brand-monograph · signature: architectural faceted V emblem & live Obsidian/Ivory specimen
+ * critique: dark/ivory architectural brand monograph; zero purple-blue gradients, zero emoji icons, zero cards-in-cards, solid high-contrast headlines.
+ * override: C1 -> #a78bfa / #6d4ae6 [brand: user-supplied VÆLITH logo & master directive]
+ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100% - 2rem, 1140px);
+  margin-inline: auto;
+}
+
+/* Header */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-primary);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 68px;
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-strong);
+  font-family: var(--font-display-en);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.nav-links a:hover {
+  color: var(--text-strong);
+  text-decoration: none;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--btn-radius);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-primary);
+  color: var(--text-strong);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-hover) var(--ease-architectural),
+              border-color var(--motion-hover) var(--ease-architectural),
+              color var(--motion-hover) var(--ease-architectural);
+}
+
+.btn:hover {
+  border-color: var(--accent-primary);
+}
+
+.btn:active {
+  background: var(--surface-elevated);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
+  border-color: var(--btn-primary-bg);
+}
+
+.btn-primary:hover {
+  opacity: 0.92;
+}
+
+.btn-primary:active {
+  opacity: 0.84;
+}
+
+.link-action {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.65rem 0.4rem;
+  color: var(--text-strong);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border-strong);
+  transition: border-color var(--motion-hover) var(--ease-architectural),
+              color var(--motion-hover) var(--ease-architectural);
+}
+
+.link-action:hover {
+  color: var(--accent-primary);
+  border-color: var(--accent-primary);
+  text-decoration: none;
+}
+
+.link-action:active {
+  opacity: 0.8;
+}
+
+/* Hero (Visible above 1280x800 fold) */
+.hero {
+  padding-block: clamp(2.5rem, 6vh, 4.5rem);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.hero h1 {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display-ar);
+  font-size: clamp(2rem, 3.8vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-strong);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  min-width: 0;
+}
+
+.hero p {
+  margin: 0 0 var(--space-6);
+  max-width: 54ch;
+  color: var(--text-muted);
+  font-size: 1.06rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.hero-specimen {
+  background: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hero-specimen img {
+  width: min(260px, 100%);
+  height: auto;
+  display: block;
+}
+
+.hero-wordmark {
+  margin-top: var(--space-5);
+  font-family: var(--font-display-en);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--text-strong);
+}
+
+.hero-tagline {
+  margin-top: var(--space-2);
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+/* Sections */
+.band {
+  padding-block: var(--space-12);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.band-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.band h2 {
+  margin: 0;
+  font-family: var(--font-display-ar);
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
+  font-weight: 700;
+  color: var(--text-strong);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  min-width: 0;
+}
+
+.band-lead {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--text-muted);
+}
+
+/* Logo System Grid */
+.logo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: var(--space-4);
+}
+
+.specimen-cell {
+  border-radius: var(--card-radius);
+  border: 1px solid var(--border-subtle);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 230px;
+}
+
+.specimen-dark {
+  background: var(--v-obsidian-900);
+  color: var(--v-platinum-200);
+}
+
+.specimen-light {
+  background: var(--v-ivory-50);
+  color: var(--v-obsidian-900);
+}
+
+.specimen-cell img {
+  max-width: 140px;
+  max-height: 120px;
+  width: auto;
+  height: auto;
+}
+
+.specimen-caption {
+  font-size: 0.88rem;
+  color: inherit;
+  opacity: 0.82;
+}
+
+/* Palette Table / Swatches */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.swatch {
+  background: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+
+.swatch-chip {
+  height: 92px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.swatch-obsidian { background: var(--v-obsidian-900); }
+.swatch-midnight { background: var(--v-midnight-800); }
+.swatch-violet { background: var(--v-violet-400); }
+.swatch-platinum { background: var(--v-platinum-200); }
+.swatch-ivory { background: var(--v-ivory-100); }
+
+.swatch-meta {
+  padding: var(--space-4);
+}
+
+.swatch-name {
+  font-weight: 700;
+  color: var(--text-strong);
+  margin: 0 0 var(--space-1);
+}
+
+.swatch-hex {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--accent-primary);
+  direction: ltr;
+  display: inline-block;
+}
+
+.swatch-note {
+  margin: var(--space-2) 0 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+/* Architecture & Specs Table */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+
+.spec-table th,
+.spec-table td {
+  text-align: right;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.spec-table th {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-elevated);
+}
+
+.spec-table tr:last-child td {
+  border-bottom: none;
+}
+
+.code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  direction: ltr;
+  display: inline-block;
+  color: var(--accent-primary);
+}
+
+/* Applications Split */
+.app-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.app-frame {
+  background: var(--surface-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--card-radius);
+  padding: var(--space-6);
+}
+
+.app-frame h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.12rem;
+  color: var(--text-strong);
+}
+
+.app-frame p {
+  margin: 0 0 var(--space-4);
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.icon-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.icon-squircle {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  border: 1px solid var(--border-strong);
+  display: block;
+}
+
+.icon-circle {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: block;
+}
+
+.lockup-banner {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  display: block;
+}
+
+.site-footer {
+  padding-block: var(--space-8);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+@media (max-width: 820px) {
+  .hero-grid,
+  .app-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <a href="#top" class="nav-brand" dir="ltr">
+        <img src="./vaelith-emblem.svg" alt="VÆLITH" width="32" height="32">
+        <span>VÆLITH</span>
+      </a>
+      <nav class="nav-links" aria-label="أقسام الهوية">
+        <a href="#logo-system">الشعار</a>
+        <a href="#palette">الألوان</a>
+        <a href="#architecture">المنتجات</a>
+        <button id="themeToggle" type="button" class="btn">وضع العاج</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>هوية VÆLITH المعمارية: ما وراء المألوف</h1>
+          <p>
+            نظام هوية بصرية متكامل لمنظومة المعرفة المستقلة 100% محلياً، يجمع صرامة الهندسة المعمارية وهدوء الأوبسيديان والفضة البلاتينية والبنفسجي الملكي في الإصدار 1.0.0 «رين».
+          </p>
+          <div class="hero-actions">
+            <a href="#logo-system" class="btn btn-primary">استعراض حزمة الشعارات</a>
+            <a href="#palette" class="link-action">جدول الرموز والألوان</a>
+          </div>
+        </div>
+        <div class="hero-specimen">
+          <img src="./vaelith-emblem.svg" alt="شعار VÆLITH الهندسي المعتمد">
+          <div class="hero-wordmark" dir="ltr">VÆLITH</div>
+          <div class="hero-tagline" dir="ltr">Beyond the Ordinary.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="logo-system">
+      <div class="wrap">
+        <div class="band-head">
+          <h2>نظام الشعار المتكامل</h2>
+          <p class="band-lead">رمز حرف V متعدد الأوجه بقنوات فراغ سلبي منتظمة يحافظ على وضوحه من 16px حتى 512px.</p>
+        </div>
+        <div class="logo-grid">
+          <figure class="specimen-cell specimen-dark" style="margin:0;">
+            <img src="./vaelith-emblem.svg" alt="الرمز الأساسي على خلفية داكنة">
+            <figcaption class="specimen-caption">الرمز الأساسي (خلفية داكنة)</figcaption>
+          </figure>
+          <figure class="specimen-cell specimen-light" style="margin:0;">
+            <img src="./vaelith-emblem-light.svg" alt="الرمز الأساسي على خلفية فاتحة">
+            <figcaption class="specimen-caption">نسخة العاج (خلفية فاتحة)</figcaption>
+          </figure>
+          <figure class="specimen-cell specimen-dark" style="margin:0;">
+            <img src="./vaelith-emblem-mono-light.svg" alt="الرمز أحادي اللون فاتح">
+            <figcaption class="specimen-caption">أحادي اللون (فاتح)</figcaption>
+          </figure>
+          <figure class="specimen-cell specimen-light" style="margin:0;">
+            <img src="./vaelith-emblem-mono-dark.svg" alt="الرمز أحادي اللون داكن">
+            <figcaption class="specimen-caption">أحادي اللون (داكن للطباعة)</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="palette">
+      <div class="wrap">
+        <div class="band-head">
+          <h2>لوحة الألوان ذات الطبقات الثلاث</h2>
+          <p class="band-lead">متزامنة بين ملفات الأنماط وتطبيق أندرويد بنسب تباين عالية للقراءة المريحة.</p>
+        </div>
+        <div class="swatch-grid">
+          <article class="swatch">
+            <div class="swatch-chip swatch-obsidian"></div>
+            <div class="swatch-meta">
+              <h3 class="swatch-name">Obsidian Black</h3>
+              <code class="swatch-hex">#101019</code>
+              <p class="swatch-note">الخلفية الأساسية الهادئة للتركيز العميق.</p>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch-chip swatch-midnight"></div>
+            <div class="swatch-meta">
+              <h3 class="swatch-name">Midnight Blue</h3>
+              <code class="swatch-hex">#171b31</code>
+              <p class="swatch-note">أسطح البطاقات المعمارية والطبقات المرتفعة.</p>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch-chip swatch-violet"></div>
+            <div class="swatch-meta">
+              <h3 class="swatch-name">Royal Violet</h3>
+              <code class="swatch-hex">#a78bfa / #6d4ae6</code>
+              <p class="swatch-note">توقيع تفاعلي مقتصد (تباين 7.2:1 داكن، 5.9:1 فاتح).</p>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch-chip swatch-platinum"></div>
+            <div class="swatch-meta">
+              <h3 class="swatch-name">Platinum Silver</h3>
+              <code class="swatch-hex">#d9d7e2</code>
+              <p class="swatch-note">النص الرئيسي والحواف الدقيقة (تباين 13.4:1).</p>
+            </div>
+          </article>
+          <article class="swatch">
+            <div class="swatch-chip swatch-ivory"></div>
+            <div class="swatch-meta">
+              <h3 class="swatch-name">Soft Ivory</h3>
+              <code class="swatch-hex">#e8e2d8 / #f7f4ee</code>
+              <p class="swatch-note">الورق النهاري الدافئ وحبر العناوين المريح.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="architecture">
+      <div class="wrap">
+        <div class="band-head">
+          <h2>معمارية عائلة منتجات VÆLITH</h2>
+          <p class="band-lead">بنية تسمية قابلة للتوسع مع التوافق الكامل مع الإصدارات السابقة من Moriyumi.</p>
+        </div>
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>المنتج / الوحدة</th>
+              <th>الاسم التقني</th>
+              <th>الدور داخل المنظومة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong dir="ltr">VÆLITH Notes</strong></td>
+              <td><span class="code-inline">Vaelith Notes</span></td>
+              <td>التطبيق الأساسي للملاحظات وشجرة الأفكار والمجموعة الشمسية.</td>
+            </tr>
+            <tr>
+              <td><strong dir="ltr">VÆLITH Vault</strong></td>
+              <td><code class="code-inline">Vaelith Vault</code></td>
+              <td>طبقة التشفير المحلي <code class="code-inline">aes-256-gcm</code> ونسخ <code class="code-inline">myv3</code>.</td>
+            </tr>
+            <tr>
+              <td><strong dir="ltr">VÆLITH Studio</strong></td>
+              <td><code class="code-inline">Vaelith Studio</code></td>
+              <td>دفاتر الحبر التفاعلية والرسوم التخطيطية وقارئ المستندات.</td>
+            </tr>
+            <tr>
+              <td><strong dir="ltr">VÆLITH Archive</strong></td>
+              <td><code class="code-inline">Vaelith Archive</code></td>
+              <td>تصدير <code class="code-inline">Markdown / Obsidian</code> المفتوح للأرشفة طويلة الأمد.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="band" id="applications">
+      <div class="wrap">
+        <div class="band-head">
+          <h2>تطبيقات الهوية الرقمية</h2>
+          <p class="band-lead">أيقونات أندرويد التكيفية 512px والقفل الأفقي لترويسة الموقع ومنظمة GitHub.</p>
+        </div>
+        <div class="app-grid">
+          <article class="app-frame">
+            <h3>أيقونة التطبيق التكيفية (Android &amp; Play Store)</h3>
+            <p>محسوبة هندسياً داخل المنطقة الآمنة 66dp لتتلاءم مع الأيقونات الدائرية والمربعة وMaterial You.</p>
+            <div class="icon-row">
+              <img src="./vaelith-play-store-512.png" alt="أيقونة VÆLITH المربعة" class="icon-squircle">
+              <img src="./vaelith-play-store-512.png" alt="أيقونة VÆLITH الدائرية" class="icon-circle">
+            </div>
+          </article>
+          <article class="app-frame">
+            <h3>القفل الأفقي للموقع ومنظمة GitHub</h3>
+            <p>توازن بصري جاهز لترويسة الموقع الرسمي وبطاقات التعريف والمراسلات.</p>
+            <img src="./vaelith-horizontal-lockup.svg" alt="القفل الأفقي لهوية VÆLITH" class="lockup-banner">
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span><strong dir="ltr">VÆLITH 1.0.0 «رين» (Ren)</strong> (سابقاً Moriyumi)، تطوير عبدالعظيم الشريقي / موري</span>
+      <span dir="ltr">Beyond the Ordinary.</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var root = document.documentElement;
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var isIvory = root.getAttribute("data-theme") === "ivory";
+        root.setAttribute("data-theme", isIvory ? "obsidian" : "ivory");
+        btn.textContent = isIvory ? "وضع العاج (Ivory)" : "وضع الأوبسيديان (Obsidian)";
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -54,88 +54,92 @@ data class MoriyumiPalette(
 )
 
 /**
- * Moriyumi v6.0 «ريماي» Signature Liquid Glass — "موري غلاس" (Mori Glass).
+ * VÆLITH Signature Glass — Obsidian Black, Midnight Blue, Royal Violet & Platinum Silver.
+ * Preserves Mori Glass heritage with architectural restraint and WCAG AA contrast.
  */
 private val MoriGlass = MoriyumiPalette(
-    background = Color(0xFF070C18),
-    surface = Color(0xB8141E33),
-    surfaceElevated = Color(0xCC1C2A45),
-    surfaceTint = Color(0xCC172C42),
-    primary = Color(0xFF7BE3FF),
-    onPrimary = Color(0xFF041A24),
-    secondary = Color(0xFFF5C469),
-    secondarySoft = Color(0x402C2415),
-    foreground = Color(0xFFF4F8FF),
-    muted = Color(0xFFA7B7D4),
-    border = Color(0x559FD8FF),
-    success = Color(0xFF66E6B0),
-    error = Color(0xFFFF8EA1),
+    background = VaelithPrimitives.Obsidian900,
+    surface = Color(0xCC171B31),
+    surfaceElevated = Color(0xE0212642),
+    surfaceTint = Color(0xD9231E3D),
+    primary = VaelithPrimitives.Violet400,
+    onPrimary = VaelithPrimitives.Obsidian900,
+    secondary = VaelithPrimitives.Platinum200,
+    secondarySoft = Color(0x33D9D7E2),
+    foreground = VaelithPrimitives.Platinum50,
+    muted = VaelithPrimitives.Platinum400,
+    border = Color(0x4DD9D7E2),
+    success = VaelithPrimitives.Emerald400,
+    error = VaelithPrimitives.Crimson400,
     isDark = true,
     isGlass = true,
 )
 
 /**
- * Moriyumi Signature Identity — "حبر الليل والعنبر" (Ink & Amber Atelier).
+ * VÆLITH Obsidian — Timeless solid architectural dark surface with Soft Ivory ink.
  */
 private val AtelierDark = MoriyumiPalette(
-    background = Color(0xFF0D0E12),
-    surface = Color(0xFF161820),
-    surfaceElevated = Color(0xFF20232E),
-    surfaceTint = Color(0xFF262015),
-    primary = Color(0xFFF2B84B),
-    onPrimary = Color(0xFF1B1406),
-    secondary = Color(0xFF5CD6C0),
-    secondarySoft = Color(0xFF152928),
-    foreground = Color(0xFFF4F3EE),
-    muted = Color(0xFFA6AAB5),
-    border = Color(0xFF2B2F3D),
-    success = Color(0xFF62D89C),
-    error = Color(0xFFFF8F8F),
+    background = VaelithPrimitives.Obsidian900,
+    surface = VaelithPrimitives.Midnight800,
+    surfaceElevated = VaelithPrimitives.Midnight700,
+    surfaceTint = Color(0xFF211C38),
+    primary = VaelithPrimitives.Violet400,
+    onPrimary = VaelithPrimitives.Obsidian900,
+    secondary = VaelithPrimitives.Ivory100,
+    secondarySoft = Color(0xFF262432),
+    foreground = VaelithPrimitives.Ivory100,
+    muted = VaelithPrimitives.Platinum400,
+    border = Color(0xFF2A2E47),
+    success = VaelithPrimitives.Emerald400,
+    error = VaelithPrimitives.Crimson400,
     isDark = true,
 )
 
 /**
- * Obsidian-Inspired Identity — "بنفسجي أوبسيديان" (Obsidian Violet Graphite).
+ * VÆLITH Midnight — Deep celestial blue-obsidian studio for long-form focus.
  */
 private val ObsidianViolet = MoriyumiPalette(
-    background = Color(0xFF121218),
-    surface = Color(0xFF1B1B25),
-    surfaceElevated = Color(0xFF242434),
-    surfaceTint = Color(0xFF2A2144),
-    primary = Color(0xFFA882FF),
-    onPrimary = Color(0xFF140D26),
-    secondary = Color(0xFF63E2D4),
-    secondarySoft = Color(0xFF162B2D),
-    foreground = Color(0xFFF3F1FA),
-    muted = Color(0xFFA2A0B8),
-    border = Color(0xFF302E44),
-    success = Color(0xFF6BE0A5),
-    error = Color(0xFFFF8E9E),
+    background = Color(0xFF0C1022),
+    surface = VaelithPrimitives.Midnight800,
+    surfaceElevated = VaelithPrimitives.Midnight700,
+    surfaceTint = Color(0xFF241E42),
+    primary = VaelithPrimitives.Violet300,
+    onPrimary = VaelithPrimitives.Obsidian900,
+    secondary = VaelithPrimitives.Platinum200,
+    secondarySoft = Color(0xFF1E233C),
+    foreground = VaelithPrimitives.Platinum50,
+    muted = VaelithPrimitives.Platinum400,
+    border = VaelithPrimitives.Midnight600,
+    success = VaelithPrimitives.Emerald400,
+    error = VaelithPrimitives.Crimson400,
     isDark = true,
 )
 
+/**
+ * VÆLITH Ivory — Warm luxury stone & paper daylight theme (WCAG AA verified).
+ */
 private val PaperStudioLight = MoriyumiPalette(
-    background = Color(0xFFF8F5EE),
-    surface = Color(0xFFFFFDF9),
-    surfaceElevated = Color(0xFFEFE9DC),
-    surfaceTint = Color(0xFFF9EED8),
-    primary = Color(0xFFB57414),
-    onPrimary = Color(0xFFFFFFFF),
-    secondary = Color(0xFF1A7A6E),
-    secondarySoft = Color(0xFFE3F2EF),
-    foreground = Color(0xFF181A20),
-    muted = Color(0xFF585D6A),
-    border = Color(0xFFE2DACA),
-    success = Color(0xFF1E7B52),
-    error = Color(0xFFC23B3B),
+    background = VaelithPrimitives.Ivory50,
+    surface = Color(0xFFFCFBF8),
+    surfaceElevated = VaelithPrimitives.Ivory100,
+    surfaceTint = Color(0xFFEDE8FA),
+    primary = VaelithPrimitives.Violet600,
+    onPrimary = Color.White,
+    secondary = VaelithPrimitives.Midnight800,
+    secondarySoft = Color(0xFFE7E8F2),
+    foreground = VaelithPrimitives.Obsidian900,
+    muted = VaelithPrimitives.Platinum600,
+    border = VaelithPrimitives.Ivory200,
+    success = VaelithPrimitives.Emerald700,
+    error = VaelithPrimitives.Crimson700,
     isDark = false,
 )
 
 private val ObsidianAmoled = AtelierDark.copy(
-    background = Color(0xFF040507),
-    surface = Color(0xFF0E1016),
-    surfaceElevated = Color(0xFF171A24),
-    border = Color(0xFF232734),
+    background = VaelithPrimitives.Obsidian950,
+    surface = VaelithPrimitives.Obsidian900,
+    surfaceElevated = VaelithPrimitives.Midnight800,
+    border = Color(0xFF232538),
 )
 
 val LocalMoriyumiColors = staticCompositionLocalOf { AtelierDark }
