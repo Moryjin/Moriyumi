@@ -6,17 +6,17 @@
 <br />
 
 <p>
-  <a href="https://moryjin.github.io/Moriyumi/"><img src="https://img.shields.io/badge/Website-V%C3%86LITH_Showcase-A78BFA?style=for-the-badge&labelColor=101019" alt="Official Website" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/releases/latest"><img src="https://img.shields.io/badge/Releases-Android_%26_Windows-E8E2D8?style=for-the-badge&labelColor=171B31" alt="GitHub Releases" /></a>
-  <a href="https://github.com/Moryjin/Moriyumi/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Moriyumi/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=101019&color=5AD9A8" alt="CI Status" /></a>
+  <a href="https://moryjin.github.io/Vaelith/"><img src="https://img.shields.io/badge/Website-V%C3%86LITH_Showcase-A78BFA?style=for-the-badge&labelColor=101019" alt="Official Website" /></a>
+  <a href="https://github.com/Moryjin/Vaelith/releases/latest"><img src="https://img.shields.io/badge/Releases-Android_%26_Windows-E8E2D8?style=for-the-badge&labelColor=171B31" alt="GitHub Releases" /></a>
+  <a href="https://github.com/Moryjin/Vaelith/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Vaelith/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=101019&color=5AD9A8" alt="CI Status" /></a>
   <a href="SECURITY.md"><img src="https://img.shields.io/badge/Network-Zero_INTERNET_Permission-5AD9A8?style=for-the-badge&labelColor=101019" alt="Zero Internet Permission" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D9D7E2?style=for-the-badge&labelColor=171B31" alt="MIT License" /></a>
 </p>
 
 <p>
-  <a href="https://moryjin.github.io/Moriyumi/"><strong>الموقع الرسمي</strong></a> &nbsp;|&nbsp;
-  <a href="https://github.com/Moryjin/Moriyumi/releases"><strong>التحميل والإصدارات</strong></a> &nbsp;|&nbsp;
-  <a href="https://moryjin.github.io/Moriyumi/privacy.html"><strong>سياسة الخصوصية</strong></a> &nbsp;|&nbsp;
+  <a href="https://moryjin.github.io/Vaelith/"><strong>الموقع الرسمي</strong></a> &nbsp;|&nbsp;
+  <a href="https://github.com/Moryjin/Vaelith/releases"><strong>التحميل والإصدارات</strong></a> &nbsp;|&nbsp;
+  <a href="https://moryjin.github.io/Vaelith/privacy.html"><strong>سياسة الخصوصية</strong></a> &nbsp;|&nbsp;
   <a href="SECURITY.md"><strong>الأمان والتحقق</strong></a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md"><strong>سجل التغييرات</strong></a> &nbsp;|&nbsp;
   <a href="README_EN.md"><strong>English README</strong></a>
@@ -66,7 +66,7 @@
 - **سياسة الأمان وأوامر التدقيق المباشرة:** [`SECURITY.md`](SECURITY.md)
 - **نموذج التهديدات (ما في النطاق وما خارجه صراحةً):** [`docs/security/THREAT_MODEL.md`](docs/security/THREAT_MODEL.md)
 - **خطة التحصين ومذكرة تشفير كامل الخزنة:** [`docs/security/PROTECTION_PLAN.md`](docs/security/PROTECTION_PLAN.md)
-- **سياسة الخصوصية الرسمية (`Google Play`):** [https://moryjin.github.io/Moriyumi/privacy.html](https://moryjin.github.io/Moriyumi/privacy.html)
+- **سياسة الخصوصية الرسمية (`Google Play`):** [https://moryjin.github.io/Vaelith/privacy.html](https://moryjin.github.io/Vaelith/privacy.html)
 
 ---
 

@@ -380,7 +380,7 @@
       <div class="meta-strip">
         <div class="meta-cell">
           <span class="meta-label">البيانات المرسلة عبر الإنترنت</span>
-          <span class="meta-value ok">صفر (لا يطلب إذن INTERNET)</span>
+          <span class="meta-value ok">صفر (لا يطلب إذن <bdi dir="ltr">INTERNET</bdi>)</span>
         </div>
         <div class="meta-cell">
           <span class="meta-label">المعرّف الرسمي للحزمة</span>
@@ -454,7 +454,7 @@
       <ul>
         <li><strong>الملاحظات السرية:</strong> تُشفّر فعلياً على القرص باستخدام خوارزمية <code>AES-256-GCM</code> الموثّقة، بمفاتيح محمية عبر <code>AndroidKeyStore</code> مقترنة برمز PIN المشتق عبر <code>PBKDF2-HMAC-SHA256</code> (600,000 دورة).</li>
         <li><strong>النسخ الاحتياطية المشفرة (<code>MYV3</code> / <code>MYV2</code>):</strong> عند إنشاء نسخة احتياطية مشفرة، يتم التشفير محلياً بكلمة المرور التي تختارها أنت. يتحمل المستخدم وحده حفظ ملف النسخة الاحتياطية وكلمة مرورها، إذ لا نملك أي وسيلة لاستعادة كلمة مرور مفقودة.</li>
-        <li><strong>إشعارات الخصوصية ومنع الالتقاط:</strong> يمكن تفعيل <code>FLAG_SECURE</code> لحماية الخزنة والملاحظات السرية من لقطات الشاشة، وتُحجب عناوين ومحتوى الملاحظات السرية تلقائياً من الإشعارات والويدجت ونتائج البحث عند القفل.</li>
+        <li><strong>إشعارات الخصوصية ومعاينة التطبيقات الأخيرة:</strong> عند تفعيل قفل التطبيق، تُخفى معاينة الشاشة من قائمة التطبيقات الأخيرة على أنظمة أندرويد الداعمة دون منع لقطات الشاشة عند فتحك للخزنة، وتُحجب عناوين ومحتوى الملاحظات السرية تلقائياً من الإشعارات والويدجت ونتائج البحث عند القفل.</li>
       </ul>
     </section>
 
@@ -469,7 +469,7 @@
       <h2>5. التواصل</h2>
       <p>
         لأي استفسار حول الخصوصية أو الإبلاغ عن ثغرة أمنية، يمكنك التواصل عبر مستودع المشروع الرسمي على GitHub:
-        <a href="https://github.com/Moryjin/Moriyumi" rel="noopener noreferrer">github.com/Moryjin/Moriyumi</a>.
+        <a href="https://github.com/Moryjin/Vaelith" rel="noopener noreferrer">github.com/Moryjin/Vaelith</a>.
       </p>
     </section>
 
@@ -489,7 +489,7 @@
         <li><strong>Notifications &amp; Boot Receiver:</strong> Used strictly to deliver local reminders you schedule. Reminders tied to secret notes display generic redacted notifications without revealing note titles or contents.</li>
         <li><strong>Biometrics &amp; Cryptography:</strong> Secret notes are encrypted at rest with <code>AES-256-GCM</code> using keys protected by <code>AndroidKeyStore</code> and a <code>PBKDF2-HMAC-SHA256</code> derived PIN factor. Encrypted backups (<code>MYV3</code> / <code>MYV2</code>) are encrypted locally under your chosen passphrase.</li>
         <li><strong>User Control &amp; Deletion:</strong> All data lives exclusively on your device. You may export, delete individual items, empty the trash, or uninstall the app at any time to erase local storage completely.</li>
-        <li><strong>Contact:</strong> Security and privacy inquiries can be opened via the official repository at <a href="https://github.com/Moryjin/Moriyumi" rel="noopener noreferrer">github.com/Moryjin/Moriyumi</a>.</li>
+        <li><strong>Contact:</strong> Security and privacy inquiries can be opened via the official repository at <a href="https://github.com/Moryjin/Vaelith" rel="noopener noreferrer">github.com/Moryjin/Vaelith</a>.</li>
       </ul>
     </article>
   </main>

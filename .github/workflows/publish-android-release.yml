@@ -8,18 +8,18 @@ on:
         required: true
         type: string
       tag:
-        description: "Release tag (e.g. v7.0.0)"
+        description: "Release tag (e.g. v1.0.0)"
         required: true
         type: string
       apk_name:
         description: "Output APK asset filename"
         required: true
-        default: "moriyumi-v7.0.0-kotlin.apk"
+        default: "vaelith-v1.0.0-ren-android.apk"
         type: string
       aab_name:
         description: "Output AAB asset filename"
         required: true
-        default: "moriyumi-v7.0.0-play.aab"
+        default: "vaelith-v1.0.0-ren-play.aab"
         type: string
 
 permissions:
