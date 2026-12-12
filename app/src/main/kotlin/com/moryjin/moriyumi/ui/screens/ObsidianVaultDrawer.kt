@@ -333,7 +333,7 @@ fun ObsidianVaultDrawerContent(
                     DrawerRowItem(
                         icon = Icons.Rounded.Public,
                         iconTint = c.primary,
-                        label = "المجموعة الشمسية وخريطة الدول",
+                        label = "المجموعة الشمسية وكوكب الأرض",
                         onClick = {
                             onCloseDrawer()
                             onOpenGraph()

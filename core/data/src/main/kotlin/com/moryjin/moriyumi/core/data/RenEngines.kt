@@ -473,6 +473,46 @@ object SolarWorldKeplerEngine {
             .groupBy { it.countryCode.orEmpty().uppercase() }
 
     /**
+     * Resolves an Earth note's geographic coordinates without exposing any country names in UI.
+     * Explicit geoLat/geoLon take precedence; legacy countryCode notes fall back silently to
+     * their stored coordinate center so upgraded vaults keep every Earth pin intact.
+     */
+    fun resolveEarthCoordinates(note: NoteItem): GeoPoint? {
+        val lat = note.geoLat
+        val lon = note.geoLon
+        if (lat != null && lon != null) return GeoPoint(latDeg = lat, lonDeg = lon)
+        val legacy = WorldCountryDirectory.byCode(note.countryCode) ?: return null
+        return GeoPoint(latDeg = legacy.latDeg, lonDeg = legacy.lonDeg)
+    }
+
+    /**
+     * Finds coordinate-based orbital arcs between [[WikiLink]]-connected notes placed on Earth.
+     */
+    fun computeEarthNoteArcs(notes: List<NoteItem>): List<Pair<GeoPoint, GeoPoint>> {
+        val active = notes.filter { !it.isTrashed && !it.isSecretLocked && it.planetId == DefaultSolarSystem.EARTH_ID && it.moonId == null }
+        val byTitle = active.associateBy { it.title.trim().lowercase() }
+        val arcs = mutableListOf<Pair<GeoPoint, GeoPoint>>()
+        val seen = mutableSetOf<String>()
+        val wikiRegex = Regex("""\[\[([^\]|]+)(?:\|[^\]]+)?]]""")
+
+        active.forEach { src ->
+            val srcPt = resolveEarthCoordinates(src) ?: return@forEach
+            wikiRegex.findAll(src.content).forEach { m ->
+                val targetNote = byTitle[m.groupValues[1].trim().lowercase()] ?: return@forEach
+                if (targetNote.id == src.id) return@forEach
+                val dstPt = resolveEarthCoordinates(targetNote) ?: return@forEach
+                if (angularDistanceRad(srcPt.latDeg, srcPt.lonDeg, dstPt.latDeg, dstPt.lonDeg) > 0.02f) {
+                    val key = listOf(src.id, targetNote.id).sorted().joinToString("-")
+                    if (seen.add(key)) {
+                        arcs += srcPt to dstPt
+                    }
+                }
+            }
+        }
+        return arcs
+    }
+
+    /**
      * Finds pairs of distinct countries connected via [[WikiLinks]] between notes.
      */
     fun computeCrossCountryArcs(notes: List<NoteItem>): List<Pair<WorldCountry, WorldCountry>> {
