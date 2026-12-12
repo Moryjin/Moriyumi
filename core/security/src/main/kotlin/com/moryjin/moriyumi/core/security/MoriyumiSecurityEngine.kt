@@ -71,13 +71,38 @@ object MoriyumiSecurityEngine {
      * Exponential backoff after 5 consecutive failed PIN attempts:
      * 5 -> 30s, 6 -> 60s, 7 -> 120s, 8 -> 300s, >=9 -> 900s.
      */
+    const val MAX_LOCKOUT_DURATION_MS = 900_000L
+
     fun computeLockoutDurationMs(consecutiveFailures: Int): Long = when {
         consecutiveFailures < 5 -> 0L
         consecutiveFailures == 5 -> 30_000L
         consecutiveFailures == 6 -> 60_000L
         consecutiveFailures == 7 -> 120_000L
         consecutiveFailures == 8 -> 300_000L
-        else -> 900_000L
+        else -> MAX_LOCKOUT_DURATION_MS
+    }
+
+    /**
+     * Computes remaining PIN lockout milliseconds resilient to forward & backward wall-clock tampering:
+     * - Within the same boot session (`nowElapsedMs >= startedElapsed`), monotonic `elapsedRealtime`
+     *   is authoritative even if the device wall clock is moved forward or backward.
+     * - Across reboots (where `elapsedRealtime` resets below `startedElapsed`) or legacy records
+     *   (`lockoutUntilElapsedMs == 0`), falls back to wall-clock remaining clamped to the attempt cap.
+     */
+    fun computeEffectiveLockoutRemainingMs(
+        failedAttempts: Int,
+        lockoutUntilWallMs: Long,
+        lockoutUntilElapsedMs: Long,
+        nowWallMs: Long,
+        nowElapsedMs: Long,
+    ): Long {
+        val maxForAttempts = computeLockoutDurationMs(failedAttempts)
+        if (maxForAttempts <= 0L) return 0L
+        val startedElapsed = (lockoutUntilElapsedMs - maxForAttempts).coerceAtLeast(0L)
+        if (lockoutUntilElapsedMs > 0L && nowElapsedMs >= startedElapsed) {
+            return (lockoutUntilElapsedMs - nowElapsedMs).coerceIn(0L, maxForAttempts)
+        }
+        return (lockoutUntilWallMs - nowWallMs).coerceIn(0L, maxForAttempts)
     }
 
     fun hashPin(pin: String, saltHex: String): String {

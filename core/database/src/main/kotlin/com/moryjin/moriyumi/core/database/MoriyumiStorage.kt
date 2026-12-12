@@ -92,9 +92,9 @@ class MoriyumiStorage(context: Context) {
             homeViewMode = p[KEY_HOME_VIEW_MODE] ?: "LIST",
             bionicReadingEnabled = p[KEY_BIONIC_READING] ?: false,
             safMirrorTreeUri = p[KEY_SAF_MIRROR_URI].orEmpty(),
-            flagSecureEnabled = p[KEY_FLAG_SECURE] ?: true,
             failedPinAttempts = (p[KEY_FAILED_PIN_ATTEMPTS] ?: 0).coerceAtLeast(0),
             pinLockoutUntilMs = (p[KEY_PIN_LOCKOUT_UNTIL] ?: 0L).coerceAtLeast(0L),
+            pinLockoutUntilElapsedMs = (p[KEY_PIN_LOCKOUT_UNTIL_ELAPSED] ?: 0L).coerceAtLeast(0L),
             pinUpgradeRecommended = p[KEY_PIN_UPGRADE_REC] ?: false,
             recoveryKeyEnabled = p[KEY_RECOVERY_ENABLED] ?: false,
         )
@@ -247,9 +247,9 @@ class MoriyumiStorage(context: Context) {
             p[KEY_HOME_VIEW_MODE] = next.homeViewMode
             p[KEY_BIONIC_READING] = next.bionicReadingEnabled
             p[KEY_SAF_MIRROR_URI] = next.safMirrorTreeUri
-            p[KEY_FLAG_SECURE] = next.flagSecureEnabled
             p[KEY_FAILED_PIN_ATTEMPTS] = next.failedPinAttempts.coerceAtLeast(0)
             p[KEY_PIN_LOCKOUT_UNTIL] = next.pinLockoutUntilMs.coerceAtLeast(0L)
+            p[KEY_PIN_LOCKOUT_UNTIL_ELAPSED] = next.pinLockoutUntilElapsedMs.coerceAtLeast(0L)
             p[KEY_PIN_UPGRADE_REC] = next.pinUpgradeRecommended
             p[KEY_RECOVERY_ENABLED] = next.recoveryKeyEnabled
         }
@@ -819,9 +819,9 @@ class MoriyumiStorage(context: Context) {
         private val KEY_HOME_VIEW_MODE = stringPreferencesKey("home_view_mode")
         private val KEY_BIONIC_READING = booleanPreferencesKey("bionic_reading_enabled")
         private val KEY_SAF_MIRROR_URI = stringPreferencesKey("saf_mirror_tree_uri")
-        private val KEY_FLAG_SECURE = booleanPreferencesKey("sec_flag_secure")
         private val KEY_FAILED_PIN_ATTEMPTS = intPreferencesKey("sec_failed_pin_attempts")
         private val KEY_PIN_LOCKOUT_UNTIL = longPreferencesKey("sec_pin_lockout_until_ms")
+        private val KEY_PIN_LOCKOUT_UNTIL_ELAPSED = longPreferencesKey("sec_pin_lockout_until_elapsed_ms")
         private val KEY_PIN_UPGRADE_REC = booleanPreferencesKey("sec_pin_upgrade_recommended")
         private val KEY_RECOVERY_ENABLED = booleanPreferencesKey("sec_recovery_key_enabled")
 

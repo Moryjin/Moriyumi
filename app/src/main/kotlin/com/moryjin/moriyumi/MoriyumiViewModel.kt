@@ -207,8 +207,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     fun checkAutoLockOnResume() {
         val s = settings.value
         if (MoriyumiSecurityEngine.shouldAutoLock(s.securityEnabled, lastInteractionMs, System.currentTimeMillis(), s.autoLockMinutes)) {
-            _isLocked.value = true
-            storage.secretKeyManager.wipeActiveDek()
+            lockNow()
         }
     }
 
@@ -216,6 +215,13 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         if (settings.value.securityEnabled) {
             _isLocked.value = true
             storage.secretKeyManager.wipeActiveDek()
+            MoriyumiVisualWidgets.refreshAll(
+                context = appContext,
+                activeNotes = emptyList(),
+                claimedTreeIds = emptySet(),
+                streakDays = 0,
+                appLockEnabled = true,
+            )
         }
     }
 
@@ -224,7 +230,9 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             if (authenticatedCipher != null) {
                 storage.secretKeyManager.unlockWithBiometricCipher(authenticatedCipher)
             }
-            storage.updateSettings { it.copy(failedPinAttempts = 0, pinLockoutUntilMs = 0L) }
+            storage.updateSettings {
+                it.copy(failedPinAttempts = 0, pinLockoutUntilMs = 0L, pinLockoutUntilElapsedMs = 0L)
+            }
             if (storage.secretKeyManager.isUnlocked()) {
                 storage.migrateLegacyPlaintextSecretNotes()
             }
@@ -233,11 +241,22 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         _isLocked.value = false
     }
 
+    private fun remainingLockoutMs(s: MoriyumiSettings, nowWallMs: Long, nowElapsedMs: Long): Long =
+        MoriyumiSecurityEngine.computeEffectiveLockoutRemainingMs(
+            failedAttempts = s.failedPinAttempts,
+            lockoutUntilWallMs = s.pinLockoutUntilMs,
+            lockoutUntilElapsedMs = s.pinLockoutUntilElapsedMs,
+            nowWallMs = nowWallMs,
+            nowElapsedMs = nowElapsedMs,
+        )
+
     suspend fun verifyPinAndUnlock(pin: String): PinVerifyResult = withContext(Dispatchers.Default) {
         val s = settings.value
         val nowMs = System.currentTimeMillis()
-        if (s.pinLockoutUntilMs > nowMs) {
-            val remSec = ((s.pinLockoutUntilMs - nowMs + 999L) / 1000L).coerceAtLeast(1L)
+        val nowElapsedMs = android.os.SystemClock.elapsedRealtime()
+        val remLockMs = remainingLockoutMs(s, nowMs, nowElapsedMs)
+        if (remLockMs > 0L) {
+            val remSec = ((remLockMs + 999L) / 1000L).coerceAtLeast(1L)
             return@withContext PinVerifyResult(
                 success = false,
                 errorMessage = "تم تقييد المحاولات مؤقتاً — انتظر $remSec ثانية",
@@ -257,6 +276,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     pinHashHex = upgradedHash,
                     failedPinAttempts = 0,
                     pinLockoutUntilMs = 0L,
+                    pinLockoutUntilElapsedMs = 0L,
                     pinUpgradeRecommended = recommendUpgrade,
                 )
             }
@@ -272,8 +292,13 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             val nextFails = s.failedPinAttempts + 1
             val lockMs = MoriyumiSecurityEngine.computeLockoutDurationMs(nextFails)
             val lockUntil = if (lockMs > 0L) nowMs + lockMs else 0L
+            val lockUntilElapsed = if (lockMs > 0L) nowElapsedMs + lockMs else 0L
             storage.updateSettings {
-                it.copy(failedPinAttempts = nextFails, pinLockoutUntilMs = lockUntil)
+                it.copy(
+                    failedPinAttempts = nextFails,
+                    pinLockoutUntilMs = lockUntil,
+                    pinLockoutUntilElapsedMs = lockUntilElapsed,
+                )
             }
             val remSec = lockMs / 1000L
             val msg = if (remSec > 0L) {
@@ -321,8 +346,10 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             if (s.securityEnabled) {
                 require(!currentPin.isNullOrBlank()) { "يرجى إدخال الرمز السري الحالي أولاً" }
                 val nowMs = System.currentTimeMillis()
-                require(s.pinLockoutUntilMs <= nowMs) {
-                    val rem = ((s.pinLockoutUntilMs - nowMs + 999L) / 1000L).coerceAtLeast(1L)
+                val nowElapsedMs = android.os.SystemClock.elapsedRealtime()
+                val remLockMs = remainingLockoutMs(s, nowMs, nowElapsedMs)
+                require(remLockMs <= 0L) {
+                    val rem = ((remLockMs + 999L) / 1000L).coerceAtLeast(1L)
                     "تم تقييد المحاولات مؤقتاً — انتظر $rem ثانية"
                 }
                 val verified = MoriyumiSecurityEngine.verifyPin(currentPin, s.pinSaltHex, s.pinHashHex)
@@ -330,7 +357,11 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     val nextFails = s.failedPinAttempts + 1
                     val lockMs = MoriyumiSecurityEngine.computeLockoutDurationMs(nextFails)
                     storage.updateSettings {
-                        it.copy(failedPinAttempts = nextFails, pinLockoutUntilMs = if (lockMs > 0L) nowMs + lockMs else 0L)
+                        it.copy(
+                            failedPinAttempts = nextFails,
+                            pinLockoutUntilMs = if (lockMs > 0L) nowMs + lockMs else 0L,
+                            pinLockoutUntilElapsedMs = if (lockMs > 0L) nowElapsedMs + lockMs else 0L,
+                        )
                     }
                     error("الرمز السري الحالي غير صحيح")
                 }
@@ -354,11 +385,13 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     pinHashHex = hash,
                     failedPinAttempts = 0,
                     pinLockoutUntilMs = 0L,
+                    pinLockoutUntilElapsedMs = 0L,
                     pinUpgradeRecommended = false,
                 )
             }
             storage.migrateLegacyPlaintextSecretNotes()
             lastInteractionMs = System.currentTimeMillis()
+            MoriyumiVisualWidgets.refreshAll(appContext, emptyList(), emptySet(), 0, appLockEnabled = true)
         }
     }
 
@@ -367,8 +400,10 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             val s = settings.value
             if (s.securityEnabled) {
                 val nowMs = System.currentTimeMillis()
-                require(s.pinLockoutUntilMs <= nowMs) {
-                    val rem = ((s.pinLockoutUntilMs - nowMs + 999L) / 1000L).coerceAtLeast(1L)
+                val nowElapsedMs = android.os.SystemClock.elapsedRealtime()
+                val remLockMs = remainingLockoutMs(s, nowMs, nowElapsedMs)
+                require(remLockMs <= 0L) {
+                    val rem = ((remLockMs + 999L) / 1000L).coerceAtLeast(1L)
                     "تم تقييد المحاولات مؤقتاً — انتظر $rem ثانية"
                 }
                 require(currentPin.isNotBlank()) { "أدخل الرمز السري الحالي لإيقاف القفل" }
@@ -377,7 +412,11 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     val nextFails = s.failedPinAttempts + 1
                     val lockMs = MoriyumiSecurityEngine.computeLockoutDurationMs(nextFails)
                     storage.updateSettings {
-                        it.copy(failedPinAttempts = nextFails, pinLockoutUntilMs = if (lockMs > 0L) nowMs + lockMs else 0L)
+                        it.copy(
+                            failedPinAttempts = nextFails,
+                            pinLockoutUntilMs = if (lockMs > 0L) nowMs + lockMs else 0L,
+                            pinLockoutUntilElapsedMs = if (lockMs > 0L) nowElapsedMs + lockMs else 0L,
+                        )
                     }
                     error("الرمز السري الحالي غير صحيح")
                 }
@@ -392,15 +431,13 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                     pinHashHex = "",
                     failedPinAttempts = 0,
                     pinLockoutUntilMs = 0L,
+                    pinLockoutUntilElapsedMs = 0L,
                     pinUpgradeRecommended = false,
                 )
             }
             _isLocked.value = false
+            refreshStickyWidgetAsync()
         }
-    }
-
-    fun setFlagSecureEnabled(enabled: Boolean) {
-        viewModelScope.launch { storage.updateSettings { it.copy(flagSecureEnabled = enabled) } }
     }
 
     suspend fun enableRecoveryKey(): Result<String> = withContext(Dispatchers.Default) {
@@ -421,6 +458,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                         pinHashHex = hash,
                         failedPinAttempts = 0,
                         pinLockoutUntilMs = 0L,
+                        pinLockoutUntilElapsedMs = 0L,
                         pinUpgradeRecommended = false,
                     )
                 }
@@ -708,6 +746,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 activeNotes = activeNotes.value,
                 claimedTreeIds = gamification.value.completedTreeIds.toSet(),
                 streakDays = gamification.value.currentStreak,
+                appLockEnabled = settings.value.securityEnabled,
             )
             val deltaWords = (updated.wordCount - previousWordCount).coerceAtLeast(0)
             if (deltaWords > 0) {
@@ -984,7 +1023,13 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             val updatedRoot = root.copy(treeVisualStyle = style.name, updatedAtMs = System.currentTimeMillis())
             storage.saveNote(updatedRoot)
             val refreshedNotes = activeNotes.value.map { if (it.id == updatedRoot.id) updatedRoot else it }
-            MoriyumiVisualWidgets.refreshAll(appContext, refreshedNotes, gamification.value.completedTreeIds.toSet(), gamification.value.currentStreak)
+            MoriyumiVisualWidgets.refreshAll(
+                appContext,
+                refreshedNotes,
+                gamification.value.completedTreeIds.toSet(),
+                gamification.value.currentStreak,
+                appLockEnabled = settings.value.securityEnabled,
+            )
         }
     }
 
@@ -1110,8 +1155,15 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun onAppMovedToBackground() {
-        if (!_focusSession.value.isActive) return
         val s = settings.value
+        if (s.securityEnabled) {
+            if (s.autoLockMinutes <= 0) {
+                lockNow()
+            } else {
+                lastInteractionMs = System.currentTimeMillis()
+            }
+        }
+        if (!_focusSession.value.isActive) return
         val g = gamification.value
         WritingFocusAlarmScheduler.onAppMovedToBackground(
             context = appContext,
@@ -1507,7 +1559,9 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 updatedAtMs = System.currentTimeMillis(),
             )
             storage.saveNote(updated)
-            if (updated.isStatusBarPinned) NoteReminderScheduler.pinNoteToStatusBar(appContext, updated)
+            if (updated.isStatusBarPinned) {
+                NoteReminderScheduler.pinNoteToStatusBar(appContext, updated, appLockEnabled = settings.value.securityEnabled)
+            }
             refreshStickyWidgetAsync()
         }
     }
@@ -1546,7 +1600,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             val updated = cur.copy(isStatusBarPinned = nextPinned, updatedAtMs = System.currentTimeMillis())
             storage.saveNote(updated)
             if (nextPinned) {
-                NoteReminderScheduler.pinNoteToStatusBar(appContext, updated)
+                NoteReminderScheduler.pinNoteToStatusBar(appContext, updated, appLockEnabled = settings.value.securityEnabled)
             } else {
                 NoteReminderScheduler.unpinFromStatusBar(appContext, noteId)
             }
@@ -1743,8 +1797,13 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
 
     private fun refreshStickyWidgetAsync() {
         viewModelScope.launch {
-            val (allNotes, _, _) = storage.snapshotAllForBackup()
-            MoriyumiStickyNoteWidget.refreshFromNotes(appContext, allNotes)
+            val locked = settings.value.securityEnabled
+            if (locked) {
+                MoriyumiStickyNoteWidget.refreshFromNotes(appContext, emptyList(), appLockEnabled = true)
+            } else {
+                val (allNotes, _, _) = storage.snapshotAllForBackup()
+                MoriyumiStickyNoteWidget.refreshFromNotes(appContext, allNotes, appLockEnabled = false)
+            }
         }
     }
 
