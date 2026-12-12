@@ -472,7 +472,7 @@ fun PdfViewerDialogScreen(
                                 paperTemplate = null,
                                 activeTool = if (annotateMode) activeTool else InkToolType.STUDY_TAPE,
                                 activePreset = activePreset,
-                                stylusOnlyLock = if (annotateMode) stylusOnlyLock else true,
+                                stylusOnlyLock = if (annotateMode) stylusOnlyLock else false,
                                 onStrokeCommitted = { stroke ->
                                     if (!annotateMode) return@InkAnnotationCanvasOverlay
                                     val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
@@ -593,7 +593,8 @@ private fun exportAnnotatedPdfFile(
         }
     }
     val safeName = title.replace(Regex("""[\\/:*?"<>|]"""), "_").take(32).ifBlank { "moriyumi_annotated" }
-    val outFile = File(cacheDir, "${safeName}_${System.currentTimeMillis()}.pdf")
+    val exportDir = File(cacheDir, "exports").apply { mkdirs() }
+    val outFile = File(exportDir, "${safeName}_${System.currentTimeMillis()}.pdf")
     outFile.outputStream().use { doc.writeTo(it) }
     doc.close()
     outFile

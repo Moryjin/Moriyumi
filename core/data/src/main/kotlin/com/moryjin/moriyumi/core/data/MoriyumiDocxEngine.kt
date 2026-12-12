@@ -1,10 +1,13 @@
 package com.moryjin.moriyumi.core.data
 
 import org.xml.sax.Attributes
+import org.xml.sax.InputSource
+import org.xml.sax.SAXException
 import org.xml.sax.helpers.DefaultHandler
-import java.io.ByteArrayInputStream
+import java.io.FilterInputStream
 import java.io.InputStream
 import java.io.OutputStream
+import java.io.PushbackInputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -18,36 +21,56 @@ data class ImportedDocument(
 )
 
 /**
- * Pure-Kotlin 100% Offline Microsoft Word (.docx) Streaming Engine.
- * - Imports arbitrarily large .docx files with O(1) XML streaming (SAX + ZipInputStream),
- *   preserving headings (Heading1..3 -> # / ## / ###), paragraphs, lists, and tables.
- * - Exports valid Office Open XML (.docx) with native Arabic RTL (<w:bidi/> & <w:rtl/>)
- *   and properly escaped XML entities.
+ * Offline Microsoft Word (.docx) Bounded Streaming Engine.
+ * - Streams `word/document.xml` directly from ZipInputStream into SAXParser with strict
+ *   uncompressed byte cap (20 MB), ZIP entry cap (2,000), path-traversal checks, and XXE/DOCTYPE refusal.
+ * - Exports valid Office Open XML (.docx) with native Arabic RTL (<w:bidi/> & <w:rtl/>).
  */
 object MoriyumiDocxEngine {
+    const val MAX_UNCOMPRESSED_XML_BYTES = 20L * 1024L * 1024L
+    const val MAX_ZIP_ENTRIES = 2_000
+    const val MAX_OUTPUT_CHARS = 4_000_000
+
+    private class BoundedZipEntryStream(
+        source: InputStream,
+        private val maxBytes: Long,
+    ) : FilterInputStream(source) {
+        private var bytesRead = 0L
+
+        override fun read(): Int {
+            val b = super.read()
+            if (b != -1) {
+                bytesRead++
+                if (bytesRead > maxBytes) throw IllegalArgumentException("حجم مستند Word المفكوك يتجاوز الحد الآمن (20 MB)")
+            }
+            return b
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = super.read(b, off, len)
+            if (n > 0) {
+                bytesRead += n
+                if (bytesRead > maxBytes) throw IllegalArgumentException("حجم مستند Word المفكوك يتجاوز الحد الآمن (20 MB)")
+            }
+            return n
+        }
+
+        // Do not close underlying ZipInputStream when SAX finishes reading one entry
+        override fun close() = Unit
+    }
 
     fun importDocx(input: InputStream, fallbackTitle: String): Result<ImportedDocument> = runCatching {
-        var documentXmlBytes: ByteArray? = null
-        ZipInputStream(input).use { zis ->
-            var entry = zis.nextEntry
-            while (entry != null) {
-                if (entry.name.equals("word/document.xml", ignoreCase = true)) {
-                    documentXmlBytes = zis.readBytes()
-                    break
-                }
-                zis.closeEntry()
-                entry = zis.nextEntry
-            }
-        }
-        val xml = documentXmlBytes
-            ?: error("الملف ليس مستند Word (.docx) صالحاً أو أنه محمي بكلمة مرور")
+        val output = StringBuilder(4096)
+        var foundDocumentXml = false
+        var entryCount = 0
 
-        val output = StringBuilder(xml.size / 3)
         val factory = SAXParserFactory.newInstance().apply {
             isNamespaceAware = false
+            isValidating = false
             runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
             runCatching { setFeature("http://xml.org/sax/features/external-general-entities", false) }
             runCatching { setFeature("http://xml.org/sax/features/external-parameter-entities", false) }
+            runCatching { setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false) }
         }
         val parser = factory.newSAXParser()
 
@@ -61,6 +84,10 @@ object MoriyumiDocxEngine {
             private val paragraphBuf = StringBuilder()
             private val cellBuf = StringBuilder()
             private val currentRowCells = mutableListOf<String>()
+
+            override fun resolveEntity(publicId: String?, systemId: String?): InputSource {
+                throw SAXException("External XML entities (XXE) are forbidden")
+            }
 
             override fun startElement(uri: String?, localName: String?, qName: String, attributes: Attributes) {
                 val tag = qName.substringAfter(':')
@@ -96,6 +123,9 @@ object MoriyumiDocxEngine {
 
             override fun characters(ch: CharArray, start: Int, length: Int) {
                 if (inText && inParagraph) {
+                    if (output.length + paragraphBuf.length + length > MAX_OUTPUT_CHARS) {
+                        throw IllegalArgumentException("النص المستخرج من مستند Word يتجاوز الحد الأقصى المسموح")
+                    }
                     paragraphBuf.append(ch, start, length)
                 }
             }
@@ -143,7 +173,38 @@ object MoriyumiDocxEngine {
             }
         }
 
-        parser.parse(ByteArrayInputStream(xml), handler)
+        ZipInputStream(input).use { zis ->
+            var entry = zis.nextEntry
+            while (entry != null) {
+                entryCount++
+                require(entryCount <= MAX_ZIP_ENTRIES) { "أرشيف Word يحتوي عدداً غير آمن من العناصر" }
+                val name = entry.name.orEmpty()
+                require(!name.contains("..") && !name.startsWith("/") && !name.startsWith("\\")) {
+                    "اسم عنصر غير آمن داخل ملف Word"
+                }
+                if (name.equals("word/document.xml", ignoreCase = true)) {
+                    foundDocumentXml = true
+                    // Peek initial 4KB header to fail closed on DOCTYPE/ENTITY even on parsers ignoring Xerces flags
+                    val bounded = BoundedZipEntryStream(zis, MAX_UNCOMPRESSED_XML_BYTES)
+                    val pushback = PushbackInputStream(bounded, 4096)
+                    val headerBuf = ByteArray(4096)
+                    val headerRead = pushback.read(headerBuf)
+                    if (headerRead > 0) {
+                        val headerText = String(headerBuf, 0, headerRead, Charsets.UTF_8).uppercase()
+                        require(!headerText.contains("<!DOCTYPE") && !headerText.contains("<!ENTITY")) {
+                            "تم رفض مستند Word لاحتوائه على تعريف DOCTYPE/ENTITY غير آمن"
+                        }
+                        pushback.unread(headerBuf, 0, headerRead)
+                    }
+                    parser.parse(pushback, handler)
+                    break
+                }
+                zis.closeEntry()
+                entry = zis.nextEntry
+            }
+        }
+        require(foundDocumentXml) { "الملف ليس مستند Word (.docx) صالحاً أو أنه محمي بكلمة مرور" }
+
         val cleanBody = output.toString().trim()
         require(cleanBody.isNotEmpty()) { "مستند Word فارغ ولا يحتوي على نص مقروء" }
         val cleanTitle = fallbackTitle
