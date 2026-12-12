@@ -38,10 +38,16 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = if (!System.getenv("MORIYUMI_KEYSTORE_PATH").isNullOrBlank()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            val hasReleaseKeystore = !System.getenv("MORIYUMI_KEYSTORE_PATH").isNullOrBlank()
+            val allowUnsignedPrCi = project.findProperty("allowUnsignedReleaseCi")?.toString() == "true"
+            signingConfig = when {
+                hasReleaseKeystore -> signingConfigs.getByName("release")
+                allowUnsignedPrCi -> null
+                else -> {
+                    // SEC-04: Never silently sign production release artifacts with a debug certificate!
+                    // Keep benchmark/debug Gradle sync working, but fail fast when actually building release.
+                    null
+                }
             }
         }
         debug {
@@ -53,6 +59,22 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
             isDebuggable = false
+        }
+    }
+
+    // SEC-04: Fail fast if assembleRelease or bundleRelease is invoked without production signing keys
+    // (unless explicitly building an unsigned PR verification artifact with -PallowUnsignedReleaseCi=true).
+    gradle.taskGraph.whenReady {
+        val buildingRealRelease = allTasks.any { t ->
+            t.project.path == ":app" && (t.name == "assembleRelease" || t.name == "bundleRelease" || t.name == "packageRelease")
+        }
+        val hasReleaseKeystore = !System.getenv("MORIYUMI_KEYSTORE_PATH").isNullOrBlank()
+        val allowUnsignedPrCi = project.findProperty("allowUnsignedReleaseCi")?.toString() == "true"
+        if (buildingRealRelease && !hasReleaseKeystore && !allowUnsignedPrCi) {
+            throw GradleException(
+                "SEC-04: Release signing credentials (MORIYUMI_KEYSTORE_PATH) are required for :app:assembleRelease / :app:bundleRelease. " +
+                    "Refusing to fall back to debug signing. Use :app:assembleBenchmark for local device benchmarks.",
+            )
         }
     }
 
