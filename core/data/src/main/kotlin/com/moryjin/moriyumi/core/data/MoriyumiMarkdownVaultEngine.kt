@@ -3,7 +3,9 @@ package com.moryjin.moriyumi.core.data
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
+import java.io.File
 import java.io.OutputStream
+import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -18,6 +20,50 @@ data class DocumentSection(
  * plus Smart Document Section Splitter for zero-lag editing of massive 100,000+ word books.
  */
 object MoriyumiMarkdownVaultEngine {
+    const val MAX_MARKDOWN_BYTES = 15L * 1024L * 1024L
+
+    /**
+     * Stage 3P (P3-07): Safe Markdown / SAF file import enforcing filename sanitization,
+     * path-traversal rejection, symlink refusal, size cap, and binary NUL rejection.
+     */
+    fun importMarkdownSafe(
+        fileName: String,
+        contentBytes: ByteArray,
+        canonicalRoot: File? = null,
+        candidateFile: File? = null,
+        maxBytes: Long = MAX_MARKDOWN_BYTES,
+    ): Result<ImportedDocument> = runCatching {
+        val cleanName = fileName.trim()
+        require(
+            cleanName.isNotEmpty() &&
+                !cleanName.contains("..") &&
+                !cleanName.contains('/') &&
+                !cleanName.contains('\\') &&
+                !cleanName.contains('\u0000'),
+        ) {
+            "اسم الملف غير آمن أو يحتوي على مسار اجتياز (Path Traversal)"
+        }
+        if (candidateFile != null) {
+            require(!Files.isSymbolicLink(candidateFile.toPath())) {
+                "لا يُسمح باستيراد الروابط الرمزية (Symlinks)"
+            }
+            if (canonicalRoot != null) {
+                val rootPath = canonicalRoot.canonicalFile.path
+                val filePath = candidateFile.canonicalFile.path
+                require(filePath.startsWith(rootPath + File.separator)) {
+                    "مسار الملف يخرج عن المجلد المصرح به"
+                }
+            }
+        }
+        require(contentBytes.size.toLong() <= maxBytes) {
+            "حجم الملف النصي يتجاوز الحد الآمن (15 ميجابايت)"
+        }
+        require(contentBytes.none { it == 0.toByte() }) {
+            "الملف يحتوي بيانات ثنائية غير نصية ولا يمكن استيراده كمستند Markdown"
+        }
+        val rawText = String(contentBytes, Charsets.UTF_8)
+        importMarkdown(rawText, cleanName)
+    }
 
     fun importMarkdown(rawText: String, fileName: String): ImportedDocument {
         val normalized = rawText.replace("\r\n", "\n").trimStart('\uFEFF')
