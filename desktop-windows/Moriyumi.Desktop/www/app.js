@@ -1695,16 +1695,24 @@
     };
     $("btn-set-pin").onclick = async () => {
       try {
-        await invokeHost("setPin", { pin: $("input-pin-setup").value || "" });
+        const currentPin = vault.settings.securityEnabled
+          ? (window.prompt("أدخل الرمز السري الحالي أولاً:") || "")
+          : "";
+        await invokeHost("setPin", { pin: $("input-pin-setup").value || "", currentPin });
         vault.settings.securityEnabled = true;
         $("input-pin-setup").value = "";
         toast("تم تفعيل قفل الخزنة بنجاح 🛡️");
       } catch (err) { toast(err.message); }
     };
     $("btn-disable-pin").onclick = async () => {
-      await invokeHost("disablePin");
-      vault.settings.securityEnabled = false;
-      toast("تم إلغاء قفل الخزنة");
+      try {
+        const currentPin = vault.settings.securityEnabled
+          ? (window.prompt("أدخل الرمز السري الحالي لإيقاف القفل:") || "")
+          : "";
+        await invokeHost("disablePin", { currentPin });
+        vault.settings.securityEnabled = false;
+        toast("تم إلغاء قفل الخزنة");
+      } catch (err) { toast(err.message); }
     };
 
     // Portable Installer & Windows Integration
@@ -1741,11 +1749,25 @@
 
     // PIN Unlock
     const tryUnlock = async () => {
-      const r = await invokeHost("verifyPin", { pin: $("pin-unlock-input").value || "" });
-      if (r && r.valid) {
-        $("pin-lock-overlay").classList.add("hidden");
-        $("pin-unlock-error").classList.add("hidden");
-      } else {
+      try {
+        const r = await invokeHost("verifyPin", { pin: $("pin-unlock-input").value || "" });
+        if (r && r.valid) {
+          if (r.snapshot && r.snapshot.vault) {
+            vault = r.snapshot.vault;
+            milestones = r.snapshot.milestones || [];
+            selectedNoteId = activeNotes()[0]?.id || null;
+            refreshSidebarCounters();
+            renderNotesWorkspace();
+          }
+          $("pin-unlock-input").value = "";
+          $("pin-lock-overlay").classList.add("hidden");
+          $("pin-unlock-error").classList.add("hidden");
+        } else {
+          $("pin-unlock-error").textContent = (r && r.error) ? r.error : "الرمز السري غير صحيح";
+          $("pin-unlock-error").classList.remove("hidden");
+        }
+      } catch (err) {
+        $("pin-unlock-error").textContent = err.message || "تعذر التحقق من الرمز";
         $("pin-unlock-error").classList.remove("hidden");
       }
     };

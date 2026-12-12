@@ -4,12 +4,14 @@ namespace Moriyumi.Core;
 
 public static class MoriyumiReleaseInfo
 {
-    public const string VersionName = "6.0.0";
-    public const int VersionCode = 60000;
-    public const string CodenameAr = "ريماي";
-    public const string CodenameEn = "Remai";
-    public const string DisplayTagAr = "v6.0.0 «ريماي»";
-    public const string DisplayTagFull = "Moriyumi v6.0.0 — ريماي (Remai) · Windows Edition";
+    public const string BrandName = "VÆLITH";
+    public const string BrandAr = "فاليث";
+    public const string VersionName = "1.0.0";
+    public const int VersionCode = 80000;
+    public const string CodenameAr = "رين";
+    public const string CodenameEn = "Ren";
+    public const string DisplayTagAr = "VÆLITH 1.0.0 «رين»";
+    public const string DisplayTagFull = "VÆLITH 1.0.0 — رين (Ren) · Windows Edition";
 }
 
 public sealed class NoteAttachment
@@ -120,7 +122,7 @@ public sealed class MoriyumiSettings
 {
     [JsonPropertyName("themeMode")] public string ThemeMode { get; set; } = "MORI_GLASS";
     [JsonPropertyName("fontSizeSp")] public float FontSizeSp { get; set; } = 17f;
-    [JsonPropertyName("vaultName")] public string VaultName { get; set; } = "خزنة موريومي";
+    [JsonPropertyName("vaultName")] public string VaultName { get; set; } = "خزنة فاليث";
     [JsonPropertyName("reduceMotion")] public bool ReduceMotion { get; set; }
     [JsonPropertyName("quietAchievements")] public bool QuietAchievements { get; set; } = true;
     [JsonPropertyName("securityEnabled")] public bool SecurityEnabled { get; set; }
