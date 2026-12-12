@@ -495,6 +495,38 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         storage.searchActiveNoteIds(query.trim())
     }
 
+    /**
+     * H4: Computes backlinks and unlinked mentions off the Main thread using SQL pre-filtering
+     * so opening a note in a 10,000-note vault never collects all full note bodies.
+     */
+    suspend fun computeEditorBacklinks(
+        noteId: String,
+        displayTitle: String,
+    ): Pair<List<com.moryjin.moriyumi.core.data.BacklinkMatch>, List<com.moryjin.moriyumi.core.data.UnlinkedMentionMatch>> =
+        withContext(Dispatchers.IO) {
+            val cleanTitle = displayTitle.trim()
+            if (cleanTitle.length < 2) return@withContext emptyList<com.moryjin.moriyumi.core.data.BacklinkMatch>() to emptyList()
+            val candidateIds = storage.searchActiveNoteIds(cleanTitle).take(80)
+            if (candidateIds.isEmpty()) return@withContext emptyList<com.moryjin.moriyumi.core.data.BacklinkMatch>() to emptyList()
+            val candidates = candidateIds.mapNotNull { id ->
+                if (id == noteId) null else storage.getNoteById(id)?.takeUnless { it.isTrashed || it.isSecretLocked }
+            }
+            val probe = NoteItem(id = noteId, title = cleanTitle, content = "")
+            val back = MoriyumiKnowledgeEngine.findBacklinks(probe, candidates)
+            val unlinked = MoriyumiKnowledgeEngine.findUnlinkedMentions(probe, candidates)
+            back to unlinked
+        }
+
+    /**
+     * H4: Lazily builds the local 2-hop graph on Dispatchers.Default only when the user opens the sheet.
+     */
+    suspend fun buildLocalGraphForNote(noteId: String): com.moryjin.moriyumi.core.data.KnowledgeGraphData =
+        withContext(Dispatchers.Default) {
+            val (notes, _, _) = storage.snapshotAllForBackup()
+            val active = notes.filterNot { it.isTrashed || it.isSecretLocked }.take(400)
+            MoriyumiKnowledgeEngine.buildLocalGraph(noteId, active, depth = 2)
+        }
+
     suspend fun createNewNote(
         folderId: String? = null,
         initialTitle: String = "",
