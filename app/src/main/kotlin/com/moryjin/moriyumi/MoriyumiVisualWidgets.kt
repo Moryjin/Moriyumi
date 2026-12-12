@@ -150,9 +150,10 @@ object MoriyumiVisualWidgets {
         streakDays: Int,
     ) {
         runCatching {
-            val trees = IdeaTreeGrowthEngine.evaluateAllTrees(activeNotes, claimedTreeIds)
+            val publicNotes = activeNotes.filter { !it.isTrashed && !it.isSecretLocked }
+            val trees = IdeaTreeGrowthEngine.evaluateAllTrees(publicNotes, claimedTreeIds)
             val leadTree = trees.firstOrNull()
-            val totalLinks = activeNotes.sumOf { MoriyumiKnowledgeEngine.extractWikiLinks(it.content).size }
+            val totalLinks = publicNotes.sumOf { MoriyumiKnowledgeEngine.extractWikiLinks(it.content).size }
 
             context.getSharedPreferences(VISUAL_WIDGET_PREFS, Context.MODE_PRIVATE)
                 .edit()
@@ -163,12 +164,12 @@ object MoriyumiVisualWidgets {
                 .putInt(MoriyumiTreeWidget.KEY_TREE_NODES, leadTree?.nodes?.size ?: 1)
                 .putInt(MoriyumiTreeWidget.KEY_TREE_COUNT, trees.size)
                 .putString(MoriyumiTreeWidget.KEY_TREE_STYLE, (leadTree?.visualStyle ?: IdeaTreeVisualStyle.ORGANIC_TREE).name)
-                .putInt(MoriyumiPlanetWidget.KEY_PLANET_NODES, activeNotes.size)
+                .putInt(MoriyumiPlanetWidget.KEY_PLANET_NODES, publicNotes.size)
                 .putInt(MoriyumiPlanetWidget.KEY_PLANET_LINKS, totalLinks)
                 .apply()
 
-            MoriyumiQuickNoteWidget.refreshAll(context, activeNotes.size, streakDays)
-            MoriyumiStickyNoteWidget.refreshFromNotes(context, activeNotes)
+            MoriyumiQuickNoteWidget.refreshAll(context, publicNotes.size, streakDays)
+            MoriyumiStickyNoteWidget.refreshFromNotes(context, publicNotes)
             broadcastUpdate(context, MoriyumiTreeWidget::class.java)
             broadcastUpdate(context, MoriyumiPlanetWidget::class.java)
         }

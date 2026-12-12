@@ -2,6 +2,7 @@ package com.moryjin.moriyumi
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -59,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -115,6 +117,15 @@ class MainActivity : FragmentActivity() {
         setContent {
             val settings by vm.settings.collectAsState()
             val isLocked by vm.isLocked.collectAsState()
+            val isSettingsLoaded by vm.isSettingsLoaded.collectAsState()
+
+            LaunchedEffect(settings.securityEnabled, settings.flagSecureEnabled) {
+                if (settings.securityEnabled || settings.flagSecureEnabled) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
 
             LaunchedEffect(settings.themeMode) {
                 val isDark = settings.themeMode != MoriyumiThemeMode.LIGHT
@@ -130,11 +141,22 @@ class MainActivity : FragmentActivity() {
                 mode = settings.themeMode,
                 reduceMotion = settings.reduceMotion,
             ) {
-                if (isLocked) {
+                if (!isSettingsLoaded) {
+                    // SEC-07: Hold a neutral splash until security state finishes loading so notes never flash on cold start
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MoriyumiTheme.colors.background),
+                    )
+                } else if (isLocked) {
                     LockScreenOverlay(
                         biometricEnabled = settings.biometricEnabled,
+                        recoveryKeyEnabled = settings.recoveryKeyEnabled,
                         onVerifyPin = { pin -> vm.verifyPinAndUnlock(pin) },
                         onTriggerBiometric = { promptBiometricUnlock() },
+                        onRecoverWithKey = { recoveryKey, newPin ->
+                            vm.recoverVaultWithRecoveryKey(recoveryKey, newPin)
+                        },
                     )
                 } else {
                     MoriyumiShell(
@@ -221,26 +243,35 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun promptBiometricUnlock() {
-        val executor = ContextCompat.getMainExecutor(this)
-        val prompt = BiometricPrompt(
-            this,
-            executor,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    vm.unlockWithBiometricSuccess()
-                }
+        lifecycleScope.launch {
+            val decryptCipher = vm.storage.secretKeyManager.prepareBiometricDecryptCipher()
+            val executor = ContextCompat.getMainExecutor(this@MainActivity)
+            val prompt = BiometricPrompt(
+                this@MainActivity,
+                executor,
+                object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                        vm.unlockWithBiometricSuccess(result.cryptoObject?.cipher)
+                    }
 
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    Toast.makeText(this@MainActivity, errString, Toast.LENGTH_SHORT).show()
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                        Toast.makeText(this@MainActivity, errString, Toast.LENGTH_SHORT).show()
+                    }
+                },
+            )
+            val info = BiometricPrompt.PromptInfo.Builder()
+                .setTitle("فتح خزنة موريومي")
+                .setSubtitle("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك")
+                .setNegativeButtonText("استخدام الرمز السري")
+                .build()
+            runCatching {
+                if (decryptCipher != null) {
+                    prompt.authenticate(info, BiometricPrompt.CryptoObject(decryptCipher))
+                } else {
+                    prompt.authenticate(info)
                 }
-            },
-        )
-        val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("فتح خزنة موريومي")
-            .setSubtitle("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك")
-            .setNegativeButtonText("استخدام الرمز السري")
-            .build()
-        runCatching { prompt.authenticate(info) }
+            }
+        }
     }
 }
 
