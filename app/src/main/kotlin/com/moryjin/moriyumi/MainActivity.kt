@@ -1,8 +1,11 @@
 package com.moryjin.moriyumi
 
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -116,10 +119,30 @@ class MainActivity : FragmentActivity() {
     private var directNoteOpenTrigger by mutableStateOf<Pair<Int, String>?>(null)
     private var pendingSharedTextTrigger by mutableStateOf<Pair<Int, Pair<String, String?>>?>(null)
     private var pendingSharedImageTrigger by mutableStateOf<Pair<Int, android.net.Uri>?>(null)
+    private var screenOffReceiverRegistered = false
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_OFF && ::vm.isInitialized) {
+                vm.lockNow()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vm = ViewModelProvider(this)[MoriyumiViewModel::class.java]
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            MoriyumiNoteTools.cleanupStaleExportCache(cacheDir)
+        }
+        runCatching {
+            ContextCompat.registerReceiver(
+                this,
+                screenOffReceiver,
+                IntentFilter(Intent.ACTION_SCREEN_OFF),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            screenOffReceiverRegistered = true
+        }
         handleWidgetIntent(intent)
         enableEdgeToEdge()
         setContent {
@@ -127,11 +150,10 @@ class MainActivity : FragmentActivity() {
             val isLocked by vm.isLocked.collectAsState()
             val isSettingsLoaded by vm.isSettingsLoaded.collectAsState()
 
-            LaunchedEffect(settings.securityEnabled, settings.flagSecureEnabled) {
-                if (settings.securityEnabled || settings.flagSecureEnabled) {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                } else {
-                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            // Stage 3P (P3-01): Never block screenshots; hide Recents preview on API 33+ only when locked/protected.
+            LaunchedEffect(settings.securityEnabled, isLocked) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    setRecentsScreenshotEnabled(!(settings.securityEnabled || isLocked))
                 }
             }
 
@@ -222,24 +244,39 @@ class MainActivity : FragmentActivity() {
             ACTION_OPEN_CALENDAR -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to "calendar"
             ACTION_OPEN_INK -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to "ink_notebooks"
             ACTION_OPEN_NOTE -> {
-                val targetId = incoming.getStringExtra(EXTRA_OPEN_NOTE_ID)
-                if (!targetId.isNullOrBlank()) {
+                val targetId = IntentInputValidator.validateNoteId(incoming.getStringExtra(EXTRA_OPEN_NOTE_ID))
+                if (targetId != null) {
                     directNoteOpenTrigger = ((directNoteOpenTrigger?.first ?: 0) + 1) to targetId
                 }
             }
             Intent.ACTION_SEND -> {
                 val mime = incoming.type.orEmpty()
-                if (mime.startsWith("text/")) {
-                    val text = incoming.getStringExtra(Intent.EXTRA_TEXT)
-                    val subject = incoming.getStringExtra(Intent.EXTRA_SUBJECT)
-                    if (!text.isNullOrBlank()) {
-                        pendingSharedTextTrigger = ((pendingSharedTextTrigger?.first ?: 0) + 1) to (text to subject)
+                if (mime.startsWith("text/", ignoreCase = true)) {
+                    IntentInputValidator.validateSharedText(
+                        mimeType = mime,
+                        rawText = incoming.getStringExtra(Intent.EXTRA_TEXT),
+                        rawSubject = incoming.getStringExtra(Intent.EXTRA_SUBJECT),
+                    ).onSuccess { (safeText, safeSubject) ->
+                        pendingSharedTextTrigger = ((pendingSharedTextTrigger?.first ?: 0) + 1) to (safeText to safeSubject)
+                    }.onFailure { err ->
+                        Toast.makeText(this, err.message ?: "تعذر قبول النص المشارك", Toast.LENGTH_SHORT).show()
                     }
-                } else if (mime.startsWith("image/")) {
+                } else if (mime.startsWith("image/", ignoreCase = true)) {
                     @Suppress("DEPRECATION")
                     val imgUri = incoming.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)
                     if (imgUri != null) {
-                        pendingSharedImageTrigger = ((pendingSharedImageTrigger?.first ?: 0) + 1) to imgUri
+                        val resolvedMime = runCatching { contentResolver.getType(imgUri) }.getOrNull()
+                        IntentInputValidator.validateSharedImageUri(
+                            declaredMime = mime,
+                            scheme = imgUri.scheme,
+                            authority = imgUri.authority,
+                            appPackageName = packageName,
+                            resolvedMime = resolvedMime,
+                        ).onSuccess {
+                            pendingSharedImageTrigger = ((pendingSharedImageTrigger?.first ?: 0) + 1) to imgUri
+                        }.onFailure { err ->
+                            Toast.makeText(this, err.message ?: "تعذر قبول الصورة المشاركة", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
             }
@@ -269,6 +306,14 @@ class MainActivity : FragmentActivity() {
     override fun onResume() {
         super.onResume()
         if (::vm.isInitialized) vm.checkAutoLockOnResume()
+    }
+
+    override fun onDestroy() {
+        if (screenOffReceiverRegistered) {
+            runCatching { unregisterReceiver(screenOffReceiver) }
+            screenOffReceiverRegistered = false
+        }
+        super.onDestroy()
     }
 
     override fun onUserInteraction() {

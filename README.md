@@ -90,7 +90,7 @@ flowchart TD
     UI[":core:ui<br/>MoriGlassComponents, 5 Calibrated Themes, WCAG AA+ Contrast & Spring Motion"]
     DATA[":core:data<br/>RenEngines (Checklist, Ink, SM-2, Kepler 3D + SLERP, Audio Markers, Bionic, Book Compiler)<br/>+ IdeaTreeGrowthEngine, KnowledgeEngine, DOCX RTL & Obsidian ZIP"]
     DB[":core:database<br/>Room SQLite v6 (MIGRATION_1_2 → 5_6: InkNotebooks, Flashcards, CustomPlanets & Note v7)<br/>+ Atomic DataStore"]
-    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (120k), BiometricPrompt & AES-256-GCM Backups"]
+    SEC[":core:security<br/>PBKDF2WithHmacSHA256 (600k), AndroidKeyStore + PIN Composite KEK, BiometricPrompt & AES-256-GCM"]
     MODEL[":core:model<br/>MoriyumiReleaseInfo (v7.0.0 Ren), SolarSystemAndWorldModels, RenFeatureModels & 105 Stickers"]
 
     APP --> UI & DATA & DB & SEC & MODEL
@@ -102,9 +102,17 @@ flowchart TD
 
 ---
 
+## 🔐 الأمان والتحقق القابل للتدقيق (`Stage 3P`)
+
+للاطلاع على نموذج التهديدات الكامل، وما يقع داخل النطاق وخارجه صراحةً، وأوامر التحقق القابلة للتشغيل لكل ادعاء أمني (عدم وجود إذن `INTERNET`، تشفير الملاحظات السرية، حصر `FileProvider`، واختبارات العينات العدائية)، راجع [`SECURITY.md`](SECURITY.md) و[`docs/security/THREAT_MODEL.md`](docs/security/THREAT_MODEL.md).
+
+- **تشغيل حزمة التحقق الأمني محلياً (Windows PowerShell):** `powershell -ExecutionPolicy Bypass -File .\scripts\security\run_security_suite.ps1`
+
+---
+
 ## 🛠️ البناء والتحقق المحلي
 
-يتطلب `JDK 17` و`Android SDK (API 35)`:
+يتطلب `JDK 17` و`Android SDK (API 36)`:
 
 </div>
 

@@ -1,5 +1,6 @@
 package com.moryjin.moriyumi
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -86,6 +87,29 @@ object MoriyumiNoteTools {
     }
 
     /**
+     * Stage 3P (P3-08): Deletes stale temporary share/export files inside `<cacheDir>/exports/`.
+     * Called off the main thread on app startup so exported backups/PDFs/cards do not linger on disk.
+     */
+    fun cleanupStaleExportCache(
+        cacheDir: File,
+        maxAgeMs: Long = 10L * 60L * 1000L,
+        nowMs: Long = System.currentTimeMillis(),
+    ): Int {
+        val exportsDir = File(cacheDir, "exports")
+        if (!exportsDir.exists() || !exportsDir.isDirectory) return 0
+        var removed = 0
+        exportsDir.listFiles()?.forEach { child ->
+            val age = nowMs - child.lastModified()
+            if (maxAgeMs <= 0L || age >= maxAgeMs) {
+                if (runCatching { child.deleteRecursively() }.getOrDefault(false)) {
+                    removed++
+                }
+            }
+        }
+        return removed
+    }
+
+    /**
      * Shares a generated cache file (PDF / DOCX / TXT / MD / PNG / Google Drive Backup) securely via FileProvider.
      */
     fun shareCacheFile(
@@ -95,11 +119,15 @@ object MoriyumiNoteTools {
         chooserTitle: String,
         targetPackage: String? = null,
     ): Result<Unit> = runCatching {
+        require(IntentInputValidator.isFileConfinedToExportsDir(context.cacheDir, file)) {
+            "FileProvider export path is outside cache/exports/"
+        }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val baseIntent = Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_SUBJECT, file.name)
+            clipData = ClipData.newRawUri(file.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (!targetPackage.isNullOrBlank()) {
                 setPackage(targetPackage)

@@ -27,13 +27,43 @@ data class ImportedDocument(
  * - Exports valid Office Open XML (.docx) with native Arabic RTL (<w:bidi/> & <w:rtl/>).
  */
 object MoriyumiDocxEngine {
+    const val MAX_COMPRESSED_DOCX_BYTES = 25L * 1024L * 1024L
     const val MAX_UNCOMPRESSED_XML_BYTES = 20L * 1024L * 1024L
     const val MAX_ZIP_ENTRIES = 2_000
     const val MAX_OUTPUT_CHARS = 4_000_000
 
+    /**
+     * Configures XXE/DOCTYPE protections on [factory] and fails closed if the underlying
+     * XML parser rejects both DOCTYPE disallowance and external-entity disabling.
+     */
+    fun configureSecureSaxFactory(factory: SAXParserFactory) {
+        factory.isNamespaceAware = false
+        factory.isValidating = false
+        val disallowDoctype = runCatching {
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            true
+        }.getOrDefault(false)
+        val noExtGeneral = runCatching {
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
+            true
+        }.getOrDefault(false)
+        val noExtParam = runCatching {
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+            true
+        }.getOrDefault(false)
+        runCatching {
+            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+        }
+        if (!disallowDoctype && !(noExtGeneral && noExtParam)) {
+            throw SecurityException("XML parser does not support required XXE security features")
+        }
+    }
+
     private class BoundedZipEntryStream(
         source: InputStream,
         private val maxBytes: Long,
+        private val closeUnderlying: Boolean = false,
+        private val limitMessage: String = "حجم مستند Word المفكوك يتجاوز الحد الآمن (20 MB)",
     ) : FilterInputStream(source) {
         private var bytesRead = 0L
 
@@ -41,7 +71,7 @@ object MoriyumiDocxEngine {
             val b = super.read()
             if (b != -1) {
                 bytesRead++
-                if (bytesRead > maxBytes) throw IllegalArgumentException("حجم مستند Word المفكوك يتجاوز الحد الآمن (20 MB)")
+                if (bytesRead > maxBytes) throw IllegalArgumentException(limitMessage)
             }
             return b
         }
@@ -50,28 +80,26 @@ object MoriyumiDocxEngine {
             val n = super.read(b, off, len)
             if (n > 0) {
                 bytesRead += n
-                if (bytesRead > maxBytes) throw IllegalArgumentException("حجم مستند Word المفكوك يتجاوز الحد الآمن (20 MB)")
+                if (bytesRead > maxBytes) throw IllegalArgumentException(limitMessage)
             }
             return n
         }
 
-        // Do not close underlying ZipInputStream when SAX finishes reading one entry
-        override fun close() = Unit
+        override fun close() {
+            if (closeUnderlying) super.close()
+        }
     }
 
-    fun importDocx(input: InputStream, fallbackTitle: String): Result<ImportedDocument> = runCatching {
+    fun importDocx(
+        input: InputStream,
+        fallbackTitle: String,
+        maxUncompressedBytes: Long = MAX_UNCOMPRESSED_XML_BYTES,
+    ): Result<ImportedDocument> = runCatching {
         val output = StringBuilder(4096)
         var foundDocumentXml = false
         var entryCount = 0
 
-        val factory = SAXParserFactory.newInstance().apply {
-            isNamespaceAware = false
-            isValidating = false
-            runCatching { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-            runCatching { setFeature("http://xml.org/sax/features/external-general-entities", false) }
-            runCatching { setFeature("http://xml.org/sax/features/external-parameter-entities", false) }
-            runCatching { setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false) }
-        }
+        val factory = SAXParserFactory.newInstance().also { configureSecureSaxFactory(it) }
         val parser = factory.newSAXParser()
 
         val handler = object : DefaultHandler() {
@@ -173,19 +201,32 @@ object MoriyumiDocxEngine {
             }
         }
 
-        ZipInputStream(input).use { zis ->
+        val boundedCompressed = BoundedZipEntryStream(
+            source = input,
+            maxBytes = MAX_COMPRESSED_DOCX_BYTES,
+            closeUnderlying = true,
+            limitMessage = "حجم ملف Word المضغوط يتجاوز الحد الآمن (25 MB)",
+        )
+        ZipInputStream(boundedCompressed).use { zis ->
             var entry = zis.nextEntry
             while (entry != null) {
                 entryCount++
                 require(entryCount <= MAX_ZIP_ENTRIES) { "أرشيف Word يحتوي عدداً غير آمن من العناصر" }
                 val name = entry.name.orEmpty()
-                require(!name.contains("..") && !name.startsWith("/") && !name.startsWith("\\")) {
+                require(
+                    name.isNotBlank() &&
+                        !name.contains("..") &&
+                        !name.contains('\u0000') &&
+                        !name.contains(':') &&
+                        !name.startsWith("/") &&
+                        !name.startsWith("\\"),
+                ) {
                     "اسم عنصر غير آمن داخل ملف Word"
                 }
                 if (name.equals("word/document.xml", ignoreCase = true)) {
                     foundDocumentXml = true
                     // Peek initial 4KB header to fail closed on DOCTYPE/ENTITY even on parsers ignoring Xerces flags
-                    val bounded = BoundedZipEntryStream(zis, MAX_UNCOMPRESSED_XML_BYTES)
+                    val bounded = BoundedZipEntryStream(zis, maxUncompressedBytes)
                     val pushback = PushbackInputStream(bounded, 4096)
                     val headerBuf = ByteArray(4096)
                     val headerRead = pushback.read(headerBuf)

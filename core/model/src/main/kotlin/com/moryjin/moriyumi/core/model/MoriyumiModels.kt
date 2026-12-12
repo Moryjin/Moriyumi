@@ -392,9 +392,9 @@ data class MoriyumiSettings(
     val bionicReadingEnabled: Boolean = false,
     val safMirrorTreeUri: String = "",
     // Stage 3 Security Hardening (VÆLITH RC1)
-    val flagSecureEnabled: Boolean = true,
     val failedPinAttempts: Int = 0,
     val pinLockoutUntilMs: Long = 0L,
+    val pinLockoutUntilElapsedMs: Long = 0L,
     val pinUpgradeRecommended: Boolean = false,
     val recoveryKeyEnabled: Boolean = false,
 )
