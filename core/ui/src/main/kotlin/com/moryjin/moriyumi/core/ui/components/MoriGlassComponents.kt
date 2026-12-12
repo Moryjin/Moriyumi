@@ -29,9 +29,9 @@ import androidx.compose.ui.unit.dp
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 
 /**
- * Moriyumi v6.0 «ريماي» — Mori Glass (Liquid Glass) Design Primitives.
- * Delivers luminous refractive edges, layered frosted translucency, and depth cues
- * consistently across Android API 24–35 while preserving contrast and 60/120fps fluidity.
+ * VÆLITH — Calibrated Mori Glass Design Primitives.
+ * Delivers restrained Platinum refractive edges, Obsidian/Midnight translucency,
+ * and consistent depth cues across light and dark modes with cached shaders.
  */
 @Composable
 fun MoriGlassBackdrop(
@@ -41,41 +41,29 @@ fun MoriGlassBackdrop(
     Canvas(modifier = modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
-        val primaryAlpha = if (c.isGlass) 0.24f else if (c.isDark) 0.10f else 0.08f
-        val secondaryAlpha = if (c.isGlass) 0.18f else if (c.isDark) 0.08f else 0.06f
+        val primaryAlpha = if (c.isGlass) 0.16f else if (c.isDark) 0.08f else 0.05f
+        val secondaryAlpha = if (c.isGlass) 0.10f else if (c.isDark) 0.05f else 0.04f
 
-        // Top-end liquid prism orb
+        // Restrained top-end Royal Violet architectural aura
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(c.primary.copy(alpha = primaryAlpha), Color.Transparent),
-                center = Offset(w * 0.84f, h * 0.12f),
-                radius = w * 0.72f,
-            ),
-            radius = w * 0.72f,
-            center = Offset(w * 0.84f, h * 0.12f),
-        )
-        // Mid-start warm amber/violet refractive orb
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(c.secondary.copy(alpha = secondaryAlpha), Color.Transparent),
-                center = Offset(w * 0.14f, h * 0.56f),
+                center = Offset(w * 0.82f, h * 0.12f),
                 radius = w * 0.68f,
             ),
             radius = w * 0.68f,
-            center = Offset(w * 0.14f, h * 0.56f),
+            center = Offset(w * 0.82f, h * 0.12f),
         )
-        if (c.isGlass) {
-            // Subtle bottom horizon glow for Liquid Glass depth
-            drawCircle(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF6B7CFF).copy(alpha = 0.16f), Color.Transparent),
-                    center = Offset(w * 0.55f, h * 0.92f),
-                    radius = w * 0.75f,
-                ),
-                radius = w * 0.75f,
-                center = Offset(w * 0.55f, h * 0.92f),
-            )
-        }
+        // Subtle mid-start Platinum / Midnight horizon cue
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(c.secondary.copy(alpha = secondaryAlpha), Color.Transparent),
+                center = Offset(w * 0.16f, h * 0.62f),
+                radius = w * 0.62f,
+            ),
+            radius = w * 0.62f,
+            center = Offset(w * 0.16f, h * 0.62f),
+        )
     }
 }
 
