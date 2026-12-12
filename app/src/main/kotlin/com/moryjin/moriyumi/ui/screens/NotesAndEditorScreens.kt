@@ -829,13 +829,18 @@ fun NotesStudioScreen(
                     }
                 }
             } else {
-                // Notes Feed with Swipe Gestures, Spring Reordering, ColorNote Tints & Shared-Element Hero Morph
+                // Notes Feed with Swipe Gestures, ColorNote Tints & Tapped-Item Shared-Element Morph (H2)
+                var transitioningNoteId by remember { mutableStateOf<String?>(null) }
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    itemsIndexed(filtered, key = { _, n -> n.id }) { index, note ->
+                    itemsIndexed(
+                        items = filtered,
+                        key = { _, n -> n.id },
+                        contentType = { _, _ -> "note_card" },
+                    ) { index, note ->
                         val folder = note.folderId?.let { folderById[it] }
                         val tintColor = note.colorHex?.let { parseHexColor(it, c.primary) }
                         val sealed = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
@@ -853,21 +858,16 @@ fun NotesStudioScreen(
                             if (note.isSecretLocked || sealed) emptyList() else note.cachedInlineTags.take(3)
                         }
 
+                        // H2: Apply sharedBounds ONLY to the tapped note so fast flings pay zero shared-element tracking cost
                         val cardModifier = with(sharedTransitionScope) {
-                            if (reduceMotion || !enableSharedTransitions) {
-                                Modifier.animateItem()
-                            } else {
+                            if (reduceMotion || !enableSharedTransitions || transitioningNoteId != note.id) {
                                 Modifier
-                                    .animateItem(
-                                        fadeInSpec = tween(200),
-                                        placementSpec = MoriyumiMotion.snappySpring(),
-                                        fadeOutSpec = tween(150),
-                                    )
-                                    .sharedBounds(
-                                        sharedContentState = rememberSharedContentState(key = "note-card-${note.id}"),
-                                        animatedVisibilityScope = animatedVisibilityScope,
-                                        boundsTransform = { _, _ -> MoriyumiMotion.heroSpring() },
-                                    )
+                            } else {
+                                Modifier.sharedBounds(
+                                    sharedContentState = rememberSharedContentState(key = "note-card-${note.id}"),
+                                    animatedVisibilityScope = animatedVisibilityScope,
+                                    boundsTransform = { _, _ -> MoriyumiMotion.heroSpring() },
+                                )
                             }
                         }
 
@@ -884,6 +884,7 @@ fun NotesStudioScreen(
                                         ?: if (note.isPinned) c.primary.copy(alpha = 0.45f) else c.border,
                                     contentPadding = PaddingValues(15.dp),
                                     onClick = {
+                                        transitioningNoteId = note.id
                                         vm.openTab(note.id)
                                         onOpenNote(note.id)
                                     },
