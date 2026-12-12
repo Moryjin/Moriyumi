@@ -317,13 +317,12 @@ fun QuoteCardStudioDialog(
                         onClick = {
                             runCatching {
                                 val file = renderQuoteCardPng(context.cacheDir, quoteText, authorFooter, selectedStyle)
-                                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-                                val share = Intent(Intent.ACTION_SEND).apply {
-                                    type = "image/png"
-                                    putExtra(Intent.EXTRA_STREAM, uri)
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                                context.startActivity(Intent.createChooser(share, "مشاركة بطاقة الاقتباس"))
+                                com.moryjin.moriyumi.MoriyumiNoteTools.shareCacheFile(
+                                    context = context,
+                                    file = file,
+                                    mimeType = "image/png",
+                                    chooserTitle = "مشاركة بطاقة الاقتباس",
+                                ).getOrThrow()
                             }.onFailure {
                                 Toast.makeText(context, "تعذر إنشاء البطاقة: ${it.message}", Toast.LENGTH_SHORT).show()
                             }

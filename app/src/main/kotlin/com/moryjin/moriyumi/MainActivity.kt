@@ -241,24 +241,39 @@ class MainActivity : FragmentActivity() {
             ACTION_OPEN_CALENDAR -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to "calendar"
             ACTION_OPEN_INK -> deepLinkTabTrigger = ((deepLinkTabTrigger?.first ?: 0) + 1) to "ink_notebooks"
             ACTION_OPEN_NOTE -> {
-                val targetId = incoming.getStringExtra(EXTRA_OPEN_NOTE_ID)
-                if (!targetId.isNullOrBlank()) {
+                val targetId = IntentInputValidator.validateNoteId(incoming.getStringExtra(EXTRA_OPEN_NOTE_ID))
+                if (targetId != null) {
                     directNoteOpenTrigger = ((directNoteOpenTrigger?.first ?: 0) + 1) to targetId
                 }
             }
             Intent.ACTION_SEND -> {
                 val mime = incoming.type.orEmpty()
-                if (mime.startsWith("text/")) {
-                    val text = incoming.getStringExtra(Intent.EXTRA_TEXT)
-                    val subject = incoming.getStringExtra(Intent.EXTRA_SUBJECT)
-                    if (!text.isNullOrBlank()) {
-                        pendingSharedTextTrigger = ((pendingSharedTextTrigger?.first ?: 0) + 1) to (text to subject)
+                if (mime.startsWith("text/", ignoreCase = true)) {
+                    IntentInputValidator.validateSharedText(
+                        mimeType = mime,
+                        rawText = incoming.getStringExtra(Intent.EXTRA_TEXT),
+                        rawSubject = incoming.getStringExtra(Intent.EXTRA_SUBJECT),
+                    ).onSuccess { (safeText, safeSubject) ->
+                        pendingSharedTextTrigger = ((pendingSharedTextTrigger?.first ?: 0) + 1) to (safeText to safeSubject)
+                    }.onFailure { err ->
+                        Toast.makeText(this, err.message ?: "تعذر قبول النص المشارك", Toast.LENGTH_SHORT).show()
                     }
-                } else if (mime.startsWith("image/")) {
+                } else if (mime.startsWith("image/", ignoreCase = true)) {
                     @Suppress("DEPRECATION")
                     val imgUri = incoming.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)
                     if (imgUri != null) {
-                        pendingSharedImageTrigger = ((pendingSharedImageTrigger?.first ?: 0) + 1) to imgUri
+                        val resolvedMime = runCatching { contentResolver.getType(imgUri) }.getOrNull()
+                        IntentInputValidator.validateSharedImageUri(
+                            declaredMime = mime,
+                            scheme = imgUri.scheme,
+                            authority = imgUri.authority,
+                            appPackageName = packageName,
+                            resolvedMime = resolvedMime,
+                        ).onSuccess {
+                            pendingSharedImageTrigger = ((pendingSharedImageTrigger?.first ?: 0) + 1) to imgUri
+                        }.onFailure { err ->
+                            Toast.makeText(this, err.message ?: "تعذر قبول الصورة المشاركة", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 }
             }
