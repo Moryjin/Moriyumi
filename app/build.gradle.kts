@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.moryjin.moriyumi"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.moryjin.moriyumi"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 70001
         versionName = "7.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
