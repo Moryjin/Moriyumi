@@ -50,7 +50,7 @@ Built by Abdelazim Al-Shuraiki (Mory).
 | هل يجمع التطبيق أو يشارك أي بيانات مستخدم مطلوبة؟ | **لا (`No`)** — التطبيق لا يحتوي أصلاً على إذن `android.permission.INTERNET` ولا يتضمن أي `SDK` للتحليلات أو الإعلانات أو تقارير الأعطال. |
 | هل توجد حسابات مستخدمين؟ | **لا (`No`)** — تطبيق محلي بالكامل (`Offline-First`). |
 | هل يطلب إذن `RECORD_AUDIO`؟ | **نعم** — يُستخدم محلياً فقط عند تسجيل ملاحظة صوتية داخل الجهاز ولا يُرفع أبداً، وموضّح صراحةً في `website/privacy.html`. |
-| رابط سياسة الخصوصية الرسمي | `https://moryjin.github.io/Moriyumi/privacy.html` (المصدر: `website/privacy.html`). |
+| رابط سياسة الخصوصية الرسمي | `https://moryjin.github.io/Vaelith/privacy.html` (المصدر: `website/privacy.html`). |
 
 ---
 

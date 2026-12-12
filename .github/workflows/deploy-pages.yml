@@ -1,4 +1,4 @@
-name: Deploy Moriyumi Atelier Pages
+name: Deploy VÆLITH Official Website (GitHub Pages)
 
 on:
   push:

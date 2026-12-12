@@ -410,16 +410,16 @@ public static class WindowsPortableIntegrator
         catch { }
 
         using var key = Registry.CurrentUser.CreateSubKey(UninstallRegPath);
-        key.SetValue("DisplayName", "Moriyumi v6.0.0 «ريماي» (Remai)");
-        key.SetValue("DisplayVersion", "6.0.0");
+        key.SetValue("DisplayName", "VÆLITH 1.0.0 «رين» (Ren)");
+        key.SetValue("DisplayVersion", "1.0.0");
         key.SetValue("Publisher", "Moryjin");
         key.SetValue("InstallLocation", installDir);
         key.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));
         key.SetValue("DisplayIcon", $"\"{targetExe}\",0");
         key.SetValue("UninstallString", $"\"{targetExe}\" --uninstall-setup");
         key.SetValue("QuietUninstallString", $"\"{targetExe}\" --uninstall-integration");
-        key.SetValue("URLInfoAbout", "https://moryjin.github.io/Moriyumi/");
-        key.SetValue("HelpLink", "https://github.com/Moryjin/Moriyumi/releases/tag/v6.0.0");
+        key.SetValue("URLInfoAbout", "https://moryjin.github.io/Vaelith/");
+        key.SetValue("HelpLink", "https://github.com/Moryjin/Vaelith/releases/latest");
         key.SetValue("EstimatedSize", sizeKb, RegistryValueKind.DWord);
         key.SetValue("NoModify", 1, RegistryValueKind.DWord);
         key.SetValue("NoRepair", 1, RegistryValueKind.DWord);

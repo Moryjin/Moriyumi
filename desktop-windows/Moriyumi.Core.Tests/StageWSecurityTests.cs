@@ -23,7 +23,7 @@ public sealed class StageWSecurityTests
 
         // Navigation confinement
         Assert.Equal(NavigationDecision.AllowInternal, WindowsHostSecurityPolicy.ClassifyNavigation("https://app.moriyumi.local/index.html"));
-        Assert.Equal(NavigationDecision.OpenExternalBrowser, WindowsHostSecurityPolicy.ClassifyNavigation("https://github.com/Moryjin/Moriyumi"));
+        Assert.Equal(NavigationDecision.OpenExternalBrowser, WindowsHostSecurityPolicy.ClassifyNavigation("https://github.com/Moryjin/Vaelith"));
         Assert.Equal(NavigationDecision.Block, WindowsHostSecurityPolicy.ClassifyNavigation("file:///C:/Users/secret.txt"));
         Assert.Equal(NavigationDecision.Block, WindowsHostSecurityPolicy.ClassifyNavigation("javascript:alert(1)"));
         Assert.Equal(NavigationDecision.Block, WindowsHostSecurityPolicy.ClassifyNavigation("data:text/html,<h1>pwn</h1>"));
