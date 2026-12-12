@@ -13,8 +13,10 @@ import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.text.PDFTextStripper
+import java.io.FilterInputStream
 import java.io.InputStream
 import java.io.OutputStream
+import java.io.PushbackInputStream
 
 /**
  * 100% Offline PDF Import & Pro Arabic RTL PDF Export Engine for Moriyumi v4.0.
@@ -22,6 +24,46 @@ import java.io.OutputStream
  * extraction and Android native PdfDocument for RTL-aligned multi-page exports.
  */
 object MoriyumiPdfEngine {
+    const val MAX_PDF_BYTES = 50L * 1024L * 1024L
+    const val MAX_PDF_PAGES = 400
+    const val MAX_OUTPUT_CHARS = 4_000_000
+
+    class BoundedPdfInputStream(
+        source: InputStream,
+        private val maxBytes: Long = MAX_PDF_BYTES,
+    ) : FilterInputStream(source) {
+        private var bytesRead = 0L
+
+        override fun read(): Int {
+            val b = super.read()
+            if (b != -1) {
+                bytesRead++
+                if (bytesRead > maxBytes) {
+                    throw IllegalArgumentException("حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)")
+                }
+            }
+            return b
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = super.read(b, off, len)
+            if (n > 0) {
+                bytesRead += n
+                if (bytesRead > maxBytes) {
+                    throw IllegalArgumentException("حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)")
+                }
+            }
+            return n
+        }
+    }
+
+    fun validatePdfHeader(headerBytes: ByteArray, length: Int = headerBytes.size): Result<Unit> = runCatching {
+        val len = length.coerceAtMost(headerBytes.size)
+        require(len >= 5) { "ملف PDF تالف أو فارغ" }
+        val head = String(headerBytes, 0, len.coerceAtMost(1024), Charsets.ISO_8859_1)
+        require(head.contains("%PDF-")) { "الملف ليس مستند PDF صالحاً (ترويسة %PDF- مفقودة)" }
+    }
+
     @Volatile
     private var pdfBoxInitialized = false
 
@@ -42,7 +84,14 @@ object MoriyumiPdfEngine {
         fallbackTitle: String,
     ): Result<ImportedDocument> = runCatching {
         ensureInit(context)
-        PDDocument.load(input).use { doc ->
+        val bounded = BoundedPdfInputStream(input, MAX_PDF_BYTES)
+        val pushback = PushbackInputStream(bounded, 1024)
+        val header = ByteArray(1024)
+        val headerRead = pushback.read(header)
+        validatePdfHeader(header, headerRead.coerceAtLeast(0)).getOrThrow()
+        if (headerRead > 0) pushback.unread(header, 0, headerRead)
+
+        PDDocument.load(pushback).use { doc ->
             if (doc.isEncrypted) {
                 error("ملف PDF محمي بكلمة مرور ولا يمكن استخراج نصه مباشرة")
             }
@@ -52,13 +101,16 @@ object MoriyumiPdfEngine {
             val stripper = PDFTextStripper().apply {
                 sortByPosition = true
             }
-            val sb = StringBuilder(pageCount * 800)
-            val maxPages = pageCount.coerceAtMost(400)
+            val maxPages = pageCount.coerceAtMost(MAX_PDF_PAGES)
+            val sb = StringBuilder((maxPages * 800).coerceAtMost(1_000_000))
             for (p in 1..maxPages) {
                 stripper.startPage = p
                 stripper.endPage = p
                 val pageText = stripper.getText(doc).trim()
                 if (pageText.isNotEmpty()) {
+                    if (sb.length + pageText.length > MAX_OUTPUT_CHARS) {
+                        error("النص المستخرج من ملف PDF يتجاوز الحد الآمن (${MAX_OUTPUT_CHARS} حرف)")
+                    }
                     if (sb.isNotEmpty()) sb.append("\n\n")
                     if (pageCount > 1) {
                         sb.append("## صفحة ").append(p).append("\n\n")

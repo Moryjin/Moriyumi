@@ -469,20 +469,12 @@ fun SettingsScreen(
                                 colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
                             )
                         }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("حماية الشاشة (FLAG_SECURE)", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
-                                Text("يمنع لقطات الشاشة ومعاينة التطبيقات الأخيرة", style = MaterialTheme.typography.bodySmall, color = c.muted)
-                            }
-                            Switch(
-                                checked = settings.flagSecureEnabled || settings.securityEnabled,
-                                enabled = !settings.securityEnabled,
-                                onCheckedChange = { vm.setFlagSecureEnabled(it) },
-                                colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Text("حماية معاينة التطبيقات الأخيرة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                            Text(
+                                "عند تفعيل القفل تُخفى معاينة التطبيق في قائمة التطبيقات الأخيرة على أندرويد 13+ مع إبقاء لقطات الشاشة مسموحة.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = c.muted,
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -790,8 +782,17 @@ fun SettingsScreen(
                             Button(
                                 onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                                    cm?.setPrimaryClip(ClipData.newPlainText("Vaelith Recovery Key", recKey))
-                                    Toast.makeText(context, "تم نسخ مفتاح الاسترداد", Toast.LENGTH_SHORT).show()
+                                    val clip = ClipData.newPlainText("Vaelith Recovery Key", recKey).apply {
+                                        description.extras = android.os.PersistableBundle().apply {
+                                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                                                putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true)
+                                            } else {
+                                                putBoolean("android.content.extra.IS_SENSITIVE", true)
+                                            }
+                                        }
+                                    }
+                                    cm?.setPrimaryClip(clip)
+                                    Toast.makeText(context, "تم نسخ مفتاح الاسترداد كعنصر حساس", Toast.LENGTH_SHORT).show()
                                     generatedRecoveryKey = null
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),

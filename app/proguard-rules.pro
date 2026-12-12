@@ -17,3 +17,11 @@
 -dontwarn java.awt.**
 -dontwarn javax.imageio.**
 -keep class com.tom_roush.pdfbox.** { *; }
+
+# Stage 3P (P3-09): Strip verbose/debug/info logs from transitive libraries in release & benchmark builds
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

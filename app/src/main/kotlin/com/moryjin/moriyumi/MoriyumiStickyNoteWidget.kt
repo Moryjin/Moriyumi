@@ -27,11 +27,12 @@ class MoriyumiStickyNoteWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val prefs = context.getSharedPreferences(STICKY_WIDGET_PREFS, Context.MODE_PRIVATE)
-        val noteId = prefs.getString(KEY_NOTE_ID, null)
-        val title = prefs.getString(KEY_TITLE, "ملاحظة لاصقة — موريومي") ?: "ملاحظة لاصقة"
-        val body = prefs.getString(KEY_BODY, "ثبّت أي ملاحظة ملونة أو قائمة مهام لتظهر هنا فوراً") ?: ""
-        val badge = prefs.getString(KEY_BADGE, "v7.0 «رين»") ?: "v7.0 «رين»"
-        val colorHex = prefs.getString(KEY_COLOR_HEX, "#38BDF8") ?: "#38BDF8"
+        val isLocked = prefs.getBoolean(KEY_APP_LOCKED, false)
+        val noteId = if (isLocked) null else prefs.getString(KEY_NOTE_ID, null)
+        val title = if (isLocked) WidgetRedactor.LOCKED_WIDGET_TITLE else (prefs.getString(KEY_TITLE, "ملاحظة لاصقة — فاليث") ?: "ملاحظة لاصقة")
+        val body = if (isLocked) WidgetRedactor.LOCKED_WIDGET_BODY else (prefs.getString(KEY_BODY, "ثبّت أي ملاحظة ملونة أو قائمة مهام لتظهر هنا فوراً") ?: "")
+        val badge = if (isLocked) WidgetRedactor.LOCKED_WIDGET_BADGE else (prefs.getString(KEY_BADGE, "VÆLITH") ?: "VÆLITH")
+        val colorHex = if (isLocked) "#A78BFA" else (prefs.getString(KEY_COLOR_HEX, "#38BDF8") ?: "#38BDF8")
 
         val bgBmp = renderStickyBackdrop(colorHex)
 
@@ -101,40 +102,28 @@ class MoriyumiStickyNoteWidget : AppWidgetProvider() {
         private const val KEY_BODY = "body"
         private const val KEY_BADGE = "badge"
         private const val KEY_COLOR_HEX = "color_hex"
+        private const val KEY_APP_LOCKED = "app_locked"
 
-        fun refreshFromNotes(context: Context, notes: List<NoteItem>) {
-            val active = notes.filter { !it.isTrashed && !it.isSecretLocked }
-            val chosen = active.firstOrNull { it.isPinned && !it.colorHex.isNullOrBlank() }
-                ?: active.firstOrNull { it.isPinned }
-                ?: active.firstOrNull { !it.colorHex.isNullOrBlank() }
-                ?: active.firstOrNull()
-
+        fun refreshFromNotes(context: Context, notes: List<NoteItem>, appLockEnabled: Boolean = false) {
             val prefs = context.getSharedPreferences(STICKY_WIDGET_PREFS, Context.MODE_PRIVATE)
-            if (chosen != null) {
-                val title = deriveDisplayTitle(chosen.title, chosen.content)
-                val body = if (chosen.checklistItems.isNotEmpty()) {
-                    chosen.checklistItems.take(5).joinToString("\n") {
-                        (if (it.isDone) "✓ " else "○ ") + it.text
-                    }
-                } else {
-                    chosen.content.trim().take(210).ifBlank { "اضغط للكتابة..." }
-                }
-                val badge = if (chosen.checklistItems.isNotEmpty()) {
-                    val done = chosen.checklistItems.count { it.isDone }
-                    "☑️ $done/${chosen.checklistItems.size}"
-                } else {
-                    chosen.moodEmoji ?: "📌 لاصقة"
-                }
+            val payload = WidgetRedactor.buildStickyWidgetPayload(notes, appLockEnabled)
+            if (payload == null) {
+                prefs.edit().clear().apply()
+            } else if (payload.isRedacted) {
+                // Stage 3P (P3-03): scrub all cached plaintext when App Lock is enabled
                 prefs.edit()
-                    .putString(KEY_NOTE_ID, chosen.id)
-                    .putString(KEY_TITLE, title)
-                    .putString(KEY_BODY, body)
-                    .putString(KEY_BADGE, badge)
-                    .putString(KEY_COLOR_HEX, chosen.colorHex ?: "#38BDF8")
+                    .clear()
+                    .putBoolean(KEY_APP_LOCKED, true)
                     .apply()
             } else {
-                // SEC-06: clear stale plaintext when all remaining notes are deleted or locked
-                prefs.edit().clear().apply()
+                prefs.edit()
+                    .putBoolean(KEY_APP_LOCKED, false)
+                    .putString(KEY_NOTE_ID, payload.noteId)
+                    .putString(KEY_TITLE, payload.title)
+                    .putString(KEY_BODY, payload.body)
+                    .putString(KEY_BADGE, payload.badge)
+                    .putString(KEY_COLOR_HEX, payload.colorHex)
+                    .apply()
             }
 
             val mgr = AppWidgetManager.getInstance(context)
