@@ -7,17 +7,21 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   verify-and-build:
-    name: Hygiene, Unit Tests, Release APK & Play AAB
+    name: Hygiene, Unit Tests, Lint, Release APK & Play AAB
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Verify Zero Committed Secrets & Zero Ad SDKs
         run: |
+          set -euo pipefail
           if [ -f ".env" ]; then
             echo "ERROR: .env file must never be committed!"
             exit 1
@@ -29,7 +33,7 @@ jobs:
           echo "Hygiene check passed: zero .env files and zero ad SDKs."
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           java-version: "17"
           distribution: "temurin"
@@ -52,46 +56,83 @@ jobs:
         env:
           MORIYUMI_KEYSTORE_BASE64: ${{ secrets.MORIYUMI_KEYSTORE_BASE64 }}
           MORIYUMI_KEYSTORE_PASSWORD: ${{ secrets.MORIYUMI_KEYSTORE_PASSWORD }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
           if [ -n "$MORIYUMI_KEYSTORE_BASE64" ]; then
             printf '%s' "$MORIYUMI_KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 --decode > "$RUNNER_TEMP/moriyumi-release.p12"
             echo "MORIYUMI_KEYSTORE_PATH=$RUNNER_TEMP/moriyumi-release.p12" >> "$GITHUB_ENV"
+            echo "HAS_RELEASE_KEYSTORE=true" >> "$GITHUB_ENV"
             keytool -list -keystore "$RUNNER_TEMP/moriyumi-release.p12" -storetype PKCS12 -storepass "$MORIYUMI_KEYSTORE_PASSWORD" | grep -E "Keystore type:|PrivateKeyEntry|Certificate fingerprint" || true
             echo "Permanent release keystore decoded and verified cleanly."
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ] || [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "HAS_RELEASE_KEYSTORE=false" >> "$GITHUB_ENV"
+            echo "Non-main / PR build without keystore secret: verifying unsigned release build only (never falling back to debug signing)."
           else
-            echo "No release keystore secret provided; falling back to debug signing."
+            echo "ERROR (SEC-04): MORIYUMI_KEYSTORE_BASE64 secret is REQUIRED on main branch builds!"
+            exit 1
           fi
 
-      - name: Build Signed/Aligned Release APK & Play Store AAB
+      - name: Build Signed Release APK & Play Store AAB (or Unsigned PR Verification)
         env:
           MORIYUMI_KEYSTORE_PASSWORD: ${{ secrets.MORIYUMI_KEYSTORE_PASSWORD }}
           MORIYUMI_KEY_ALIAS: ${{ secrets.MORIYUMI_KEY_ALIAS }}
           MORIYUMI_KEY_PASSWORD: ${{ secrets.MORIYUMI_KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
-
-      - name: Locate & Summarize Release Artifacts
+          HAS_RELEASE_KEYSTORE: ${{ env.HAS_RELEASE_KEYSTORE }}
         run: |
+          set -euo pipefail
+          if [ "$HAS_RELEASE_KEYSTORE" = "true" ]; then
+            ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+          else
+            ./gradlew :app:assembleRelease :app:bundleRelease -PallowUnsignedReleaseCi=true --stacktrace
+          fi
+
+      - name: Locate & Verify Release Artifacts & Signing Certificate
+        env:
+          HAS_RELEASE_KEYSTORE: ${{ env.HAS_RELEASE_KEYSTORE }}
+          EXPECTED_RELEASE_CERT_SHA256: ${{ secrets.EXPECTED_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
           APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
           AAB_PATH=$(find app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          test -n "$APK_PATH" && test -n "$AAB_PATH"
           echo "APK: $APK_PATH ($(stat -c%s "$APK_PATH") bytes)"
           echo "AAB: $AAB_PATH ($(stat -c%s "$AAB_PATH") bytes)"
           sha256sum "$APK_PATH" "$AAB_PATH"
-          echo "=== VERIFYING APK SIGNING CERTIFICATE ==="
-          keytool -printcert -jarfile "$APK_PATH" | grep -E "Owner:|Issuer:|SHA256:" || true
+          if [ "$HAS_RELEASE_KEYSTORE" = "true" ]; then
+            echo "=== VERIFYING APK SIGNING CERTIFICATE ==="
+            CERT_INFO=$(keytool -printcert -jarfile "$APK_PATH")
+            echo "$CERT_INFO" | grep -E "Owner:|Issuer:|SHA256:" || true
+            if echo "$CERT_INFO" | grep -qi "Android Debug"; then
+              echo "ERROR (SEC-04): Release APK must NEVER be signed with Android Debug certificate!"
+              exit 1
+            fi
+            if [ -n "$EXPECTED_RELEASE_CERT_SHA256" ]; then
+              ACTUAL_SHA256=$(echo "$CERT_INFO" | awk '/SHA256:/{print $2; exit}')
+              if [ "$ACTUAL_SHA256" != "$EXPECTED_RELEASE_CERT_SHA256" ]; then
+                echo "ERROR (SEC-04): Certificate SHA-256 mismatch! Expected=$EXPECTED_RELEASE_CERT_SHA256 Actual=$ACTUAL_SHA256"
+                exit 1
+              fi
+              echo "Certificate SHA-256 verified against EXPECTED_RELEASE_CERT_SHA256."
+            fi
+          fi
 
       - name: Clean Up Temporary Signing Keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/moriyumi-release.p12"
 
       - name: Upload Release APK Artifact
-        uses: actions/upload-artifact@v4
+        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: moriyumi-v2-kotlin-apk
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
       - name: Upload Release Play AAB Artifact
-        uses: actions/upload-artifact@v4
+        if: env.HAS_RELEASE_KEYSTORE == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: moriyumi-v2-release-bundle
           path: app/build/outputs/bundle/release/*.aab
