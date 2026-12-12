@@ -76,7 +76,6 @@ import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.ReminderRepeat
 import com.moryjin.moriyumi.core.model.SolarPlanetDef
 import com.moryjin.moriyumi.core.model.TocHeading
-import com.moryjin.moriyumi.core.model.WorldCountryDirectory
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
 import com.moryjin.moriyumi.media.AmbientSoundPreset
@@ -454,12 +453,7 @@ fun NotePowerPropertiesDialog(
     val c = MoriyumiTheme.colors
     var selectedPlanetId by remember(note.planetId) { mutableStateOf(note.planetId.ifBlank { DefaultSolarSystem.EARTH_ID }) }
     var selectedMoonId by remember(note.moonId) { mutableStateOf(note.moonId) }
-    var countryQuery by remember { mutableStateOf("") }
     val selectedPlanet = planets.firstOrNull { it.id == selectedPlanetId } ?: planets.first()
-    val filteredCountries = remember(countryQuery) {
-        if (countryQuery.isBlank()) WorldCountryDirectory.COUNTRIES.take(14)
-        else WorldCountryDirectory.COUNTRIES.filter { it.nameAr.contains(countryQuery.trim(), true) }.take(12)
-    }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -633,9 +627,9 @@ fun NotePowerPropertiesDialog(
                     }
                 }
 
-                // 6. Planet / Moon / Earth Country Pinning & Transfer
+                // 6. Planet / Moon Pinning & Transfer
                 item {
-                    Text("🪐 الكوكب والقمر وخريطة الدول (نقل فوري)", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text("الكوكب والقمر (نقل فوري)", style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(planets) { p ->
@@ -647,7 +641,7 @@ fun NotePowerPropertiesDialog(
                                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable {
                                     selectedPlanetId = p.id
                                     selectedMoonId = null
-                                    onMoveToCelestial(p.id, null, if (p.isEarth) note.countryCode else null, note.geoLat, note.geoLon)
+                                    onMoveToCelestial(p.id, null, if (p.isEarth) note.countryCode else null, if (p.isEarth) note.geoLat else null, if (p.isEarth) note.geoLon else null)
                                 },
                             ) {
                                 Text(p.nameAr, style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
@@ -657,7 +651,7 @@ fun NotePowerPropertiesDialog(
 
                     if (selectedPlanet.moons.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("🌙 أقمار ${selectedPlanet.nameAr}:", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        Text("أقمار ${selectedPlanet.nameAr}:", style = MaterialTheme.typography.labelSmall, color = c.muted)
                         Spacer(modifier = Modifier.height(4.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(selectedPlanet.moons) { m ->
@@ -671,34 +665,7 @@ fun NotePowerPropertiesDialog(
                                         onMoveToCelestial(selectedPlanet.id, selectedMoonId, null, null, null)
                                     },
                                 ) {
-                                    Text("🌙 ${m.nameAr}", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
-                                }
-                            }
-                        }
-                    }
-
-                    if (selectedPlanet.isEarth && selectedMoonId == null) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedTextField(
-                            value = countryQuery,
-                            onValueChange = { countryQuery = it },
-                            placeholder = { Text("ابحث عن دولة في كوكب الأرض...") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            items(filteredCountries) { country ->
-                                val active = note.countryCode.equals(country.code, ignoreCase = true)
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (active) c.primary.copy(alpha = 0.26f) else c.surfaceTint.copy(alpha = 0.45f),
-                                    border = BorderStroke(1.dp, if (active) c.primary else c.border),
-                                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
-                                        onMoveToCelestial(DefaultSolarSystem.EARTH_ID, null, country.code, country.latDeg, country.lonDeg)
-                                    },
-                                ) {
-                                    Text("${country.flagEmoji} ${country.nameAr}", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                                    Text(m.nameAr, style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                                 }
                             }
                         }
