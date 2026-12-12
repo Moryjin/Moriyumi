@@ -19,6 +19,7 @@ import com.moryjin.moriyumi.core.model.ReminderRepeat
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.TimeZone
@@ -45,14 +46,12 @@ class NoteReminderReceiver : BroadcastReceiver() {
                             return@launch
                         }
                         val nowMs = System.currentTimeMillis()
-                        val isSealedCapsule = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
-                        val isPrivate = note.isSecretLocked || isSealedCapsule
-                        val title = if (isPrivate) "🔒 تذكير بملاحظة محمية" else deriveDisplayTitle(note.title, note.content)
-                        val preview = if (isPrivate) {
-                            "افتح موريومي للتحقق وعرض الملاحظة"
-                        } else {
-                            note.content.trim().take(160)
-                        }
+                        val appLockEnabled = runCatching { storage.settings.first().securityEnabled }.getOrDefault(false)
+                        val (title, preview) = NotificationRedactor.buildReminderContent(
+                            note = note,
+                            nowMs = nowMs,
+                            appLockEnabled = appLockEnabled,
+                        )
                         NoteReminderScheduler.postReminderNotification(context, noteId, title, preview)
 
                         val scheduledAnchor = note.reminderAtMs ?: nowMs
@@ -259,21 +258,14 @@ object NoteReminderScheduler {
         }
     }
 
-    fun pinNoteToStatusBar(context: Context, note: NoteItem) {
+    fun pinNoteToStatusBar(context: Context, note: NoteItem, appLockEnabled: Boolean = false) {
         if (!canPostNotifications(context)) return
         ensureChannels(context)
-        val isSealed = (note.timeCapsuleUnlockAtMs ?: 0L) > System.currentTimeMillis()
-        val isPrivate = note.isSecretLocked || isSealed
-        val title = if (isPrivate) "🔒 ملاحظة محمية" else deriveDisplayTitle(note.title, note.content)
-        val body = if (isPrivate) {
-            "اضغط لفتح الملاحظة بعد التحقق"
-        } else if (note.checklistItems.isNotEmpty()) {
-            val done = note.checklistItems.count { it.isDone }
-            val previewItems = note.checklistItems.take(3).joinToString(" · ") { (if (it.isDone) "✓ " else "○ ") + it.text }
-            "قائمة مهام ($done/${note.checklistItems.size}): $previewItems"
-        } else {
-            note.content.trim().take(180).ifBlank { "ملاحظة مثبتة في شريط الإشعارات" }
-        }
+        val (title, body) = NotificationRedactor.buildStatusBarPinContent(
+            note = note,
+            nowMs = System.currentTimeMillis(),
+            appLockEnabled = appLockEnabled,
+        )
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
             action = MainActivity.ACTION_OPEN_NOTE

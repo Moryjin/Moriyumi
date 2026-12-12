@@ -37,12 +37,13 @@ class MoriyumiTreeWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val prefs = context.getSharedPreferences(VISUAL_WIDGET_PREFS, Context.MODE_PRIVATE)
-        val treeTitle = prefs.getString(KEY_TREE_TITLE, "غابة الأفكار") ?: "غابة الأفكار"
-        val treeStage = prefs.getString(KEY_TREE_STAGE, "🌱 بذرة") ?: "🌱 بذرة"
-        val treeWords = prefs.getInt(KEY_TREE_WORDS, 0)
+        val isLocked = prefs.getBoolean(KEY_APP_LOCKED, false)
+        val treeTitle = if (isLocked) WidgetRedactor.LOCKED_WIDGET_TITLE else (prefs.getString(KEY_TREE_TITLE, "غابة الأفكار") ?: "غابة الأفكار")
+        val treeStage = if (isLocked) WidgetRedactor.LOCKED_WIDGET_BADGE else (prefs.getString(KEY_TREE_STAGE, "🌱 بذرة") ?: "🌱 بذرة")
+        val treeWords = if (isLocked) 0 else prefs.getInt(KEY_TREE_WORDS, 0)
         val treeGoal = prefs.getInt(KEY_TREE_GOAL, 500)
-        val treeNodes = prefs.getInt(KEY_TREE_NODES, 1)
-        val treeCount = prefs.getInt(KEY_TREE_COUNT, 0)
+        val treeNodes = if (isLocked) 1 else prefs.getInt(KEY_TREE_NODES, 1)
+        val treeCount = if (isLocked) 0 else prefs.getInt(KEY_TREE_COUNT, 0)
         val style = IdeaTreeVisualStyle.fromStored(prefs.getString(KEY_TREE_STYLE, IdeaTreeVisualStyle.ORGANIC_TREE.name))
         val progress = (treeWords.toFloat() / treeGoal.coerceAtLeast(1).toFloat()).coerceIn(0.12f, 1f)
 
@@ -60,8 +61,11 @@ class MoriyumiTreeWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_tree_badge, treeStage)
             views.setTextViewText(
                 R.id.widget_tree_subtitle,
-                if (treeCount > 0) "$treeWords / $treeGoal كلمة · $treeNodes عقدة · $treeCount شجرة"
-                else "ازرع أول شجرة فكرة في موريومي",
+                when {
+                    isLocked -> WidgetRedactor.LOCKED_WIDGET_BODY
+                    treeCount > 0 -> "$treeWords / $treeGoal كلمة · $treeNodes عقدة · $treeCount شجرة"
+                    else -> "ازرع أول شجرة فكرة في فاليث"
+                },
             )
             views.setImageViewBitmap(R.id.widget_tree_canvas_img, bmp)
 
@@ -88,6 +92,7 @@ class MoriyumiTreeWidget : AppWidgetProvider() {
         const val KEY_TREE_NODES = "tree_nodes"
         const val KEY_TREE_COUNT = "tree_count"
         const val KEY_TREE_STYLE = "tree_style"
+        const val KEY_APP_LOCKED = "app_locked"
     }
 }
 
@@ -100,8 +105,9 @@ class MoriyumiPlanetWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val prefs = context.getSharedPreferences(VISUAL_WIDGET_PREFS, Context.MODE_PRIVATE)
-        val noteCount = prefs.getInt(KEY_PLANET_NODES, 0)
-        val linkCount = prefs.getInt(KEY_PLANET_LINKS, 0)
+        val isLocked = prefs.getBoolean(MoriyumiTreeWidget.KEY_APP_LOCKED, false)
+        val noteCount = if (isLocked) 0 else prefs.getInt(KEY_PLANET_NODES, 0)
+        val linkCount = if (isLocked) 0 else prefs.getInt(KEY_PLANET_LINKS, 0)
 
         val bmp = MoriyumiVisualWidgetRenderer.renderPlanetBitmap(
             width = 460,
@@ -116,8 +122,11 @@ class MoriyumiPlanetWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_planet_badge, "v6 «ريماي»")
             views.setTextViewText(
                 R.id.widget_planet_subtitle,
-                if (noteCount > 0) "$noteCount عقدة معرفية · $linkCount رابط متشابك"
-                else "ابدأ التدوين لتضيء خريطتك المعرفية",
+                when {
+                    isLocked -> WidgetRedactor.LOCKED_WIDGET_BODY
+                    noteCount > 0 -> "$noteCount عقدة معرفية · $linkCount رابط متشابك"
+                    else -> "ابدأ التدوين لتضيء خريطتك المعرفية"
+                },
             )
             views.setImageViewBitmap(R.id.widget_planet_canvas_img, bmp)
 
@@ -148,15 +157,27 @@ object MoriyumiVisualWidgets {
         activeNotes: List<NoteItem>,
         claimedTreeIds: Set<String>,
         streakDays: Int,
+        appLockEnabled: Boolean = false,
     ) {
         runCatching {
+            val prefsEditor = context.getSharedPreferences(VISUAL_WIDGET_PREFS, Context.MODE_PRIVATE).edit()
+            if (appLockEnabled) {
+                prefsEditor.clear()
+                    .putBoolean(MoriyumiTreeWidget.KEY_APP_LOCKED, true)
+                    .apply()
+                MoriyumiQuickNoteWidget.refreshAll(context, 0, 0, appLockEnabled = true)
+                MoriyumiStickyNoteWidget.refreshFromNotes(context, emptyList(), appLockEnabled = true)
+                broadcastUpdate(context, MoriyumiTreeWidget::class.java)
+                broadcastUpdate(context, MoriyumiPlanetWidget::class.java)
+                return
+            }
             val publicNotes = activeNotes.filter { !it.isTrashed && !it.isSecretLocked }
             val trees = IdeaTreeGrowthEngine.evaluateAllTrees(publicNotes, claimedTreeIds)
             val leadTree = trees.firstOrNull()
             val totalLinks = publicNotes.sumOf { MoriyumiKnowledgeEngine.extractWikiLinks(it.content).size }
 
-            context.getSharedPreferences(VISUAL_WIDGET_PREFS, Context.MODE_PRIVATE)
-                .edit()
+            prefsEditor
+                .putBoolean(MoriyumiTreeWidget.KEY_APP_LOCKED, false)
                 .putString(MoriyumiTreeWidget.KEY_TREE_TITLE, leadTree?.rootTitle ?: "غابة الأفكار")
                 .putString(MoriyumiTreeWidget.KEY_TREE_STAGE, leadTree?.stage?.badgeAr ?: "🌱 بذرة")
                 .putInt(MoriyumiTreeWidget.KEY_TREE_WORDS, leadTree?.totalSubstantiveWords ?: 0)
@@ -168,8 +189,8 @@ object MoriyumiVisualWidgets {
                 .putInt(MoriyumiPlanetWidget.KEY_PLANET_LINKS, totalLinks)
                 .apply()
 
-            MoriyumiQuickNoteWidget.refreshAll(context, publicNotes.size, streakDays)
-            MoriyumiStickyNoteWidget.refreshFromNotes(context, publicNotes)
+            MoriyumiQuickNoteWidget.refreshAll(context, publicNotes.size, streakDays, appLockEnabled = false)
+            MoriyumiStickyNoteWidget.refreshFromNotes(context, publicNotes, appLockEnabled = false)
             broadcastUpdate(context, MoriyumiTreeWidget::class.java)
             broadcastUpdate(context, MoriyumiPlanetWidget::class.java)
         }

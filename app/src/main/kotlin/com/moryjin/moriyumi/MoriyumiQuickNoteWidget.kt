@@ -12,13 +12,18 @@ class MoriyumiQuickNoteWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val noteCount = prefs.getInt(KEY_NOTE_COUNT, 0)
-        val streak = prefs.getInt(KEY_STREAK, 0)
+        val isLocked = prefs.getBoolean(KEY_APP_LOCKED, false)
+        val noteCount = if (isLocked) 0 else prefs.getInt(KEY_NOTE_COUNT, 0)
+        val streak = if (isLocked) 0 else prefs.getInt(KEY_STREAK, 0)
         for (widgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_moriyumi_quick_note)
             views.setTextViewText(
                 R.id.widget_moriyumi_stats,
-                if (noteCount > 0) "$noteCount ملاحظة · التزام $streak يوم" else "مرسم الملاحظات جاهز",
+                when {
+                    isLocked -> WidgetRedactor.LOCKED_WIDGET_STATS
+                    noteCount > 0 -> "$noteCount ملاحظة · التزام $streak يوم"
+                    else -> "مرسم فاليث جاهز"
+                },
             )
             val openAppIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -52,14 +57,19 @@ class MoriyumiQuickNoteWidget : AppWidgetProvider() {
         private const val PREFS_NAME = "moriyumi_widget_cache"
         private const val KEY_NOTE_COUNT = "note_count"
         private const val KEY_STREAK = "streak_days"
+        private const val KEY_APP_LOCKED = "app_locked"
 
-        fun refreshAll(context: Context, noteCount: Int, streakDays: Int) {
+        fun refreshAll(context: Context, noteCount: Int, streakDays: Int, appLockEnabled: Boolean = false) {
             runCatching {
-                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .edit()
-                    .putInt(KEY_NOTE_COUNT, noteCount)
-                    .putInt(KEY_STREAK, streakDays)
-                    .apply()
+                val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                if (appLockEnabled) {
+                    editor.clear().putBoolean(KEY_APP_LOCKED, true)
+                } else {
+                    editor.putBoolean(KEY_APP_LOCKED, false)
+                        .putInt(KEY_NOTE_COUNT, noteCount)
+                        .putInt(KEY_STREAK, streakDays)
+                }
+                editor.apply()
                 val mgr = AppWidgetManager.getInstance(context)
                 val ids = mgr.getAppWidgetIds(ComponentName(context, MoriyumiQuickNoteWidget::class.java))
                 if (ids.isNotEmpty()) {
