@@ -97,7 +97,9 @@ import com.moryjin.moriyumi.core.ui.components.AtelierTopBar
 import com.moryjin.moriyumi.core.ui.components.MoriyumiMotion
 import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.PI
 import kotlin.math.acos
 import kotlin.math.atan2
@@ -105,6 +107,8 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.math.sqrt
+
+private class GraphMutableRef<T>(var value: T)
 
 private enum class MindMapViewMode(val labelAr: String) {
     SOLAR_SYSTEM("المجموعة الشمسية"),
@@ -150,6 +154,7 @@ fun KnowledgeGraphScreen(
     var searchQuery by remember { mutableStateOf("") }
     var selectedNodeId by remember { mutableStateOf<String?>(null) }
     var resetCounter by remember { mutableIntStateOf(0) }
+    var nodeCap by remember { mutableIntStateOf(DEFAULT_GRAPH_NODE_CAP) }
 
     if (viewMode == MindMapViewMode.SOLAR_SYSTEM) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -179,11 +184,18 @@ fun KnowledgeGraphScreen(
         return
     }
 
-    val graphData = remember(notes, filter) {
-        MoriyumiKnowledgeEngine.buildGraph(notes, filter = filter)
+    // PERF-05 RC1 guard: exclude secret notes, cap visible nodes with "Show more", and build graph off the Main thread
+    val eligibleNotes = remember(notes) { notes.filterNot { it.isSecretLocked } }
+    val cappedNotes = remember(eligibleNotes, nodeCap) { eligibleNotes.take(nodeCap) }
+    var graphData by remember { mutableStateOf(KnowledgeGraphData(emptyList(), emptyList())) }
+    LaunchedEffect(cappedNotes, filter) {
+        graphData = withContext(Dispatchers.Default) {
+            MoriyumiKnowledgeEngine.buildGraph(cappedNotes, filter = filter)
+        }
     }
-    val selectedNote = remember(notes, selectedNodeId) {
-        notes.firstOrNull { it.id == selectedNodeId }
+    val hasMoreNodes = eligibleNotes.size > nodeCap
+    val selectedNote = remember(eligibleNotes, selectedNodeId) {
+        eligibleNotes.firstOrNull { it.id == selectedNodeId }
     }
     val selectedNodeMeta = remember(graphData, selectedNodeId) {
         graphData.nodes.firstOrNull { it.noteId == selectedNodeId }
@@ -260,6 +272,26 @@ fun KnowledgeGraphScreen(
                     placeholder = "ابحث عن عقدة للتحليق إليها على الكوكب...",
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (hasMoreNodes) {
+                        item(key = "graph-show-more") {
+                            val step = minOf(GRAPH_NODE_CAP_STEP, eligibleNotes.size - nodeCap)
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = c.surfaceTint,
+                                border = BorderStroke(1.dp, c.secondary.copy(alpha = 0.65f)),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable { nodeCap = (nodeCap + GRAPH_NODE_CAP_STEP).coerceAtMost(MAX_GRAPH_NODE_CAP) },
+                            ) {
+                                Text(
+                                    text = "عرض المزيد (+$step · ${cappedNotes.size}/${eligibleNotes.size})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = c.secondary,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                                )
+                            }
+                        }
+                    }
                     items(GraphFilter.entries) { f ->
                         val active = f == filter
                         Surface(
@@ -268,7 +300,10 @@ fun KnowledgeGraphScreen(
                             border = BorderStroke(1.dp, if (active) c.primary else c.border),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
-                                .clickable { filter = f },
+                                .clickable {
+                                    filter = f
+                                    nodeCap = DEFAULT_GRAPH_NODE_CAP
+                                },
                         ) {
                             Text(
                                 text = f.labelAr,
@@ -498,13 +533,12 @@ fun TacticalGlobeGraphCanvas(
         if (reduceMotion || selectedNodeId != null || isDragging) return@LaunchedEffect
         var lastNs = 0L
         while (true) {
-            withFrameNanos { ns ->
-                if (lastNs != 0L) {
-                    val dtSec = ((ns - lastNs) / 1_000_000_000f).coerceAtMost(0.05f)
-                    scope.launch { yaw.snapTo(yaw.value + dtSec * 0.22f) }
-                }
-                lastNs = ns
+            val ns = withFrameNanos { it }
+            if (lastNs != 0L) {
+                val dtSec = ((ns - lastNs) / 1_000_000_000f).coerceAtMost(0.05f)
+                yaw.snapTo(yaw.value + dtSec * 0.22f)
             }
+            lastNs = ns
         }
     }
 
@@ -530,14 +564,14 @@ fun TacticalGlobeGraphCanvas(
         }
     }
 
-    var latestProjected by remember { mutableStateOf<List<ProjectedGlobeNode>>(emptyList()) }
+    val latestProjectedRef = remember { GraphMutableRef<List<ProjectedGlobeNode>>(emptyList()) }
 
     Canvas(
         modifier = modifier
             .pointerInput(globePoints) {
                 detectTapGestures(
                     onTap = { tap ->
-                        val frontHit = latestProjected
+                        val frontHit = latestProjectedRef.value
                             .filter { it.depthZ > -0.15f }
                             .minByOrNull { hypot((it.screenX - tap.x).toDouble(), (it.screenY - tap.y).toDouble()) }
                         if (frontHit != null && hypot((frontHit.screenX - tap.x).toDouble(), (frontHit.screenY - tap.y).toDouble()) <= frontHit.radius + 32f) {
@@ -547,7 +581,7 @@ fun TacticalGlobeGraphCanvas(
                         }
                     },
                     onDoubleTap = { tap ->
-                        val frontHit = latestProjected
+                        val frontHit = latestProjectedRef.value
                             .filter { it.depthZ > -0.15f }
                             .minByOrNull { hypot((it.screenX - tap.x).toDouble(), (it.screenY - tap.y).toDouble()) }
                         if (frontHit != null && hypot((frontHit.screenX - tap.x).toDouble(), (frontHit.screenY - tap.y).toDouble()) <= frontHit.radius + 32f) {
@@ -723,7 +757,7 @@ fun TacticalGlobeGraphCanvas(
             ProjectedGlobeNode(gp, sx, sy, sz, baseR * depthScale)
         }.sortedBy { it.depthZ }
 
-        latestProjected = projected
+        latestProjectedRef.value = projected
 
         projected.forEach { item ->
             val isSelected = item.point.noteId == selectedNodeId
@@ -820,45 +854,66 @@ fun InteractivePhysicsGraphCanvas(
     var panOffset by remember { mutableStateOf(Offset.Zero) }
     var zoom by remember { mutableFloatStateOf(1f) }
     var draggedNodeId by remember { mutableStateOf<String?>(null) }
-    var frameTick by remember { mutableIntStateOf(0) }
+    var renderedNodes by remember { mutableStateOf<List<PhysicsNodeState>>(emptyList()) }
 
-    val physicsNodes = remember { mutableListOf<PhysicsNodeState>() }
-
-    LaunchedEffect(graphData.nodes) {
-        val existingMap = physicsNodes.associateBy { it.id }
-        val nextLayout = GraphPhysicsSolver.createInitialLayout(graphData.nodes, existingMap)
-        physicsNodes.clear()
-        physicsNodes.addAll(nextLayout)
-        repeat(if (reduceMotion) 60 else 28) {
-            GraphPhysicsSolver.step(physicsNodes, graphData.edges)
+    // PERF-05 RC1 guard: run initial layout + force simulation strictly off the Main thread and stop once settled
+    LaunchedEffect(graphData, reduceMotion) {
+        val prevMap = renderedNodes.associateBy { it.id }
+        val working = withContext(Dispatchers.Default) {
+            val layout = GraphPhysicsSolver.createInitialLayout(graphData.nodes, prevMap).toMutableList()
+            val warmupSteps = if (reduceMotion) 40 else 24
+            repeat(warmupSteps) {
+                GraphPhysicsSolver.step(layout, graphData.edges)
+            }
+            layout
         }
-        frameTick++
+        renderedNodes = working.map { it.copy() }
+        if (reduceMotion || working.size <= 1) return@LaunchedEffect
+
+        var idleFrames = 0
+        var totalTicks = 0
+        while (true) {
+            withFrameNanos { }
+            val activeDrag = draggedNodeId
+            if (activeDrag != null) {
+                val draggedPos = renderedNodes.firstOrNull { it.id == activeDrag }
+                val target = working.firstOrNull { it.id == activeDrag }
+                if (draggedPos != null && target != null) {
+                    target.x = draggedPos.x
+                    target.y = draggedPos.y
+                    target.vx = 0f
+                    target.vy = 0f
+                }
+            }
+            val (energy, snapshot) = withContext(Dispatchers.Default) {
+                val e = GraphPhysicsSolver.step(
+                    nodes = working,
+                    edges = graphData.edges,
+                    draggedNodeId = activeDrag,
+                )
+                e to working.map { it.copy() }
+            }
+            renderedNodes = snapshot
+            totalTicks++
+            if (activeDrag == null) {
+                if (energy < 0.08f) {
+                    idleFrames++
+                    if (idleFrames >= 15) break
+                } else {
+                    idleFrames = 0
+                }
+                if (totalTicks >= MAX_PHYSICS_SETTLE_TICKS) break
+            } else {
+                idleFrames = 0
+                totalTicks = 0
+            }
+        }
     }
 
     LaunchedEffect(resetTrigger) {
         if (resetTrigger > 0) {
             panOffset = Offset.Zero
             zoom = 1f
-        }
-    }
-
-    LaunchedEffect(graphData, draggedNodeId, reduceMotion) {
-        if (reduceMotion) return@LaunchedEffect
-        var idleFrames = 0
-        while (true) {
-            withFrameNanos { }
-            val energy = GraphPhysicsSolver.step(
-                nodes = physicsNodes,
-                edges = graphData.edges,
-                draggedNodeId = draggedNodeId,
-            )
-            frameTick++
-            if (draggedNodeId == null && energy < 0.06f) {
-                idleFrames++
-                if (idleFrames > 35) break
-            } else {
-                idleFrames = 0
-            }
         }
     }
 
@@ -890,7 +945,7 @@ fun InteractivePhysicsGraphCanvas(
         }
     }
 
-    var canvasCenter by remember { mutableStateOf(Offset.Zero) }
+    val canvasCenterRef = remember { GraphMutableRef(Offset.Zero) }
 
     val labelPaint = remember(c.foreground) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -905,9 +960,9 @@ fun InteractivePhysicsGraphCanvas(
             .pointerInput(graphData, zoom, panOffset) {
                 detectTapGestures(
                     onTap = { tap ->
-                        val worldX = (tap.x - canvasCenter.x - panOffset.x) / zoom
-                        val worldY = (tap.y - canvasCenter.y - panOffset.y) / zoom
-                        val hit = physicsNodes.minByOrNull { hypot((it.x - worldX).toDouble(), (it.y - worldY).toDouble()) }
+                        val worldX = (tap.x - canvasCenterRef.value.x - panOffset.x) / zoom
+                        val worldY = (tap.y - canvasCenterRef.value.y - panOffset.y) / zoom
+                        val hit = renderedNodes.minByOrNull { hypot((it.x - worldX).toDouble(), (it.y - worldY).toDouble()) }
                         if (hit != null && hypot((hit.x - worldX).toDouble(), (hit.y - worldY).toDouble()) <= hit.radius + 26f) {
                             onSelectNode(hit.id)
                         } else {
@@ -915,9 +970,9 @@ fun InteractivePhysicsGraphCanvas(
                         }
                     },
                     onDoubleTap = { tap ->
-                        val worldX = (tap.x - canvasCenter.x - panOffset.x) / zoom
-                        val worldY = (tap.y - canvasCenter.y - panOffset.y) / zoom
-                        val hit = physicsNodes.minByOrNull { hypot((it.x - worldX).toDouble(), (it.y - worldY).toDouble()) }
+                        val worldX = (tap.x - canvasCenterRef.value.x - panOffset.x) / zoom
+                        val worldY = (tap.y - canvasCenterRef.value.y - panOffset.y) / zoom
+                        val hit = renderedNodes.minByOrNull { hypot((it.x - worldX).toDouble(), (it.y - worldY).toDouble()) }
                         if (hit != null && hypot((hit.x - worldX).toDouble(), (hit.y - worldY).toDouble()) <= hit.radius + 26f) {
                             onDoubleTapNode(hit.id)
                         }
@@ -927,9 +982,9 @@ fun InteractivePhysicsGraphCanvas(
             .pointerInput(graphData) {
                 detectDragGestures(
                     onDragStart = { start ->
-                        val worldX = (start.x - canvasCenter.x - panOffset.x) / zoom
-                        val worldY = (start.y - canvasCenter.y - panOffset.y) / zoom
-                        val hit = physicsNodes.minByOrNull { hypot((it.x - worldX).toDouble(), (it.y - worldY).toDouble()) }
+                        val worldX = (start.x - canvasCenterRef.value.x - panOffset.x) / zoom
+                        val worldY = (start.y - canvasCenterRef.value.y - panOffset.y) / zoom
+                        val hit = renderedNodes.minByOrNull { hypot((it.x - worldX).toDouble(), (it.y - worldY).toDouble()) }
                         if (hit != null && hypot((hit.x - worldX).toDouble(), (hit.y - worldY).toDouble()) <= hit.radius + 30f) {
                             draggedNodeId = hit.id
                             onSelectNode(hit.id)
@@ -943,11 +998,12 @@ fun InteractivePhysicsGraphCanvas(
                         change.consume()
                         val dId = draggedNodeId
                         if (dId != null) {
-                            val node = physicsNodes.firstOrNull { it.id == dId }
-                            if (node != null) {
-                                node.x += dragAmount.x / zoom
-                                node.y += dragAmount.y / zoom
-                                frameTick++
+                            renderedNodes = renderedNodes.map { node ->
+                                if (node.id == dId) {
+                                    node.copy(x = node.x + dragAmount.x / zoom, y = node.y + dragAmount.y / zoom)
+                                } else {
+                                    node
+                                }
                             }
                         } else {
                             panOffset += dragAmount
@@ -964,15 +1020,14 @@ fun InteractivePhysicsGraphCanvas(
                 }
             },
     ) {
-        @Suppress("UNUSED_VARIABLE")
-        val tick = frameTick
-
-        canvasCenter = Offset(size.width / 2f, size.height / 2f)
-        val posMap = HashMap<String, Offset>(physicsNodes.size * 2)
-        physicsNodes.forEach { n ->
+        val center = Offset(size.width / 2f, size.height / 2f)
+        canvasCenterRef.value = center
+        val nodesSnapshot = renderedNodes
+        val posMap = HashMap<String, Offset>(nodesSnapshot.size * 2)
+        nodesSnapshot.forEach { n ->
             posMap[n.id] = Offset(
-                x = canvasCenter.x + panOffset.x + n.x * zoom,
-                y = canvasCenter.y + panOffset.y + n.y * zoom,
+                x = center.x + panOffset.x + n.x * zoom,
+                y = center.y + panOffset.y + n.y * zoom,
             )
         }
 
@@ -1006,7 +1061,7 @@ fun InteractivePhysicsGraphCanvas(
             }
         }
 
-        physicsNodes.forEach { n ->
+        nodesSnapshot.forEach { n ->
             val pos = posMap[n.id] ?: return@forEach
             val meta = nodeMetaById[n.id] ?: return@forEach
             val isSelected = n.id == selectedNodeId
@@ -1059,3 +1114,8 @@ fun InteractivePhysicsGraphCanvas(
         }
     }
 }
+
+private const val DEFAULT_GRAPH_NODE_CAP = 120
+private const val GRAPH_NODE_CAP_STEP = 120
+private const val MAX_GRAPH_NODE_CAP = 600
+private const val MAX_PHYSICS_SETTLE_TICKS = 180

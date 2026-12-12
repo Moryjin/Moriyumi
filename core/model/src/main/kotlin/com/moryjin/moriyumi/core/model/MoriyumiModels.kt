@@ -87,17 +87,18 @@ data class NoteItem(
     val timeCapsuleUnlockAtMs: Long? = null,
     val sourcePdfUri: String? = null,
     val sourcePdfPage: Int? = null,
+    val isLockedContentUnavailable: Boolean = false,
 ) {
     val wordCount: Int
-        get() = countWords("$title $content")
+        get() = if (isLockedContentUnavailable) 0 else countWords("$title $content")
 
     val readingTimeMinutes: Int
-        get() = estimateReadingTimeMinutes("$title $content")
+        get() = if (isLockedContentUnavailable) 1 else estimateReadingTimeMinutes("$title $content")
 }
 
 /**
- * Lightweight vault list projection so opening a vault with hundreds of book-length notes
- * stays instant (<30ms) and uses minimal RAM.
+ * Lightweight vault list projection so opening a vault with many notes
+ * stays responsive and avoids loading full note bodies into list memory.
  */
 data class NoteSummary(
     val id: String,
@@ -126,6 +127,10 @@ data class NoteSummary(
     val countryCode: String? = null,
     val isSecretLocked: Boolean = false,
     val timeCapsuleUnlockAtMs: Long? = null,
+    val cachedLinkCount: Int = 0,
+    val cachedInlineTags: List<String> = emptyList(),
+    val cachedChecklistDone: Int = 0,
+    val cachedChecklistTotal: Int = 0,
 ) {
     val displayTitle: String
         get() = if (isSecretLocked) "🔒 ملاحظة سرّية" else deriveDisplayTitle(title, excerpt)
@@ -380,6 +385,12 @@ data class MoriyumiSettings(
     val homeViewMode: String = "LIST",
     val bionicReadingEnabled: Boolean = false,
     val safMirrorTreeUri: String = "",
+    // Stage 3 Security Hardening (VÆLITH RC1)
+    val flagSecureEnabled: Boolean = true,
+    val failedPinAttempts: Int = 0,
+    val pinLockoutUntilMs: Long = 0L,
+    val pinUpgradeRecommended: Boolean = false,
+    val recoveryKeyEnabled: Boolean = false,
 )
 
 @Serializable

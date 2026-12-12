@@ -31,30 +31,80 @@ jobs:
     name: Download CI Artifacts & Upload to GitHub Release
     runs-on: ubuntu-latest
     steps:
+      - name: Validate CI Run & Inputs (SEC-04)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          APK_NAME: ${{ inputs.apk_name }}
+          AAB_NAME: ${{ inputs.aab_name }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]] || { echo "ERROR: run_id must be numeric"; exit 1; }
+          [[ "$APK_NAME" =~ ^[A-Za-z0-9._-]+\.apk$ ]] || { echo "ERROR: invalid apk_name"; exit 1; }
+          [[ "$AAB_NAME" =~ ^[A-Za-z0-9._-]+\.aab$ ]] || { echo "ERROR: invalid aab_name"; exit 1; }
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9.]+)?$ ]] || { echo "ERROR: invalid tag"; exit 1; }
+          RUN_META=$(gh api "repos/${REPO}/actions/runs/${RUN_ID}" --jq '[.head_branch, .conclusion, .path] | @tsv')
+          IFS=$'\t' read -r HEAD_BRANCH CONCLUSION WF_PATH <<< "$RUN_META"
+          echo "Verified run ${RUN_ID}: branch=${HEAD_BRANCH} conclusion=${CONCLUSION} workflow=${WF_PATH}"
+          if [ "$CONCLUSION" != "success" ] || [ "$WF_PATH" != ".github/workflows/ci.yml" ]; then
+            echo "ERROR (SEC-04): Refusing to publish artifacts from non-passing or non-CI workflow run!"
+            exit 1
+          fi
+          if [ "$HEAD_BRANCH" != "main" ] && [[ ! "$HEAD_BRANCH" =~ ^release/ ]]; then
+            echo "ERROR (SEC-04): Refusing to publish release from untrusted branch '$HEAD_BRANCH'!"
+            exit 1
+          fi
+
       - name: Download signed APK and AAB from CI run
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ inputs.run_id }}
+          APK_NAME: ${{ inputs.apk_name }}
+          AAB_NAME: ${{ inputs.aab_name }}
+          EXPECTED_RELEASE_CERT_SHA256: ${{ secrets.EXPECTED_RELEASE_CERT_SHA256 }}
         run: |
+          set -euo pipefail
           mkdir -p dist_release
-          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" --dir dist_release
+          gh run download "$RUN_ID" --repo "$REPO" --dir dist_release
           APK_SRC=$(find dist_release -name "*.apk" | head -n 1)
           AAB_SRC=$(find dist_release -name "*.aab" | head -n 1)
-          cp "$APK_SRC" "dist_release/${{ inputs.apk_name }}"
-          cp "$AAB_SRC" "dist_release/${{ inputs.aab_name }}"
+          test -n "$APK_SRC" && test -n "$AAB_SRC"
+          CERT_INFO=$(keytool -printcert -jarfile "$APK_SRC")
+          if echo "$CERT_INFO" | grep -qi "Android Debug"; then
+            echo "ERROR (SEC-04): Refusing to publish a debug-signed APK!"
+            exit 1
+          fi
+          if [ -n "$EXPECTED_RELEASE_CERT_SHA256" ]; then
+            ACTUAL_SHA256=$(echo "$CERT_INFO" | awk '/SHA256:/{print $2; exit}')
+            if [ "$ACTUAL_SHA256" != "$EXPECTED_RELEASE_CERT_SHA256" ]; then
+              echo "ERROR (SEC-04): APK certificate fingerprint mismatch!"
+              exit 1
+            fi
+          fi
+          cp -- "$APK_SRC" "dist_release/${APK_NAME}"
+          cp -- "$AAB_SRC" "dist_release/${AAB_NAME}"
           (
             cd dist_release
-            sha256sum "${{ inputs.apk_name }}" "${{ inputs.aab_name }}" > SHA256SUMS.txt
+            sha256sum -- "${APK_NAME}" "${AAB_NAME}" > SHA256SUMS.txt
           )
           cat dist_release/SHA256SUMS.txt
-          ls -lh "dist_release/${{ inputs.apk_name }}" "dist_release/${{ inputs.aab_name }}"
+          ls -lh -- "dist_release/${APK_NAME}" "dist_release/${AAB_NAME}"
 
       - name: Upload assets to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          APK_NAME: ${{ inputs.apk_name }}
+          AAB_NAME: ${{ inputs.aab_name }}
         run: |
-          gh release upload "${{ inputs.tag }}" \
-            "dist_release/${{ inputs.apk_name }}" \
-            "dist_release/${{ inputs.aab_name }}" \
+          set -euo pipefail
+          gh release upload "$RELEASE_TAG" \
+            "dist_release/${APK_NAME}" \
+            "dist_release/${AAB_NAME}" \
             "dist_release/SHA256SUMS.txt" \
-            --repo "${{ github.repository }}" \
+            --repo "$REPO" \
             --clobber

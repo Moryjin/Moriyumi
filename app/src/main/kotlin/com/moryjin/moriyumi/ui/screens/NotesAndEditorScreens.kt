@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
@@ -58,7 +59,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
@@ -305,8 +309,7 @@ fun NotesStudioScreen(
                 VaultNotesFilter.LINKED -> MoriyumiKnowledgeEngine.extractWikiLinks(note.content).isNotEmpty()
             }
             val matchQuery = q.isBlank() ||
-                (!note.isSecretLocked && (note.title.contains(q, ignoreCase = true) || note.content.contains(q, ignoreCase = true))) ||
-                (note.isSecretLocked && note.title.contains(q, ignoreCase = true))
+                (!note.isSecretLocked && (note.title.contains(q, ignoreCase = true) || note.content.contains(q, ignoreCase = true)))
             matchFolder && matchColor && matchTag && matchTab && matchQuery
         }
     }
@@ -623,7 +626,7 @@ fun NotesStudioScreen(
                                             },
                                         ) {
                                             Text(
-                                                text = "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                                text = if (note.isSecretLocked) "🔒 ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
                                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                                 color = c.foreground,
                                                 maxLines = 2,
@@ -698,7 +701,7 @@ fun NotesStudioScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                    text = if (note.isSecretLocked) "🔒 ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = c.foreground,
                                     maxLines = 2,
@@ -823,7 +826,7 @@ fun NotesStudioScreen(
                                                 Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.secondary, modifier = Modifier.size(15.dp))
                                             }
                                             Text(
-                                                text = "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
+                                                text = if (note.isSecretLocked) "🔒 ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.content)}",
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = c.foreground,
                                                 maxLines = 1,
@@ -1041,7 +1044,7 @@ fun NotesStudioScreen(
                 title = { Text("تأكيد حذف الملاحظة", color = c.foreground) },
                 text = {
                     Text(
-                        text = "هل تريد نقل «${deriveDisplayTitle(toDelete.title, toDelete.content)}» إلى سلة المحذوفات؟ يمكنك استعادتها لاحقاً من السلة.",
+                        text = "هل تريد نقل «${if (toDelete.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(toDelete.title, toDelete.content)}» إلى سلة المحذوفات؟ يمكنك استعادتها لاحقاً من السلة.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.muted,
                     )
@@ -1235,7 +1238,17 @@ fun NoteEditorScreen(
     var showAutoToc by remember(noteId) { mutableStateOf(false) }
     var bionicReadingEnabled by remember(noteId) { mutableStateOf(false) }
     var isSecretUnlockedInSession by remember(noteId) { mutableStateOf(false) }
+    var secretUnlockPin by remember(noteId) { mutableStateOf("") }
+    var secretUnlockError by remember(noteId) { mutableStateOf<String?>(null) }
+    var secretUnlockBusy by remember(noteId) { mutableStateOf(false) }
     var timeCapsuleEarlyOpened by remember(noteId) { mutableStateOf(false) }
+    val notificationPermLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(context, "يرجى تفعيل إذن الإشعارات ليتمكن موريومي من عرض التذكيرات", Toast.LENGTH_LONG).show()
+        }
+    }
     var viewingPdfInitialPage by remember(noteId) { mutableStateOf<Int?>(null) }
 
     // 50-step Undo / Redo History
@@ -1326,6 +1339,8 @@ fun NoteEditorScreen(
 
     fun persistCurrent(recordVersionSnapshot: Boolean = false) {
         val base = loadedNote ?: return
+        // SEC-03: Never overwrite encrypted secret note payload while locked or unverified!
+        if (base.isSecretLocked && (!isSecretUnlockedInSession || base.isLockedContentUnavailable)) return
         val contentText = bodyField.text
         val next = base.copy(
             title = title,
@@ -1666,7 +1681,7 @@ fun NoteEditorScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
-                                text = deriveDisplayTitle(tabNote.title, tabNote.content),
+                                text = if (tabNote.isSecretLocked) "🔒 سرّية" else deriveDisplayTitle(tabNote.title, tabNote.content),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
                                 color = if (active) c.primary else c.muted,
@@ -1686,6 +1701,11 @@ fun NoteEditorScreen(
             }
         }
 
+        val sealedUntilMs = loadedNote?.timeCapsuleUnlockAtMs
+        val isTimeCapsuleSealed = sealedUntilMs != null && sealedUntilMs > System.currentTimeMillis() && !timeCapsuleEarlyOpened
+        val isSecretGated = loadedNote?.isSecretLocked == true && !isSecretUnlockedInSession
+        val isContentBlocked = isTimeCapsuleSealed || isSecretGated
+
         // 2. Slim Minimalist Top Bar (NO title box inside the page!)
         Row(
             modifier = Modifier
@@ -1696,11 +1716,12 @@ fun NoteEditorScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 IconButton(onClick = {
-                    persistCurrent(recordVersionSnapshot = true)
+                    if (!isContentBlocked) persistCurrent(recordVersionSnapshot = true)
                     onBack()
                 }) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = c.foreground)
                 }
+                if (!isContentBlocked) {
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = if (isReadingMode) c.primary else c.surface,
@@ -1725,6 +1746,7 @@ fun NoteEditorScreen(
                         )
                     }
                 }
+                }
             }
 
             Row(
@@ -1735,7 +1757,7 @@ fun NoteEditorScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,
             ) {
-                if (!isZenMode) {
+                if (!isZenMode && !isContentBlocked) {
                     IconButton(onClick = { showPowerProperties = true }, modifier = Modifier.size(36.dp)) {
                         Icon(
                             imageVector = Icons.Rounded.Tune,
@@ -1814,20 +1836,21 @@ fun NoteEditorScreen(
                         )
                     }
                 }
-                IconButton(onClick = { isZenMode = !isZenMode }, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        imageVector = if (isZenMode) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                        contentDescription = "وضع التركيز",
-                        tint = if (isZenMode) c.primary else c.muted,
-                        modifier = Modifier.size(19.dp),
-                    )
+                if (!isContentBlocked) {
+                    IconButton(onClick = { isZenMode = !isZenMode }, modifier = Modifier.size(36.dp)) {
+                        Icon(
+                            imageVector = if (isZenMode) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
+                            contentDescription = "وضع التركيز",
+                            tint = if (isZenMode) c.primary else c.muted,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
                 }
             }
         }
 
-        // Moriyumi v7.0 «رين»: Time Capsule Sealed Guard & Per-Note Secret Vault Lock Guard
-        val sealedUntilMs = loadedNote?.timeCapsuleUnlockAtMs
-        if (sealedUntilMs != null && sealedUntilMs > System.currentTimeMillis() && !timeCapsuleEarlyOpened) {
+        // Moriyumi v7.0 «رين»: Time Capsule Sealed Guard & Per-Note Secret Vault Lock Guard (SEC-03)
+        if (isTimeCapsuleSealed && sealedUntilMs != null) {
             val unlockDateStr = remember(sealedUntilMs) {
                 SimpleDateFormat("yyyy-MM-dd · HH:mm", Locale.US).format(Date(sealedUntilMs))
             }
@@ -1862,7 +1885,7 @@ fun NoteEditorScreen(
                     }
                 }
             }
-        } else if (loadedNote?.isSecretLocked == true && !isSecretUnlockedInSession) {
+        } else if (isSecretGated) {
             Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                 AtelierCard(
                     containerColor = c.surface,
@@ -1875,17 +1898,78 @@ fun NoteEditorScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.secondary, modifier = Modifier.size(44.dp))
-                        Text("🔒 ملاحظة سرية محمية", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                        Text("🔒 ملاحظة سرية مشفّرة (AES-256-GCM)", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                         Text(
-                            text = "محتوى هذه الملاحظة مخفي تماماً من المعاينات ونتائج البحث العام.",
+                            text = if (settings.securityEnabled) {
+                                "محتوى هذه الملاحظة مشفّر فعلياً على القرص بمفتاح Keystore + رمزك السري. أدخل الرمز لفك التشفير."
+                            } else {
+                                "محتوى هذه الملاحظة مشفّر بمفتاح أمان الجهاز (Android Keystore). يُنصح بتعيين رمز سري من الإعدادات لحماية مضاعفة."
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = c.muted,
                         )
+                        if (settings.securityEnabled) {
+                            OutlinedTextField(
+                                value = secretUnlockPin,
+                                onValueChange = { secretUnlockPin = it.filter { ch -> ch.isDigit() }.take(12); secretUnlockError = null },
+                                label = { Text("الرمز السري لفتح الملاحظة") },
+                                singleLine = true,
+                                enabled = !secretUnlockBusy,
+                                visualTransformation = PasswordVisualTransformation(),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        if (secretUnlockError != null) {
+                            Text(secretUnlockError!!, style = MaterialTheme.typography.bodySmall, color = c.error)
+                        }
                         Button(
-                            onClick = { isSecretUnlockedInSession = true },
+                            enabled = !secretUnlockBusy && (!settings.securityEnabled || secretUnlockPin.isNotBlank()),
+                            onClick = {
+                                secretUnlockBusy = true
+                                secretUnlockError = null
+                                scope.launch {
+                                    val authOk = if (settings.securityEnabled) {
+                                        val res = vm.verifySecretNoteAccess(secretUnlockPin)
+                                        if (!res.success) {
+                                            secretUnlockError = res.errorMessage ?: "الرمز السري غير صحيح"
+                                            secretUnlockPin = ""
+                                            false
+                                        } else {
+                                            true
+                                        }
+                                    } else {
+                                        val ok = vm.unlockSecretVaultWithDeviceKeystore()
+                                        if (!ok) secretUnlockError = "تعذر فتح مفتاح التشفير"
+                                        ok
+                                    }
+                                    if (authOk) {
+                                        vm.loadUnlockedNote(noteId).onSuccess { decrypted ->
+                                            if (decrypted != null) {
+                                                loadedNote = decrypted
+                                                title = decrypted.title
+                                                bodyField = TextFieldValue(decrypted.content, selection = TextRange(0))
+                                                lastRecordedUndoText = decrypted.content
+                                                attachments = decrypted.attachments
+                                                checklistItems = decrypted.checklistItems
+                                                initialWordCount = decrypted.wordCount
+                                                useSectionedMode = decrypted.content.length >= MASSIVE_TEXT_THRESHOLD_CHARS
+                                                secretUnlockPin = ""
+                                                isSecretUnlockedInSession = true
+                                            } else {
+                                                secretUnlockError = "الملاحظة غير موجودة"
+                                            }
+                                        }.onFailure { err ->
+                                            secretUnlockError = err.message ?: "فشل فك تشفير الملاحظة السرية"
+                                        }
+                                    }
+                                    secretUnlockBusy = false
+                                }
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = Color(0xFF061E1A)),
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("🔓 فتح الملاحظة السرية", fontWeight = FontWeight.Bold)
+                            Text(if (secretUnlockBusy) "جارٍ فك التشفير..." else "🔓 فك التشفير والفتح", fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -1945,7 +2029,8 @@ fun NoteEditorScreen(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
                             .clickable {
-                                vm.voiceRecorder.playOrSeekTo(primaryAudioAttachment.uri, marker.seconds * 1000)
+                                // BUG-01: playOrSeekTo takes seconds directly (it multiplies by 1000 internally)
+                                vm.voiceRecorder.playOrSeekTo(primaryAudioAttachment.uri, marker.seconds)
                                 Toast.makeText(context, "الانتقال إلى ${marker.rawTag}", Toast.LENGTH_SHORT).show()
                             },
                     ) {
@@ -2929,12 +3014,22 @@ fun NoteEditorScreen(
                 loadedNote = currentLoadedForProps.copy(kanbanStatus = status)
             },
             onSetReminder = { atMs, rep ->
+                if (atMs != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
                 vm.setNoteReminder(currentLoadedForProps.id, atMs, rep)
                 loadedNote = currentLoadedForProps.copy(reminderAtMs = atMs, reminderRepeat = rep)
                 Toast.makeText(context, if (atMs != null) "تم جدولة التذكير المحلي بنجاح 🔔" else "تم إلغاء التذكير", Toast.LENGTH_SHORT).show()
             },
             onToggleStatusBarPin = {
                 val nextPinned = !currentLoadedForProps.isStatusBarPinned
+                if (nextPinned && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    notificationPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
                 vm.toggleNoteStatusBarPin(currentLoadedForProps.id)
                 loadedNote = currentLoadedForProps.copy(isStatusBarPinned = nextPinned)
                 Toast.makeText(context, if (nextPinned) "تم تثبيت الملاحظة في شريط الإشعارات 📌" else "تم فك التثبيت من الشريط", Toast.LENGTH_SHORT).show()

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.room.withTransaction
 import com.moryjin.moriyumi.core.model.ChecklistItem
 import com.moryjin.moriyumi.core.model.CustomPlanetRecord
 import com.moryjin.moriyumi.core.model.DefaultPenCase
@@ -35,11 +36,14 @@ import com.moryjin.moriyumi.core.model.PenPreset
 import com.moryjin.moriyumi.core.model.ReminderRepeat
 import com.moryjin.moriyumi.core.model.SolarMoonDef
 import com.moryjin.moriyumi.core.model.TagItem
+import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.io.File
 import java.util.UUID
 
 private val Context.moriyumiDataStore: DataStore<Preferences> by preferencesDataStore(name = "moriyumi_prefs_v2")
@@ -48,7 +52,16 @@ class MoriyumiStorage(context: Context) {
     private val appContext = context.applicationContext
     val db: MoriyumiDatabase = MoriyumiDatabase.getInstance(appContext)
     private val dataStore = appContext.moriyumiDataStore
+    val secretKeyManager = AndroidSecretKeyManager(dataStore)
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+
+    @Serializable
+    private data class SecretNotePayload(
+        val title: String,
+        val content: String,
+        val checklistItems: List<ChecklistItem> = emptyList(),
+        val attachments: List<NoteAttachment> = emptyList(),
+    )
 
     private fun decodeSettings(p: Preferences): MoriyumiSettings {
         val openTabs = runCatching {
@@ -77,6 +90,11 @@ class MoriyumiStorage(context: Context) {
             homeViewMode = p[KEY_HOME_VIEW_MODE] ?: "LIST",
             bionicReadingEnabled = p[KEY_BIONIC_READING] ?: false,
             safMirrorTreeUri = p[KEY_SAF_MIRROR_URI].orEmpty(),
+            flagSecureEnabled = p[KEY_FLAG_SECURE] ?: true,
+            failedPinAttempts = (p[KEY_FAILED_PIN_ATTEMPTS] ?: 0).coerceAtLeast(0),
+            pinLockoutUntilMs = (p[KEY_PIN_LOCKOUT_UNTIL] ?: 0L).coerceAtLeast(0L),
+            pinUpgradeRecommended = p[KEY_PIN_UPGRADE_REC] ?: false,
+            recoveryKeyEnabled = p[KEY_RECOVERY_ENABLED] ?: false,
         )
     }
 
@@ -143,6 +161,10 @@ class MoriyumiStorage(context: Context) {
                 countryCode = it.countryCode,
                 isSecretLocked = it.isSecretLocked,
                 timeCapsuleUnlockAtMs = it.timeCapsuleUnlockAtMs,
+                cachedLinkCount = it.cachedWikiLinksCount,
+                cachedInlineTags = runCatching { json.decodeFromString<List<String>>(it.cachedInlineTagsJson) }.getOrDefault(emptyList()),
+                cachedChecklistDone = it.cachedChecklistDone,
+                cachedChecklistTotal = it.cachedChecklistTotal,
             )
         }
     }
@@ -176,6 +198,8 @@ class MoriyumiStorage(context: Context) {
     suspend fun recordSnapshot(noteId: String, title: String, content: String) {
         val trimmedContent = content.trim()
         if (title.isBlank() && trimmedContent.isBlank()) return
+        // SEC-03: Never persist plaintext version snapshots for secret-locked notes
+        if (db.noteDao().getById(noteId)?.isSecretLocked == true) return
         val existing = db.noteSnapshotDao().getForNoteOnce(noteId)
         val latest = existing.firstOrNull()
         if (latest != null && latest.title == title && latest.content == content) return
@@ -221,6 +245,11 @@ class MoriyumiStorage(context: Context) {
             p[KEY_HOME_VIEW_MODE] = next.homeViewMode
             p[KEY_BIONIC_READING] = next.bionicReadingEnabled
             p[KEY_SAF_MIRROR_URI] = next.safMirrorTreeUri
+            p[KEY_FLAG_SECURE] = next.flagSecureEnabled
+            p[KEY_FAILED_PIN_ATTEMPTS] = next.failedPinAttempts.coerceAtLeast(0)
+            p[KEY_PIN_LOCKOUT_UNTIL] = next.pinLockoutUntilMs.coerceAtLeast(0L)
+            p[KEY_PIN_UPGRADE_REC] = next.pinUpgradeRecommended
+            p[KEY_RECOVERY_ENABLED] = next.recoveryKeyEnabled
         }
     }
 
@@ -254,24 +283,212 @@ class MoriyumiStorage(context: Context) {
         return result
     }
 
-    suspend fun saveNote(note: NoteItem) = db.noteDao().upsert(note.toEntity())
-    suspend fun getNoteById(id: String): NoteItem? = db.noteDao().getById(id)?.toModel()
-    suspend fun deleteNoteForever(id: String) {
-        db.noteSnapshotDao().deleteForNote(id)
-        db.flashcardDao().deleteForNote(id)
-        db.noteDao().deleteForever(id)
+    suspend fun saveNote(note: NoteItem) {
+        val entity = if (note.isSecretLocked) {
+            if (note.isLockedContentUnavailable) {
+                // Preserve existing encrypted payload when metadata (e.g. folder/pin/trash) changes while locked
+                val existing = db.noteDao().getById(note.id)
+                if (existing != null && existing.encryptionVersion >= 1 && !existing.encryptedPayload.isNullOrBlank()) {
+                    note.toEntity().copy(
+                        title = "",
+                        content = "",
+                        checklistJson = "[]",
+                        attachmentsJson = "[]",
+                        cachedWordCount = 0,
+                        cachedExcerpt = "",
+                        cachedWikiLinksCount = 0,
+                        cachedInlineTagsJson = "[]",
+                        cachedChecklistDone = 0,
+                        cachedChecklistTotal = 0,
+                        encryptedPayload = existing.encryptedPayload,
+                        encryptionVersion = existing.encryptionVersion,
+                    )
+                } else {
+                    encryptNoteToEntity(note)
+                }
+            } else {
+                encryptNoteToEntity(note)
+            }
+        } else {
+            note.toEntity()
+        }
+        db.noteDao().upsert(entity)
     }
 
-    suspend fun emptyTrash() = db.noteDao().emptyTrash()
+    private suspend fun encryptNoteToEntity(note: NoteItem): NoteEntity {
+        val dek = secretKeyManager.getOrProvisionActiveDekForWrite()
+            ?: error("الخزنة السرية مقفلة — يجب التحقق من الرمز قبل حفظ الملاحظة السرية")
+        return try {
+            val payloadJson = json.encodeToString(
+                SecretNotePayload(
+                    title = note.title,
+                    content = note.content,
+                    checklistItems = note.checklistItems,
+                    attachments = note.attachments,
+                ),
+            )
+            val encrypted = MoriyumiSecurityEngine.encryptSecretPayload(dek, note.id, payloadJson)
+            note.toEntity().copy(
+                title = "",
+                content = "",
+                checklistJson = "[]",
+                attachmentsJson = "[]",
+                cachedWordCount = 0,
+                cachedExcerpt = "",
+                cachedWikiLinksCount = 0,
+                cachedInlineTagsJson = "[]",
+                cachedChecklistDone = 0,
+                cachedChecklistTotal = 0,
+                encryptedPayload = encrypted,
+                encryptionVersion = 1,
+            )
+        } finally {
+            MoriyumiSecurityEngine.wipe(dek)
+        }
+    }
+
+    suspend fun getNoteById(id: String): NoteItem? = db.noteDao().getById(id)?.toModel()
+
+    /**
+     * Decrypts a secret-locked note using the currently unlocked in-memory DEK.
+     * Returns failure if the secret vault has not been authenticated in this session.
+     */
+    suspend fun getUnlockedNoteById(id: String): Result<NoteItem?> = runCatching {
+        val entity = db.noteDao().getById(id) ?: return@runCatching null
+        if (!entity.isSecretLocked) return@runCatching entity.toModel()
+        if (entity.encryptionVersion >= 1 && !entity.encryptedPayload.isNullOrBlank()) {
+            val dek = secretKeyManager.getActiveDekCopy()
+                ?: error("يجب التحقق من الرمز السري أو البصمة أولاً")
+            try {
+                val payloadJson = MoriyumiSecurityEngine.decryptSecretPayload(dek, entity.id, entity.encryptedPayload).getOrThrow()
+                val payload = json.decodeFromString<SecretNotePayload>(payloadJson)
+                entity.toModel().copy(
+                    title = payload.title,
+                    content = payload.content,
+                    checklistItems = payload.checklistItems,
+                    attachments = payload.attachments,
+                    isLockedContentUnavailable = false,
+                )
+            } finally {
+                MoriyumiSecurityEngine.wipe(dek)
+            }
+        } else {
+            // Legacy plaintext secret note — return content once unlocked so it can be migrated cleanly
+            entity.toModel().copy(isLockedContentUnavailable = false)
+        }
+    }
+
+    /**
+     * Non-destructive migration of legacy plaintext secret notes (`encryptionVersion == 0`):
+     * 1. Writes an automatic safety backup before touching any row.
+     * 2. Encrypts every legacy secret note and verifies decrypt round-trip before committing.
+     */
+    suspend fun migrateLegacyPlaintextSecretNotes(): Result<Int> = runCatching {
+        val legacy = db.noteDao().getLegacyPlaintextSecretNotes()
+        if (legacy.isEmpty()) return@runCatching 0
+        val dek = secretKeyManager.getOrProvisionActiveDekForWrite()
+            ?: error("لا يمكن ترحيل الملاحظات السرية قبل فتح القفل")
+        try {
+            val backupDir = File(appContext.filesDir, "secret_migration_backup").apply { mkdirs() }
+            val safetyFile = File(backupDir, "pre_sec_migration_${System.currentTimeMillis()}.json")
+            safetyFile.writeText(json.encodeToString(legacy.map { it.toModel() }), Charsets.UTF_8)
+
+            val encryptedEntities = legacy.map { row ->
+                val model = row.toModel()
+                val payloadJson = json.encodeToString(
+                    SecretNotePayload(
+                        title = model.title,
+                        content = model.content,
+                        checklistItems = model.checklistItems,
+                        attachments = model.attachments,
+                    ),
+                )
+                val envelope = MoriyumiSecurityEngine.encryptSecretPayload(dek, row.id, payloadJson)
+                // Round-trip verify BEFORE wiping plaintext
+                val check = MoriyumiSecurityEngine.decryptSecretPayload(dek, row.id, envelope).getOrThrow()
+                check(check == payloadJson) { "Round-trip checksum mismatch for note ${row.id}" }
+                row.copy(
+                    title = "",
+                    content = "",
+                    checklistJson = "[]",
+                    attachmentsJson = "[]",
+                    cachedWordCount = 0,
+                    cachedExcerpt = "",
+                    cachedWikiLinksCount = 0,
+                    cachedInlineTagsJson = "[]",
+                    cachedChecklistDone = 0,
+                    cachedChecklistTotal = 0,
+                    encryptedPayload = envelope,
+                    encryptionVersion = 1,
+                )
+            }
+            check(encryptedEntities.size == legacy.size) { "Migration count mismatch" }
+            db.withTransaction {
+                db.noteDao().upsertAll(encryptedEntities)
+                // Also delete any plaintext historical snapshots of secret notes
+                legacy.forEach { db.noteSnapshotDao().deleteForNote(it.id) }
+            }
+            // Remove plaintext safety file once transaction & round-trip verification succeed
+            safetyFile.delete()
+            encryptedEntities.size
+        } finally {
+            MoriyumiSecurityEngine.wipe(dek)
+        }
+    }
+
+    suspend fun deleteNoteForever(id: String) {
+        db.withTransaction {
+            db.noteSnapshotDao().deleteForNote(id)
+            db.flashcardDao().deleteForNote(id)
+            db.noteDao().detachChildrenOfNote(id)
+            db.inkNotebookDao().clearLinkedNote(id)
+            db.noteDao().deleteForever(id)
+        }
+    }
+
+    suspend fun emptyTrash(): List<String> {
+        var deletedIds: List<String> = emptyList()
+        db.withTransaction {
+            deletedIds = db.noteDao().getTrashedNoteIds()
+            db.noteSnapshotDao().deleteForTrashedNotes()
+            db.flashcardDao().deleteForTrashedNotes()
+            db.noteDao().detachChildrenOfTrashedNotes()
+            db.inkNotebookDao().clearLinkedNotesForTrashedNotes()
+            db.noteDao().emptyTrash()
+        }
+        return deletedIds
+    }
 
     suspend fun saveFolder(folder: FolderItem) = db.folderDao().upsert(FolderEntity(folder.id, folder.name, folder.colorHex, folder.createdAtMs))
     suspend fun deleteFolder(id: String) {
-        db.noteDao().clearFolderFromNotes(id)
-        db.folderDao().deleteById(id)
+        db.withTransaction {
+            db.noteDao().clearFolderFromNotes(id)
+            db.folderDao().deleteById(id)
+        }
     }
 
     suspend fun saveTag(tag: TagItem) = db.tagDao().upsert(TagEntity(tag.id, tag.name, tag.colorHex))
-    suspend fun deleteTag(id: String) = db.tagDao().deleteById(id)
+    suspend fun deleteTag(id: String) {
+        db.withTransaction {
+            val allNotes = db.noteDao().getAllNotesOnce()
+            val updated = allNotes.mapNotNull { row ->
+                val tags = runCatching { json.decodeFromString<List<String>>(row.tagIdsJson) }.getOrDefault(emptyList())
+                if (id in tags) {
+                    row.copy(tagIdsJson = json.encodeToString(tags.filterNot { it == id }))
+                } else {
+                    null
+                }
+            }
+            if (updated.isNotEmpty()) db.noteDao().upsertAll(updated)
+            db.tagDao().deleteById(id)
+        }
+    }
+
+    suspend fun getNotesWithActiveReminders(): List<NoteItem> =
+        db.noteDao().getNotesWithActiveReminders().map { it.toModel() }
+
+    suspend fun updateNoteReminderAt(noteId: String, reminderAtMs: Long?) =
+        db.noteDao().updateReminderAt(noteId, reminderAtMs)
 
     suspend fun saveDiagram(diagram: DiagramDocument) = db.diagramDao().upsert(diagram.toEntity())
     suspend fun getDiagramById(id: String): DiagramDocument? = db.diagramDao().getById(id)?.toModel()
@@ -295,8 +512,16 @@ class MoriyumiStorage(context: Context) {
     suspend fun deleteCustomPlanet(id: String) = db.customPlanetDao().deleteById(id)
     suspend fun getAllCustomPlanetsOnce(): List<CustomPlanetRecord> = db.customPlanetDao().getAllOnce().map { it.toModel() }
 
-    suspend fun snapshotAllForBackup(): Triple<List<NoteItem>, List<FolderItem>, List<TagItem>> {
-        val allNotes = db.noteDao().getAllNotesOnce().map { it.toModel() }
+    suspend fun snapshotAllForBackup(
+        includeDecryptedSecrets: Boolean = false,
+    ): Triple<List<NoteItem>, List<FolderItem>, List<TagItem>> {
+        val allNotes = db.noteDao().getAllNotesOnce().map { entity ->
+            if (includeDecryptedSecrets && entity.isSecretLocked && entity.encryptionVersion >= 1) {
+                getUnlockedNoteById(entity.id).getOrNull() ?: entity.toModel()
+            } else {
+                entity.toModel()
+            }
+        }
         val allFolders = db.folderDao().getAllOnce().map { FolderItem(it.id, it.name, it.colorHex, it.createdAtMs) }
         val allTags = db.tagDao().getAllOnce().map { TagItem(it.id, it.name, it.colorHex) }
         return Triple(allNotes, allFolders, allTags)
@@ -314,20 +539,29 @@ class MoriyumiStorage(context: Context) {
         flashcards: List<FlashcardItem> = emptyList(),
         customPlanets: List<CustomPlanetRecord> = emptyList(),
     ) {
-        db.folderDao().upsertAll(folders.map { FolderEntity(it.id, it.name, it.colorHex, it.createdAtMs) })
-        db.tagDao().upsertAll(tags.map { TagEntity(it.id, it.name, it.colorHex) })
-        db.noteDao().upsertAll(notes.map { it.toEntity() })
-        if (diagrams.isNotEmpty()) {
-            db.diagramDao().upsertAll(diagrams.map { it.toEntity() })
-        }
-        if (inkNotebooks.isNotEmpty()) {
-            db.inkNotebookDao().upsertAll(inkNotebooks.map { it.toEntity() })
-        }
-        if (flashcards.isNotEmpty()) {
-            db.flashcardDao().upsertAll(flashcards.map { it.toEntity() })
-        }
-        if (customPlanets.isNotEmpty()) {
-            db.customPlanetDao().upsertAll(customPlanets.map { it.toEntity() })
+        db.withTransaction {
+            db.folderDao().upsertAll(folders.map { FolderEntity(it.id, it.name, it.colorHex, it.createdAtMs) })
+            db.tagDao().upsertAll(tags.map { TagEntity(it.id, it.name, it.colorHex) })
+            val entities = notes.map { note ->
+                if (note.isSecretLocked && !note.isLockedContentUnavailable) {
+                    encryptNoteToEntity(note)
+                } else {
+                    note.toEntity()
+                }
+            }
+            db.noteDao().upsertAll(entities)
+            if (diagrams.isNotEmpty()) {
+                db.diagramDao().upsertAll(diagrams.map { it.toEntity() })
+            }
+            if (inkNotebooks.isNotEmpty()) {
+                db.inkNotebookDao().upsertAll(inkNotebooks.map { it.toEntity() })
+            }
+            if (flashcards.isNotEmpty()) {
+                db.flashcardDao().upsertAll(flashcards.map { it.toEntity() })
+            }
+            if (customPlanets.isNotEmpty()) {
+                db.customPlanetDao().upsertAll(customPlanets.map { it.toEntity() })
+            }
         }
         updateGamification { gam }
     }
@@ -478,50 +712,68 @@ class MoriyumiStorage(context: Context) {
         timeCapsuleUnlockAtMs = timeCapsuleUnlockAtMs,
         sourcePdfUri = sourcePdfUri,
         sourcePdfPage = sourcePdfPage,
+        isLockedContentUnavailable = isSecretLocked && encryptionVersion >= 1 && !encryptedPayload.isNullOrBlank(),
     )
 
-    private fun NoteItem.toEntity(): NoteEntity = NoteEntity(
-        id = id,
-        title = title,
-        content = content,
-        folderId = folderId,
-        tagIdsJson = json.encodeToString(tagIds),
-        isFavorite = isFavorite,
-        isPinned = isPinned,
-        isTrashed = isTrashed,
-        trashedAtMs = trashedAtMs,
-        timeSpentSec = timeSpentSec,
-        attachmentsJson = json.encodeToString(attachments),
-        createdAtMs = createdAtMs,
-        updatedAtMs = updatedAtMs,
-        cachedWordCount = wordCount,
-        treeId = treeId,
-        parentNoteId = parentNoteId,
-        treeWordGoal = treeWordGoal,
-        treeVisualStyle = treeVisualStyle,
-        treeNodeSlot = treeNodeSlot,
-        treeNodePosX = treeNodePosX,
-        treeNodePosY = treeNodePosY,
-        treeNodeImageUri = treeNodeImageUri,
-        colorHex = colorHex,
-        noteKind = noteKind.name,
-        checklistJson = json.encodeToString(checklistItems),
-        moodEmoji = moodEmoji,
-        kanbanStatus = kanbanStatus.name,
-        reminderAtMs = reminderAtMs,
-        reminderRepeat = reminderRepeat.name,
-        isStatusBarPinned = isStatusBarPinned,
-        calendarDateKey = calendarDateKey,
-        planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
-        moonId = moonId,
-        countryCode = countryCode,
-        geoLat = geoLat,
-        geoLon = geoLon,
-        isSecretLocked = isSecretLocked,
-        timeCapsuleUnlockAtMs = timeCapsuleUnlockAtMs,
-        sourcePdfUri = sourcePdfUri,
-        sourcePdfPage = sourcePdfPage,
-    )
+    private fun NoteItem.toEntity(): NoteEntity {
+        val sampleForMeta = if (content.length > 60_000) content.substring(0, 60_000) else content
+        val linkCount = if (isSecretLocked) 0 else WIKI_LINK_REGEX.findAll(sampleForMeta).count()
+        val inlineTags = if (isSecretLocked) emptyList() else INLINE_TAG_REGEX.findAll(sampleForMeta)
+            .map { it.groupValues[1] }
+            .distinct()
+            .take(24)
+            .toList()
+        val excerptText = if (isSecretLocked) "" else content.take(240).replace('\n', ' ').trim()
+        val chkTotal = if (isSecretLocked) 0 else checklistItems.size
+        val chkDone = if (isSecretLocked) 0 else checklistItems.count { it.isDone }
+        return NoteEntity(
+            id = id,
+            title = title,
+            content = content,
+            folderId = folderId,
+            tagIdsJson = json.encodeToString(tagIds),
+            isFavorite = isFavorite,
+            isPinned = isPinned,
+            isTrashed = isTrashed,
+            trashedAtMs = trashedAtMs,
+            timeSpentSec = timeSpentSec,
+            attachmentsJson = json.encodeToString(attachments),
+            createdAtMs = createdAtMs,
+            updatedAtMs = updatedAtMs,
+            cachedWordCount = wordCount,
+            treeId = treeId,
+            parentNoteId = parentNoteId,
+            treeWordGoal = treeWordGoal,
+            treeVisualStyle = treeVisualStyle,
+            treeNodeSlot = treeNodeSlot,
+            treeNodePosX = treeNodePosX,
+            treeNodePosY = treeNodePosY,
+            treeNodeImageUri = treeNodeImageUri,
+            colorHex = colorHex,
+            noteKind = noteKind.name,
+            checklistJson = json.encodeToString(checklistItems),
+            moodEmoji = moodEmoji,
+            kanbanStatus = kanbanStatus.name,
+            reminderAtMs = reminderAtMs,
+            reminderRepeat = reminderRepeat.name,
+            isStatusBarPinned = isStatusBarPinned,
+            calendarDateKey = calendarDateKey,
+            planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+            moonId = moonId,
+            countryCode = countryCode,
+            geoLat = geoLat,
+            geoLon = geoLon,
+            isSecretLocked = isSecretLocked,
+            timeCapsuleUnlockAtMs = timeCapsuleUnlockAtMs,
+            sourcePdfUri = sourcePdfUri,
+            sourcePdfPage = sourcePdfPage,
+            cachedExcerpt = excerptText,
+            cachedWikiLinksCount = linkCount,
+            cachedInlineTagsJson = json.encodeToString(inlineTags),
+            cachedChecklistDone = chkDone,
+            cachedChecklistTotal = chkTotal,
+        )
+    }
 
     companion object {
         private const val MAX_SNAPSHOTS_PER_NOTE = 10
@@ -565,5 +817,13 @@ class MoriyumiStorage(context: Context) {
         private val KEY_HOME_VIEW_MODE = stringPreferencesKey("home_view_mode")
         private val KEY_BIONIC_READING = booleanPreferencesKey("bionic_reading_enabled")
         private val KEY_SAF_MIRROR_URI = stringPreferencesKey("saf_mirror_tree_uri")
+        private val KEY_FLAG_SECURE = booleanPreferencesKey("sec_flag_secure")
+        private val KEY_FAILED_PIN_ATTEMPTS = intPreferencesKey("sec_failed_pin_attempts")
+        private val KEY_PIN_LOCKOUT_UNTIL = longPreferencesKey("sec_pin_lockout_until_ms")
+        private val KEY_PIN_UPGRADE_REC = booleanPreferencesKey("sec_pin_upgrade_recommended")
+        private val KEY_RECOVERY_ENABLED = booleanPreferencesKey("sec_recovery_key_enabled")
+
+        private val WIKI_LINK_REGEX = Regex("\\[\\[([^\\[\\]]+)]]")
+        private val INLINE_TAG_REGEX = Regex("(?:^|\\s)#([\\p{L}\\p{N}_\\-]{1,40})")
     }
 }
