@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.moryjin.moriyumi.core.database"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 24
