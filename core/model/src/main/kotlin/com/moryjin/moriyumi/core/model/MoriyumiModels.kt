@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 object MoriyumiReleaseInfo {
     const val BRAND_NAME: String = "VÆLITH"
     const val BRAND_ASCII: String = "Vaelith"
+    const val BRAND_AR: String = "فاليث"
     const val TAGLINE_EN: String = "Beyond the Ordinary."
     const val TAGLINE_AR: String = "ما وراء المألوف"
     const val LEGACY_NAME: String = "Moriyumi"
@@ -296,7 +297,7 @@ val MORIYUMI_STICKERS_POOL: List<StickerDef> = listOf(
     // ===== LEGENDARY (12) =====
     StickerDef("st_23", "ملك الكتابة", "KING", StickerRarity.LEGENDARY, StickerCollection.LEGENDS),
     StickerDef("st_24", "سيد الكلمات", "LORD", StickerRarity.LEGENDARY, StickerCollection.LEGENDS),
-    StickerDef("st_25", "أسطورة موريومي", "MYTH", StickerRarity.LEGENDARY, StickerCollection.LEGENDS),
+    StickerDef("st_25", "أسطورة فاليث", "MYTH", StickerRarity.LEGENDARY, StickerCollection.LEGENDS),
     StickerDef("st_87", "مجرّة العقل الثاني", "GALX", StickerRarity.LEGENDARY, StickerCollection.COSMOS),
     StickerDef("st_88", "تاج الأوبسيديان", "APEX", StickerRarity.LEGENDARY, StickerCollection.BRAIN),
     StickerDef("st_89", "عميد المؤلفين", "AUTH", StickerRarity.LEGENDARY, StickerCollection.WISDOM),
@@ -309,7 +310,7 @@ val MORIYUMI_STICKERS_POOL: List<StickerDef> = listOf(
 
     // ===== MYTHIC (5 — Ultra Rare Tier!) =====
     StickerDef("st_96", "جوهرة الأزل", "ETRN", StickerRarity.MYTHIC, StickerCollection.LEGENDS),
-    StickerDef("st_97", "روح موريومي", "SOUL", StickerRarity.MYTHIC, StickerCollection.ATELIER),
+    StickerDef("st_97", "روح فاليث", "SOUL", StickerRarity.MYTHIC, StickerCollection.ATELIER),
     StickerDef("st_98", "كون الأفكار اللامتناهي", "OMNI", StickerRarity.MYTHIC, StickerCollection.COSMOS),
     StickerDef("st_99", "إمبراطور المخطوطات", "EMPR", StickerRarity.MYTHIC, StickerCollection.WISDOM),
     StickerDef("st_100", "الختم الخرافي الكامل", "100X", StickerRarity.MYTHIC, StickerCollection.LEGENDS),
@@ -319,7 +320,7 @@ val MORIYUMI_STICKERS_POOL: List<StickerDef> = listOf(
     StickerDef("st_tree_02", "شتلة الفكر الحي", "SPROUT", StickerRarity.EPIC, StickerCollection.NATURE),
     StickerDef("st_tree_03", "شجرة المعرفة المورقة", "TREE", StickerRarity.LEGENDARY, StickerCollection.NATURE),
     StickerDef("st_tree_04", "إزهار الغابة الفضي", "BLSM", StickerRarity.LEGENDARY, StickerCollection.NATURE),
-    StickerDef("st_tree_05", "شجرة موريومي الذهبية الأسطورية", "GOLDT", StickerRarity.MYTHIC, StickerCollection.LEGENDS),
+    StickerDef("st_tree_05", "شجرة فاليث الذهبية الأسطورية", "GOLDT", StickerRarity.MYTHIC, StickerCollection.LEGENDS),
 )
 
 @Serializable
@@ -370,7 +371,7 @@ data class GamificationState(
 data class MoriyumiSettings(
     val themeMode: MoriyumiThemeMode = MoriyumiThemeMode.MORI_GLASS,
     val fontSizeSp: Float = 17f,
-    val vaultName: String = "خزنة موريومي",
+    val vaultName: String = "خزنة فاليث",
     val pinnedEmblemId: String = "",
     val reduceMotion: Boolean = false,
     val securityEnabled: Boolean = false,

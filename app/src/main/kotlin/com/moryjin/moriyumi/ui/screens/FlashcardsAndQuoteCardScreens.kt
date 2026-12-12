@@ -123,7 +123,7 @@ fun FlashcardsStudyScreen(
                                 textAlign = TextAlign.Center,
                             )
                             Text(
-                                text = "اكتب داخل أي ملاحظة سطراً بصيغة:\nالسؤال :: الإجابة\nمثل: عاصمة فلسطين :: القدس\nوسيحوّلها موريومي تلقائياً لبطاقات تكرار متباعد SM-2!",
+                                text = "اكتب داخل أي ملاحظة سطراً بصيغة:\nالسؤال :: الإجابة\nمثل: عاصمة فلسطين :: القدس\nوسيحوّلها فاليث تلقائياً لبطاقات تكرار متباعد SM-2!",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.muted,
                                 textAlign = TextAlign.Center,
@@ -227,7 +227,7 @@ fun QuoteCardStudioDialog(
     val c = MoriyumiTheme.colors
     val context = LocalContext.current
     var quoteText by remember { mutableStateOf(initialQuote.trim().take(340)) }
-    var authorFooter by remember { mutableStateOf(sourceTitle.ifBlank { "خزنة موريومي" }) }
+    var authorFooter by remember { mutableStateOf(sourceTitle.ifBlank { "خزنة فاليث" }) }
     var selectedStyle by remember { mutableStateOf(QuoteCardStyle.MORI_GLASS) }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -270,7 +270,7 @@ fun QuoteCardStudioDialog(
                         )
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("— $authorFooter", color = accCol, style = MaterialTheme.typography.labelSmall)
-                            Text("Moriyumi «رين»", color = txtCol.copy(alpha = 0.6f), style = MaterialTheme.typography.labelSmall)
+                            Text("VÆLITH · فاليث «رين»", color = txtCol.copy(alpha = 0.6f), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -410,7 +410,7 @@ private fun renderQuoteCardPng(
         textSize = 30f
         textAlign = Paint.Align.LEFT
     }
-    canvas.drawText("Moriyumi v7.0 «رين»", 130f, h - 205f, brandPaint)
+    canvas.drawText("VÆLITH 1.0 «رين»", 130f, h - 205f, brandPaint)
 
     val exportDir = File(cacheDir, "exports").apply { mkdirs() }
     val outFile = File(exportDir, "moriyumi_quote_${System.currentTimeMillis()}.png")

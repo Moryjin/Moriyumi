@@ -40,7 +40,7 @@ object MoriyumiGamificationEngine {
         AchievementMilestoneDef("ms_words_5000", "مؤلّف واثق", "اكتب 5,000 كلمة إجمالية", 5_000, false, StickerRarity.EPIC),
         AchievementMilestoneDef("ms_words_10000", "عشرة آلاف كلمة", "اكتب 10,000 كلمة إجمالية", 10_000, false, StickerRarity.EPIC),
         AchievementMilestoneDef("ms_words_25000", "مخطوطة كاملة", "اكتب 25,000 كلمة إجمالية", 25_000, false, StickerRarity.LEGENDARY),
-        AchievementMilestoneDef("ms_words_50000", "روائي موريومي", "اكتب 50,000 كلمة إجمالية", 50_000, false, StickerRarity.LEGENDARY),
+        AchievementMilestoneDef("ms_words_50000", "روائي فاليث", "اكتب 50,000 كلمة إجمالية", 50_000, false, StickerRarity.LEGENDARY),
         AchievementMilestoneDef("ms_words_100000", "أسطورة الكلمات", "اكتب 100,000 كلمة إجمالية", 100_000, false, StickerRarity.MYTHIC),
         AchievementMilestoneDef("ms_streak_3", "إيقاع هادئ", "حافظ على سلسلة كتابة 3 أيام", 3, true, StickerRarity.COMMON),
         AchievementMilestoneDef("ms_streak_7", "أسبوع التزام", "حافظ على سلسلة كتابة 7 أيام", 7, true, StickerRarity.RARE),

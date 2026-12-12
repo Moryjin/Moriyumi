@@ -163,7 +163,7 @@ object NoteReminderScheduler {
             nm.createNotificationChannel(
                 NotificationChannel(
                     NoteReminderReceiver.CHANNEL_REMINDERS,
-                    "تذكيرات ملاحظات موريومي",
+                    "تذكيرات ملاحظات فاليث",
                     NotificationManager.IMPORTANCE_HIGH,
                 ),
             )
@@ -247,8 +247,8 @@ object NoteReminderScheduler {
         val notif = NotificationCompat.Builder(context, NoteReminderReceiver.CHANNEL_REMINDERS)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("🔔 $title")
-            .setContentText(preview.ifBlank { "افتح الملاحظة في موريومي" })
-            .setStyle(NotificationCompat.BigTextStyle().bigText(preview.ifBlank { "افتح الملاحظة في موريومي" }))
+            .setContentText(preview.ifBlank { "افتح الملاحظة في فاليث" })
+            .setStyle(NotificationCompat.BigTextStyle().bigText(preview.ifBlank { "افتح الملاحظة في فاليث" }))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openPending)
