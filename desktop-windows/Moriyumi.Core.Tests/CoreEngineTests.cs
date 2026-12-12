@@ -14,10 +14,10 @@ public sealed class CoreEngineTests
         Assert.True(MoriyumiCryptoEngine.VerifyPin("2580", salt, hash));
         Assert.False(MoriyumiCryptoEngine.VerifyPin("9999", salt, hash));
 
-        const string secretText = "ملاحظة عربية سرية داخل خزنة موريومي v6.0.0 «ريماي»";
+        const string secretText = "ملاحظة عربية سرية داخل خزنة فاليث VÆLITH 1.0 «رين»";
         var envelope = MoriyumiCryptoEngine.EncryptAesGcmHex(secretText, "RemaiStrongPass!");
-        Assert.StartsWith("MYV2:", envelope);
-        Assert.Equal(4, envelope.Split(':').Length);
+        Assert.StartsWith("MYV3:", envelope);
+        Assert.Equal(5, envelope.Split(':').Length);
 
         var decrypted = MoriyumiCryptoEngine.DecryptAesGcmHex(envelope, "RemaiStrongPass!");
         Assert.Equal(secretText, decrypted);
@@ -71,9 +71,9 @@ public sealed class CoreEngineTests
             Assert.Single(reloaded.Notes);
             Assert.Null(reloaded.Notes[0].FolderId);
 
-            // Encrypted backup round-trip (MYV2 Android-compatible)
+            // Encrypted backup round-trip (MYV3 Android-compatible)
             var enc = store.ExportBackupString(reloaded, "moryjin-pass");
-            Assert.StartsWith("MYV2:", enc);
+            Assert.StartsWith("MYV3:", enc);
             var decoded = store.DecodeBackupString(enc, "moryjin-pass");
             Assert.Single(decoded.Notes);
             Assert.Equal("الفصل الأول", decoded.Notes[0].Title);
@@ -138,9 +138,9 @@ public sealed class CoreEngineTests
                 """;
             Assert.Throws<NotSupportedException>(() => store.DecodeBackupString(v6WithV7FieldsJson, null));
 
-            var myv3Envelope = "MYV3:600000:00112233445566778899aabbccddeeff:00112233445566778899aabb:00112233445566778899aabbccddeeff";
-            var ex3 = Assert.Throws<NotSupportedException>(() => store.DecodeBackupString(myv3Envelope, "pass"));
-            Assert.Contains("MYV3", ex3.Message, StringComparison.OrdinalIgnoreCase);
+            var v7EncryptedMyv3 = MoriyumiCryptoEngine.EncryptAesGcmHex(v7Json, "pass");
+            var ex3 = Assert.Throws<NotSupportedException>(() => store.DecodeBackupString(v7EncryptedMyv3, "pass"));
+            Assert.Contains("v7", ex3.Message, StringComparison.OrdinalIgnoreCase);
         }
         finally
         {
