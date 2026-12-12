@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.moryjin.moriyumi.MoriyumiViewModel
+import com.moryjin.moriyumi.core.data.GeoPoint
 import com.moryjin.moriyumi.core.data.SolarWorldKeplerEngine
 import com.moryjin.moriyumi.core.model.CustomPlanetRecord
 import com.moryjin.moriyumi.core.model.DefaultSolarSystem
@@ -89,11 +90,11 @@ import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.SolarMoonDef
 import com.moryjin.moriyumi.core.model.SolarPlanetDef
 import com.moryjin.moriyumi.core.model.WorldContinentPolygons
-import com.moryjin.moriyumi.core.model.WorldCountry
 import com.moryjin.moriyumi.core.model.WorldCountryDirectory
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
+import com.moryjin.moriyumi.core.ui.theme.VaelithPrimitives
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -107,12 +108,12 @@ import kotlin.math.sqrt
 private enum class CelestialStage { ORRERY, PLANET_DETAIL }
 
 /**
- * Moriyumi v7.0 «رين» (Ren) — Realistic 3D Solar System Orrery + Earth World Map + Moons + Custom Resizable Planets:
+ * VÆLITH 1.0 «رين» (Ren) — Realistic 3D Solar System Orrery + Earth Continents + Moons + Custom Resizable Planets:
  * - Kepler's 3rd Law realistic orbital velocities + 3D Z-sorted orbiting moons
  * - 3-stage Interplanetary Space Flight (~950ms Star-Streak Parallax) between planets & moons
- * - Van Wijk & Nuij + Great-Circle SLERP smooth flight between Continents & Countries on Earth
- * - Offline Vector Continents + Arabic Country Names (screen-space LOD anti-overlap)
- * - Pin & Transfer notes between ANY planet, moon, or country + Create & Resize custom planets!
+ * - Van Wijk & Nuij + Great-Circle SLERP smooth flight between Continents & coordinate pins on Earth
+ * - Offline Vector Continents (country labels removed; legacy countryCode notes silently resolve to coordinates)
+ * - Pin & Transfer notes between ANY planet, moon, or Earth coordinate + Create & Resize custom planets
  */
 @Composable
 fun SolarSystemAndEarthScreen(
@@ -130,13 +131,18 @@ fun SolarSystemAndEarthScreen(
     val planets = remember(customPlanets) { DefaultSolarSystem.mergeWithCustom(customPlanets) }
 
     val noteCountsByPlanet = remember(notes) { SolarWorldKeplerEngine.groupNoteCountsByPlanet(notes) }
-    val notesByCountry = remember(notes) { SolarWorldKeplerEngine.groupNotesByCountry(notes) }
-    val crossCountryArcs = remember(notes) { SolarWorldKeplerEngine.computeCrossCountryArcs(notes) }
+    val earthNotePins = remember(notes) {
+        notes.asSequence()
+            .filter { !it.isTrashed && it.planetId == DefaultSolarSystem.EARTH_ID && it.moonId == null }
+            .mapNotNull { n -> SolarWorldKeplerEngine.resolveEarthCoordinates(n)?.let { n to it } }
+            .toList()
+    }
+    val earthNoteArcs = remember(notes) { SolarWorldKeplerEngine.computeEarthNoteArcs(notes) }
 
     var stage by remember { mutableStateOf(CelestialStage.ORRERY) }
     var activePlanetId by remember { mutableStateOf(DefaultSolarSystem.EARTH_ID) }
     var activeMoonId by remember { mutableStateOf<String?>(null) }
-    var selectedCountry by remember { mutableStateOf<WorldCountry?>(WorldCountryDirectory.byCode("PS")) }
+    var focusedEarthNoteId by remember { mutableStateOf<String?>(null) }
 
     // Orbital Time Controls (Kepler simulation)
     var orbitsRunning by remember { mutableStateOf(true) }
@@ -159,7 +165,6 @@ fun SolarSystemAndEarthScreen(
 
     var showCreatePlanetDialog by remember { mutableStateOf(false) }
     var showResizeDialog by remember { mutableStateOf(false) }
-    var showCountrySearchDialog by remember { mutableStateOf(false) }
     var transferNoteTarget by remember { mutableStateOf<NoteItem?>(null) }
 
     val activePlanet = planets.firstOrNull { it.id == activePlanetId } ?: planets.first { it.isEarth }
@@ -175,7 +180,7 @@ fun SolarSystemAndEarthScreen(
         }
     }
 
-    // Live 60fps orbital clock
+    // Frame-paced orbital clock (respects reduceMotion)
     LaunchedEffect(orbitsRunning, timeSpeed, reduceMotion) {
         if (!orbitsRunning || reduceMotion) return@LaunchedEffect
         var lastNs = 0L
@@ -193,33 +198,35 @@ fun SolarSystemAndEarthScreen(
     fun travelToPlanet(planet: SolarPlanetDef, moon: SolarMoonDef? = null) {
         scope.launch {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            val label = if (moon != null) "🚀 جاري السفر إلى قمر ${moon.nameAr}..." else "🚀 جاري السفر إلى ${planet.nameAr}..."
+            val label = if (moon != null) "جارٍ الانتقال إلى قمر ${moon.nameAr}..." else "جارٍ الانتقال إلى ${planet.nameAr}..."
             travelBannerText = label
             if (!reduceMotion) {
                 travelAnim.snapTo(0f)
                 travelAnim.animateTo(0.5f, tween(340, easing = FastOutSlowInEasing))
                 activePlanetId = planet.id
                 activeMoonId = moon?.id
+                focusedEarthNoteId = null
                 stage = CelestialStage.PLANET_DETAIL
                 travelAnim.animateTo(1f, tween(480, easing = FastOutSlowInEasing))
                 travelAnim.snapTo(0f)
             } else {
                 activePlanetId = planet.id
                 activeMoonId = moon?.id
+                focusedEarthNoteId = null
                 stage = CelestialStage.PLANET_DETAIL
             }
             travelBannerText = null
         }
     }
 
-    fun flyEarthTo(targetLat: Float, targetLon: Float, targetZoom: Float = 1.16f, country: WorldCountry? = null) {
+    fun flyEarthTo(targetLat: Float, targetLon: Float, targetZoom: Float = 1.16f, noteId: String? = null) {
         scope.launch {
             val fromLat = globeLatDeg
             val fromLon = globeLonDeg
             val dist = SolarWorldKeplerEngine.angularDistanceRad(fromLat, fromLon, targetLat, targetLon)
             flightTrailFrom = fromLat to fromLon
             flightTrailTo = targetLat to targetLon
-            selectedCountry = country
+            focusedEarthNoteId = noteId
             if (reduceMotion) {
                 globeLatDeg = targetLat
                 globeLonDeg = targetLon
@@ -245,14 +252,12 @@ fun SolarSystemAndEarthScreen(
         }
     }
 
-    // Filtered notes for current celestial body (Moon, Country on Earth, or Planet)
-    val bodyNotes = remember(notes, activePlanetId, activeMoonId, selectedCountry, stage) {
+    // Filtered notes for current celestial body (Moon or Planet)
+    val bodyNotes = remember(notes, activePlanetId, activeMoonId, stage) {
         val active = notes.filterNot { it.isTrashed }
         when {
             stage == CelestialStage.ORRERY -> active.take(6)
             activeMoonId != null -> active.filter { it.planetId == activePlanetId && it.moonId == activeMoonId }
-            activePlanet.isEarth && selectedCountry != null ->
-                active.filter { it.planetId == DefaultSolarSystem.EARTH_ID && it.countryCode.equals(selectedCountry?.code, true) }
             else -> active.filter { it.planetId == activePlanetId && it.moonId == null }
         }
     }
@@ -262,7 +267,7 @@ fun SolarSystemAndEarthScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF030712), Color(0xFF061022), Color(0xFF040916)),
+                    listOf(VaelithPrimitives.Obsidian950, VaelithPrimitives.Obsidian900, VaelithPrimitives.Midnight800),
                 ),
             ),
     ) {
@@ -298,16 +303,16 @@ fun SolarSystemAndEarthScreen(
                                 }
                             }
                         } else if (activePlanet.isEarth && activeMoon == null) {
-                            // Hit-test front-hemisphere countries on 3D Earth!
+                            // Hit-test front-hemisphere Earth note pins by coordinates
                             val radius = min(size.width, size.height) * 0.30f * globeZoom * activePlanet.radiusScale.coerceIn(0.75f, 1.35f)
-                            val hitCountry = WorldCountryDirectory.COUNTRIES.mapNotNull { country ->
-                                val proj = projectGeo3D(country.latDeg, country.lonDeg, globeLatDeg, globeLonDeg, cx, cy, radius)
+                            val hitPin = earthNotePins.mapNotNull { (note, coord) ->
+                                val proj = projectGeo3D(coord.latDeg, coord.lonDeg, globeLatDeg, globeLonDeg, cx, cy, radius)
                                 if (proj.z > 0.05f) {
-                                    country to hypot(tap.x - proj.x, tap.y - proj.y)
+                                    Triple(note, coord, hypot(tap.x - proj.x, tap.y - proj.y))
                                 } else null
-                            }.minByOrNull { it.second }
-                            if (hitCountry != null && hitCountry.second < 56f) {
-                                flyEarthTo(hitCountry.first.latDeg, hitCountry.first.lonDeg, targetZoom = 1.24f, country = hitCountry.first)
+                            }.minByOrNull { it.third }
+                            if (hitPin != null && hitPin.third < 56f) {
+                                flyEarthTo(hitPin.second.latDeg, hitPin.second.lonDeg, targetZoom = 1.24f, noteId = hitPin.first.id)
                             }
                         } else if (activeMoon == null && activePlanet.moons.isNotEmpty()) {
                             // Hit-test orbiting moons around non-Earth planet!
@@ -376,14 +381,14 @@ fun SolarSystemAndEarthScreen(
                     }
 
                     if (activePlanet.isEarth) {
-                        drawCinematicEarthWithWorldMap(
+                        drawCinematicEarthWithContinents(
                             center = Offset(cx, cy),
                             radius = hostRadius,
                             camLatDeg = globeLatDeg,
                             camLonDeg = globeLonDeg,
-                            selectedCountry = selectedCountry,
-                            notesByCountry = notesByCountry,
-                            crossCountryArcs = crossCountryArcs,
+                            earthNotePins = earthNotePins,
+                            focusedNoteId = focusedEarthNoteId,
+                            earthNoteArcs = earthNoteArcs,
                             flightFrom = flightTrailFrom,
                             flightTo = flightTrailTo,
                             flightProgress = flyAnim.value,
@@ -420,11 +425,11 @@ fun SolarSystemAndEarthScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xAA0B172B),
-                        border = BorderStroke(1.dp, Color(0x557BE3FF)),
+                        color = VaelithPrimitives.Midnight800.copy(alpha = 0.88f),
+                        border = BorderStroke(1.dp, VaelithPrimitives.Violet400.copy(alpha = 0.35f)),
                     ) {
                         IconButton(
                             onClick = {
@@ -439,26 +444,26 @@ fun SolarSystemAndEarthScreen(
                             Icon(
                                 imageVector = if (stage == CelestialStage.ORRERY) Icons.Rounded.Menu else Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = "رجوع / القائمة",
-                                tint = Color(0xFF7BE3FF),
+                                tint = VaelithPrimitives.Platinum200,
                             )
                         }
                     }
                     Column {
                         Text(
                             text = when {
-                                stage == CelestialStage.ORRERY -> "🪐 المجموعة الشمسية 3D"
-                                activeMoon != null -> "🌙 قمر ${activeMoon.nameAr} (${activePlanet.nameAr})"
-                                activePlanet.isEarth -> "🌍 كوكب الأرض · خريطة الدول"
-                                else -> "🪐 كوكب ${activePlanet.nameAr}"
+                                stage == CelestialStage.ORRERY -> "المجموعة الشمسية"
+                                activeMoon != null -> "قمر ${activeMoon.nameAr} (${activePlanet.nameAr})"
+                                activePlanet.isEarth -> "كوكب الأرض · القارات"
+                                else -> "كوكب ${activePlanet.nameAr}"
                             },
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Color(0xFFF8FAFC),
+                            color = VaelithPrimitives.Ivory100,
                         )
                         Text(
-                            text = if (stage == CelestialStage.ORRERY) "مدارات كبلر الواقعية · انقر أي كوكب للسفر إليه"
+                            text = if (stage == CelestialStage.ORRERY) "مدارات كبلر · انقر أي كوكب للانتقال إليه"
                             else activeMoon?.subtitleAr ?: activePlanet.subtitleAr,
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFF94C5E8),
+                            color = VaelithPrimitives.Platinum400,
                         )
                     }
                 }
@@ -476,13 +481,6 @@ fun SolarSystemAndEarthScreen(
                             onClick = { showCreatePlanetDialog = true },
                         )
                     } else {
-                        if (activePlanet.isEarth && activeMoon == null) {
-                            GlassCircleHudBtn(
-                                icon = Icons.Rounded.Search,
-                                desc = "بحث الدول",
-                                onClick = { showCountrySearchDialog = true },
-                            )
-                        }
                         GlassCircleHudBtn(
                             icon = Icons.Rounded.Tune,
                             desc = "تغيير حجم الكوكب",
@@ -495,36 +493,36 @@ fun SolarSystemAndEarthScreen(
             // Space-Travel Telemetry Banner
             AnimatedVisibility(visible = travelBannerText != null) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = Color(0xCC0C2340),
-                    border = BorderStroke(1.dp, Color(0xAA7BE3FF)),
+                    shape = RoundedCornerShape(12.dp),
+                    color = VaelithPrimitives.Midnight800.copy(alpha = 0.92f),
+                    border = BorderStroke(1.dp, VaelithPrimitives.Violet400.copy(alpha = 0.55f)),
                 ) {
                     Text(
                         text = travelBannerText.orEmpty(),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color(0xFF9CEBFF),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = VaelithPrimitives.Violet300,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                     )
                 }
             }
 
-            // Quick Continent Flight Bar when inside Earth!
+            // Quick Continent Flight Bar when inside Earth
             if (stage == CelestialStage.PLANET_DETAIL && activePlanet.isEarth && activeMoon == null) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(WorldCountryDirectory.CONTINENTS) { cont ->
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color(0x990B1C34),
-                            border = BorderStroke(1.dp, Color(0x447BE3FF)),
-                            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable {
-                                flyEarthTo(cont.centerLatDeg, cont.centerLonDeg, targetZoom = cont.zoomScale, country = null)
+                            shape = RoundedCornerShape(10.dp),
+                            color = VaelithPrimitives.Midnight800.copy(alpha = 0.85f),
+                            border = BorderStroke(1.dp, VaelithPrimitives.Midnight600),
+                            modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
+                                flyEarthTo(cont.centerLatDeg, cont.centerLonDeg, targetZoom = cont.zoomScale, noteId = null)
                             },
                         ) {
                             Text(
-                                text = "✈️ ${cont.nameAr}",
+                                text = cont.nameAr,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFE0F2FE),
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                color = VaelithPrimitives.Platinum200,
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
                             )
                         }
                     }
@@ -537,50 +535,51 @@ fun SolarSystemAndEarthScreen(
                     val isCurrent = stage == CelestialStage.PLANET_DETAIL && activePlanet.id == p.id && activeMoon == null
                     val cnt = noteCountsByPlanet[p.id] ?: 0
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (isCurrent) Color(0x447BE3FF) else Color(0x88081426),
-                        border = BorderStroke(1.dp, if (isCurrent) Color(0xFF7BE3FF) else Color(0x30FFFFFF)),
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { travelToPlanet(p) },
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (isCurrent) VaelithPrimitives.Violet400.copy(alpha = 0.22f) else VaelithPrimitives.Obsidian850.copy(alpha = 0.82f),
+                        border = BorderStroke(1.dp, if (isCurrent) VaelithPrimitives.Violet400 else VaelithPrimitives.Midnight600.copy(alpha = 0.7f)),
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { travelToPlanet(p) },
                     ) {
                         Text(
                             text = if (cnt > 0) "${p.nameAr} · $cnt" else p.nameAr,
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isCurrent) Color(0xFF9CEBFF) else Color(0xFFC9DFEF),
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            color = if (isCurrent) VaelithPrimitives.Violet300 else VaelithPrimitives.Platinum200,
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
                         )
                     }
                 }
             }
         }
 
-        // ==================== BOTTOM GLASS DOCK SHEET ====================
+        // ==================== BOTTOM ARCHITECTURAL DOCK SHEET ====================
         Surface(
-            shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
-            color = Color(0xDE071122),
-            border = BorderStroke(1.dp, Color(0x447BE3FF)),
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            color = VaelithPrimitives.Obsidian900.copy(alpha = 0.92f),
+            border = BorderStroke(1.dp, VaelithPrimitives.Midnight600),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(bottom = 78.dp), // Leaves breathing room above floating 3-tab bottom pill
+                .padding(bottom = 76.dp),
         ) {
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Orbital Speed Controls in Orrery OR Active Country/Planet Action Bar
+                // Orbital Speed Controls in Orrery OR Active Planet Action Bar
                 if (stage == CelestialStage.ORRERY) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("سرعة الدورة الفلكية: ${"%.1f".format(timeSpeed)}x", style = MaterialTheme.typography.labelMedium, color = Color(0xFF9CEBFF))
+                        Text("سرعة الدورة الفلكية: ${"%.1f".format(timeSpeed)}x", style = MaterialTheme.typography.labelMedium, color = VaelithPrimitives.Platinum200)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(0.5f, 1f, 3f, 8f).forEach { spd ->
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (timeSpeed == spd) Color(0x447BE3FF) else Color(0x22FFFFFF),
+                                    color = if (timeSpeed == spd) VaelithPrimitives.Violet400.copy(alpha = 0.24f) else VaelithPrimitives.Midnight800,
+                                    border = BorderStroke(1.dp, if (timeSpeed == spd) VaelithPrimitives.Violet400 else VaelithPrimitives.Midnight600),
                                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { timeSpeed = spd },
                                 ) {
-                                    Text("${spd}x", fontSize = 11.sp, color = Color.White, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+                                    Text("${spd}x", fontSize = 11.sp, color = VaelithPrimitives.Platinum50, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
                                 }
                             }
                         }
@@ -592,26 +591,27 @@ fun SolarSystemAndEarthScreen(
                             item {
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (activeMoon == null) Color(0x447BE3FF) else Color(0x22FFFFFF),
+                                    color = if (activeMoon == null) VaelithPrimitives.Violet400.copy(alpha = 0.22f) else VaelithPrimitives.Midnight800,
+                                    border = BorderStroke(1.dp, if (activeMoon == null) VaelithPrimitives.Violet400 else VaelithPrimitives.Midnight600),
                                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { activeMoonId = null },
                                 ) {
-                                    Text("🪐 ${activePlanet.nameAr}", style = MaterialTheme.typography.labelSmall, color = Color.White, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                                    Text(activePlanet.nameAr, style = MaterialTheme.typography.labelSmall, color = VaelithPrimitives.Platinum50, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                                 }
                             }
                             items(activePlanet.moons) { m ->
                                 val isCur = activeMoon?.id == m.id
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = if (isCur) Color(0x44F5C469) else Color(0x22FFFFFF),
+                                    color = if (isCur) VaelithPrimitives.Violet400.copy(alpha = 0.22f) else VaelithPrimitives.Midnight800,
+                                    border = BorderStroke(1.dp, if (isCur) VaelithPrimitives.Violet300 else VaelithPrimitives.Midnight600),
                                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { travelToPlanet(activePlanet, m) },
                                 ) {
-                                    Text("🌙 ${m.nameAr}", style = MaterialTheme.typography.labelSmall, color = Color(0xFFFDE68A), modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                                    Text("قمر ${m.nameAr}", style = MaterialTheme.typography.labelSmall, color = VaelithPrimitives.Platinum200, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                                 }
                             }
                         }
                     }
 
-                    val activeCountryLocal = selectedCountry
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -621,37 +621,33 @@ fun SolarSystemAndEarthScreen(
                             Text(
                                 text = when {
                                     activeMoon != null -> "ملاحظات قمر ${activeMoon.nameAr} (${bodyNotes.size})"
-                                    activePlanet.isEarth && activeCountryLocal != null -> "${activeCountryLocal.flagEmoji} ${activeCountryLocal.nameAr} (${bodyNotes.size} ملاحظة)"
                                     else -> "ملاحظات ${activePlanet.nameAr} (${bodyNotes.size})"
                                 },
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = Color(0xFFF8FAFC),
+                                color = VaelithPrimitives.Ivory100,
                             )
                         }
                         Button(
                             onClick = {
                                 scope.launch {
-                                    val cCode = if (activePlanet.isEarth && activeMoon == null) activeCountryLocal?.code else null
                                     val id = vm.createNoteForCelestialLocation(
                                         planetId = activePlanet.id,
                                         moonId = activeMoon?.id,
-                                        countryCode = cCode,
-                                        geoLat = activeCountryLocal?.latDeg,
-                                        geoLon = activeCountryLocal?.lonDeg,
+                                        countryCode = null,
+                                        geoLat = if (activePlanet.isEarth && activeMoon == null) globeLatDeg else null,
+                                        geoLon = if (activePlanet.isEarth && activeMoon == null) globeLonDeg else null,
                                     )
                                     onOpenNote(id)
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7BE3FF), contentColor = Color(0xFF041521)),
+                            colors = ButtonDefaults.buttonColors(containerColor = VaelithPrimitives.Violet400, contentColor = VaelithPrimitives.Obsidian900),
                             shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         ) {
                             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = if (activePlanet.isEarth && activeMoon == null && activeCountryLocal != null)
-                                    "ملاحظة في ${activeCountryLocal.nameAr}"
-                                else "ملاحظة هنا",
+                                text = "ملاحظة هنا",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -661,10 +657,11 @@ fun SolarSystemAndEarthScreen(
                     if (bodyNotes.isNotEmpty()) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(bodyNotes.take(8), key = { it.id }) { note ->
+                                val isFocused = focusedEarthNoteId == note.id
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
-                                    color = Color(0x26FFFFFF),
-                                    border = BorderStroke(1.dp, Color(0x407BE3FF)),
+                                    color = if (isFocused) VaelithPrimitives.Violet400.copy(alpha = 0.18f) else VaelithPrimitives.Midnight800,
+                                    border = BorderStroke(1.dp, if (isFocused) VaelithPrimitives.Violet400 else VaelithPrimitives.Midnight600),
                                     modifier = Modifier.width(190.dp).clip(RoundedCornerShape(14.dp)).clickable { onOpenNote(note.id) },
                                 ) {
                                     Row(
@@ -672,9 +669,9 @@ fun SolarSystemAndEarthScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            text = if (note.isSecretLocked) "🔒 سرّية" else deriveDisplayTitle(note.title, note.content),
+                                            text = if (note.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(note.title, note.content),
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = Color.White,
+                                            color = VaelithPrimitives.Platinum50,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f),
@@ -683,7 +680,7 @@ fun SolarSystemAndEarthScreen(
                                             onClick = { transferNoteTarget = note },
                                             modifier = Modifier.size(26.dp),
                                         ) {
-                                            Icon(Icons.Rounded.SwapHoriz, contentDescription = "نقل لكوكب/قمر", tint = Color(0xFFF5C469), modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Rounded.SwapHoriz, contentDescription = "نقل لكوكب/قمر", tint = VaelithPrimitives.Violet300, modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 }
@@ -740,45 +737,7 @@ fun SolarSystemAndEarthScreen(
         }
     }
 
-    // ==================== DIALOG 3: SEARCH EARTH COUNTRIES ====================
-    if (showCountrySearchDialog) {
-        var q by remember { mutableStateOf("") }
-        val results = remember(q) { SolarWorldKeplerEngine.searchCountries(q) }
-        Dialog(onDismissRequest = { showCountrySearchDialog = false }) {
-            Surface(shape = RoundedCornerShape(24.dp), color = c.surface, border = BorderStroke(1.dp, c.primary.copy(alpha = 0.5f))) {
-                Column(modifier = Modifier.padding(16.dp).height(420.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("🌍 البحث في خريطة الدول", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                    OutlinedTextField(
-                        value = q,
-                        onValueChange = { q = it },
-                        placeholder = { Text("اكتب اسم الدولة...") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(results, key = { it.code }) { country ->
-                            val cnt = notesByCountry[country.code]?.size ?: 0
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = c.surfaceTint.copy(alpha = 0.45f),
-                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
-                                    showCountrySearchDialog = false
-                                    flyEarthTo(country.latDeg, country.lonDeg, targetZoom = 1.24f, country = country)
-                                },
-                            ) {
-                                Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("${country.flagEmoji} ${country.nameAr}", color = c.foreground, fontWeight = FontWeight.SemiBold)
-                                    if (cnt > 0) Text("$cnt ملاحظة", color = c.primary, style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // ==================== DIALOG 4: TRANSFER NOTE BETWEEN PLANETS / MOONS ====================
+    // ==================== DIALOG 3: TRANSFER NOTE BETWEEN PLANETS / MOONS ====================
     val movingNote = transferNoteTarget
     if (movingNote != null) {
         Dialog(onDismissRequest = { transferNoteTarget = null }) {
@@ -825,11 +784,11 @@ private fun GlassCircleHudBtn(
 ) {
     Surface(
         shape = CircleShape,
-        color = Color(0xAA0B172B),
-        border = BorderStroke(1.dp, Color(0x557BE3FF)),
+        color = VaelithPrimitives.Midnight800.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, VaelithPrimitives.Violet400.copy(alpha = 0.35f)),
     ) {
         IconButton(onClick = onClick, modifier = Modifier.size(38.dp)) {
-            Icon(icon, contentDescription = desc, tint = Color(0xFF7BE3FF), modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = desc, tint = VaelithPrimitives.Platinum200, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -1102,23 +1061,23 @@ private fun DrawScope.drawMoonHero(center: Offset, radius: Float, color: Color, 
     drawArabicLabel("🌙 $nameAr", center.x, center.y + radius + 36f, Color(0xFFFDE68A), 34f)
 }
 
-private fun DrawScope.drawCinematicEarthWithWorldMap(
+private fun DrawScope.drawCinematicEarthWithContinents(
     center: Offset,
     radius: Float,
     camLatDeg: Float,
     camLonDeg: Float,
-    selectedCountry: WorldCountry?,
-    notesByCountry: Map<String, List<NoteItem>>,
-    crossCountryArcs: List<Pair<WorldCountry, WorldCountry>>,
+    earthNotePins: List<Pair<NoteItem, GeoPoint>>,
+    focusedNoteId: String?,
+    earthNoteArcs: List<Pair<GeoPoint, GeoPoint>>,
     flightFrom: Pair<Float, Float>?,
     flightTo: Pair<Float, Float>?,
     flightProgress: Float,
     phaseSec: Float,
 ) {
-    // 1. Atmospheric Fresnel Blue Glow
+    // 1. Atmospheric Fresnel Glow
     drawCircle(
         brush = Brush.radialGradient(
-            colors = listOf(Color(0xFF38BDF8).copy(alpha = 0.42f), Color.Transparent),
+            colors = listOf(Color(0xFF38BDF8).copy(alpha = 0.36f), Color.Transparent),
             center = center,
             radius = radius * 1.38f,
         ),
@@ -1149,10 +1108,10 @@ private fun DrawScope.drawCinematicEarthWithWorldMap(
                 started = false
             }
         }
-        drawPath(path, color = Color(0xFF7BE3FF).copy(alpha = if (latDeg == 0f) 0.24f else 0.11f), style = Stroke(width = 1.2f))
+        drawPath(path, color = VaelithPrimitives.Platinum200.copy(alpha = if (latDeg == 0f) 0.20f else 0.09f), style = Stroke(width = 1.2f))
     }
 
-    // 4. Offline Vector Continents & Coastlines (Back-hemisphere culled!)
+    // 4. Offline Vector Continents & Coastlines (Back-hemisphere culled)
     WorldContinentPolygons.POLYGONS.forEach { poly ->
         val path = Path()
         var started = false
@@ -1172,8 +1131,8 @@ private fun DrawScope.drawCinematicEarthWithWorldMap(
         }
     }
 
-    // 5. Cross-Country [[WikiLink]] Orbital Arcs
-    crossCountryArcs.forEach { (src, dst) ->
+    // 5. Coordinate-based [[WikiLink]] Orbital Arcs between Earth notes
+    earthNoteArcs.forEach { (src, dst) ->
         val arcPath = Path()
         var started = false
         for (step in 0..18) {
@@ -1185,10 +1144,10 @@ private fun DrawScope.drawCinematicEarthWithWorldMap(
                 if (!started) { arcPath.moveTo(p.x, p.y); started = true } else arcPath.lineTo(p.x, p.y)
             } else started = false
         }
-        drawPath(arcPath, color = Color(0xFFF5C469).copy(alpha = 0.75f), style = Stroke(width = 2.6f))
+        drawPath(arcPath, color = VaelithPrimitives.Violet300.copy(alpha = 0.80f), style = Stroke(width = 2.6f))
     }
 
-    // 6. Active Great-Circle Flight Trail Arc during Continent/Country Flyover
+    // 6. Active Great-Circle Flight Trail Arc during Continent Flyover
     if (flightFrom != null && flightTo != null && flightProgress < 0.99f) {
         val trail = Path()
         var started = false
@@ -1202,60 +1161,44 @@ private fun DrawScope.drawCinematicEarthWithWorldMap(
                 if (!started) { trail.moveTo(p.x, p.y); started = true } else trail.lineTo(p.x, p.y)
             }
         }
-        drawPath(trail, color = Color(0xFF7BE3FF).copy(alpha = 0.9f), style = Stroke(width = 3.2f))
+        drawPath(trail, color = VaelithPrimitives.Violet400.copy(alpha = 0.9f), style = Stroke(width = 3.2f))
     }
 
-    // 7. Country Pins & Arabic Labels with Screen-Space LOD Anti-Overlap!
+    // 7. Coordinate Note Pins on Earth (no country labels)
     val placedLabels = mutableListOf<Offset>()
-    val rankedCountries = WorldCountryDirectory.COUNTRIES.sortedWith(
-        compareByDescending<WorldCountry> { it.code == selectedCountry?.code }
-            .thenByDescending { (notesByCountry[it.code]?.size ?: 0) > 0 }
-            .thenBy { it.priority },
-    )
-
-    rankedCountries.forEach { country ->
-        val p = projectGeo3D(country.latDeg, country.lonDeg, camLatDeg, camLonDeg, center.x, center.y, radius)
+    earthNotePins.forEach { (note, coord) ->
+        val p = projectGeo3D(coord.latDeg, coord.lonDeg, camLatDeg, camLonDeg, center.x, center.y, radius)
         if (p.z <= 0.14f) return@forEach
 
-        val noteCount = notesByCountry[country.code]?.size ?: 0
-        val isSel = country.code == selectedCountry?.code
-        val pinRadius = when {
-            isSel -> 8.5f
-            noteCount > 0 -> 7f
-            else -> 4f
-        }
-        val pinColor = when {
-            isSel -> Color(0xFF7BE3FF)
-            noteCount > 0 -> Color(0xFFF5C469)
-            else -> Color(0xFF9CEBFF).copy(alpha = 0.72f)
-        }
+        val isFocused = note.id == focusedNoteId
+        val pinRadius = if (isFocused) 8.5f else 6.5f
+        val pinColor = if (isFocused) VaelithPrimitives.Violet300 else Color(0xFFF5C469)
 
-        if (isSel) {
+        if (isFocused) {
             val pulse = 1.7f + 0.8f * ((sin(phaseSec * 3.5f) + 1f) * 0.5f)
-            drawCircle(Color(0xFF7BE3FF).copy(alpha = 0.45f), radius = pinRadius * pulse, center = Offset(p.x, p.y), style = Stroke(width = 2.2f))
+            drawCircle(VaelithPrimitives.Violet400.copy(alpha = 0.48f), radius = pinRadius * pulse, center = Offset(p.x, p.y), style = Stroke(width = 2.2f))
         }
         drawCircle(pinColor, radius = pinRadius, center = Offset(p.x, p.y))
 
-        // Screen-Space LOD Anti-Overlap Check
         val labelPt = Offset(p.x, p.y - pinRadius - 10f)
         val collides = placedLabels.any { existing ->
-            kotlin.math.abs(existing.x - labelPt.x) < 92f && kotlin.math.abs(existing.y - labelPt.y) < 28f
+            kotlin.math.abs(existing.x - labelPt.x) < 110f && kotlin.math.abs(existing.y - labelPt.y) < 30f
         }
-        if (isSel || noteCount > 0 || !collides) {
+        if (isFocused || !collides) {
             placedLabels += labelPt
-            val text = if (noteCount > 0) "${country.nameAr} ($noteCount)" else country.nameAr
+            val noteLabel = if (note.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(note.title, note.content).take(20)
             drawArabicLabel(
-                text = text,
+                text = noteLabel,
                 x = labelPt.x,
                 y = labelPt.y,
-                color = if (isSel) Color(0xFF9CEBFF) else if (noteCount > 0) Color(0xFFFDE68A) else Color(0xFFE6F4FF),
-                textSizePx = if (isSel) 29f else 23f,
+                color = if (isFocused) VaelithPrimitives.Violet300 else VaelithPrimitives.Ivory100,
+                textSizePx = if (isFocused) 27f else 22f,
             )
         }
     }
 
     // 8. Specular Atmospheric Rim
-    drawCircle(Color(0xFF7BE3FF).copy(alpha = 0.55f), radius = radius, center = center, style = Stroke(width = 2.4f))
+    drawCircle(VaelithPrimitives.Violet400.copy(alpha = 0.45f), radius = radius, center = center, style = Stroke(width = 2.2f))
 }
 
 private fun DrawScope.drawArabicLabel(text: String, x: Float, y: Float, color: Color, textSizePx: Float) {

@@ -912,7 +912,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text("👨‍💻 المطوّر ومؤسس المشروع", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            Text("المطوّر ومؤسس المشروع", style = MaterialTheme.typography.labelSmall, color = c.muted)
                             Text(
                                 text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_AR} (${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_EN})",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -922,7 +922,7 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_FULL} — هوية Zen Mori Glass v7، ألوان الملاحظات والشبكة ولوحة كانبان وقوائم المهام والتقويم وذكريات اليوم والتذكيرات، دفاتر الحبر والورق وشريط المذاكرة وتعديل PDF والوضع الليلي، بطاقات الحفظ SM-2 وبطاقات الاقتباس PNG، شجرة المهارات RPG، والمجموعة الشمسية الواقعية والأقمار وتم إضافة خريطة الدول في كوكب الأرض — بخصوصية مطلقة 100% دون إذن إنترنت.",
+                        text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_FULL} (المعروف سابقاً باسم Moriyumi) — هوية VÆLITH المعمارية، محرر ملاحظات متقدم، قوائم مهام وكانبان وتقويم وتذكيرات محلية، تشفير AES-256-GCM للملاحظات السرية، دفاتر الحبر وقارئ PDF، بطاقات الحفظ SM-2، شجرة المهارات والأفكار، والمجموعة الشمسية التفاعلية ثلاثية الأبعاد — يعمل محلياً بالكامل بدون إذن إنترنت.",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )
