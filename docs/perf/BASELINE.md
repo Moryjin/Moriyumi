@@ -128,4 +128,13 @@ powershell -ExecutionPolicy Bypass -File scripts\perf\measure_missing4.ps1 -Devi
 powershell -ExecutionPolicy Bypass -File scripts\perf\capture_traces_and_startup.ps1 -Device <SERIAL> -OutDir traces
 ```
 
+---
+
+## 6. قياس ما بعد حارس `PERF-05` لنسخة `RC1` (`Knowledge Graph 2D` على `10,000` ملاحظة)
+
+| الشاشة (`10,000` ملاحظة · `benchmark`) | الإطارات المقاسة | Janky % | P50 | P90 | P95 | P99 | Slow UI | إطارات `>700ms` |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: |
+| قبل (`Baseline`) | `0` (تجمّد ANR) | `—` | `—` | `—` | `—` | `—` | `—` | تجمّد تام |
+| بعد حارس `RC1` (`nodeCap=120` + «عرض المزيد» + `Dispatchers.Default` + توقف تلقائي عند السكون) | **`354`** | **`0.56%`** (`2/354`) | **`19ms`** | **`23ms`** | **`27ms`** | **`42ms`** | **`1`** | **`0`** |
+
 </div>
