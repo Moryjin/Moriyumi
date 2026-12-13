@@ -54,7 +54,7 @@ class Stage3pHygieneLoggingPermissionsTest {
         val root = repoRoot()
         val settingsUi = File(
             root,
-            "app/src/main/kotlin/com/moryjin/moriyumi/ui/screens/SettingsVaultAndOrganizeScreens.kt",
+            "app/src/main/kotlin/com/moryjin/moriyumi/ui/screens/SettingsScreen.kt",
         ).readText()
         assertTrue(
             "Recovery key copy must mark ClipDescription.EXTRA_IS_SENSITIVE",
@@ -100,10 +100,10 @@ class Stage3pHygieneLoggingPermissionsTest {
     fun editorShowsRuntimeRationaleBeforeRecordAudioPermission() {
         val editor = File(
             repoRoot(),
-            "app/src/main/kotlin/com/moryjin/moriyumi/ui/screens/NotesAndEditorScreens.kt",
+            "app/src/main/kotlin/com/moryjin/moriyumi/ui/screens/NoteEditorScreen.kt",
         ).readText()
         assertTrue(
-            "NotesAndEditorScreens must present an explicit rationale before requesting RECORD_AUDIO",
+            "NoteEditorScreen must present an explicit rationale before requesting RECORD_AUDIO",
             editor.contains("showAudioPermissionRationale"),
         )
     }
