@@ -566,6 +566,9 @@ fun TacticalGlobeGraphCanvas(
 
     val latestProjectedRef = remember { GraphMutableRef<List<ProjectedGlobeNode>>(emptyList()) }
 
+    val reusableGlobeArcPath = remember { Path() }
+    val globeSharedTagDash = remember { PathEffect.dashPathEffect(floatArrayOf(8f, 8f)) }
+
     Canvas(
         modifier = modifier
             .pointerInput(globePoints) {
@@ -704,13 +707,13 @@ fun TacticalGlobeGraphCanvas(
             }
         }
 
-        // 3. Curved 3D Orbital Great-Circle Arcs connecting WikiLinks & Shared Tags
+        // 3. Curved 3D Orbital Great-Circle Arcs connecting WikiLinks & Shared Tags (zero-allocation Path)
         graphData.edges.forEach { edge ->
             val pA = pointById[edge.fromId] ?: return@forEach
             val pB = pointById[edge.toId] ?: return@forEach
             val isHighlighted = selectedNodeId != null && (edge.fromId == selectedNodeId || edge.toId == selectedNodeId)
             val arcColor = if (edge.kind == GraphEdgeKind.WIKILINK) c.primary else c.secondary
-            val path = Path()
+            reusableGlobeArcPath.rewind()
             val arcSteps = 16
             var visibleDepthSum = 0f
             var photonPos: Offset? = null
@@ -726,7 +729,7 @@ fun TacticalGlobeGraphCanvas(
                 val lift = 1f + sin(t * PI).toFloat() * (if (edge.kind == GraphEdgeKind.WIKILINK) 0.26f else 0.14f)
                 val (sx, sy, sz) = project3D(lat, lon, altitude = lift)
                 visibleDepthSum += sz
-                if (s == 0) path.moveTo(sx, sy) else path.lineTo(sx, sy)
+                if (s == 0) reusableGlobeArcPath.moveTo(sx, sy) else reusableGlobeArcPath.lineTo(sx, sy)
                 if (s == photonStep) photonPos = Offset(sx, sy)
             }
             val avgDepth = visibleDepthSum / (arcSteps + 1)
@@ -736,11 +739,11 @@ fun TacticalGlobeGraphCanvas(
                 else -> 0.08f
             }
             drawPath(
-                path = path,
+                path = reusableGlobeArcPath,
                 color = arcColor.copy(alpha = alpha),
                 style = Stroke(
                     width = if (isHighlighted) 3.4f else 1.8f,
-                    pathEffect = if (edge.kind == GraphEdgeKind.SHARED_TAG) PathEffect.dashPathEffect(floatArrayOf(8f, 8f)) else null,
+                    pathEffect = if (edge.kind == GraphEdgeKind.SHARED_TAG) globeSharedTagDash else null,
                 ),
             )
             if (isHighlighted && photonPos != null && !reduceMotion) {
@@ -954,6 +957,7 @@ fun InteractivePhysicsGraphCanvas(
             textAlign = Paint.Align.CENTER
         }
     }
+    val sharedTagDash2d = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 8f)) }
 
     Canvas(
         modifier = modifier
@@ -1031,9 +1035,21 @@ fun InteractivePhysicsGraphCanvas(
             )
         }
 
+        val cullMargin = 64f
+        val minVisX = -cullMargin
+        val maxVisX = size.width + cullMargin
+        val minVisY = -cullMargin
+        val maxVisY = size.height + cullMargin
+
         graphData.edges.forEach { edge ->
             val p1 = posMap[edge.fromId] ?: return@forEach
             val p2 = posMap[edge.toId] ?: return@forEach
+            // Viewport Culling: skip edges whose bounding box is completely outside visible canvas
+            if ((p1.x < minVisX && p2.x < minVisX) || (p1.x > maxVisX && p2.x > maxVisX) ||
+                (p1.y < minVisY && p2.y < minVisY) || (p1.y > maxVisY && p2.y > maxVisY)
+            ) {
+                return@forEach
+            }
             val isHighlighted = selectedNodeId != null && (edge.fromId == selectedNodeId || edge.toId == selectedNodeId)
             val dimmed = selectedNodeId != null && !isHighlighted
             val baseColor = if (edge.kind == GraphEdgeKind.WIKILINK) c.primary else c.secondary
@@ -1048,7 +1064,7 @@ fun InteractivePhysicsGraphCanvas(
                 start = p1,
                 end = p2,
                 strokeWidth = (if (isHighlighted) 3.2f else if (edge.kind == GraphEdgeKind.WIKILINK) 2f else 1.4f) * zoom.coerceIn(0.75f, 1.4f),
-                pathEffect = if (edge.kind == GraphEdgeKind.SHARED_TAG) PathEffect.dashPathEffect(floatArrayOf(10f, 8f)) else null,
+                pathEffect = if (edge.kind == GraphEdgeKind.SHARED_TAG) sharedTagDash2d else null,
             )
             if (isHighlighted && !reduceMotion) {
                 val px = p1.x + (p2.x - p1.x) * pulsePhase
@@ -1063,6 +1079,8 @@ fun InteractivePhysicsGraphCanvas(
 
         nodesSnapshot.forEach { n ->
             val pos = posMap[n.id] ?: return@forEach
+            // Viewport Culling: skip off-screen nodes
+            if (pos.x < minVisX || pos.x > maxVisX || pos.y < minVisY || pos.y > maxVisY) return@forEach
             val meta = nodeMetaById[n.id] ?: return@forEach
             val isSelected = n.id == selectedNodeId
             val isMatch = highlightQuery.isNotBlank() && meta.title.contains(highlightQuery, ignoreCase = true)
@@ -1080,7 +1098,8 @@ fun InteractivePhysicsGraphCanvas(
 
             val scaledRadius = n.radius * zoom.coerceIn(0.65f, 1.65f)
 
-            if (isSelected || isMatch || meta.connectionCount >= 2) {
+            // Level-of-Detail (LOD): skip decorative halos when zoomed far out unless focused/matched
+            if (isSelected || isMatch || (meta.connectionCount >= 2 && zoom >= 0.62f)) {
                 val haloFactor = if (isSelected && !reduceMotion) 2.2f + pulsePhase * 0.8f else 2.1f
                 drawCircle(
                     brush = Brush.radialGradient(
@@ -1100,7 +1119,8 @@ fun InteractivePhysicsGraphCanvas(
                 center = Offset(pos.x - scaledRadius * 0.22f, pos.y - scaledRadius * 0.22f),
             )
 
-            if (!dimmed || zoom > 1.15f) {
+            // Level-of-Detail (LOD): show labels when zoomed in, or for selected/matched nodes
+            if (isSelected || isMatch || ((!dimmed && zoom >= 0.62f) || zoom > 1.15f)) {
                 labelPaint.textSize = (24f * zoom.coerceIn(0.75f, 1.2f))
                 labelPaint.alpha = if (dimmed) 90 else 235
                 val shortLabel = if (meta.title.length > 18) meta.title.take(17) + "…" else meta.title

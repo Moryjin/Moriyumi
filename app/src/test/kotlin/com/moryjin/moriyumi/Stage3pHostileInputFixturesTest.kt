@@ -148,9 +148,9 @@ class Stage3pHostileInputFixturesTest {
 
     @Test
     fun imageSafetyValidatorBlocksSpoofedFilesAndDecompressionBombs() {
-        val vmSource = File(repoRoot(), "app/src/main/kotlin/com/moryjin/moriyumi/MoriyumiViewModel.kt").readText()
-        assertTrue(vmSource.contains("ImageSafetyValidator"))
-        assertTrue(vmSource.contains("inJustDecodeBounds"))
+        val importSource = File(repoRoot(), "app/src/main/kotlin/com/moryjin/moriyumi/viewmodel/BackupAndImportCoordinator.kt").readText()
+        assertTrue(importSource.contains("ImageSafetyValidator"))
+        assertTrue(importSource.contains("inJustDecodeBounds"))
 
         // Spoofed ELF / HTML / SQLite bytes masquerading as image
         assertTrue(ImageSafetyValidator.validateImageBytes("<html><script>alert(1)</script></html>".toByteArray()).isFailure)
