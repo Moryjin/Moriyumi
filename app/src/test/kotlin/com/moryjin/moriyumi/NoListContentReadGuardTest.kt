@@ -23,11 +23,8 @@ class NoListContentReadGuardTest {
 
     @Test
     fun h1_notesStudioScreenUsesActiveSummariesAndNeverReadsNoteContent() {
-        val full = locateScreenFile("NotesAndEditorScreens.kt").readText(Charsets.UTF_8)
-        val start = full.indexOf("fun NotesStudioScreen(")
-        val end = full.indexOf("fun NoteEditorScreen(")
-        assertTrue("NotesStudioScreen bounds not found", start >= 0 && end > start)
-        val studioBody = full.substring(start, end)
+        val studioBody = locateScreenFile("NotesListScreen.kt").readText(Charsets.UTF_8)
+        assertTrue("NotesStudioScreen must exist in NotesListScreen.kt", studioBody.contains("fun NotesStudioScreen("))
 
         assertTrue("NotesStudioScreen must collect vm.activeSummaries", studioBody.contains("vm.activeSummaries"))
         assertFalse("H1 regression: NotesStudioScreen must NOT collect vm.activeNotes", studioBody.contains("vm.activeNotes"))
@@ -38,7 +35,7 @@ class NoListContentReadGuardTest {
 
     @Test
     fun h1_foldersAndTagsScreenUsesActiveSummariesNotActiveNotes() {
-        val full = locateScreenFile("SettingsVaultAndOrganizeScreens.kt").readText(Charsets.UTF_8)
+        val full = locateScreenFile("OrganizeAndTrashScreens.kt").readText(Charsets.UTF_8)
         val start = full.indexOf("fun FoldersAndTagsScreen(")
         val end = full.indexOf("fun TrashScreen(")
         assertTrue("FoldersAndTagsScreen bounds not found", start >= 0 && end > start)

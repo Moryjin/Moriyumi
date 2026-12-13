@@ -8,14 +8,7 @@ HSPLcom/moryjin/moriyumi/MainActivity;->**(**)**
 HSPLcom/moryjin/moriyumi/MainActivityKt;->**(**)**
 HSPLcom/moryjin/moriyumi/MoriyumiViewModel;->**(**)**
 HSPLcom/moryjin/moriyumi/MoriyumiViewModel$**;->**(**)**
-HSPLcom/moryjin/moriyumi/ui/screens/NotesAndEditorScreensKt;->**(**)**
-HSPLcom/moryjin/moriyumi/ui/screens/ObsidianVaultDrawerKt;->**(**)**
-HSPLcom/moryjin/moriyumi/ui/screens/IdeaForestScreenKt;->**(**)**
-HSPLcom/moryjin/moriyumi/ui/screens/IdeaTreeVisualRenderersKt;->**(**)**
-HSPLcom/moryjin/moriyumi/ui/screens/KnowledgeGraphScreenKt;->**(**)**
-HSPLcom/moryjin/moriyumi/ui/screens/SolarSystemAndEarthScreenKt;->**(**)**
-HSPLcom/moryjin/moriyumi/ui/screens/SettingsVaultAndOrganizeScreensKt;->**(**)**
-HSPLcom/moryjin/moriyumi/ui/screens/ChecklistAndEditorPowerUiKt;->**(**)**
+HSPLcom/moryjin/moriyumi/ui/screens/**;->**(**)**
 
 HSPLcom/moryjin/moriyumi/core/model/**;->**(**)**
 HSPLcom/moryjin/moriyumi/core/database/**;->**(**)**
