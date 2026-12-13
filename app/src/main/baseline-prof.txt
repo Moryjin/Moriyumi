@@ -8,6 +8,7 @@ HSPLcom/moryjin/moriyumi/MainActivity;->**(**)**
 HSPLcom/moryjin/moriyumi/MainActivityKt;->**(**)**
 HSPLcom/moryjin/moriyumi/MoriyumiViewModel;->**(**)**
 HSPLcom/moryjin/moriyumi/MoriyumiViewModel$**;->**(**)**
+HSPLcom/moryjin/moriyumi/viewmodel/**;->**(**)**
 HSPLcom/moryjin/moriyumi/ui/screens/**;->**(**)**
 
 HSPLcom/moryjin/moriyumi/core/model/**;->**(**)**

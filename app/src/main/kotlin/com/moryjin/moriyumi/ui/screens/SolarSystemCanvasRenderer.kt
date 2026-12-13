@@ -390,6 +390,13 @@ internal fun DrawScope.drawMoonHero(center: Offset, radius: Float, color: Color,
     drawArabicLabel("🌙 $nameAr", center.x, center.y + radius + 36f, Color(0xFFFDE68A), 34f)
 }
 
+private val reusableSolarPath = Path()
+private val reusableSolarLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    textAlign = Paint.Align.CENTER
+    isFakeBoldText = true
+    setShadowLayer(6f, 0f, 2f, android.graphics.Color.argb(200, 2, 8, 20))
+}
+
 internal fun DrawScope.drawCinematicEarthWithContinents(
     center: Offset,
     radius: Float,
@@ -425,44 +432,44 @@ internal fun DrawScope.drawCinematicEarthWithContinents(
         center = center,
     )
 
-    // 3. Subtle Graticule Lat/Lon Lines (front hemisphere only)
+    // 3. Subtle Graticule Lat/Lon Lines (front hemisphere only, zero-allocation reusable Path)
     for (latDeg in listOf(-60f, -30f, 0f, 30f, 60f)) {
-        val path = Path()
+        reusableSolarPath.rewind()
         var started = false
         for (lonStep in -180..180 step 10) {
             val p = projectGeo3D(latDeg, lonStep.toFloat(), camLatDeg, camLonDeg, center.x, center.y, radius)
             if (p.z > 0.02f) {
-                if (!started) { path.moveTo(p.x, p.y); started = true } else path.lineTo(p.x, p.y)
+                if (!started) { reusableSolarPath.moveTo(p.x, p.y); started = true } else reusableSolarPath.lineTo(p.x, p.y)
             } else {
                 started = false
             }
         }
-        drawPath(path, color = VaelithPrimitives.Platinum200.copy(alpha = if (latDeg == 0f) 0.20f else 0.09f), style = Stroke(width = 1.2f))
+        drawPath(reusableSolarPath, color = VaelithPrimitives.Platinum200.copy(alpha = if (latDeg == 0f) 0.20f else 0.09f), style = Stroke(width = 1.2f))
     }
 
     // 4. Offline Vector Continents & Coastlines (Back-hemisphere culled)
     WorldContinentPolygons.POLYGONS.forEach { poly ->
-        val path = Path()
+        reusableSolarPath.rewind()
         var started = false
         var visibleCount = 0
         poly.forEach { (lat, lon) ->
             val p = projectGeo3D(lat, lon, camLatDeg, camLonDeg, center.x, center.y, radius)
             if (p.z > -0.04f) {
                 visibleCount++
-                if (!started) { path.moveTo(p.x, p.y); started = true } else path.lineTo(p.x, p.y)
+                if (!started) { reusableSolarPath.moveTo(p.x, p.y); started = true } else reusableSolarPath.lineTo(p.x, p.y)
             } else {
                 started = false
             }
         }
         if (visibleCount >= 3) {
-            drawPath(path, color = Color(0xFF22A07B).copy(alpha = 0.42f))
-            drawPath(path, color = Color(0xFF66E6B0).copy(alpha = 0.78f), style = Stroke(width = 2.2f))
+            drawPath(reusableSolarPath, color = Color(0xFF22A07B).copy(alpha = 0.42f))
+            drawPath(reusableSolarPath, color = Color(0xFF66E6B0).copy(alpha = 0.78f), style = Stroke(width = 2.2f))
         }
     }
 
     // 5. Coordinate-based [[WikiLink]] Orbital Arcs between Earth notes
     earthNoteArcs.forEach { (src, dst) ->
-        val arcPath = Path()
+        reusableSolarPath.rewind()
         var started = false
         for (step in 0..18) {
             val t = step / 18f
@@ -470,15 +477,15 @@ internal fun DrawScope.drawCinematicEarthWithContinents(
             val lift = 1f + sin(t * PI.toFloat()) * 0.22f
             val p = projectGeo3D(pt.latDeg, pt.lonDeg, camLatDeg, camLonDeg, center.x, center.y, radius * lift)
             if (p.z > 0f) {
-                if (!started) { arcPath.moveTo(p.x, p.y); started = true } else arcPath.lineTo(p.x, p.y)
+                if (!started) { reusableSolarPath.moveTo(p.x, p.y); started = true } else reusableSolarPath.lineTo(p.x, p.y)
             } else started = false
         }
-        drawPath(arcPath, color = VaelithPrimitives.Violet300.copy(alpha = 0.80f), style = Stroke(width = 2.6f))
+        drawPath(reusableSolarPath, color = VaelithPrimitives.Violet300.copy(alpha = 0.80f), style = Stroke(width = 2.6f))
     }
 
     // 6. Active Great-Circle Flight Trail Arc during Continent Flyover
     if (flightFrom != null && flightTo != null && flightProgress < 0.99f) {
-        val trail = Path()
+        reusableSolarPath.rewind()
         var started = false
         val steps = 20
         for (i in 0..steps) {
@@ -487,10 +494,10 @@ internal fun DrawScope.drawCinematicEarthWithContinents(
             val lift = 1f + sin(t * PI.toFloat()) * 0.16f
             val p = projectGeo3D(pt.latDeg, pt.lonDeg, camLatDeg, camLonDeg, center.x, center.y, radius * lift)
             if (p.z > 0f) {
-                if (!started) { trail.moveTo(p.x, p.y); started = true } else trail.lineTo(p.x, p.y)
+                if (!started) { reusableSolarPath.moveTo(p.x, p.y); started = true } else reusableSolarPath.lineTo(p.x, p.y)
             }
         }
-        drawPath(trail, color = VaelithPrimitives.Violet400.copy(alpha = 0.9f), style = Stroke(width = 3.2f))
+        drawPath(reusableSolarPath, color = VaelithPrimitives.Violet400.copy(alpha = 0.9f), style = Stroke(width = 3.2f))
     }
 
     // 7. Coordinate Note Pins on Earth (no country labels)
@@ -531,14 +538,7 @@ internal fun DrawScope.drawCinematicEarthWithContinents(
 }
 
 internal fun DrawScope.drawArabicLabel(text: String, x: Float, y: Float, color: Color, textSizePx: Float) {
-    drawContext.canvas.nativeCanvas.apply {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.color = color.toArgb()
-            textSize = textSizePx
-            textAlign = Paint.Align.CENTER
-            isFakeBoldText = true
-            setShadowLayer(6f, 0f, 2f, android.graphics.Color.argb(200, 2, 8, 20))
-        }
-        drawText(text, x, y, paint)
-    }
+    reusableSolarLabelPaint.color = color.toArgb()
+    reusableSolarLabelPaint.textSize = textSizePx
+    drawContext.canvas.nativeCanvas.drawText(text, x, y, reusableSolarLabelPaint)
 }
