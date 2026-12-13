@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moriyumi v6.0.0 «ريماي» — Windows</title>
+  <title>VÆLITH 1.0.0 «رين» — Windows</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,9 +12,9 @@
   <!-- Optional Salted PBKDF2 PIN Lock Overlay -->
   <div id="pin-lock-overlay" class="lock-overlay hidden">
     <div class="glass-panel lock-card">
-      <div class="lock-badge">🛡️ خزنة موريومي محمية</div>
+      <div class="lock-badge">خزنة فاليث محمية</div>
       <h2>أدخل الرمز السري</h2>
-      <p class="muted">حماية محلية بـ PBKDF2-HMAC-SHA256 (120,000 تكرار)</p>
+      <p class="muted">حماية محلية مشفّرة على جهازك</p>
       <input id="pin-unlock-input" type="password" class="glass-input" placeholder="الرمز السري..." autocomplete="off" />
       <div id="pin-unlock-error" class="error-text hidden">الرمز غير صحيح — حاول مجدداً</div>
       <button id="pin-unlock-btn" class="btn-primary" type="button">فتح الخزنة</button>
@@ -26,10 +26,10 @@
     <aside id="sidebar" class="sidebar glass-panel">
       <div class="sidebar-head">
         <div class="vault-identity">
-          <div class="vault-orb">م</div>
+          <div class="vault-orb">V</div>
           <div class="vault-meta">
-            <div id="sidebar-vault-name" class="vault-title">خزنة موريومي</div>
-            <div class="vault-sub">v6.0.0 «ريماي» · Windows</div>
+            <div id="sidebar-vault-name" class="vault-title">خزنة فاليث</div>
+            <div class="vault-sub">VÆLITH 1.0.0 «رين» · Windows</div>
           </div>
         </div>
         <button id="btn-new-note-top" class="icon-pill primary" title="ملاحظة جديدة (Ctrl+N)" type="button">+</button>
@@ -442,6 +442,6 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
