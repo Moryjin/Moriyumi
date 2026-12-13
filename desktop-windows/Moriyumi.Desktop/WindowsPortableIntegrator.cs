@@ -55,6 +55,10 @@ public static class WindowsPortableIntegrator
         ("Moriyumi.Desktop.www.index.html", "index.html"),
         ("Moriyumi.Desktop.www.styles.css", "styles.css"),
         ("Moriyumi.Desktop.www.app.js", "app.js"),
+        ("Moriyumi.Desktop.www.js.core.js", Path.Combine("js", "core.js")),
+        ("Moriyumi.Desktop.www.js.notes-workspace.js", Path.Combine("js", "notes-workspace.js")),
+        ("Moriyumi.Desktop.www.js.forest-studio.js", Path.Combine("js", "forest-studio.js")),
+        ("Moriyumi.Desktop.www.js.planet-and-tools.js", Path.Combine("js", "planet-and-tools.js")),
     ];
 
     public static string DefaultInstallDir =>
@@ -92,9 +96,7 @@ public static class WindowsPortableIntegrator
     public static void EnsureWebAssetsPresent(string appDir)
     {
         var wwwDir = Path.Combine(appDir, "www");
-        if (File.Exists(Path.Combine(wwwDir, "index.html")) &&
-            File.Exists(Path.Combine(wwwDir, "styles.css")) &&
-            File.Exists(Path.Combine(wwwDir, "app.js")))
+        if (EmbeddedWebResources.All(r => File.Exists(Path.Combine(wwwDir, r.RelativePath))))
         {
             return;
         }
@@ -111,6 +113,11 @@ public static class WindowsPortableIntegrator
             using var stream = asm.GetManifestResourceStream(resName);
             if (stream == null) continue;
             var outPath = Path.Combine(wwwDir, fileName);
+            var parent = Path.GetDirectoryName(outPath);
+            if (!string.IsNullOrEmpty(parent))
+            {
+                Directory.CreateDirectory(parent);
+            }
             using var fs = new FileStream(outPath, FileMode.Create, FileAccess.Write, FileShare.None);
             stream.CopyTo(fs);
         }
