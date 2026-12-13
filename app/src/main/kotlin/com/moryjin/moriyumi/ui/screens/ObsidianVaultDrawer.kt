@@ -429,7 +429,7 @@ fun ObsidianVaultDrawerContent(
                 // Pinned Section
                 if (pinnedNotes.isNotEmpty()) {
                     item { DrawerSectionHeader("المثبّتة") }
-                    items(pinnedNotes, key = { "pin-${it.id}" }) { note ->
+                    items(pinnedNotes, key = { "pin-${it.id}" }, contentType = { "pinned_note" }) { note ->
                         DrawerRowItem(
                             icon = Icons.Rounded.PushPin,
                             iconTint = c.primary,
@@ -465,7 +465,7 @@ fun ObsidianVaultDrawerContent(
                     }
                 }
 
-                items(folders, key = { "fld-${it.id}" }) { folder ->
+                items(folders, key = { "fld-${it.id}" }, contentType = { "folder_row" }) { folder ->
                     val folderNotes = notesByFolder[folder.id].orEmpty()
                     val isExpanded = expandedFolders[folder.id] ?: false
                     val folderColor = parseHexColor(folder.colorHex, c.primary)
@@ -557,7 +557,7 @@ fun ObsidianVaultDrawerContent(
                 // Inline #Tag Tree
                 if (inlineTags.isNotEmpty()) {
                     item { DrawerSectionHeader("الوسوم المعرفية (#)") }
-                    items(inlineTags.take(16), key = { "tag-${it.first}" }) { (tag, count) ->
+                    items(inlineTags.take(16), key = { "tag-${it.first}" }, contentType = { "inline_tag" }) { (tag, count) ->
                         DrawerRowItem(
                             icon = Icons.Rounded.Tag,
                             iconTint = c.secondary,
@@ -855,7 +855,7 @@ fun QuickSwitcherDialog(
                             item {
                                 Text("أوامر سريعة", style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(start = 4.dp))
                             }
-                            items(matchingCommands, key = { it.third }) { (cmd, desc, actionId) ->
+                            items(matchingCommands, key = { it.third }, contentType = { "quick_command" }) { (cmd, desc, actionId) ->
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = c.background.copy(alpha = 0.65f),
@@ -890,7 +890,7 @@ fun QuickSwitcherDialog(
                             item {
                                 Text("الملاحظات", style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
                             }
-                            items(matchingNotes, key = { it.id }) { note ->
+                            items(matchingNotes, key = { it.id }, contentType = { "quick_note" }) { note ->
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = c.background.copy(alpha = 0.55f),
@@ -967,7 +967,7 @@ fun TemplatesPickerDialog(
                     modifier = Modifier.height(360.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(MoriyumiKnowledgeEngine.BUILT_IN_TEMPLATES, key = { it.id }) { tpl ->
+                    items(MoriyumiKnowledgeEngine.BUILT_IN_TEMPLATES, key = { it.id }, contentType = { "template_card" }) { tpl ->
                         val interaction = remember { MutableInteractionSource() }
                         Surface(
                             shape = RoundedCornerShape(16.dp),
