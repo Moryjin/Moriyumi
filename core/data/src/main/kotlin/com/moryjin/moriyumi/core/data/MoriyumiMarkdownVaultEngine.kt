@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.core.data
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
@@ -41,25 +44,25 @@ object MoriyumiMarkdownVaultEngine {
                 !cleanName.contains('\\') &&
                 !cleanName.contains('\u0000'),
         ) {
-            "اسم الملف غير آمن أو يحتوي على مسار اجتياز (Path Traversal)"
+            tr("اسم الملف غير آمن أو يحتوي على مسار اجتياز (Path Traversal)")
         }
         if (candidateFile != null) {
             require(!Files.isSymbolicLink(candidateFile.toPath())) {
-                "لا يُسمح باستيراد الروابط الرمزية (Symlinks)"
+                tr("لا يُسمح باستيراد الروابط الرمزية (Symlinks)")
             }
             if (canonicalRoot != null) {
                 val rootPath = canonicalRoot.canonicalFile.path
                 val filePath = candidateFile.canonicalFile.path
                 require(filePath.startsWith(rootPath + File.separator)) {
-                    "مسار الملف يخرج عن المجلد المصرح به"
+                    tr("مسار الملف يخرج عن المجلد المصرح به")
                 }
             }
         }
         require(contentBytes.size.toLong() <= maxBytes) {
-            "حجم الملف النصي يتجاوز الحد الآمن (15 ميجابايت)"
+            tr("حجم الملف النصي يتجاوز الحد الآمن (15 ميجابايت)")
         }
         require(contentBytes.none { it == 0.toByte() }) {
-            "الملف يحتوي بيانات ثنائية غير نصية ولا يمكن استيراده كمستند Markdown"
+            tr("الملف يحتوي بيانات ثنائية غير نصية ولا يمكن استيراده كمستند Markdown")
         }
         val rawText = String(contentBytes, Charsets.UTF_8)
         importMarkdown(rawText, cleanName)
@@ -169,12 +172,12 @@ object MoriyumiMarkdownVaultEngine {
      */
     fun splitIntoSections(content: String, maxCharsPerSection: Int = 8_000): List<DocumentSection> {
         if (content.length <= maxCharsPerSection) {
-            return listOf(DocumentSection(0, "المستند الكامل", content))
+            return listOf(DocumentSection(0, tr("المستند الكامل"), content))
         }
         val lines = content.split("\n")
         val sections = mutableListOf<DocumentSection>()
         val buf = StringBuilder()
-        var currentLabel = "البداية"
+        var currentLabel = tr("البداية")
 
         fun flush() {
             if (buf.isNotEmpty() || sections.isEmpty()) {
@@ -190,9 +193,9 @@ object MoriyumiMarkdownVaultEngine {
             if (isHeadingBreak || isSizeBreak) {
                 flush()
                 currentLabel = if (trimmed.startsWith("#")) {
-                    trimmed.trimStart('#', ' ').take(32).ifBlank { "القسم ${sections.size + 1}" }
+                    trimmed.trimStart('#', ' ').take(32).ifBlank { trf("القسم %1\$s", sections.size + 1) }
                 } else {
-                    "القسم ${sections.size + 1}"
+                    trf("القسم %1\$s", sections.size + 1)
                 }
             }
             if (buf.isNotEmpty()) buf.append("\n")

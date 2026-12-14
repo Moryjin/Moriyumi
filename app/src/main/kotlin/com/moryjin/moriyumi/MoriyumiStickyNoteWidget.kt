@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -26,12 +28,16 @@ private const val STICKY_WIDGET_PREFS = "moriyumi_sticky_widget_v7"
 class MoriyumiStickyNoteWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(
+            context,
+            com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.readSavedLanguageTag(context),
+        )
         val prefs = context.getSharedPreferences(STICKY_WIDGET_PREFS, Context.MODE_PRIVATE)
         val isLocked = prefs.getBoolean(KEY_APP_LOCKED, false)
         val noteId = if (isLocked) null else prefs.getString(KEY_NOTE_ID, null)
-        val title = if (isLocked) WidgetRedactor.LOCKED_WIDGET_TITLE else (prefs.getString(KEY_TITLE, "ملاحظة لاصقة — فاليث") ?: "ملاحظة لاصقة")
-        val body = if (isLocked) WidgetRedactor.LOCKED_WIDGET_BODY else (prefs.getString(KEY_BODY, "ثبّت أي ملاحظة ملونة أو قائمة مهام لتظهر هنا فوراً") ?: "")
-        val badge = if (isLocked) WidgetRedactor.LOCKED_WIDGET_BADGE else (prefs.getString(KEY_BADGE, "VÆLITH") ?: "VÆLITH")
+        val title = if (isLocked) tr(WidgetRedactor.LOCKED_WIDGET_TITLE) else (prefs.getString(KEY_TITLE, tr("ملاحظة لاصقة — فاليث")) ?: tr("ملاحظة لاصقة"))
+        val body = if (isLocked) tr(WidgetRedactor.LOCKED_WIDGET_BODY) else (prefs.getString(KEY_BODY, tr("ثبّت أي ملاحظة ملونة أو قائمة مهام لتظهر هنا فوراً")) ?: "")
+        val badge = if (isLocked) tr(WidgetRedactor.LOCKED_WIDGET_BADGE) else (prefs.getString(KEY_BADGE, "VÆLITH") ?: "VÆLITH")
         val colorHex = if (isLocked) "#A78BFA" else (prefs.getString(KEY_COLOR_HEX, "#38BDF8") ?: "#38BDF8")
 
         val bgBmp = renderStickyBackdrop(colorHex)

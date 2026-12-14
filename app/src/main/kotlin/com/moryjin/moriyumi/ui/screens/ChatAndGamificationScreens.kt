@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -145,8 +148,8 @@ fun GamificationScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
-            title = "صالة الإنجازات والألبوم",
-            subtitle = "المستوى ${gam.level} · ${milestones.count { it.isUnlocked }}/${milestones.size} إنجاز · ${unlockedSet.size} ملصق",
+            title = tr("صالة الإنجازات والألبوم"),
+            subtitle = trf("المستوى %1\$s · %2\$s/%3\$s إنجاز · %4\$s ملصق", gam.level, milestones.count { it.isUnlocked }, milestones.size, unlockedSet.size),
             leading = {
                 Surface(
                     shape = CircleShape,
@@ -155,7 +158,7 @@ fun GamificationScreen(
                     modifier = Modifier.size(42.dp),
                 ) {
                     IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Rounded.Menu, contentDescription = "مستكشف الخزنة", tint = c.foreground)
+                        Icon(Icons.Rounded.Menu, contentDescription = tr("مستكشف الخزنة"), tint = c.foreground)
                     }
                 }
             },
@@ -183,10 +186,10 @@ fun GamificationScreen(
                                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Icon(Icons.Rounded.CalendarToday, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
-                                    Text("ملاحظة اليوم", style = MaterialTheme.typography.titleMedium, color = c.primary)
+                                    Text(tr("ملاحظة اليوم"), style = MaterialTheme.typography.titleMedium, color = c.primary)
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
-                                Text("يوميات $todayKey · وثّق أهدافك وأفكارك في ثانية", style = MaterialTheme.typography.bodySmall, color = c.foreground)
+                                Text(trf("يوميات %1\$s · وثّق أهدافك وأفكارك في ثانية", todayKey), style = MaterialTheme.typography.bodySmall, color = c.foreground)
                             }
                             Spacer(modifier = Modifier.width(8.dp))
                             Button(
@@ -198,7 +201,7 @@ fun GamificationScreen(
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                             ) {
-                                Text("افتح اليوم")
+                                Text(tr("افتح اليوم"))
                             }
                         }
                     }
@@ -214,9 +217,9 @@ fun GamificationScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("محطات الإنجاز (${milestones.count { it.isUnlocked }} / ${milestones.size})", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            Text(trf("محطات الإنجاز (%1\$s / %2\$s)", milestones.count { it.isUnlocked }, milestones.size), style = MaterialTheme.typography.titleMedium, color = c.foreground)
                             AtelierChip(
-                                label = if (settings.quietAchievements) "هادئ بلا مقاطعة" else "تنبيه فوري",
+                                label = if (settings.quietAchievements) tr("هادئ بلا مقاطعة") else tr("تنبيه فوري"),
                                 containerColor = c.secondarySoft,
                                 contentColor = c.secondary,
                             )
@@ -238,7 +241,7 @@ fun GamificationScreen(
                                                 modifier = Modifier.size(16.dp),
                                             )
                                             Text(
-                                                text = mp.def.titleAr,
+                                                text = tr(mp.def.titleAr),
                                                 style = MaterialTheme.typography.labelLarge,
                                                 color = if (mp.isUnlocked) c.foreground else c.muted,
                                             )
@@ -271,9 +274,9 @@ fun GamificationScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("خريطة الالتزام (12 أسبوعاً)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            Text(tr("خريطة الالتزام (12 أسبوعاً)"), style = MaterialTheme.typography.titleMedium, color = c.foreground)
                             AtelierChip(
-                                label = selectedCell?.let { "${it.dateKey}: ${it.wordCount} كلمة" } ?: "اضغط أي مربع",
+                                label = selectedCell?.let { trf("%1\$s: %2\$s كلمة", it.dateKey, it.wordCount) } ?: tr("اضغط أي مربع"),
                                 containerColor = c.secondarySoft,
                                 contentColor = c.secondary,
                             )
@@ -312,12 +315,12 @@ fun GamificationScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "${picked.dateKey} · ${picked.noteCount} ملاحظة · ${picked.wordCount} كلمة",
+                                    text = trf("%1\$s · %2\$s ملاحظة · %3\$s كلمة", picked.dateKey, picked.noteCount, picked.wordCount),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = c.muted,
                                 )
                                 Text(
-                                    text = "افتح يومية هذا التاريخ ←",
+                                    text = tr("افتح يومية هذا التاريخ ←"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = c.primary,
                                     modifier = Modifier
@@ -351,14 +354,14 @@ fun GamificationScreen(
                                     drawArc(c.primary, -90f, animatedProgress * 360f, false, style = Stroke(10.dp.toPx(), cap = StrokeCap.Round))
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("المستوى", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                    Text(tr("المستوى"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                                     RollingOdometerText(value = gam.level, style = MaterialTheme.typography.headlineSmall, color = c.primary)
                                 }
                             }
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                RollingOdometerText(value = gam.totalXp, suffix = "نقطة خبرة", style = MaterialTheme.typography.titleLarge, color = c.foreground)
-                                Text("السلسلة: ${gam.currentStreak} يوم · الكلمات: ${gam.totalWords} · ${formatTimeSpent(totalWritingSec)}", style = MaterialTheme.typography.bodySmall, color = c.muted)
-                                AtelierChip(label = "اكتب أو استورد مستنداً لفتح ملصق جديد!")
+                                RollingOdometerText(value = gam.totalXp, suffix = tr("نقطة خبرة"), style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                                Text(trf("السلسلة: %1\$s يوم · الكلمات: %2\$s · %3\$s", gam.currentStreak, gam.totalWords, formatTimeSpent(totalWritingSec)), style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                AtelierChip(label = tr("اكتب أو استورد مستنداً لفتح ملصق جديد!"))
                             }
                         }
                     }
@@ -375,7 +378,7 @@ fun GamificationScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.WorkspacePremium, contentDescription = null, tint = c.primary)
-                            Text("ألبوم الـ 100 ملصق", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            Text(tr("ألبوم الـ 100 ملصق"), style = MaterialTheme.typography.titleMedium, color = c.foreground)
                         }
                         RollingOdometerText(
                             value = unlockedSet.size,
@@ -386,7 +389,7 @@ fun GamificationScreen(
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "اضغط على أي ملصق مفتوح لتعيينه كشعار مميز لخزنتك في المستكشف الجانبي.",
+                        text = tr("اضغط على أي ملصق مفتوح لتعيينه كشعار مميز لخزنتك في المستكشف الجانبي."),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.muted,
                     )
@@ -409,7 +412,7 @@ fun GamificationScreen(
                                 modifier = Modifier.clip(RoundedCornerShape(50)).clickable { albumFilter = f },
                             ) {
                                 Text(
-                                    text = f.labelAr,
+                                    text = tr(f.labelAr),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (active) c.onPrimary else c.foreground,
                                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
@@ -457,11 +460,11 @@ fun GamificationScreen(
                                         vm.setPinnedEmblem(if (isPinnedEmblem) "" else st.id)
                                         Toast.makeText(
                                             context,
-                                            if (isPinnedEmblem) "تمت إزالة شعار الخزنة" else "تم تعيين «${st.nameAr}» شعاراً لخزنتك!",
+                                            if (isPinnedEmblem) tr("تمت إزالة شعار الخزنة") else trf("تم تعيين «%1\$s» شعاراً لخزنتك!", tr(st.nameAr)),
                                             Toast.LENGTH_SHORT,
                                         ).show()
                                     } else {
-                                        Toast.makeText(context, "اكتب أكثر أو استورد مستنداً لفتح هذا الملصق (${st.rarity.labelAr})", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, trf("اكتب أكثر أو استورد مستنداً لفتح هذا الملصق (%1\$s)", tr(st.rarity.labelAr)), Toast.LENGTH_SHORT).show()
                                     }
                                 },
                         ) {
@@ -489,11 +492,11 @@ fun GamificationScreen(
                                         }
                                     }
                                     if (isPinnedEmblem) {
-                                        Icon(Icons.Rounded.CheckCircle, contentDescription = "شعار الخزنة", tint = c.primary, modifier = Modifier.size(15.dp))
+                                        Icon(Icons.Rounded.CheckCircle, contentDescription = tr("شعار الخزنة"), tint = c.primary, modifier = Modifier.size(15.dp))
                                     }
                                 }
                                 Text(
-                                    text = if (isUnlocked) st.nameAr else "مغلق",
+                                    text = if (isUnlocked) tr(st.nameAr) else tr("مغلق"),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (isUnlocked) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (isUnlocked) c.foreground else c.muted,
@@ -502,7 +505,7 @@ fun GamificationScreen(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
-                                    text = "${st.rarity.labelAr} · ${st.collection.labelAr}",
+                                    text = "${tr(st.rarity.labelAr)} · ${tr(st.collection.labelAr)}",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
                                     color = if (isUnlocked) rarityColor else c.muted.copy(alpha = 0.7f),
                                     maxLines = 1,

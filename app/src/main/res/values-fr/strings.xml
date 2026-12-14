@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · Note rapide</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · Forêt d\'idées</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · Système solaire 3D</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · Pense-bête coloré</string>
+    <string name="shortcut_new_note_short" formatted="false">Note rapide</string>
+    <string name="shortcut_new_note_long" formatted="false">Créer une nouvelle note texte</string>
+    <string name="shortcut_checklist_short" formatted="false">Tâches</string>
+    <string name="shortcut_checklist_long" formatted="false">Créer une liste de tâches interactive</string>
+    <string name="shortcut_ink_short" formatted="false">Carnet</string>
+    <string name="shortcut_ink_long" formatted="false">Ouvrir le carnet d\'écriture manuscrite</string>
+    <string name="shortcut_calendar_short" formatted="false">Calendrier</string>
+    <string name="shortcut_calendar_long" formatted="false">Ouvrir le calendrier des notes et tâches</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH</string>
+    <string name="widget_planet_title_default" formatted="false">Cosmos du savoir 3D</string>
+    <string name="widget_planet_preview_desc" formatted="false">Aperçu du cosmos du savoir</string>
+    <string name="widget_planet_subtitle_default" formatted="false">0 nœud · 0 lien</string>
+    <string name="widget_quick_stats_default" formatted="false">Votre coffre est prêt à écrire</string>
+    <string name="widget_quick_new_btn" formatted="false">+ Nouvelle note</string>
+    <string name="widget_sticky_title_default" formatted="false">Pense-bête</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 Épinglé</string>
+    <string name="widget_sticky_body_default" formatted="false">Épinglez une note colorée ou liste de tâches</string>
+    <string name="widget_tree_title_default" formatted="false">Arbre d\'idées</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 Graine</string>
+    <string name="widget_tree_preview_desc" formatted="false">Aperçu de l\'arbre d\'idées</string>
+    <string name="widget_tree_subtitle_default" formatted="false">Touchez pour ouvrir la Forêt d\'idées</string>
+</resources>

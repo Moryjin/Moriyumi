@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="شجرة الأفكار"
+            android:text="@string/widget_tree_title_default"
             android:textColor="#F4F8FF"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -29,7 +29,7 @@
             android:id="@+id/widget_tree_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="🌱 بذرة"
+            android:text="@string/widget_tree_badge_default"
             android:textColor="#7BE3FF"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -42,7 +42,7 @@
         android:layout_marginTop="6dp"
         android:layout_marginBottom="4dp"
         android:layout_weight="1"
-        android:contentDescription="معاينة شجرة الأفكار"
+        android:contentDescription="@string/widget_tree_preview_desc"
         android:scaleType="fitCenter" />
 
     <TextView
@@ -51,7 +51,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="اضغط لفتح غابة الأفكار في فاليث"
+        android:text="@string/widget_tree_subtitle_default"
         android:textColor="#A7B7D4"
         android:textSize="11sp" />
 

@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
@@ -140,10 +143,10 @@ fun PdfViewerDialogScreen(
     val rendererHolder = remember(uriString) {
         runCatching {
             val pfd = context.contentResolver.openFileDescriptor(Uri.parse(uriString), "r")
-                ?: error("تعذر فتح ملف PDF")
+                ?: error(tr("تعذر فتح ملف PDF"))
             pfd to PdfRenderer(pfd)
         }.onFailure {
-            errorMsg = it.message ?: "تعذر فتح ملف PDF"
+            errorMsg = it.message ?: tr("تعذر فتح ملف PDF")
         }.getOrNull()
     }
 
@@ -223,8 +226,8 @@ fun PdfViewerDialogScreen(
             .navigationBarsPadding(),
     ) {
         AtelierTopBar(
-            title = title.ifBlank { "عارض PDF" },
-            subtitle = if (pageCount > 0) "صفحة ${currentPage + 1} من $pageCount" else "عارض محلي",
+            title = title.ifBlank { tr("عارض PDF") },
+            subtitle = if (pageCount > 0) trf("صفحة %1\$s من %2\$s", currentPage + 1, pageCount) else tr("عارض محلي"),
             onBack = onClose,
             actions = {
                 IconButton(
@@ -237,14 +240,14 @@ fun PdfViewerDialogScreen(
                 ) {
                     Icon(
                         imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                        contentDescription = "علامة مرجعية",
+                        contentDescription = tr("علامة مرجعية"),
                         tint = if (isBookmarked) c.secondary else c.foreground,
                     )
                 }
                 IconButton(onClick = { annotateMode = !annotateMode }) {
                     Icon(
                         imageVector = Icons.Rounded.Draw,
-                        contentDescription = "وضع التعليق",
+                        contentDescription = tr("وضع التعليق"),
                         tint = if (annotateMode) c.primary else c.foreground,
                     )
                 }
@@ -253,16 +256,16 @@ fun PdfViewerDialogScreen(
                         scope.launch {
                             val noteId = vm.createPdfLinkedStudyNote(
                                 pdfUri = uriString,
-                                pdfTitle = title.ifBlank { "ملف PDF" },
+                                pdfTitle = title.ifBlank { tr("ملف PDF") },
                                 pageIndex = currentPage,
-                                excerpt = "ملاحظة دراسية مرتبطة بصفحة ${currentPage + 1} من «$title».",
+                                excerpt = trf("ملاحظة دراسية مرتبطة بصفحة %1\$s من «%2\$s».", currentPage + 1, title),
                             )
-                            Toast.makeText(context, "تم إنشاء ملاحظة مرتبطة بصفحة ${currentPage + 1}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, trf("تم إنشاء ملاحظة مرتبطة بصفحة %1\$s", currentPage + 1), Toast.LENGTH_SHORT).show()
                             onOpenExtractedNote(noteId)
                         }
                     },
                 ) {
-                    Icon(Icons.Rounded.Link, contentDescription = "رابط Flexcil للصفحة", tint = c.primary)
+                    Icon(Icons.Rounded.Link, contentDescription = tr("رابط Flexcil للصفحة"), tint = c.primary)
                 }
                 IconButton(
                     onClick = {
@@ -277,17 +280,17 @@ fun PdfViewerDialogScreen(
                                     context = context,
                                     file = exported,
                                     mimeType = "application/pdf",
-                                    chooserTitle = "تصدير PDF المعلَّق",
+                                    chooserTitle = tr("تصدير PDF المعلَّق"),
                                 ).onFailure {
-                                    Toast.makeText(context, "تعذر تصدير PDF المعلَّق", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tr("تعذر تصدير PDF المعلَّق"), Toast.LENGTH_SHORT).show()
                                 }
                             } else {
-                                Toast.makeText(context, "تعذر تصدير PDF المعلَّق", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, tr("تعذر تصدير PDF المعلَّق"), Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
                 ) {
-                    Icon(Icons.Rounded.IosShare, contentDescription = "تصدير PDF معلَّق", tint = c.foreground)
+                    Icon(Icons.Rounded.IosShare, contentDescription = tr("تصدير PDF معلَّق"), tint = c.foreground)
                 }
             },
         )
@@ -306,7 +309,7 @@ fun PdfViewerDialogScreen(
                     border = BorderStroke(1.dp, if (active) c.primary else c.border),
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { readingMode = m },
                 ) {
-                    Text(m.labelAr, style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                    Text(tr(m.labelAr), style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
                 }
             }
             item {
@@ -318,7 +321,7 @@ fun PdfViewerDialogScreen(
                         scope.launch {
                             vm.importDocumentFromUri(Uri.parse(uriString))
                                 .onSuccess { (noteId, _) ->
-                                    Toast.makeText(context, "تم استخراج النص كملاحظة", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tr("تم استخراج النص كملاحظة"), Toast.LENGTH_SHORT).show()
                                     onOpenExtractedNote(noteId)
                                 }
                         }
@@ -327,7 +330,7 @@ fun PdfViewerDialogScreen(
                     Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Description, contentDescription = null, tint = c.primary, modifier = Modifier.size(14.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text("استخراج النص", style = MaterialTheme.typography.labelSmall, color = c.foreground)
+                        Text(tr("استخراج النص"), style = MaterialTheme.typography.labelSmall, color = c.foreground)
                     }
                 }
             }
@@ -339,7 +342,7 @@ fun PdfViewerDialogScreen(
                         border = BorderStroke(1.dp, c.secondary.copy(alpha = 0.5f)),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { currentPage = bmPage },
                     ) {
-                        Text("🔖 ص ${bmPage + 1}", style = MaterialTheme.typography.labelSmall, color = c.secondary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
+                        Text(trf("🔖 ص %1\$s", bmPage + 1), style = MaterialTheme.typography.labelSmall, color = c.secondary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
                     }
                 }
             }
@@ -375,7 +378,7 @@ fun PdfViewerDialogScreen(
                         color = if (activeTool == InkToolType.STUDY_TAPE) c.primary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { activeTool = InkToolType.STUDY_TAPE },
                     ) {
-                        Text("🩹 شريط", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        Text(tr("🩹 شريط"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                     }
                 }
                 item {
@@ -384,7 +387,7 @@ fun PdfViewerDialogScreen(
                         color = if (activeTool == InkToolType.LASER_POINTER) c.primary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { activeTool = InkToolType.LASER_POINTER },
                     ) {
-                        Text("🔴 ليزر", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        Text(tr("🔴 ليزر"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                     }
                 }
                 item {
@@ -393,7 +396,7 @@ fun PdfViewerDialogScreen(
                         color = if (activeTool == InkToolType.ERASER) c.primary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { activeTool = InkToolType.ERASER },
                     ) {
-                        Text("🧹 ممحاة", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        Text(tr("🧹 ممحاة"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                     }
                 }
                 item {
@@ -402,7 +405,7 @@ fun PdfViewerDialogScreen(
                         color = if (stylusOnlyLock) c.secondary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { stylusOnlyLock = !stylusOnlyLock },
                     ) {
-                        Text(if (stylusOnlyLock) "🖐️ قلم فقط" else "🖐️ لمس+قلم", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        Text(if (stylusOnlyLock) tr("🖐️ قلم فقط") else tr("🖐️ لمس+قلم"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                     }
                 }
                 item {
@@ -415,7 +418,7 @@ fun PdfViewerDialogScreen(
                         },
                         modifier = Modifier.size(32.dp),
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "تراجع", tint = c.foreground, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = tr("تراجع"), tint = c.foreground, modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -462,7 +465,7 @@ fun PdfViewerDialogScreen(
                     ) {
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = "صفحة PDF",
+                            contentDescription = tr("صفحة PDF"),
                             contentScale = ContentScale.Fit,
                             colorFilter = pageColorFilter,
                             modifier = Modifier.fillMaxSize(),
@@ -523,11 +526,11 @@ fun PdfViewerDialogScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = { if (currentPage > 0) currentPage -= 1 }, enabled = currentPage > 0) {
-                        Icon(Icons.AutoMirrored.Rounded.NavigateBefore, contentDescription = "السابقة", tint = c.foreground)
+                        Icon(Icons.AutoMirrored.Rounded.NavigateBefore, contentDescription = tr("السابقة"), tint = c.foreground)
                     }
-                    Text("صفحة ${currentPage + 1} / $pageCount", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.primary)
+                    Text(trf("صفحة %1\$s / %2\$s", currentPage + 1, pageCount), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.primary)
                     IconButton(onClick = { if (currentPage < pageCount - 1) currentPage += 1 }, enabled = currentPage < pageCount - 1) {
-                        Icon(Icons.AutoMirrored.Rounded.NavigateNext, contentDescription = "التالية", tint = c.foreground)
+                        Icon(Icons.AutoMirrored.Rounded.NavigateNext, contentDescription = tr("التالية"), tint = c.foreground)
                     }
                 }
             }

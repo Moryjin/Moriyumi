@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · Schnellnotiz</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · Ideenwald &amp; Fähigkeitsbaum</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · 3D-Sonnensystem &amp; Erde</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · Farbige Haftnotiz</string>
+    <string name="shortcut_new_note_short" formatted="false">Schnellnotiz</string>
+    <string name="shortcut_new_note_long" formatted="false">Neue Textnotiz erstellen</string>
+    <string name="shortcut_checklist_short" formatted="false">Checkliste</string>
+    <string name="shortcut_checklist_long" formatted="false">Interaktive Checkliste erstellen</string>
+    <string name="shortcut_ink_short" formatted="false">Tintenbuch</string>
+    <string name="shortcut_ink_long" formatted="false">Handschrift- und Papiernotizbuch öffnen</string>
+    <string name="shortcut_calendar_short" formatted="false">Kalender</string>
+    <string name="shortcut_calendar_long" formatted="false">Notiz- und Aufgabenkalender öffnen</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH</string>
+    <string name="widget_planet_title_default" formatted="false">3D-Wissenskosmos</string>
+    <string name="widget_planet_preview_desc" formatted="false">Vorschau des Wissenskosmos</string>
+    <string name="widget_planet_subtitle_default" formatted="false">0 Knoten · 0 Verknüpfungen</string>
+    <string name="widget_quick_stats_default" formatted="false">Dein Tresor ist bereit zum Schreiben</string>
+    <string name="widget_quick_new_btn" formatted="false">+ Neue Notiz</string>
+    <string name="widget_sticky_title_default" formatted="false">Haftnotiz</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 Haftnotiz</string>
+    <string name="widget_sticky_body_default" formatted="false">Hefte eine farbige Notiz oder Checkliste an</string>
+    <string name="widget_tree_title_default" formatted="false">Ideenbaum</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 Samen</string>
+    <string name="widget_tree_preview_desc" formatted="false">Vorschau des Ideenbaums</string>
+    <string name="widget_tree_subtitle_default" formatted="false">Tippen, um den Ideenwald zu öffnen</string>
+</resources>

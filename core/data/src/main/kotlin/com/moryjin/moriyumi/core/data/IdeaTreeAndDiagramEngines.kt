@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.core.data
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import com.moryjin.moriyumi.core.model.DiagramDocument
 import com.moryjin.moriyumi.core.model.DiagramEdge
 import com.moryjin.moriyumi.core.model.DiagramNode
@@ -141,13 +144,13 @@ object IdeaTreeGrowthEngine {
                 stage = IdeaTreeStage.SEED
                 rewardTier = IdeaTreeRewardTier.NONE
                 val left = SEED_TO_SAPLING_WORDS - rootWords
-                hint = "اكتب $left كلمة إضافية في البذرة الأساسية لتنبت وتتحول إلى شتلة 🌿"
+                hint = trf("اكتب %1\$s كلمة إضافية في البذرة الأساسية لتنبت وتتحول إلى شتلة 🌿", left)
             }
             qualifiedPrimary < MIN_PRIMARY_BRANCHES -> {
                 stage = IdeaTreeStage.SAPLING_NEEDS_BRANCHES
                 rewardTier = IdeaTreeRewardTier.NONE
                 val missing = MIN_PRIMARY_BRANCHES - qualifiedPrimary
-                hint = "توقفت الشتلة عند حدها! فرّع منها $missing غصن رئيسي ($MIN_WORDS_PER_BRANCH+ كلمة لكل غصن) لتنمو شجرة 🌳"
+                hint = trf("توقفت الشتلة عند حدها! فرّع منها %1\$s غصن رئيسي (%2\$s+ كلمة لكل غصن) لتنمو شجرة 🌳", missing, MIN_WORDS_PER_BRANCH)
             }
             !isWellStructured || totalWords < goal -> {
                 stage = IdeaTreeStage.YOUNG_TREE
@@ -155,22 +158,22 @@ object IdeaTreeGrowthEngine {
                 val wordsLeft = (goal - totalWords).coerceAtLeast(0)
                 hint = when {
                     qualifiedSub == 0 && qualifiedPrimary < 3 ->
-                        "أضف غصناً ثانوياً متفرعاً (أو فرعاً رئيسياً ثالثاً بـ $MIN_WORDS_PER_BRANCH+ كلمة) لتنسيق الشجرة"
+                        trf("أضف غصناً ثانوياً متفرعاً (أو فرعاً رئيسياً ثالثاً بـ %1\$s+ كلمة) لتنسيق الشجرة", MIN_WORDS_PER_BRANCH)
                     wordsLeft > 0 ->
-                        "تبقّى $wordsLeft كلمة حقيقية عبر فروع الشجرة لتزهر بالكامل وتستلم مكافأتك ($goal كلمة) 🌸"
+                        trf("تبقّى %1\$s كلمة حقيقية عبر فروع الشجرة لتزهر بالكامل وتستلم مكافأتك (%2\$s كلمة) 🌸", wordsLeft, goal)
                     else ->
-                        "شجرتك جاهزة للإزهار الكامل!"
+                        tr("شجرتك جاهزة للإزهار الكامل!")
                 }
             }
             totalWords >= GOAL_GOLD -> {
                 stage = IdeaTreeStage.BLOOMING_GOLD
                 rewardTier = IdeaTreeRewardTier.GOLD_1000
-                hint = "شجرة ذهبية مكتملة ومنسّقة ($totalWords كلمة) — مؤهلة للمكافأة الأسطورية! 🏆"
+                hint = trf("شجرة ذهبية مكتملة ومنسّقة (%1\$s كلمة) — مؤهلة للمكافأة الأسطورية! 🏆", totalWords)
             }
             else -> {
                 stage = IdeaTreeStage.BLOOMING_SILVER
                 rewardTier = IdeaTreeRewardTier.SILVER_500
-                hint = "شجرة مزهرة مكتملة ($totalWords كلمة) — استلم مكافأتك أو طوّرها إلى 1,000 كلمة للإزهار الذهبي 🌸"
+                hint = trf("شجرة مزهرة مكتملة (%1\$s كلمة) — استلم مكافأتك أو طوّرها إلى 1,000 كلمة للإزهار الذهبي 🌸", totalWords)
             }
         }
 
@@ -217,20 +220,20 @@ object IdeaTreeGrowthEngine {
 object MoriyumiDiagramEngine {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    fun createStarterDiagram(title: String = "خطاطة جديدة"): DiagramDocument {
-        val n1 = DiagramNode(id = "n1", label = "الفكرة الأساسية", shape = DiagramNodeShape.START_END, x = 0f, y = -180f, colorHex = "#F2B84B")
-        val n2 = DiagramNode(id = "n2", label = "التحليل والخطوة الأولى", shape = DiagramNodeShape.PROCESS, x = -150f, y = 20f, colorHex = "#5CD6C0")
-        val n3 = DiagramNode(id = "n3", label = "قرار محوري؟", shape = DiagramNodeShape.DECISION, x = 150f, y = 20f, colorHex = "#A882FF")
-        val n4 = DiagramNode(id = "n4", label = "النتيجة النهائية", shape = DiagramNodeShape.START_END, x = 0f, y = 220f, colorHex = "#34D399")
+    fun createStarterDiagram(title: String = tr("خطاطة جديدة")): DiagramDocument {
+        val n1 = DiagramNode(id = "n1", label = tr("الفكرة الأساسية"), shape = DiagramNodeShape.START_END, x = 0f, y = -180f, colorHex = "#F2B84B")
+        val n2 = DiagramNode(id = "n2", label = tr("التحليل والخطوة الأولى"), shape = DiagramNodeShape.PROCESS, x = -150f, y = 20f, colorHex = "#5CD6C0")
+        val n3 = DiagramNode(id = "n3", label = tr("قرار محوري؟"), shape = DiagramNodeShape.DECISION, x = 150f, y = 20f, colorHex = "#A882FF")
+        val n4 = DiagramNode(id = "n4", label = tr("النتيجة النهائية"), shape = DiagramNodeShape.START_END, x = 0f, y = 220f, colorHex = "#34D399")
         return DiagramDocument(
             id = UUID.randomUUID().toString(),
-            title = title.trim().ifBlank { "خطاطة جديدة" },
+            title = title.trim().ifBlank { tr("خطاطة جديدة") },
             nodes = listOf(n1, n2, n3, n4),
             edges = listOf(
-                DiagramEdge(id = "e1", fromNodeId = "n1", toNodeId = "n2", label = "مسار أ"),
-                DiagramEdge(id = "e2", fromNodeId = "n1", toNodeId = "n3", label = "مسار ب"),
+                DiagramEdge(id = "e1", fromNodeId = "n1", toNodeId = "n2", label = tr("مسار أ")),
+                DiagramEdge(id = "e2", fromNodeId = "n1", toNodeId = "n3", label = tr("مسار ب")),
                 DiagramEdge(id = "e3", fromNodeId = "n2", toNodeId = "n4"),
-                DiagramEdge(id = "e4", fromNodeId = "n3", toNodeId = "n4", label = "نعم"),
+                DiagramEdge(id = "e4", fromNodeId = "n3", toNodeId = "n4", label = tr("نعم")),
             ),
         )
     }
@@ -246,7 +249,7 @@ object MoriyumiDiagramEngine {
     ): DiagramDocument {
         val node = DiagramNode(
             id = UUID.randomUUID().toString().take(8),
-            label = label.trim().ifBlank { shape.labelAr },
+            label = label.trim().ifBlank { tr(shape.labelAr) },
             shape = shape,
             x = snap(x),
             y = snap(y),

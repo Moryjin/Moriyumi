@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -218,7 +221,7 @@ fun ObsidianVaultDrawerContent(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR} · ${settings.themeMode.labelAr}",
+                                text = "${if (com.moryjin.moriyumi.core.model.VaelithI18n.isRtl) com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR else "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.BRAND_NAME} v${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.VERSION_NAME} «${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.CODENAME_EN}»"} · ${tr(settings.themeMode.labelAr)}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = c.primary,
                                 maxLines = 1,
@@ -228,7 +231,7 @@ fun ObsidianVaultDrawerContent(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         IconButton(onClick = { vm.cycleThemeMode() }, modifier = Modifier.size(36.dp)) {
-                            Icon(Icons.Rounded.Palette, contentDescription = "تبديل المظهر", tint = c.primary, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Rounded.Palette, contentDescription = tr("تبديل المظهر"), tint = c.primary, modifier = Modifier.size(20.dp))
                         }
                         Surface(
                             shape = CircleShape,
@@ -242,7 +245,7 @@ fun ObsidianVaultDrawerContent(
                                 },
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Add, contentDescription = "ملاحظة جديدة", tint = c.onPrimary, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.Add, contentDescription = tr("ملاحظة جديدة"), tint = c.onPrimary, modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -252,9 +255,9 @@ fun ObsidianVaultDrawerContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    VaultMiniMetric(value = notes.size, label = "ملاحظة", modifier = Modifier.weight(1f))
-                    VaultMiniMetric(value = totalLinks, label = "رابط", modifier = Modifier.weight(1f))
-                    VaultMiniMetric(value = totalWords, label = "كلمة", modifier = Modifier.weight(1f))
+                    VaultMiniMetric(value = notes.size, label = tr("ملاحظة"), modifier = Modifier.weight(1f))
+                    VaultMiniMetric(value = totalLinks, label = tr("رابط"), modifier = Modifier.weight(1f))
+                    VaultMiniMetric(value = totalWords, label = tr("كلمة"), modifier = Modifier.weight(1f))
                 }
             }
 
@@ -271,28 +274,28 @@ fun ObsidianVaultDrawerContent(
                     ) {
                         DrawerQuickTile(
                             icon = Icons.Rounded.CalendarToday,
-                            label = "اليومية",
+                            label = tr("اليومية"),
                             accent = c.primary,
                             modifier = Modifier.weight(1f),
                             onClick = { onCloseDrawer(); onOpenDailyNote() },
                         )
                         DrawerQuickTile(
                             icon = Icons.Rounded.Public,
-                            label = "الكوكب",
+                            label = tr("الكوكب"),
                             accent = c.secondary,
                             modifier = Modifier.weight(1f),
                             onClick = { onCloseDrawer(); onOpenGraph() },
                         )
                         DrawerQuickTile(
                             icon = Icons.Rounded.UploadFile,
-                            label = "استيراد",
+                            label = tr("استيراد"),
                             accent = c.primary,
                             modifier = Modifier.weight(1f),
                             onClick = { onCloseDrawer(); onImportDocument() },
                         )
                         DrawerQuickTile(
                             icon = Icons.Rounded.AutoStories,
-                            label = "قالب",
+                            label = tr("قالب"),
                             accent = c.secondary,
                             modifier = Modifier.weight(1f),
                             onClick = { onCloseDrawer(); onOpenTemplates() },
@@ -301,21 +304,21 @@ fun ObsidianVaultDrawerContent(
                 }
 
                 // Zen Mori Glass v7.0 «رين» — Clean 3-Section Side Drawer (Organize · Studios · Vault)
-                item { DrawerSectionHeader("1 · التنظيم والوقت") }
+                item { DrawerSectionHeader(tr("1 · التنظيم والوقت")) }
                 item {
                     DrawerRowItem(
                         icon = Icons.Rounded.CalendarToday,
                         iconTint = c.primary,
-                        label = "التقويم وذكريات اليوم",
+                        label = tr("التقويم وذكريات اليوم"),
                         onClick = { onCloseDrawer(); onOpenCalendar() },
                     )
                 }
-                item { DrawerSectionHeader("2 · الاستوديوهات الإبداعية") }
+                item { DrawerSectionHeader(tr("2 · الاستوديوهات الإبداعية")) }
                 item {
                     DrawerRowItem(
                         icon = Icons.Rounded.Draw,
                         iconTint = c.primary,
-                        label = "دفاتر الحبر والورق (Jnotes)",
+                        label = tr("دفاتر الحبر والورق (Jnotes)"),
                         onClick = { onCloseDrawer(); onOpenInkNotebooks() },
                     )
                 }
@@ -323,7 +326,7 @@ fun ObsidianVaultDrawerContent(
                     DrawerRowItem(
                         icon = Icons.Rounded.Style,
                         iconTint = c.secondary,
-                        label = "بطاقات الحفظ (SM-2)",
+                        label = tr("بطاقات الحفظ (SM-2)"),
                         onClick = { onCloseDrawer(); onOpenFlashcards() },
                     )
                 }
@@ -331,7 +334,7 @@ fun ObsidianVaultDrawerContent(
                     DrawerRowItem(
                         icon = Icons.Rounded.Park,
                         iconTint = c.secondary,
-                        label = "شجرة المهارات والأفكار",
+                        label = tr("شجرة المهارات والأفكار"),
                         onClick = {
                             onCloseDrawer()
                             onOpenForest()
@@ -342,7 +345,7 @@ fun ObsidianVaultDrawerContent(
                     DrawerRowItem(
                         icon = Icons.Rounded.Public,
                         iconTint = c.primary,
-                        label = "المجموعة الشمسية وكوكب الأرض",
+                        label = tr("المجموعة الشمسية وكوكب الأرض"),
                         onClick = {
                             onCloseDrawer()
                             onOpenGraph()
@@ -353,7 +356,7 @@ fun ObsidianVaultDrawerContent(
                     DrawerRowItem(
                         icon = Icons.Rounded.AccountTree,
                         iconTint = c.primary,
-                        label = "استوديو صناعة الخطاطات",
+                        label = tr("استوديو صناعة الخطاطات"),
                         onClick = {
                             onCloseDrawer()
                             onOpenDiagrams()
@@ -364,7 +367,7 @@ fun ObsidianVaultDrawerContent(
                     DrawerRowItem(
                         icon = Icons.Rounded.Timer,
                         iconTint = c.secondary,
-                        label = "مؤقت التركيز والهدف اليومي",
+                        label = tr("مؤقت التركيز والهدف اليومي"),
                         badge = "${gam.dailyWordGoal}",
                         onClick = {
                             onCloseDrawer()
@@ -372,12 +375,12 @@ fun ObsidianVaultDrawerContent(
                         },
                     )
                 }
-                item { DrawerSectionHeader("3 · الخزنة والنظام") }
+                item { DrawerSectionHeader(tr("3 · الخزنة والنظام")) }
                 item {
                     DrawerRowItem(
                         icon = Icons.Rounded.EmojiEvents,
                         iconTint = c.primary,
-                        label = "صالة الإنجازات",
+                        label = tr("صالة الإنجازات"),
                         badge = if (gam.unseenAchievementsCount > 0) "+${gam.unseenAchievementsCount}" else "${gam.unlockedStickerIds.size}",
                         selected = gam.unseenAchievementsCount > 0,
                         onClick = {
@@ -392,7 +395,7 @@ fun ObsidianVaultDrawerContent(
                     DrawerRowItem(
                         icon = Icons.Rounded.UploadFile,
                         iconTint = c.secondary,
-                        label = "استيراد ملف (MD · PDF · Word)",
+                        label = tr("استيراد ملف (MD · PDF · Word)"),
                         onClick = {
                             onCloseDrawer()
                             onImportDocument()
@@ -404,7 +407,7 @@ fun ObsidianVaultDrawerContent(
                     DrawerRowItem(
                         icon = Icons.Rounded.Search,
                         iconTint = c.primary,
-                        label = "الانتقال السريع والأوامر",
+                        label = tr("الانتقال السريع والأوامر"),
                         onClick = {
                             onCloseDrawer()
                             onOpenQuickSwitcher()
@@ -416,7 +419,7 @@ fun ObsidianVaultDrawerContent(
                 item {
                     DrawerRowItem(
                         icon = Icons.Rounded.Description,
-                        label = "كل ملاحظات الخزنة",
+                        label = tr("كل ملاحظات الخزنة"),
                         badge = "${notes.size}",
                         selected = selectedFolderId == null && selectedTag == null,
                         onClick = {
@@ -428,12 +431,12 @@ fun ObsidianVaultDrawerContent(
 
                 // Pinned Section
                 if (pinnedNotes.isNotEmpty()) {
-                    item { DrawerSectionHeader("المثبّتة") }
+                    item { DrawerSectionHeader(tr("المثبّتة")) }
                     items(pinnedNotes, key = { "pin-${it.id}" }, contentType = { "pinned_note" }) { note ->
                         DrawerRowItem(
                             icon = Icons.Rounded.PushPin,
                             iconTint = c.primary,
-                            label = if (note.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(note.title, note.excerpt),
+                            label = if (note.isSecretLocked) tr("ملاحظة سرّية") else deriveDisplayTitle(note.title, note.excerpt),
                             selected = false,
                             onClick = {
                                 onCloseDrawer()
@@ -452,9 +455,9 @@ fun ObsidianVaultDrawerContent(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("مجلدات الخزنة", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        Text(tr("مجلدات الخزنة"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                         Text(
-                            text = "إدارة",
+                            text = tr("إدارة"),
                             style = MaterialTheme.typography.labelSmall,
                             color = c.primary,
                             modifier = Modifier
@@ -541,7 +544,7 @@ fun ObsidianVaultDrawerContent(
                                                 .background(folderColor.copy(alpha = 0.7f)),
                                         )
                                         Text(
-                                            text = if (nested.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(nested.title, nested.excerpt),
+                                            text = if (nested.isSecretLocked) tr("ملاحظة سرّية") else deriveDisplayTitle(nested.title, nested.excerpt),
                                             style = MaterialTheme.typography.bodySmall,
                                             color = c.foreground.copy(alpha = 0.88f),
                                             maxLines = 1,
@@ -556,7 +559,7 @@ fun ObsidianVaultDrawerContent(
 
                 // Inline #Tag Tree
                 if (inlineTags.isNotEmpty()) {
-                    item { DrawerSectionHeader("الوسوم المعرفية (#)") }
+                    item { DrawerSectionHeader(tr("الوسوم المعرفية (#)")) }
                     items(inlineTags.take(16), key = { "tag-${it.first}" }, contentType = { "inline_tag" }) { (tag, count) ->
                         DrawerRowItem(
                             icon = Icons.Rounded.Tag,
@@ -590,7 +593,7 @@ fun ObsidianVaultDrawerContent(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(Icons.Rounded.Settings, contentDescription = null, tint = c.muted, modifier = Modifier.size(18.dp))
-                    Text("الإعدادات", style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                    Text(tr("الإعدادات"), style = MaterialTheme.typography.labelMedium, color = c.foreground)
                 }
                 Row(
                     modifier = Modifier
@@ -601,7 +604,7 @@ fun ObsidianVaultDrawerContent(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(Icons.Rounded.Delete, contentDescription = null, tint = c.error, modifier = Modifier.size(18.dp))
-                    Text("السلة", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Text(tr("السلة"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                 }
             }
         }
@@ -735,11 +738,11 @@ fun QuickSwitcherDialog(
 
     val commands = remember {
         listOf(
-            Triple("/يومية", "فتح أو إنشاء ملاحظة اليوم", "daily"),
-            Triple("/كوكب", "فتح كوكب الخريطة الذهنية 3D", "graph"),
-            Triple("/استيراد", "استيراد ملف MD أو PDF أو Word", "import"),
-            Triple("/قالب", "إنشاء ملاحظة من قالب جاهز", "template"),
-            Triple("/مظهر", "تبديل مظهر الاستوديو فوراً", "theme"),
+            Triple(tr("/يومية"), tr("فتح أو إنشاء ملاحظة اليوم"), "daily"),
+            Triple(tr("/كوكب"), tr("فتح كوكب الخريطة الذهنية 3D"), "graph"),
+            Triple(tr("/استيراد"), tr("استيراد ملف MD أو PDF أو Word"), "import"),
+            Triple(tr("/قالب"), tr("إنشاء ملاحظة من قالب جاهز"), "template"),
+            Triple(tr("/مظهر"), tr("تبديل مظهر الاستوديو فوراً"), "theme"),
         )
     }
 
@@ -794,9 +797,9 @@ fun QuickSwitcherDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("الانتقال السريع والأوامر", style = MaterialTheme.typography.titleMedium, color = c.primary)
+                        Text(tr("الانتقال السريع والأوامر"), style = MaterialTheme.typography.titleMedium, color = c.primary)
                         IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
-                            Icon(Icons.Rounded.Close, contentDescription = "إغلاق", tint = c.muted)
+                            Icon(Icons.Rounded.Close, contentDescription = tr("إغلاق"), tint = c.muted)
                         }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
@@ -806,7 +809,7 @@ fun QuickSwitcherDialog(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         shape = RoundedCornerShape(16.dp),
-                        placeholder = { Text("ابحث عن ملاحظة أو اكتب / للأوامر...", color = c.muted) },
+                        placeholder = { Text(tr("ابحث عن ملاحظة أو اكتب / للأوامر..."), color = c.muted) },
                         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = c.primary) },
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = c.primary,
@@ -845,7 +848,7 @@ fun QuickSwitcherDialog(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         Icon(Icons.Rounded.Add, contentDescription = null, tint = c.primary)
-                                        Text("إنشاء ملاحظة جديدة «$trimmed»", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                                        Text(trf("إنشاء ملاحظة جديدة «%1\$s»", trimmed), style = MaterialTheme.typography.titleSmall, color = c.primary)
                                     }
                                 }
                             }
@@ -853,7 +856,7 @@ fun QuickSwitcherDialog(
 
                         if (matchingCommands.isNotEmpty()) {
                             item {
-                                Text("أوامر سريعة", style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(start = 4.dp))
+                                Text(tr("أوامر سريعة"), style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(start = 4.dp))
                             }
                             items(matchingCommands, key = { it.third }, contentType = { "quick_command" }) { (cmd, desc, actionId) ->
                                 Surface(
@@ -888,7 +891,7 @@ fun QuickSwitcherDialog(
 
                         if (matchingNotes.isNotEmpty()) {
                             item {
-                                Text("الملاحظات", style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+                                Text(tr("الملاحظات"), style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
                             }
                             items(matchingNotes, key = { it.id }, contentType = { "quick_note" }) { note ->
                                 Surface(
@@ -905,7 +908,7 @@ fun QuickSwitcherDialog(
                                 ) {
                                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                         Text(
-                                            text = if (note.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(note.title, note.excerpt),
+                                            text = if (note.isSecretLocked) tr("ملاحظة سرّية") else deriveDisplayTitle(note.title, note.excerpt),
                                             style = MaterialTheme.typography.titleSmall,
                                             color = c.foreground,
                                             maxLines = 1,
@@ -955,11 +958,11 @@ fun TemplatesPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column {
-                        Text("مكتبة القوالب الذكية", style = MaterialTheme.typography.titleLarge, color = c.foreground)
-                        Text("تملأ التاريخ واليوم والروابط تلقائياً", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                        Text(tr("مكتبة القوالب الذكية"), style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                        Text(tr("تملأ التاريخ واليوم والروابط تلقائياً"), style = MaterialTheme.typography.bodySmall, color = c.muted)
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Rounded.Close, contentDescription = "إغلاق", tint = c.muted)
+                        Icon(Icons.Rounded.Close, contentDescription = tr("إغلاق"), tint = c.muted)
                     }
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -988,8 +991,8 @@ fun TemplatesPickerDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text(tpl.nameAr, style = MaterialTheme.typography.titleSmall, color = c.foreground)
-                                    Text(tpl.subtitleAr, style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                    Text(tr(tpl.nameAr), style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                                    Text(tr(tpl.subtitleAr), style = MaterialTheme.typography.bodySmall, color = c.muted)
                                 }
                                 Spacer(modifier = Modifier.width(8.dp))
                                 AtelierChip(label = tpl.badge)

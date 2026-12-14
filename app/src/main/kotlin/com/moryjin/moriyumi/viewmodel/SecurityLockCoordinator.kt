@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.viewmodel
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.Context
 import android.os.SystemClock
 import com.moryjin.moriyumi.MoriyumiViewModel
@@ -109,7 +112,7 @@ internal class SecurityLockCoordinator(
             val remSec = ((remLockMs + 999L) / 1000L).coerceAtLeast(1L)
             return@withContext MoriyumiViewModel.PinVerifyResult(
                 success = false,
-                errorMessage = "تم تقييد المحاولات مؤقتاً — انتظر $remSec ثانية",
+                errorMessage = trf("تم تقييد المحاولات مؤقتاً — انتظر %1\$s ثانية", remSec),
                 lockoutRemainingSec = remSec,
             )
         }
@@ -152,9 +155,9 @@ internal class SecurityLockCoordinator(
             }
             val remSec = lockMs / 1000L
             val msg = if (remSec > 0L) {
-                "الرمز غير صحيح — تم القفل المؤقت لمدة $remSec ثانية"
+                trf("الرمز غير صحيح — تم القفل المؤقت لمدة %1\$s ثانية", remSec)
             } else {
-                "الرمز السري غير صحيح"
+                tr("الرمز السري غير صحيح")
             }
             MoriyumiViewModel.PinVerifyResult(success = false, errorMessage = msg, lockoutRemainingSec = remSec)
         }
@@ -170,7 +173,7 @@ internal class SecurityLockCoordinator(
             return@withContext if (ok) {
                 MoriyumiViewModel.PinVerifyResult(true)
             } else {
-                MoriyumiViewModel.PinVerifyResult(false, "تعذر فتح خزنة الجهاز الآمنة")
+                MoriyumiViewModel.PinVerifyResult(false, tr("تعذر فتح خزنة الجهاز الآمنة"))
             }
         }
         verifyPinAndUnlock(pin)
@@ -198,13 +201,13 @@ internal class SecurityLockCoordinator(
         runCatching {
             val s = settingsFlow.value
             if (s.securityEnabled) {
-                require(!currentPin.isNullOrBlank()) { "يرجى إدخال الرمز السري الحالي أولاً" }
+                require(!currentPin.isNullOrBlank()) { tr("يرجى إدخال الرمز السري الحالي أولاً") }
                 val nowMs = System.currentTimeMillis()
                 val nowElapsedMs = SystemClock.elapsedRealtime()
                 val remLockMs = remainingLockoutMs(s, nowMs, nowElapsedMs)
                 require(remLockMs <= 0L) {
                     val rem = ((remLockMs + 999L) / 1000L).coerceAtLeast(1L)
-                    "تم تقييد المحاولات مؤقتاً — انتظر $rem ثانية"
+                    trf("تم تقييد المحاولات مؤقتاً — انتظر %1\$s ثانية", rem)
                 }
                 val verified = MoriyumiSecurityEngine.verifyPin(currentPin, s.pinSaltHex, s.pinHashHex)
                 if (!verified) {
@@ -217,12 +220,12 @@ internal class SecurityLockCoordinator(
                             pinLockoutUntilElapsedMs = if (lockMs > 0L) nowElapsedMs + lockMs else 0L,
                         )
                     }
-                    error("الرمز السري الحالي غير صحيح")
+                    error(tr("الرمز السري الحالي غير صحيح"))
                 }
                 storage.secretKeyManager.unlockWithPin(currentPin)
             }
             require(MoriyumiSecurityEngine.validateNewPin(newPin)) {
-                "الرمز السري الجديد يجب أن يتكون من ${MoriyumiSecurityEngine.MIN_NEW_PIN_LENGTH} أرقام على الأقل"
+                trf("الرمز السري الجديد يجب أن يتكون من %1\$s أرقام على الأقل", MoriyumiSecurityEngine.MIN_NEW_PIN_LENGTH)
             }
             val salt = MoriyumiSecurityEngine.generateSaltHex(16)
             val hash = MoriyumiSecurityEngine.hashPin(newPin, salt)
@@ -258,9 +261,9 @@ internal class SecurityLockCoordinator(
                 val remLockMs = remainingLockoutMs(s, nowMs, nowElapsedMs)
                 require(remLockMs <= 0L) {
                     val rem = ((remLockMs + 999L) / 1000L).coerceAtLeast(1L)
-                    "تم تقييد المحاولات مؤقتاً — انتظر $rem ثانية"
+                    trf("تم تقييد المحاولات مؤقتاً — انتظر %1\$s ثانية", rem)
                 }
-                require(currentPin.isNotBlank()) { "أدخل الرمز السري الحالي لإيقاف القفل" }
+                require(currentPin.isNotBlank()) { tr("أدخل الرمز السري الحالي لإيقاف القفل") }
                 val ok = MoriyumiSecurityEngine.verifyPin(currentPin, s.pinSaltHex, s.pinHashHex)
                 if (!ok) {
                     val nextFails = s.failedPinAttempts + 1
@@ -272,7 +275,7 @@ internal class SecurityLockCoordinator(
                             pinLockoutUntilElapsedMs = if (lockMs > 0L) nowElapsedMs + lockMs else 0L,
                         )
                     }
-                    error("الرمز السري الحالي غير صحيح")
+                    error(tr("الرمز السري الحالي غير صحيح"))
                 }
                 storage.secretKeyManager.unlockWithPin(currentPin)
                 storage.secretKeyManager.downgradePinToDeviceKeystore()

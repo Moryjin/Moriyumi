@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.media
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.Context
 import android.media.MediaPlayer
 import android.media.MediaRecorder
@@ -94,8 +97,8 @@ class VoiceNoteRecorderPlayer(context: Context) {
     }
 
     fun stopRecording(): Result<VoiceRecordingResult> = runCatching {
-        val rec = recorder ?: error("لا يوجد تسجيل نشط")
-        val out = activeFile ?: error("ملف التسجيل مفقود")
+        val rec = recorder ?: error(tr("لا يوجد تسجيل نشط"))
+        val out = activeFile ?: error(tr("ملف التسجيل مفقود"))
         val durationSec = ((System.currentTimeMillis() - startedAtMs) / 1000L).toInt().coerceAtLeast(1)
         runCatching { rec.stop() }
         runCatching { rec.release() }
@@ -104,7 +107,7 @@ class VoiceNoteRecorderPlayer(context: Context) {
         _isRecording.value = false
         VoiceRecordingResult(
             filePath = out.absolutePath,
-            fileName = "مذكرة صوتية (${durationSec}ث)",
+            fileName = trf("مذكرة صوتية (%1\$sث)", durationSec),
             sizeBytes = out.length(),
             durationSec = durationSec,
         )

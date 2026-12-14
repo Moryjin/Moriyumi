@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import java.io.File
 
 /**
@@ -25,10 +28,10 @@ object IntentInputValidator {
         rawSubject: String?,
     ): Result<Pair<String, String?>> = runCatching {
         val mime = mimeType?.trim()?.lowercase().orEmpty()
-        require(mime.startsWith("text/")) { "نوع المحتوى المشارك غير مدعوم" }
+        require(mime.startsWith("text/")) { tr("نوع المحتوى المشارك غير مدعوم") }
         val text = rawText?.replace("\u0000", "").orEmpty()
-        require(text.isNotBlank()) { "النص المشارك فارغ" }
-        require(text.length <= MAX_SHARED_TEXT_CHARS) { "النص المشارك يتجاوز الحد الآمن (${MAX_SHARED_TEXT_CHARS} حرف)" }
+        require(text.isNotBlank()) { tr("النص المشارك فارغ") }
+        require(text.length <= MAX_SHARED_TEXT_CHARS) { trf("النص المشارك يتجاوز الحد الآمن (%1\$s حرف)", MAX_SHARED_TEXT_CHARS) }
         val cleanSubject = rawSubject
             ?.replace("\u0000", "")
             ?.trim()
@@ -45,17 +48,17 @@ object IntentInputValidator {
         resolvedMime: String?,
     ): Result<Unit> = runCatching {
         val normDeclared = declaredMime?.trim()?.lowercase().orEmpty()
-        require(normDeclared.startsWith("image/")) { "نوع الصورة غير صالح" }
-        require(scheme.equals("content", ignoreCase = true)) { "مصدر الصورة غير مسموح (يجب أن يكون content://)" }
+        require(normDeclared.startsWith("image/")) { tr("نوع الصورة غير صالح") }
+        require(scheme.equals("content", ignoreCase = true)) { tr("مصدر الصورة غير مسموح (يجب أن يكون content://)") }
         val auth = authority?.trim()?.lowercase().orEmpty()
         val ownPkg = appPackageName.trim().lowercase()
-        require(auth.isNotEmpty()) { "مصدر URI غير مكتمل" }
+        require(auth.isNotEmpty()) { tr("مصدر URI غير مكتمل") }
         require(auth != "$ownPkg.fileprovider" && auth != ownPkg && !auth.startsWith("$ownPkg.")) {
-            "لا يُسمح بإعادة مشاركة ملفات داخلية خاصة بالتطبيق"
+            tr("لا يُسمح بإعادة مشاركة ملفات داخلية خاصة بالتطبيق")
         }
         if (!resolvedMime.isNullOrBlank()) {
             require(resolvedMime.trim().lowercase().startsWith("image/")) {
-                "نوع MIME الفعلي للملف ليس صورة"
+                tr("نوع MIME الفعلي للملف ليس صورة")
             }
         }
     }

@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -93,8 +96,8 @@ fun FlashcardsStudyScreen(
         AtelierAmbientOrbBackdrop()
         Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
             AtelierTopBar(
-                title = "بطاقات الحفظ (SM-2)",
-                subtitle = "${dueCards.size} مستحقة اليوم · ${allCards.size} إجمالي",
+                title = tr("بطاقات الحفظ (SM-2)"),
+                subtitle = trf("%1\$s مستحقة اليوم · %2\$s إجمالي", dueCards.size, allCards.size),
                 onBack = onBack,
             )
 
@@ -117,13 +120,13 @@ fun FlashcardsStudyScreen(
                         ) {
                             Icon(Icons.Rounded.Style, contentDescription = null, tint = c.primary, modifier = Modifier.size(44.dp))
                             Text(
-                                text = if (allCards.isEmpty()) "لا توجد بطاقات حفظ بعد" else "أنهيت كل مراجعات اليوم! 🎉",
+                                text = if (allCards.isEmpty()) tr("لا توجد بطاقات حفظ بعد") else tr("أنهيت كل مراجعات اليوم! 🎉"),
                                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                 color = c.foreground,
                                 textAlign = TextAlign.Center,
                             )
                             Text(
-                                text = "اكتب داخل أي ملاحظة سطراً بصيغة:\nالسؤال :: الإجابة\nمثل: عاصمة فلسطين :: القدس\nوسيحوّلها فاليث تلقائياً لبطاقات تكرار متباعد SM-2!",
+                                text = tr("اكتب داخل أي ملاحظة سطراً بصيغة:\nالسؤال :: الإجابة\nمثل: عاصمة فلسطين :: القدس\nوسيحوّلها فاليث تلقائياً لبطاقات تكرار متباعد SM-2!"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.muted,
                                 textAlign = TextAlign.Center,
@@ -148,7 +151,7 @@ fun FlashcardsStudyScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Text(
-                                    text = if (revealed) "✨ الإجابة" else "🧠 السؤال (اضغط للكشف)",
+                                    text = if (revealed) tr("✨ الإجابة") else tr("🧠 السؤال (اضغط للكشف)"),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = if (revealed) c.secondary else c.primary,
                                 )
@@ -161,7 +164,7 @@ fun FlashcardsStudyScreen(
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    text = "المراجعات: ${currentCard.repetitions} · الفاصل القادم: ${currentCard.intervalDays} يوم",
+                                    text = trf("المراجعات: %1\$s · الفاصل القادم: %2\$s يوم", currentCard.repetitions, currentCard.intervalDays),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = c.muted,
                                 )
@@ -178,7 +181,7 @@ fun FlashcardsStudyScreen(
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth().height(50.dp),
                         ) {
-                            Text("اكشف الإجابة", fontWeight = FontWeight.Bold)
+                            Text(tr("اكشف الإجابة"), fontWeight = FontWeight.Bold)
                         }
                     } else {
                         Row(
@@ -203,7 +206,7 @@ fun FlashcardsStudyScreen(
                                     contentPadding = PaddingValues(vertical = 12.dp, horizontal = 4.dp),
                                     modifier = Modifier.weight(1f),
                                 ) {
-                                    Text(grade.labelAr, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                    Text(tr(grade.labelAr), fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -227,7 +230,7 @@ fun QuoteCardStudioDialog(
     val c = MoriyumiTheme.colors
     val context = LocalContext.current
     var quoteText by remember { mutableStateOf(initialQuote.trim().take(340)) }
-    var authorFooter by remember { mutableStateOf(sourceTitle.ifBlank { "خزنة فاليث" }) }
+    var authorFooter by remember { mutableStateOf(sourceTitle.ifBlank { tr("خزنة فاليث") }) }
     var selectedStyle by remember { mutableStateOf(QuoteCardStyle.MORI_GLASS) }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -240,7 +243,7 @@ fun QuoteCardStudioDialog(
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.primary)
-                    Text("✨ بطاقة اقتباس فنية (PNG)", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                    Text(tr("✨ بطاقة اقتباس فنية (PNG)"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                 }
 
                 // Live Preview Card
@@ -263,14 +266,14 @@ fun QuoteCardStudioDialog(
                     ) {
                         Text("❝", color = accCol, fontSize = 26.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            text = quoteText.ifBlank { "اكتب اقتباسك هنا..." },
+                            text = quoteText.ifBlank { tr("اكتب اقتباسك هنا...") },
                             color = txtCol,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, lineHeight = 22.sp),
                             maxLines = 4,
                         )
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("— $authorFooter", color = accCol, style = MaterialTheme.typography.labelSmall)
-                            Text("VÆLITH · فاليث «رين»", color = txtCol.copy(alpha = 0.6f), style = MaterialTheme.typography.labelSmall)
+                            Text(tr("VÆLITH · فاليث «رين»"), color = txtCol.copy(alpha = 0.6f), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -285,7 +288,7 @@ fun QuoteCardStudioDialog(
                             modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { selectedStyle = style },
                         ) {
                             Text(
-                                text = style.labelAr,
+                                text = tr(style.labelAr),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (active) c.primary else c.foreground,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -297,7 +300,7 @@ fun QuoteCardStudioDialog(
                 OutlinedTextField(
                     value = quoteText,
                     onValueChange = { quoteText = it.take(360) },
-                    label = { Text("نص الاقتباس") },
+                    label = { Text(tr("نص الاقتباس")) },
                     minLines = 2,
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth(),
@@ -305,13 +308,13 @@ fun QuoteCardStudioDialog(
                 OutlinedTextField(
                     value = authorFooter,
                     onValueChange = { authorFooter = it.take(60) },
-                    label = { Text("المصدر أو التوقيع") },
+                    label = { Text(tr("المصدر أو التوقيع")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("إغلاق", color = c.muted) }
+                    TextButton(onClick = onDismiss) { Text(tr("إغلاق"), color = c.muted) }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
@@ -321,10 +324,10 @@ fun QuoteCardStudioDialog(
                                     context = context,
                                     file = file,
                                     mimeType = "image/png",
-                                    chooserTitle = "مشاركة بطاقة الاقتباس",
+                                    chooserTitle = tr("مشاركة بطاقة الاقتباس"),
                                 ).getOrThrow()
                             }.onFailure {
-                                Toast.makeText(context, "تعذر إنشاء البطاقة: ${it.message}", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, trf("تعذر إنشاء البطاقة: %1\$s", it.message), Toast.LENGTH_SHORT).show()
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
@@ -332,7 +335,7 @@ fun QuoteCardStudioDialog(
                     ) {
                         Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("تصدير ومشاركة PNG", fontWeight = FontWeight.Bold)
+                        Text(tr("تصدير ومشاركة PNG"), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -410,7 +413,7 @@ private fun renderQuoteCardPng(
         textSize = 30f
         textAlign = Paint.Align.LEFT
     }
-    canvas.drawText("VÆLITH 1.0 «رين»", 130f, h - 205f, brandPaint)
+    canvas.drawText(tr("VÆLITH 1.0 «رين»"), 130f, h - 205f, brandPaint)
 
     val exportDir = File(cacheDir, "exports").apply { mkdirs() }
     val outFile = File(exportDir, "moriyumi_quote_${System.currentTimeMillis()}.png")

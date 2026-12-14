@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.graphics.Paint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -33,6 +36,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -120,6 +124,7 @@ fun SolarSystemAndEarthScreen(
     vm: MoriyumiViewModel,
     onOpenDrawer: () -> Unit,
     onOpenNote: (String) -> Unit,
+    onOpenKnowledgeGraph: (() -> Unit)? = null,
 ) {
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current
@@ -198,7 +203,7 @@ fun SolarSystemAndEarthScreen(
     fun travelToPlanet(planet: SolarPlanetDef, moon: SolarMoonDef? = null) {
         scope.launch {
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            val label = if (moon != null) "جارٍ الانتقال إلى قمر ${moon.nameAr}..." else "جارٍ الانتقال إلى ${planet.nameAr}..."
+            val label = if (moon != null) trf("جارٍ الانتقال إلى قمر %1\$s...", tr(moon.nameAr)) else trf("جارٍ الانتقال إلى %1\$s...", tr(planet.nameAr))
             travelBannerText = label
             if (!reduceMotion) {
                 travelAnim.snapTo(0f)
@@ -358,7 +363,7 @@ fun SolarSystemAndEarthScreen(
                     val r = (15f * planet.effectiveRadius * orreryZoom).coerceIn(8f, 44f)
                     drawCinematicPlanetBody(planet, center, r, simElapsedSec, showMoonsInMini = true)
                     val count = noteCountsByPlanet[planet.id] ?: 0
-                    val label = if (count > 0) "${planet.nameAr} ($count)" else planet.nameAr
+                    val label = if (count > 0) "${tr(planet.nameAr)} ($count)" else tr(planet.nameAr)
                     drawArabicLabel(label, center.x, center.y + r + 24f, Color(0xFFE6F2FF), 26f)
                 }
             } else {
@@ -370,7 +375,7 @@ fun SolarSystemAndEarthScreen(
                 if (activeMoon != null) {
                     // Focused Moon Surface View
                     val moonCol = parseHexColor(activeMoon.primaryColorHex, Color(0xFFE2E8F0))
-                    drawMoonHero(Offset(cx, cy), hostRadius * 0.78f, moonCol, activeMoon.nameAr)
+                    drawMoonHero(Offset(cx, cy), hostRadius * 0.78f, moonCol, tr(activeMoon.nameAr))
                 } else {
                     // Back-side orbiting moons (z < 0)
                     activePlanet.moons.forEach { moon ->
@@ -405,7 +410,7 @@ fun SolarSystemAndEarthScreen(
                             val mc = Offset(cx + mp.dx, cy + mp.dy)
                             val mr = (hostRadius * moon.radiusFactor).coerceIn(11f, 28f)
                             drawOrbitingMoon(mc, mr, moon)
-                            drawArabicLabel("🌙 ${moon.nameAr}", mc.x, mc.y + mr + 22f, Color(0xFFCBD5E1), 24f)
+                            drawArabicLabel("🌙 ${tr(moon.nameAr)}", mc.x, mc.y + mr + 22f, Color(0xFFCBD5E1), 24f)
                         }
                     }
                 }
@@ -422,10 +427,14 @@ fun SolarSystemAndEarthScreen(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                     Surface(
                         shape = CircleShape,
                         color = VaelithPrimitives.Midnight800.copy(alpha = 0.88f),
@@ -443,47 +452,58 @@ fun SolarSystemAndEarthScreen(
                         ) {
                             Icon(
                                 imageVector = if (stage == CelestialStage.ORRERY) Icons.Rounded.Menu else Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "رجوع / القائمة",
+                                contentDescription = tr("رجوع / القائمة"),
                                 tint = VaelithPrimitives.Platinum200,
                             )
                         }
                     }
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = when {
-                                stage == CelestialStage.ORRERY -> "المجموعة الشمسية"
-                                activeMoon != null -> "قمر ${activeMoon.nameAr} (${activePlanet.nameAr})"
-                                activePlanet.isEarth -> "كوكب الأرض · القارات"
-                                else -> "كوكب ${activePlanet.nameAr}"
+                                stage == CelestialStage.ORRERY -> tr("المجموعة الشمسية")
+                                activeMoon != null -> trf("قمر %1\$s (%2\$s)", tr(activeMoon.nameAr), tr(activePlanet.nameAr))
+                                activePlanet.isEarth -> tr("كوكب الأرض · القارات")
+                                else -> trf("كوكب %1\$s", tr(activePlanet.nameAr))
                             },
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = VaelithPrimitives.Ivory100,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = if (stage == CelestialStage.ORRERY) "مدارات كبلر · انقر أي كوكب للانتقال إليه"
-                            else activeMoon?.subtitleAr ?: activePlanet.subtitleAr,
+                            text = if (stage == CelestialStage.ORRERY) tr("مدارات كبلر · انقر أي كوكب للانتقال إليه")
+                            else activeMoon?.subtitleAr ?: tr(activePlanet.subtitleAr),
                             style = MaterialTheme.typography.labelSmall,
                             color = VaelithPrimitives.Platinum400,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (onOpenKnowledgeGraph != null) {
+                        GlassCircleHudBtn(
+                            icon = Icons.Rounded.Hub,
+                            desc = tr("شبكة الروابط"),
+                            onClick = onOpenKnowledgeGraph,
+                        )
+                    }
                     if (stage == CelestialStage.ORRERY) {
                         GlassCircleHudBtn(
                             icon = if (orbitsRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                            desc = "تشغيل/إيقاف المدار",
+                            desc = tr("تشغيل/إيقاف المدار"),
                             onClick = { orbitsRunning = !orbitsRunning },
                         )
                         GlassCircleHudBtn(
                             icon = Icons.Rounded.Add,
-                            desc = "إضافة كوكب جديد",
+                            desc = tr("إضافة كوكب جديد"),
                             onClick = { showCreatePlanetDialog = true },
                         )
                     } else {
                         GlassCircleHudBtn(
                             icon = Icons.Rounded.Tune,
-                            desc = "تغيير حجم الكوكب",
+                            desc = tr("تغيير حجم الكوكب"),
                             onClick = { showResizeDialog = true },
                         )
                     }
@@ -519,7 +539,7 @@ fun SolarSystemAndEarthScreen(
                             },
                         ) {
                             Text(
-                                text = cont.nameAr,
+                                text = tr(cont.nameAr),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = VaelithPrimitives.Platinum200,
                                 modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
@@ -541,7 +561,7 @@ fun SolarSystemAndEarthScreen(
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { travelToPlanet(p) },
                     ) {
                         Text(
-                            text = if (cnt > 0) "${p.nameAr} · $cnt" else p.nameAr,
+                            text = if (cnt > 0) "${tr(p.nameAr)} · $cnt" else tr(p.nameAr),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isCurrent) VaelithPrimitives.Violet300 else VaelithPrimitives.Platinum200,
                             modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
@@ -570,7 +590,7 @@ fun SolarSystemAndEarthScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("سرعة الدورة الفلكية: ${"%.1f".format(timeSpeed)}x", style = MaterialTheme.typography.labelMedium, color = VaelithPrimitives.Platinum200)
+                        Text(trf("سرعة الدورة الفلكية: %1\$sx", "%.1f".format(timeSpeed)), style = MaterialTheme.typography.labelMedium, color = VaelithPrimitives.Platinum200)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(0.5f, 1f, 3f, 8f).forEach { spd ->
                                 Surface(
@@ -595,7 +615,7 @@ fun SolarSystemAndEarthScreen(
                                     border = BorderStroke(1.dp, if (activeMoon == null) VaelithPrimitives.Violet400 else VaelithPrimitives.Midnight600),
                                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { activeMoonId = null },
                                 ) {
-                                    Text(activePlanet.nameAr, style = MaterialTheme.typography.labelSmall, color = VaelithPrimitives.Platinum50, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                                    Text(tr(activePlanet.nameAr), style = MaterialTheme.typography.labelSmall, color = VaelithPrimitives.Platinum50, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                                 }
                             }
                             items(activePlanet.moons) { m ->
@@ -606,7 +626,7 @@ fun SolarSystemAndEarthScreen(
                                     border = BorderStroke(1.dp, if (isCur) VaelithPrimitives.Violet300 else VaelithPrimitives.Midnight600),
                                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { travelToPlanet(activePlanet, m) },
                                 ) {
-                                    Text("قمر ${m.nameAr}", style = MaterialTheme.typography.labelSmall, color = VaelithPrimitives.Platinum200, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
+                                    Text(trf("قمر %1\$s", tr(m.nameAr)), style = MaterialTheme.typography.labelSmall, color = VaelithPrimitives.Platinum200, modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp))
                                 }
                             }
                         }
@@ -620,8 +640,8 @@ fun SolarSystemAndEarthScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = when {
-                                    activeMoon != null -> "ملاحظات قمر ${activeMoon.nameAr} (${bodyNotes.size})"
-                                    else -> "ملاحظات ${activePlanet.nameAr} (${bodyNotes.size})"
+                                    activeMoon != null -> trf("ملاحظات قمر %1\$s (%2\$s)", tr(activeMoon.nameAr), bodyNotes.size)
+                                    else -> trf("ملاحظات %1\$s (%2\$s)", tr(activePlanet.nameAr), bodyNotes.size)
                                 },
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                 color = VaelithPrimitives.Ivory100,
@@ -647,7 +667,7 @@ fun SolarSystemAndEarthScreen(
                             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "ملاحظة هنا",
+                                text = tr("ملاحظة هنا"),
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -669,7 +689,7 @@ fun SolarSystemAndEarthScreen(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            text = if (note.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(note.title, note.content),
+                                            text = if (note.isSecretLocked) tr("ملاحظة سرّية") else deriveDisplayTitle(note.title, note.content),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = VaelithPrimitives.Platinum50,
                                             maxLines = 1,
@@ -680,7 +700,7 @@ fun SolarSystemAndEarthScreen(
                                             onClick = { transferNoteTarget = note },
                                             modifier = Modifier.size(26.dp),
                                         ) {
-                                            Icon(Icons.Rounded.SwapHoriz, contentDescription = "نقل لكوكب/قمر", tint = VaelithPrimitives.Violet300, modifier = Modifier.size(16.dp))
+                                            Icon(Icons.Rounded.SwapHoriz, contentDescription = tr("نقل لكوكب/قمر"), tint = VaelithPrimitives.Violet300, modifier = Modifier.size(16.dp))
                                         }
                                     }
                                 }
@@ -709,8 +729,8 @@ fun SolarSystemAndEarthScreen(
         Dialog(onDismissRequest = { showResizeDialog = false }) {
             Surface(shape = RoundedCornerShape(24.dp), color = c.surface, border = BorderStroke(1.dp, c.primary.copy(alpha = 0.5f))) {
                 Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("🪐 حجم كوكب ${activePlanet.nameAr}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                    Text("الحجم الحالي: ${"%.2f".format(scaleDraft)}x", color = c.primary)
+                    Text(trf("🪐 حجم كوكب %1\$s", tr(activePlanet.nameAr)), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                    Text(trf("الحجم الحالي: %1\$sx", "%.2f".format(scaleDraft)), color = c.primary)
                     Slider(value = scaleDraft, onValueChange = { scaleDraft = it }, valueRange = 0.5f..2.2f)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                         if (activePlanet.isCustom) {
@@ -720,17 +740,17 @@ fun SolarSystemAndEarthScreen(
                                     stage = CelestialStage.ORRERY
                                     showResizeDialog = false
                                 },
-                            ) { Text("حذف الكوكب", color = c.error) }
+                            ) { Text(tr("حذف الكوكب"), color = c.error) }
                         }
                         Spacer(modifier = Modifier.weight(1f))
-                        TextButton(onClick = { showResizeDialog = false }) { Text("إلغاء", color = c.muted) }
+                        TextButton(onClick = { showResizeDialog = false }) { Text(tr("إلغاء"), color = c.muted) }
                         Button(
                             onClick = {
                                 vm.resizePlanet(activePlanet.id, scaleDraft)
                                 showResizeDialog = false
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                        ) { Text("حفظ الحجم", fontWeight = FontWeight.Bold) }
+                        ) { Text(tr("حفظ الحجم"), fontWeight = FontWeight.Bold) }
                     }
                 }
             }
@@ -743,7 +763,7 @@ fun SolarSystemAndEarthScreen(
         Dialog(onDismissRequest = { transferNoteTarget = null }) {
             Surface(shape = RoundedCornerShape(24.dp), color = c.surface, border = BorderStroke(1.dp, c.primary.copy(alpha = 0.5f))) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("🚀 نقل «${deriveDisplayTitle(movingNote.title, movingNote.content)}»", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                    Text(trf("🚀 نقل «%1\$s»", deriveDisplayTitle(movingNote.title, movingNote.content)), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                     LazyColumn(modifier = Modifier.height(300.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(planets) { p ->
                             Surface(
@@ -754,7 +774,7 @@ fun SolarSystemAndEarthScreen(
                                     transferNoteTarget = null
                                 },
                             ) {
-                                Text("🪐 ${p.nameAr}", color = c.foreground, modifier = Modifier.padding(11.dp))
+                                Text("🪐 ${tr(p.nameAr)}", color = c.foreground, modifier = Modifier.padding(11.dp))
                             }
                             p.moons.forEach { m ->
                                 Surface(
@@ -765,7 +785,7 @@ fun SolarSystemAndEarthScreen(
                                         transferNoteTarget = null
                                     },
                                 ) {
-                                    Text("🌙 ${m.nameAr} (${p.nameAr})", color = c.secondary, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(9.dp))
+                                    Text("🌙 ${tr(m.nameAr)} (${tr(p.nameAr)})", color = c.secondary, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(9.dp))
                                 }
                             }
                         }

@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.core.database
 
+import com.moryjin.moriyumi.core.model.tr
+
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -74,8 +76,8 @@ class MoriyumiStorage(context: Context) {
                 MoriyumiThemeMode.valueOf(p[KEY_THEME] ?: MoriyumiThemeMode.MORI_GLASS.name)
             }.getOrDefault(MoriyumiThemeMode.MORI_GLASS),
             fontSizeSp = (p[KEY_FONT_SIZE] ?: 17f).coerceIn(13f, 28f),
-            vaultName = (p[KEY_VAULT_NAME] ?: "خزنة فاليث").let {
-                if (it.isBlank() || it == "خزنة موريومي") "خزنة فاليث" else it
+            vaultName = (p[KEY_VAULT_NAME] ?: tr("خزنة فاليث")).let {
+                if (it.isBlank() || it == "خزنة موريومي") tr("خزنة فاليث") else it
             },
             pinnedEmblemId = p[KEY_PINNED_EMBLEM].orEmpty(),
             reduceMotion = p[KEY_REDUCE_MOTION] ?: false,
@@ -99,6 +101,7 @@ class MoriyumiStorage(context: Context) {
             pinLockoutUntilElapsedMs = (p[KEY_PIN_LOCKOUT_UNTIL_ELAPSED] ?: 0L).coerceAtLeast(0L),
             pinUpgradeRecommended = p[KEY_PIN_UPGRADE_REC] ?: false,
             recoveryKeyEnabled = p[KEY_RECOVERY_ENABLED] ?: false,
+            appLanguage = p[KEY_APP_LANGUAGE] ?: com.moryjin.moriyumi.core.model.VaelithLanguage.SYSTEM.tag,
         )
     }
 
@@ -231,7 +234,7 @@ class MoriyumiStorage(context: Context) {
             val next = transform(cur)
             p[KEY_THEME] = next.themeMode.name
             p[KEY_FONT_SIZE] = next.fontSizeSp.coerceIn(13f, 28f)
-            p[KEY_VAULT_NAME] = next.vaultName.trim().ifBlank { "خزنة فاليث" }
+            p[KEY_VAULT_NAME] = next.vaultName.trim().ifBlank { tr("خزنة فاليث") }
             p[KEY_PINNED_EMBLEM] = next.pinnedEmblemId
             p[KEY_REDUCE_MOTION] = next.reduceMotion
             p[KEY_SEC_ENABLED] = next.securityEnabled
@@ -254,6 +257,7 @@ class MoriyumiStorage(context: Context) {
             p[KEY_PIN_LOCKOUT_UNTIL_ELAPSED] = next.pinLockoutUntilElapsedMs.coerceAtLeast(0L)
             p[KEY_PIN_UPGRADE_REC] = next.pinUpgradeRecommended
             p[KEY_RECOVERY_ENABLED] = next.recoveryKeyEnabled
+            p[KEY_APP_LANGUAGE] = next.appLanguage
         }
     }
 
@@ -321,7 +325,7 @@ class MoriyumiStorage(context: Context) {
 
     private suspend fun encryptNoteToEntity(note: NoteItem): NoteEntity {
         val dek = secretKeyManager.getOrProvisionActiveDekForWrite()
-            ?: error("الخزنة السرية مقفلة — يجب التحقق من الرمز قبل حفظ الملاحظة السرية")
+            ?: error(tr("الخزنة السرية مقفلة — يجب التحقق من الرمز قبل حفظ الملاحظة السرية"))
         return try {
             val payloadJson = json.encodeToString(
                 SecretNotePayload(
@@ -362,7 +366,7 @@ class MoriyumiStorage(context: Context) {
         if (!entity.isSecretLocked) return@runCatching entity.toModel()
         if (entity.encryptionVersion >= 1 && !entity.encryptedPayload.isNullOrBlank()) {
             val dek = secretKeyManager.getActiveDekCopy()
-                ?: error("يجب التحقق من الرمز السري أو البصمة أولاً")
+                ?: error(tr("يجب التحقق من الرمز السري أو البصمة أولاً"))
             try {
                 val payloadJson = MoriyumiSecurityEngine.decryptSecretPayload(dek, entity.id, entity.encryptedPayload).getOrThrow()
                 val payload = json.decodeFromString<SecretNotePayload>(payloadJson)
@@ -391,7 +395,7 @@ class MoriyumiStorage(context: Context) {
         val legacy = db.noteDao().getLegacyPlaintextSecretNotes()
         if (legacy.isEmpty()) return@runCatching 0
         val dek = secretKeyManager.getOrProvisionActiveDekForWrite()
-            ?: error("لا يمكن ترحيل الملاحظات السرية قبل فتح القفل")
+            ?: error(tr("لا يمكن ترحيل الملاحظات السرية قبل فتح القفل"))
         try {
             val backupDir = File(appContext.filesDir, "secret_migration_backup").apply { mkdirs() }
             val safetyFile = File(backupDir, "pre_sec_migration_${System.currentTimeMillis()}.json")
@@ -826,6 +830,7 @@ class MoriyumiStorage(context: Context) {
         private val KEY_PIN_LOCKOUT_UNTIL_ELAPSED = longPreferencesKey("sec_pin_lockout_until_elapsed_ms")
         private val KEY_PIN_UPGRADE_REC = booleanPreferencesKey("sec_pin_upgrade_recommended")
         private val KEY_RECOVERY_ENABLED = booleanPreferencesKey("sec_recovery_key_enabled")
+        private val KEY_APP_LANGUAGE = stringPreferencesKey("app_language_tag")
 
         private val WIKI_LINK_REGEX = Regex("\\[\\[([^\\[\\]]+)]]")
         private val INLINE_TAG_REGEX = Regex("(?:^|\\s)#([\\p{L}\\p{N}_\\-]{1,40})")

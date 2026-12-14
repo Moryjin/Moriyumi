@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -67,10 +70,10 @@ import java.util.Date
 import java.util.Locale
 
 private val ARABIC_MONTHS = listOf(
-    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+    tr("يناير"), tr("فبراير"), tr("مارس"), tr("أبريل"), tr("مايو"), tr("يونيو"),
+    tr("يوليو"), tr("أغسطس"), tr("سبتمبر"), tr("أكتوبر"), tr("نوفمبر"), tr("ديسمبر"),
 )
-private val ARABIC_WEEKDAYS = listOf("س", "ح", "ن", "ث", "ر", "خ", "ج")
+private val ARABIC_WEEKDAYS = listOf(tr("س"), tr("ح"), tr("ن"), tr("ث"), tr("ر"), tr("خ"), tr("ج"))
 
 /**
  * Moriyumi v7.0 «رين» (Ren) — ColorNote Calendar + GitHub-Style Activity Heatmap + On This Day Memories.
@@ -134,7 +137,7 @@ fun CalendarAndJournalScreen(
         AtelierAmbientOrbBackdrop()
         Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
             AtelierTopBar(
-                title = "تقويم الملاحظات والذكريات",
+                title = tr("تقويم الملاحظات والذكريات"),
                 subtitle = "${ARABIC_MONTHS[displayMonth]} $displayYear",
                 onBack = onBack,
             )
@@ -164,7 +167,7 @@ fun CalendarAndJournalScreen(
                                         } else displayMonth -= 1
                                     },
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.NavigateBefore, contentDescription = "الشهر السابق", tint = c.primary)
+                                    Icon(Icons.AutoMirrored.Rounded.NavigateBefore, contentDescription = tr("الشهر السابق"), tint = c.primary)
                                 }
                                 Text(
                                     text = "${ARABIC_MONTHS[displayMonth]} $displayYear",
@@ -178,7 +181,7 @@ fun CalendarAndJournalScreen(
                                         } else displayMonth += 1
                                     },
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.NavigateNext, contentDescription = "الشهر التالي", tint = c.primary)
+                                    Icon(Icons.AutoMirrored.Rounded.NavigateNext, contentDescription = tr("الشهر التالي"), tint = c.primary)
                                 }
                             }
 
@@ -258,12 +261,12 @@ fun CalendarAndJournalScreen(
                     ) {
                         Column {
                             Text(
-                                text = "ملاحظات يوم $selectedDateKey",
+                                text = trf("ملاحظات يوم %1\$s", selectedDateKey),
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = c.foreground,
                             )
                             Text(
-                                text = "${selectedDayNotes.size} ملاحظة مسجلة",
+                                text = trf("%1\$s ملاحظة مسجلة", selectedDayNotes.size),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = c.muted,
                             )
@@ -282,7 +285,7 @@ fun CalendarAndJournalScreen(
                             ) {
                                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("ملاحظة", fontSize = 12.sp)
+                                Text(tr("ملاحظة"), fontSize = 12.sp)
                             }
                             Button(
                                 onClick = {
@@ -297,7 +300,7 @@ fun CalendarAndJournalScreen(
                             ) {
                                 Icon(Icons.Rounded.CheckBox, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("مهام", fontSize = 12.sp)
+                                Text(tr("مهام"), fontSize = 12.sp)
                             }
                         }
                     }
@@ -312,7 +315,7 @@ fun CalendarAndJournalScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                text = "لا توجد ملاحظات في هذا التاريخ بعد — أضف ملاحظة أو قائمة مهام بلمسة واحدة!",
+                                text = tr("لا توجد ملاحظات في هذا التاريخ بعد — أضف ملاحظة أو قائمة مهام بلمسة واحدة!"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.muted,
                                 modifier = Modifier.padding(14.dp),
@@ -340,12 +343,12 @@ fun CalendarAndJournalScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "🔥 خريطة حرارة الكتابة (12 أسبوعاً)",
+                                    text = tr("🔥 خريطة حرارة الكتابة (12 أسبوعاً)"),
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = c.foreground,
                                 )
                                 Text(
-                                    text = "ستريك ${gam.currentStreak} يوم",
+                                    text = trf("ستريك %1\$s يوم", gam.currentStreak),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = c.primary,
                                 )
@@ -391,7 +394,7 @@ fun CalendarAndJournalScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Icon(Icons.Rounded.History, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
                                     Text(
-                                        text = "🌅 في مثل هذا اليوم (${onThisDayMemories.size})",
+                                        text = trf("🌅 في مثل هذا اليوم (%1\$s)", onThisDayMemories.size),
                                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                         color = c.foreground,
                                     )
@@ -427,7 +430,7 @@ private fun CalendarDayNoteCard(note: NoteItem, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = (note.moodEmoji?.let { "$it " } ?: "") +
-                        if (note.isSecretLocked) "🔒 ملاحظة سرّية" else deriveDisplayTitle(note.title, note.content),
+                        if (note.isSecretLocked) tr("🔒 ملاحظة سرّية") else deriveDisplayTitle(note.title, note.content),
                     style = MaterialTheme.typography.titleSmall,
                     color = c.foreground,
                     maxLines = 1,
@@ -436,9 +439,9 @@ private fun CalendarDayNoteCard(note: NoteItem, onClick: () -> Unit) {
                 if (!note.isSecretLocked) {
                     val sub = if (note.checklistItems.isNotEmpty()) {
                         val done = note.checklistItems.count { it.isDone }
-                        "☑️ قائمة مهام: $done / ${note.checklistItems.size} مكتمل"
+                        trf("☑️ قائمة مهام: %1\$s / %2\$s مكتمل", done, note.checklistItems.size)
                     } else {
-                        note.content.trim().take(80).ifBlank { "ملاحظة فارغة" }
+                        note.content.trim().take(80).ifBlank { tr("ملاحظة فارغة") }
                     }
                     Text(
                         text = sub,

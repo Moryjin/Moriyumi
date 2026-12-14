@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.core.data
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import com.moryjin.moriyumi.core.model.NoteItem
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -121,10 +124,10 @@ object MoriyumiKnowledgeEngine {
     val BUILT_IN_TEMPLATES: List<NoteTemplate> = listOf(
         NoteTemplate(
             id = "tpl_daily",
-            nameAr = "ملاحظة يومية",
-            subtitleAr = "أولويات اليوم، الأفكار، والمراجعة المسائية",
-            defaultTitle = "يوميات {{date}}",
-            badge = "يومي",
+            nameAr = tr("ملاحظة يومية"),
+            subtitleAr = tr("أولويات اليوم، الأفكار، والمراجعة المسائية"),
+            defaultTitle = tr("يوميات {{date}}"),
+            badge = tr("يومي"),
             bodyTemplate = """
                 > [!tip] نية اليوم ({{day}} — {{date}})
                 > ما الشيء الواحد الذي سيجعل هذا اليوم ناجحاً؟
@@ -144,10 +147,10 @@ object MoriyumiKnowledgeEngine {
         ),
         NoteTemplate(
             id = "tpl_meeting",
-            nameAr = "ملخص اجتماع",
-            subtitleAr = "الحضور، القرارات، وخطوات التنفيذ",
-            defaultTitle = "اجتماع — {{date}}",
-            badge = "عمل",
+            nameAr = tr("ملخص اجتماع"),
+            subtitleAr = tr("الحضور، القرارات، وخطوات التنفيذ"),
+            defaultTitle = tr("اجتماع — {{date}}"),
+            badge = tr("عمل"),
             bodyTemplate = """
                 > [!note] بيانات الاجتماع
                 > التاريخ: {{date}} · الوقت: {{time}}
@@ -167,10 +170,10 @@ object MoriyumiKnowledgeEngine {
         ),
         NoteTemplate(
             id = "tpl_book",
-            nameAr = "مراجعة كتاب",
-            subtitleAr = "الاقتباسات، الأفكار الجوهرية، والروابط المعرفية",
-            defaultTitle = "ملخص كتاب — {{date}}",
-            badge = "قراءة",
+            nameAr = tr("مراجعة كتاب"),
+            subtitleAr = tr("الاقتباسات، الأفكار الجوهرية، والروابط المعرفية"),
+            defaultTitle = tr("ملخص كتاب — {{date}}"),
+            badge = tr("قراءة"),
             bodyTemplate = """
                 > [!quote] اقتباس عالق في الذهن
                 > اكتب أجمل عبارة قرأتها هنا...
@@ -189,10 +192,10 @@ object MoriyumiKnowledgeEngine {
         ),
         NoteTemplate(
             id = "tpl_project",
-            nameAr = "خطة مشروع",
-            subtitleAr = "الرؤية، المراحل، والمخاطر المحتملة",
-            defaultTitle = "خطة مشروع — {{date}}",
-            badge = "مشروع",
+            nameAr = tr("خطة مشروع"),
+            subtitleAr = tr("الرؤية، المراحل، والمخاطر المحتملة"),
+            defaultTitle = tr("خطة مشروع — {{date}}"),
+            badge = tr("مشروع"),
             bodyTemplate = """
                 > [!important] الهدف النهائي
                 > صِف النتيجة الملموسة ومعيار النجاح هنا.
@@ -209,10 +212,10 @@ object MoriyumiKnowledgeEngine {
         ),
         NoteTemplate(
             id = "tpl_zettel",
-            nameAr = "بطاقة فكرة مترابطة",
-            subtitleAr = "أسلوب Zettelkasten لربط الأفكار الدائمة",
-            defaultTitle = "فكرة — {{date}}",
-            badge = "فكرة",
+            nameAr = tr("بطاقة فكرة مترابطة"),
+            subtitleAr = tr("أسلوب Zettelkasten لربط الأفكار الدائمة"),
+            defaultTitle = tr("فكرة — {{date}}"),
+            badge = tr("فكرة"),
             bodyTemplate = """
                 > [!tip] خلاصة الفكرة بجملة واحدة
                 > اكتب الفكرة بأسلوبك الخاص بوضوح وإيجاز.
@@ -229,10 +232,10 @@ object MoriyumiKnowledgeEngine {
         ),
         NoteTemplate(
             id = "tpl_weekly",
-            nameAr = "مراجعة أسبوعية",
-            subtitleAr = "إنجازات الأسبوع وتصحيح المسار للأسبوع القادم",
-            defaultTitle = "مراجعة أسبوعية — {{date}}",
-            badge = "مراجعة",
+            nameAr = tr("مراجعة أسبوعية"),
+            subtitleAr = tr("إنجازات الأسبوع وتصحيح المسار للأسبوع القادم"),
+            defaultTitle = tr("مراجعة أسبوعية — {{date}}"),
+            badge = tr("مراجعة"),
             bodyTemplate = """
                 > [!warning] وقفة صادقة
                 > ما الذي استهلك وقتي دون أثر حقيقي هذا الأسبوع؟
@@ -416,7 +419,7 @@ object MoriyumiKnowledgeEngine {
             val calloutMatch = calloutHeaderRegex.find(trimmed)
             if (calloutMatch != null) {
                 val kind = CalloutKind.fromKey(calloutMatch.groupValues[1])
-                val title = calloutMatch.groupValues[2].trim().ifBlank { kind.labelAr }
+                val title = calloutMatch.groupValues[2].trim().ifBlank { tr(kind.labelAr) }
                 val body = mutableListOf<String>()
                 i++
                 while (i < lines.size && lines[i].trimStart().startsWith(">")) {
@@ -492,11 +495,11 @@ object MoriyumiKnowledgeEngine {
         .replace("{{date}}", dateKey)
         .replace("{{time}}", timeLabel)
         .replace("{{day}}", dayNameAr)
-        .replace("{{title}}", title.ifBlank { "ملاحظة جديدة" })
+        .replace("{{title}}", title.ifBlank { tr("ملاحظة جديدة") })
 
-    fun dailyNoteTitle(dateKey: String): String = "يوميات $dateKey"
+    fun dailyNoteTitle(dateKey: String): String = trf("يوميات %1\$s", dateKey)
 
-    fun isDailyNote(note: NoteItem): Boolean = note.title.trim().startsWith("يوميات ")
+    fun isDailyNote(note: NoteItem): Boolean = note.title.trim().startsWith(tr("يوميات "))
 
     fun buildHeatmap(notes: List<NoteItem>, dateKeys: List<String>): List<HeatmapCell> {
         val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -577,7 +580,7 @@ object MoriyumiKnowledgeEngine {
         val allNodes = active.map { note ->
             GraphNode(
                 noteId = note.id,
-                title = note.title.ifBlank { "بدون عنوان" },
+                title = note.title.ifBlank { tr("بدون عنوان") },
                 connectionCount = degreeMap[note.id] ?: 0,
                 wordCount = note.wordCount,
                 isPinned = note.isPinned,

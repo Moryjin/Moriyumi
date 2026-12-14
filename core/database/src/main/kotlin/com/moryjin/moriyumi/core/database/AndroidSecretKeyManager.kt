@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.core.database
 
+import com.moryjin.moriyumi.core.model.tr
+
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import androidx.datastore.core.DataStore
@@ -230,7 +232,7 @@ class AndroidSecretKeyManager(
     suspend fun enableOptionalRecoveryKey(): Result<String> = lock.withLock {
         runCatching {
             val dek = activeDek?.copyOf()
-                ?: error("يجب فتح القفل أولاً لتوليد مفتاح الاسترداد")
+                ?: error(tr("يجب فتح القفل أولاً لتوليد مفتاح الاسترداد"))
             val recoveryKey = MoriyumiSecurityEngine.generateRecoveryKey()
             val salt = MoriyumiSecurityEngine.generateSaltHex(16)
             val recKek = MoriyumiSecurityEngine.deriveRecoveryKek(recoveryKey, salt)
@@ -251,12 +253,12 @@ class AndroidSecretKeyManager(
     /** Recovers the DEK using the user's optional recovery key and re-wraps under a new PIN. */
     suspend fun recoverWithRecoveryKey(recoveryKey: String, newPin: String): Result<Unit> = lock.withLock {
         runCatching {
-            require(MoriyumiSecurityEngine.validateNewPin(newPin)) { "الرمز الجديد يجب أن يكون 6 خانات على الأقل" }
+            require(MoriyumiSecurityEngine.validateNewPin(newPin)) { tr("الرمز الجديد يجب أن يكون 6 خانات على الأقل") }
             val prefs = dataStore.data.first()
             val wrapped = prefs[KEY_DEK_RECOVERY_WRAPPED]
-                ?: error("لم يتم تفعيل مفتاح استرداد سابقاً")
+                ?: error(tr("لم يتم تفعيل مفتاح استرداد سابقاً"))
             val salt = prefs[KEY_RECOVERY_SALT]
-                ?: error("بيانات مفتاح الاسترداد غير مكتملة")
+                ?: error(tr("بيانات مفتاح الاسترداد غير مكتملة"))
             val recKek = MoriyumiSecurityEngine.deriveRecoveryKek(recoveryKey, salt)
             val dek = try {
                 MoriyumiSecurityEngine.unwrapKey(recKek, wrapped, AAD_RECOVERY_DEK).getOrThrow()

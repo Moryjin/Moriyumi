@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -114,7 +117,7 @@ fun FoldersAndTagsScreen(
     var chosenColor by remember { mutableStateOf(paletteSwatches.first()) }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        AtelierTopBar(title = "المجلدات والوسوم", subtitle = "${folders.size} مجلد · ${tags.size} وسم", onBack = onBack)
+        AtelierTopBar(title = tr("المجلدات والوسوم"), subtitle = trf("%1\$s مجلد · %2\$s وسم", folders.size, tags.size), onBack = onBack)
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
@@ -122,7 +125,7 @@ fun FoldersAndTagsScreen(
         ) {
             item {
                 AtelierCard {
-                    Text("إضافة مجلد جديد", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                    Text(tr("إضافة مجلد جديد"), style = MaterialTheme.typography.titleSmall, color = c.primary)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         paletteSwatches.forEach { hex ->
@@ -139,14 +142,14 @@ fun FoldersAndTagsScreen(
                         OutlinedTextField(
                             value = newFolderName,
                             onValueChange = { newFolderName = it },
-                            label = { Text("اسم المجلد") },
+                            label = { Text(tr("اسم المجلد")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
                         Button(
                             onClick = { vm.createFolder(newFolderName, chosenColor); newFolderName = "" },
                             colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                        ) { Text("إضافة") }
+                        ) { Text(tr("إضافة")) }
                     }
                 }
             }
@@ -158,7 +161,7 @@ fun FoldersAndTagsScreen(
                             Icon(Icons.Rounded.Folder, contentDescription = null, tint = parseHexColor(f.colorHex, c.primary))
                             Column {
                                 Text(f.name, style = MaterialTheme.typography.titleSmall, color = c.foreground)
-                                Text("$countInFolder فصل/ملاحظة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                Text(trf("%1\$s فصل/ملاحظة", countInFolder), style = MaterialTheme.typography.labelSmall, color = c.muted)
                             }
                         }
                         if (countInFolder > 0) {
@@ -166,33 +169,33 @@ fun FoldersAndTagsScreen(
                                 onClick = {
                                     folderScope.launch {
                                         vm.compileFolderIntoBookNote(f.id, f.name)
-                                        Toast.makeText(ctx, "تم تجميع «${f.name}» ككتاب منسّق في ملاحظاتك!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(ctx, trf("تم تجميع «%1\$s» ككتاب منسّق في ملاحظاتك!", f.name), Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                            ) { Text("تجميع ككتاب", color = c.primary, style = MaterialTheme.typography.labelSmall) }
+                            ) { Text(tr("تجميع ككتاب"), color = c.primary, style = MaterialTheme.typography.labelSmall) }
                         }
                         IconButton(onClick = { vm.deleteFolder(f.id) }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "حذف", tint = c.error)
+                            Icon(Icons.Rounded.Delete, contentDescription = tr("حذف"), tint = c.error)
                         }
                     }
                 }
             }
             item {
                 AtelierCard {
-                    Text("إضافة وسم جديد", style = MaterialTheme.typography.titleSmall, color = c.secondary)
+                    Text(tr("إضافة وسم جديد"), style = MaterialTheme.typography.titleSmall, color = c.secondary)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = newTagName,
                             onValueChange = { newTagName = it },
-                            label = { Text("اسم الوسم") },
+                            label = { Text(tr("اسم الوسم")) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
                         Button(
                             onClick = { vm.createTag(newTagName, chosenColor); newTagName = "" },
                             colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = Color(0xFF061E1A)),
-                        ) { Text("إضافة") }
+                        ) { Text(tr("إضافة")) }
                     }
                 }
             }
@@ -201,7 +204,7 @@ fun FoldersAndTagsScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         AtelierChip(label = "#${t.name}", containerColor = c.secondarySoft, contentColor = c.secondary)
                         IconButton(onClick = { vm.deleteTag(t.id) }) {
-                            Icon(Icons.Rounded.Delete, contentDescription = "حذف الوسم", tint = c.error)
+                            Icon(Icons.Rounded.Delete, contentDescription = tr("حذف الوسم"), tint = c.error)
                         }
                     }
                 }
@@ -221,13 +224,13 @@ fun TrashScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
-            title = "سلة المحذوفات",
-            subtitle = "${trashed.size} ملاحظة محذوفة",
+            title = tr("سلة المحذوفات"),
+            subtitle = trf("%1\$s ملاحظة محذوفة", trashed.size),
             onBack = onBack,
             actions = {
                 if (trashed.isNotEmpty()) {
                     OutlinedButton(onClick = { vm.emptyTrash() }, border = BorderStroke(1.dp, c.error)) {
-                        Text("إفراغ السلة", color = c.error, style = MaterialTheme.typography.labelMedium)
+                        Text(tr("إفراغ السلة"), color = c.error, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             },
@@ -238,22 +241,22 @@ fun TrashScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (trashed.isEmpty()) {
-                item { AtelierEmptyState("سلة المحذوفات فارغة", "الملاحظات التي تحذفها تظهر هنا لإمكانية استعادتها لاحقاً.") }
+                item { AtelierEmptyState(tr("سلة المحذوفات فارغة"), tr("الملاحظات التي تحذفها تظهر هنا لإمكانية استعادتها لاحقاً.")) }
             } else {
                 items(trashed, key = { it.id }) { note ->
                     AtelierCard {
-                        Text(note.title.ifBlank { "ملاحظة بدون عنوان" }, style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        Text(note.title.ifBlank { tr("ملاحظة بدون عنوان") }, style = MaterialTheme.typography.titleMedium, color = c.foreground)
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick = { vm.restoreFromTrash(note) }, border = BorderStroke(1.dp, c.primary), modifier = Modifier.weight(1f)) {
                                 Icon(Icons.Rounded.RestoreFromTrash, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("استعادة", color = c.primary)
+                                Text(tr("استعادة"), color = c.primary)
                             }
                             OutlinedButton(onClick = { vm.deleteForever(note.id) }, border = BorderStroke(1.dp, c.error), modifier = Modifier.weight(1f)) {
                                 Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = c.error, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("حذف نهائي", color = c.error)
+                                Text(tr("حذف نهائي"), color = c.error)
                             }
                         }
                     }

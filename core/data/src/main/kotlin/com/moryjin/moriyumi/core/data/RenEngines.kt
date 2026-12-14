@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.core.data
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import com.moryjin.moriyumi.core.model.AudioTimestampMarker
 import com.moryjin.moriyumi.core.model.ChecklistItem
 import com.moryjin.moriyumi.core.model.DefaultSolarSystem
@@ -334,7 +337,7 @@ object NoteTextPowerEngine {
             val bodyStr = currentBody.toString().trim()
             if (currentTitle.isNotEmpty() || bodyStr.isNotEmpty()) {
                 blocks += CollapsibleSectionBlock(
-                    title = currentTitle.ifBlank { "المقدمة" },
+                    title = currentTitle.ifBlank { tr("المقدمة") },
                     body = bodyStr,
                     level = currentLevel,
                 )
@@ -358,7 +361,7 @@ object NoteTextPowerEngine {
     }
 
     fun buildMarkdownTable(headers: List<String>, rows: List<List<String>>): String {
-        val safeHeaders = headers.map { it.trim().ifBlank { "عمود" } }
+        val safeHeaders = headers.map { it.trim().ifBlank { tr("عمود") } }
         if (safeHeaders.isEmpty()) return ""
         val sb = StringBuilder()
         sb.appendLine("| " + safeHeaders.joinToString(" | ") + " |")
@@ -388,24 +391,24 @@ object NoteTextPowerEngine {
  */
 object BookCompilerEngine {
     fun compileToMarkdown(bookTitle: String, authorName: String, chapters: List<NoteItem>): String {
-        val cleanTitle = bookTitle.trim().ifBlank { "مخطوطة فاليث" }
+        val cleanTitle = bookTitle.trim().ifBlank { tr("مخطوطة فاليث") }
         val sb = StringBuilder()
         sb.appendLine("# $cleanTitle")
         if (authorName.isNotBlank()) {
-            sb.appendLine("> تأليف: $authorName")
+            sb.appendLine(trf("> تأليف: %1\$s", authorName))
         }
         sb.appendLine()
-        sb.appendLine("## فهرس الفصول")
+        sb.appendLine(tr("## فهرس الفصول"))
         chapters.forEachIndexed { idx, note ->
-            val chTitle = note.title.trim().ifBlank { "الفصل ${idx + 1}" }
-            sb.appendLine("${idx + 1}. $chTitle (${note.wordCount} كلمة)")
+            val chTitle = note.title.trim().ifBlank { trf("الفصل %1\$s", idx + 1) }
+            sb.appendLine(trf("%1\$s. %2\$s (%3\$s كلمة)", idx + 1, chTitle, note.wordCount))
         }
         sb.appendLine()
         sb.appendLine("---")
         chapters.forEachIndexed { idx, note ->
-            val chTitle = note.title.trim().ifBlank { "الفصل ${idx + 1}" }
+            val chTitle = note.title.trim().ifBlank { trf("الفصل %1\$s", idx + 1) }
             sb.appendLine()
-            sb.appendLine("## الفصل ${idx + 1}: $chTitle")
+            sb.appendLine(trf("## الفصل %1\$s: %2\$s", idx + 1, chTitle))
             sb.appendLine()
             sb.appendLine(note.content.trim())
             sb.appendLine()
@@ -456,7 +459,7 @@ object SolarWorldKeplerEngine {
         val q = query.trim().lowercase()
         if (q.isEmpty()) return WorldCountryDirectory.COUNTRIES
         return WorldCountryDirectory.COUNTRIES.filter { c ->
-            c.nameAr.lowercase().contains(q) || c.code.lowercase().contains(q)
+            tr(c.nameAr).lowercase().contains(q) || c.code.lowercase().contains(q)
         }
     }
 

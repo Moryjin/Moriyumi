@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.Context
@@ -271,8 +274,8 @@ internal fun EditorLinksAndAttachmentsFooter(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             when (att.type) {
-                                AttachmentType.AUDIO -> Icon(Icons.Rounded.PlayArrow, contentDescription = "تشغيل", tint = c.primary, modifier = Modifier.size(18.dp))
-                                AttachmentType.PDF -> Icon(Icons.Rounded.PictureAsPdf, contentDescription = "فتح PDF", tint = c.primary, modifier = Modifier.size(16.dp))
+                                AttachmentType.AUDIO -> Icon(Icons.Rounded.PlayArrow, contentDescription = tr("تشغيل"), tint = c.primary, modifier = Modifier.size(18.dp))
+                                AttachmentType.PDF -> Icon(Icons.Rounded.PictureAsPdf, contentDescription = tr("فتح PDF"), tint = c.primary, modifier = Modifier.size(16.dp))
                                 else -> Icon(Icons.Rounded.AttachFile, contentDescription = null, tint = c.secondary, modifier = Modifier.size(16.dp))
                             }
                             Text(att.name, style = MaterialTheme.typography.labelSmall, color = c.foreground, maxLines = 1)
@@ -284,7 +287,7 @@ internal fun EditorLinksAndAttachmentsFooter(
 
         if (outgoingLinks.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("الروابط الصادرة (${outgoingLinks.size})", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                Text(trf("الروابط الصادرة (%1\$s)", outgoingLinks.size), style = MaterialTheme.typography.labelMedium, color = c.muted)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(outgoingLinks, key = { it.raw }) { ref ->
                         val exists = ref.targetTitle.trim().lowercase() in existingTitlesLower
@@ -301,7 +304,7 @@ internal fun EditorLinksAndAttachmentsFooter(
                             ) {
                                 Icon(Icons.Rounded.Link, contentDescription = null, tint = if (exists) c.primary else c.muted, modifier = Modifier.size(14.dp))
                                 Text(
-                                    text = if (exists) ref.displayLabel else "${ref.displayLabel} (+ إنشاء)",
+                                    text = if (exists) ref.displayLabel else trf("%1\$s (+ إنشاء)", ref.displayLabel),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (exists) c.primary else c.muted,
                                 )
@@ -321,7 +324,7 @@ internal fun EditorLinksAndAttachmentsFooter(
                 ) {
                     AnimatedFolderChevron(expanded = showBacklinksExpanded, tint = c.primary)
                     Text(
-                        text = "الروابط الخلفية (${backlinks.size}) · غير مربوطة (${unlinkedMentions.size})",
+                        text = trf("الروابط الخلفية (%1\$s) · غير مربوطة (%2\$s)", backlinks.size, unlinkedMentions.size),
                         style = MaterialTheme.typography.titleSmall,
                         color = c.foreground,
                     )
@@ -366,7 +369,7 @@ internal fun EditorLinksAndAttachmentsFooter(
                                         onClick = { onLinkUnlinked(um.sourceNote) },
                                         border = BorderStroke(1.dp, c.secondary),
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                    ) { Text("ربط تلقائي", style = MaterialTheme.typography.labelSmall, color = c.secondary) }
+                                    ) { Text(tr("ربط تلقائي"), style = MaterialTheme.typography.labelSmall, color = c.secondary) }
                                 }
                             }
                         }

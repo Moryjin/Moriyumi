@@ -20,7 +20,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="كوكب المعرفة 3D"
+            android:text="@string/widget_planet_title_default"
             android:textColor="#F4F8FF"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -29,7 +29,7 @@
             android:id="@+id/widget_planet_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="VÆLITH · فاليث"
+            android:text="@string/widget_brand_badge"
             android:textColor="#F5C469"
             android:textSize="11sp"
             android:textStyle="bold" />
@@ -42,7 +42,7 @@
         android:layout_marginTop="6dp"
         android:layout_marginBottom="4dp"
         android:layout_weight="1"
-        android:contentDescription="معاينة كوكب المعرفة"
+        android:contentDescription="@string/widget_planet_preview_desc"
         android:scaleType="fitCenter" />
 
     <TextView
@@ -51,7 +51,7 @@
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="0 عقدة · 0 رابط معرفي"
+        android:text="@string/widget_planet_subtitle_default"
         android:textColor="#A7B7D4"
         android:textSize="11sp" />
 

@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -36,10 +39,14 @@ private const val VISUAL_WIDGET_PREFS = "moriyumi_visual_widgets_v6"
 class MoriyumiTreeWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(
+            context,
+            com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.readSavedLanguageTag(context),
+        )
         val prefs = context.getSharedPreferences(VISUAL_WIDGET_PREFS, Context.MODE_PRIVATE)
         val isLocked = prefs.getBoolean(KEY_APP_LOCKED, false)
-        val treeTitle = if (isLocked) WidgetRedactor.LOCKED_WIDGET_TITLE else (prefs.getString(KEY_TREE_TITLE, "غابة الأفكار") ?: "غابة الأفكار")
-        val treeStage = if (isLocked) WidgetRedactor.LOCKED_WIDGET_BADGE else (prefs.getString(KEY_TREE_STAGE, "🌱 بذرة") ?: "🌱 بذرة")
+        val treeTitle = if (isLocked) tr(WidgetRedactor.LOCKED_WIDGET_TITLE) else (prefs.getString(KEY_TREE_TITLE, tr("غابة الأفكار")) ?: tr("غابة الأفكار"))
+        val treeStage = if (isLocked) tr(WidgetRedactor.LOCKED_WIDGET_BADGE) else (prefs.getString(KEY_TREE_STAGE, tr("🌱 بذرة")) ?: tr("🌱 بذرة"))
         val treeWords = if (isLocked) 0 else prefs.getInt(KEY_TREE_WORDS, 0)
         val treeGoal = prefs.getInt(KEY_TREE_GOAL, 500)
         val treeNodes = if (isLocked) 1 else prefs.getInt(KEY_TREE_NODES, 1)
@@ -62,9 +69,9 @@ class MoriyumiTreeWidget : AppWidgetProvider() {
             views.setTextViewText(
                 R.id.widget_tree_subtitle,
                 when {
-                    isLocked -> WidgetRedactor.LOCKED_WIDGET_BODY
-                    treeCount > 0 -> "$treeWords / $treeGoal كلمة · $treeNodes عقدة · $treeCount شجرة"
-                    else -> "ازرع أول شجرة فكرة في فاليث"
+                    isLocked -> tr(WidgetRedactor.LOCKED_WIDGET_BODY)
+                    treeCount > 0 -> trf("%1\$s / %2\$s كلمة · %3\$s عقدة · %4\$s شجرة", treeWords, treeGoal, treeNodes, treeCount)
+                    else -> tr("ازرع أول شجرة فكرة في فاليث")
                 },
             )
             views.setImageViewBitmap(R.id.widget_tree_canvas_img, bmp)
@@ -104,6 +111,10 @@ class MoriyumiTreeWidget : AppWidgetProvider() {
 class MoriyumiPlanetWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(
+            context,
+            com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.readSavedLanguageTag(context),
+        )
         val prefs = context.getSharedPreferences(VISUAL_WIDGET_PREFS, Context.MODE_PRIVATE)
         val isLocked = prefs.getBoolean(MoriyumiTreeWidget.KEY_APP_LOCKED, false)
         val noteCount = if (isLocked) 0 else prefs.getInt(KEY_PLANET_NODES, 0)
@@ -118,14 +129,14 @@ class MoriyumiPlanetWidget : AppWidgetProvider() {
 
         for (widgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_moriyumi_planet)
-            views.setTextViewText(R.id.widget_planet_title, "كوكب المعرفة 3D")
-            views.setTextViewText(R.id.widget_planet_badge, "v6 «ريماي»")
+            views.setTextViewText(R.id.widget_planet_title, tr("كوكب المعرفة 3D"))
+            views.setTextViewText(R.id.widget_planet_badge, tr("v6 «ريماي»"))
             views.setTextViewText(
                 R.id.widget_planet_subtitle,
                 when {
-                    isLocked -> WidgetRedactor.LOCKED_WIDGET_BODY
-                    noteCount > 0 -> "$noteCount عقدة معرفية · $linkCount رابط متشابك"
-                    else -> "ابدأ التدوين لتضيء خريطتك المعرفية"
+                    isLocked -> tr(WidgetRedactor.LOCKED_WIDGET_BODY)
+                    noteCount > 0 -> trf("%1\$s عقدة معرفية · %2\$s رابط متشابك", noteCount, linkCount)
+                    else -> tr("ابدأ التدوين لتضيء خريطتك المعرفية")
                 },
             )
             views.setImageViewBitmap(R.id.widget_planet_canvas_img, bmp)
@@ -178,8 +189,8 @@ object MoriyumiVisualWidgets {
 
             prefsEditor
                 .putBoolean(MoriyumiTreeWidget.KEY_APP_LOCKED, false)
-                .putString(MoriyumiTreeWidget.KEY_TREE_TITLE, leadTree?.rootTitle ?: "غابة الأفكار")
-                .putString(MoriyumiTreeWidget.KEY_TREE_STAGE, leadTree?.stage?.badgeAr ?: "🌱 بذرة")
+                .putString(MoriyumiTreeWidget.KEY_TREE_TITLE, leadTree?.rootTitle ?: tr("غابة الأفكار"))
+                .putString(MoriyumiTreeWidget.KEY_TREE_STAGE, leadTree?.stage?.badgeAr?.let { tr(it) } ?: tr("🌱 بذرة"))
                 .putInt(MoriyumiTreeWidget.KEY_TREE_WORDS, leadTree?.totalSubstantiveWords ?: 0)
                 .putInt(MoriyumiTreeWidget.KEY_TREE_GOAL, leadTree?.wordGoal ?: 500)
                 .putInt(MoriyumiTreeWidget.KEY_TREE_NODES, leadTree?.nodes?.size ?: 1)

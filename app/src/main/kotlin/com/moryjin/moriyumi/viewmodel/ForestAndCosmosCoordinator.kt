@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.viewmodel
 
+import com.moryjin.moriyumi.core.model.tr
+
 import android.content.Context
 import com.moryjin.moriyumi.MoriyumiVisualWidgets
 import com.moryjin.moriyumi.core.data.IdeaTreeGrowthEngine
@@ -42,7 +44,7 @@ internal class ForestAndCosmosCoordinator(
     ): String {
         val id = "seed-${UUID.randomUUID()}"
         val now = System.currentTimeMillis()
-        val cleanTitle = title.trim().ifBlank { "بذرة فكرة جديدة" }
+        val cleanTitle = title.trim().ifBlank { tr("بذرة فكرة جديدة") }
         val note = NoteItem(
             id = id,
             title = cleanTitle,
@@ -88,7 +90,7 @@ internal class ForestAndCosmosCoordinator(
         if (parentNote.treeId == null) {
             storage.saveNote(parentNote.copy(treeId = tid, parentNoteId = null))
         }
-        val cleanTitle = branchTitle.trim().ifBlank { "غصن فكرة جديد" }
+        val cleanTitle = branchTitle.trim().ifBlank { tr("غصن فكرة جديد") }
         val branchId = "branch-${UUID.randomUUID()}"
         val now = System.currentTimeMillis()
         val branchNote = NoteItem(
@@ -277,8 +279,8 @@ internal class ForestAndCosmosCoordinator(
                 storage.saveCustomPlanet(
                     CustomPlanetRecord(
                         id = base.id,
-                        nameAr = base.nameAr,
-                        subtitleAr = base.subtitleAr,
+                        nameAr = tr(base.nameAr),
+                        subtitleAr = tr(base.subtitleAr),
                         primaryColorHex = base.primaryColorHex,
                         accentColorHex = base.accentColorHex,
                         atmosphereHex = base.atmosphereHex,

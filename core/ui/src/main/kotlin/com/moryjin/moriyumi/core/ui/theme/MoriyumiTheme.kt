@@ -10,7 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.moryjin.moriyumi.core.model.VaelithI18n
+import com.moryjin.moriyumi.core.model.VaelithLanguage
+import com.moryjin.moriyumi.core.ui.i18n.LocalVaelithLanguage
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
@@ -179,6 +183,7 @@ private fun animatedColor(target: Color, reduceMotion: Boolean): Color {
 fun MoriyumiAppTheme(
     mode: MoriyumiThemeMode = MoriyumiThemeMode.MORI_GLASS,
     reduceMotion: Boolean = false,
+    languageTag: String = VaelithI18n.activeLanguageTag,
     content: @Composable () -> Unit,
 ) {
     val target = when (mode) {
@@ -239,10 +244,13 @@ fun MoriyumiAppTheme(
         )
     }
 
+    val layoutDirection = if (VaelithLanguage.isRtlTag(languageTag)) LayoutDirection.Rtl else LayoutDirection.Ltr
+
     CompositionLocalProvider(
         LocalMoriyumiColors provides palette,
         LocalReduceMotion provides reduceMotion,
-        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalLayoutDirection provides layoutDirection,
+        LocalVaelithLanguage provides languageTag,
     ) {
         MaterialTheme(
             colorScheme = scheme,

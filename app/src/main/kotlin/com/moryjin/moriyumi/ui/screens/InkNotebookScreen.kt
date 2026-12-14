@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -120,8 +123,8 @@ fun InkNotebooksHubScreen(
         AtelierAmbientOrbBackdrop()
         Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
             AtelierTopBar(
-                title = "دفاتر الحبر والورق",
-                subtitle = "${standaloneNotebooks.size} دفتر رقمي · 5 قوالب ورق",
+                title = tr("دفاتر الحبر والورق"),
+                subtitle = trf("%1\$s دفتر رقمي · 5 قوالب ورق", standaloneNotebooks.size),
                 onBack = onBack,
             )
 
@@ -137,14 +140,14 @@ fun InkNotebooksHubScreen(
                         border = BorderStroke(1.dp, c.primary.copy(alpha = 0.4f)),
                     ) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("✒️ أنشئ دفتراً جديداً بقالب ورقك المفضّل", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                            Text(tr("✒️ أنشئ دفتراً جديداً بقالب ورقك المفضّل"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(PaperTemplate.entries) { tpl ->
                                     Button(
                                         onClick = {
                                             scope.launch {
                                                 val id = vm.createInkNotebook(
-                                                    title = "دفتر ${tpl.labelAr}",
+                                                    title = trf("دفتر %1\$s", tr(tpl.labelAr)),
                                                     template = tpl,
                                                 )
                                                 activeNotebookId = id
@@ -155,7 +158,7 @@ fun InkNotebooksHubScreen(
                                         shape = RoundedCornerShape(14.dp),
                                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                                     ) {
-                                        Text("+ ${tpl.labelAr}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        Text("+ ${tr(tpl.labelAr)}", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
@@ -172,7 +175,7 @@ fun InkNotebooksHubScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                text = "اختر قالب ورق أعلاه للبدء بالكتابة اليدوية، استخدام شريط المذاكرة (Study Tape)، ومؤشر الليزر — مجاناً وبلا حد للدفاتر!",
+                                text = tr("اختر قالب ورق أعلاه للبدء بالكتابة اليدوية، استخدام شريط المذاكرة (Study Tape)، ومؤشر الليزر — مجاناً وبلا حد للدفاتر!"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.muted,
                                 modifier = Modifier.padding(16.dp),
@@ -200,13 +203,13 @@ fun InkNotebooksHubScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(nb.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                                     Text(
-                                        text = "${nb.paperTemplate.labelAr} · ${nb.pages.size} صفحة · آخر صفحة ${nb.lastPageIndex + 1}",
+                                        text = trf("%1\$s · %2\$s صفحة · آخر صفحة %3\$s", tr(nb.paperTemplate.labelAr), nb.pages.size, nb.lastPageIndex + 1),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = c.muted,
                                     )
                                 }
                                 IconButton(onClick = { vm.deleteInkNotebook(nb.id) }) {
-                                    Icon(Icons.Rounded.Delete, contentDescription = "حذف", tint = c.muted, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Delete, contentDescription = tr("حذف"), tint = c.muted, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -237,7 +240,7 @@ fun InkNotebookEditorView(
         // Top Compact Studio Bar
         AtelierTopBar(
             title = currentNb.title,
-            subtitle = "صفحة ${currentPageIndex + 1} / ${currentNb.pages.size} · ${currentNb.paperTemplate.labelAr}",
+            subtitle = trf("صفحة %1\$s / %2\$s · %3\$s", currentPageIndex + 1, currentNb.pages.size, tr(currentNb.paperTemplate.labelAr)),
             onBack = {
                 onSave(currentNb.copy(lastPageIndex = currentPageIndex))
                 onBack()
@@ -250,7 +253,7 @@ fun InkNotebookEditorView(
                         onSave(updated)
                     },
                 ) {
-                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = "تراجع", tint = c.foreground)
+                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = tr("تراجع"), tint = c.foreground)
                 }
                 IconButton(
                     onClick = {
@@ -261,7 +264,7 @@ fun InkNotebookEditorView(
                 ) {
                     Icon(
                         imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
-                        contentDescription = "علامة مرجعية",
+                        contentDescription = tr("علامة مرجعية"),
                         tint = if (isBookmarked) c.secondary else c.foreground,
                     )
                 }
@@ -273,7 +276,7 @@ fun InkNotebookEditorView(
                         onSave(updated)
                     },
                 ) {
-                    Icon(Icons.Rounded.NoteAdd, contentDescription = "صفحة جديدة", tint = c.primary)
+                    Icon(Icons.Rounded.NoteAdd, contentDescription = tr("صفحة جديدة"), tint = c.primary)
                 }
             },
         )
@@ -303,28 +306,28 @@ fun InkNotebookEditorView(
             }
             item {
                 ToolModeChip(
-                    label = "🩹 شريط مذاكرة",
+                    label = tr("🩹 شريط مذاكرة"),
                     active = activeTool == InkToolType.STUDY_TAPE,
                     onClick = { activeTool = InkToolType.STUDY_TAPE },
                 )
             }
             item {
                 ToolModeChip(
-                    label = "🔴 ليزر",
+                    label = tr("🔴 ليزر"),
                     active = activeTool == InkToolType.LASER_POINTER,
                     onClick = { activeTool = InkToolType.LASER_POINTER },
                 )
             }
             item {
                 ToolModeChip(
-                    label = "🧹 ممحاة",
+                    label = tr("🧹 ممحاة"),
                     active = activeTool == InkToolType.ERASER,
                     onClick = { activeTool = InkToolType.ERASER },
                 )
             }
             item {
                 ToolModeChip(
-                    label = if (stylusOnlyLock) "🖐️ القلم فقط: ON" else "🖐️ القلم فقط",
+                    label = if (stylusOnlyLock) tr("🖐️ القلم فقط: ON") else tr("🖐️ القلم فقط"),
                     active = stylusOnlyLock,
                     onClick = { stylusOnlyLock = !stylusOnlyLock },
                 )
@@ -348,7 +351,7 @@ fun InkNotebookEditorView(
                         onSave(updated)
                     },
                 ) {
-                    Text(tpl.labelAr, style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.muted, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
+                    Text(tr(tpl.labelAr), style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.muted, modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp))
                 }
             }
         }
@@ -402,10 +405,10 @@ fun InkNotebookEditorView(
                 onClick = { if (currentPageIndex > 0) currentPageIndex -= 1 },
                 enabled = currentPageIndex > 0,
             ) {
-                Icon(Icons.AutoMirrored.Rounded.NavigateBefore, contentDescription = "السابقة", tint = c.primary)
+                Icon(Icons.AutoMirrored.Rounded.NavigateBefore, contentDescription = tr("السابقة"), tint = c.primary)
             }
             Text(
-                text = "صفحة ${currentPageIndex + 1} من ${currentNb.pages.size}" +
+                text = trf("صفحة %1\$s من %2\$s", currentPageIndex + 1, currentNb.pages.size) +
                     if (currentNb.bookmarkedPages.isNotEmpty()) " · 🔖 ${currentNb.bookmarkedPages.size}" else "",
                 style = MaterialTheme.typography.labelMedium,
                 color = c.foreground,
@@ -422,7 +425,7 @@ fun InkNotebookEditorView(
                     }
                 },
             ) {
-                Icon(Icons.AutoMirrored.Rounded.NavigateNext, contentDescription = "التالية", tint = c.primary)
+                Icon(Icons.AutoMirrored.Rounded.NavigateNext, contentDescription = tr("التالية"), tint = c.primary)
             }
         }
     }

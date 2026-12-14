@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.core.ui.components
 
+import com.moryjin.moriyumi.core.model.tr
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -156,7 +158,7 @@ fun AtelierTopBar(
                 modifier = Modifier.size(44.dp),
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "رجوع", tint = c.foreground)
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("رجوع"), tint = c.foreground)
                 }
             }
             Spacer(modifier = Modifier.width(12.dp))
@@ -210,7 +212,7 @@ fun AtelierSearchBar(
         trailingIcon = {
             if (value.isNotEmpty()) {
                 IconButton(onClick = { onValueChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "مسح", tint = c.muted)
+                    Icon(Icons.Rounded.Close, contentDescription = tr("مسح"), tint = c.muted)
                 }
             }
         },
@@ -337,7 +339,7 @@ fun AtelierTabletNavigationRail(
                     ) {
                         Icon(
                             imageVector = tab.icon,
-                            contentDescription = tab.label,
+                            contentDescription = tr(tab.label),
                             tint = tint,
                             modifier = Modifier
                                 .size(22.dp)
@@ -347,7 +349,7 @@ fun AtelierTabletNavigationRail(
                                 },
                         )
                         Text(
-                            text = tab.label,
+                            text = tr(tab.label),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             color = tint,
@@ -400,7 +402,7 @@ fun AtelierFloatingBottomBar(
                 val tabWidth = maxWidth / tabs.size
                 val pillOffset by animateDpAsState(
                     targetValue = tabWidth * selectedIdx,
-                    animationSpec = tween(durationMillis = if (reduceMotion) 80 else 200),
+                    animationSpec = if (reduceMotion) tween(80) else MoriyumiMotion.snappySpring(),
                     label = "slidingPillOffset",
                 )
 
@@ -428,11 +430,16 @@ fun AtelierFloatingBottomBar(
                             animationSpec = tween(180),
                             label = "tabTint",
                         )
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (selected && !reduceMotion) 1.12f else 1f,
+                            animationSpec = MoriyumiMotion.bouncyPillSpring(),
+                            label = "bottomTabIconScale",
+                        )
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .tactilePressScale(interaction, pressedScale = 0.95f)
+                                .tactilePressScale(interaction, pressedScale = 0.94f)
                                 .clip(RoundedCornerShape(18.dp))
                                 .clickable(interactionSource = interaction, indication = null) {
                                     if (!selected) {
@@ -445,13 +452,18 @@ fun AtelierFloatingBottomBar(
                         ) {
                             Icon(
                                 imageVector = tab.icon,
-                                contentDescription = tab.label,
+                                contentDescription = tr(tab.label),
                                 tint = tint,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    },
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = tab.label,
+                                text = tr(tab.label),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                 color = tint,

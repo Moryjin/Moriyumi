@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · Nota rápida</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · Floresta de ideias</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · Sistema Solar 3D e Terra</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · Nota adesiva colorida</string>
+    <string name="shortcut_new_note_short" formatted="false">Nota rápida</string>
+    <string name="shortcut_new_note_long" formatted="false">Criar uma nova nota de texto</string>
+    <string name="shortcut_checklist_short" formatted="false">Checklist</string>
+    <string name="shortcut_checklist_long" formatted="false">Criar uma lista de tarefas interativa</string>
+    <string name="shortcut_ink_short" formatted="false">Caderno</string>
+    <string name="shortcut_ink_long" formatted="false">Abrir caderno de escrita à mão</string>
+    <string name="shortcut_calendar_short" formatted="false">Calendário</string>
+    <string name="shortcut_calendar_long" formatted="false">Abrir calendário de notas e tarefas</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH</string>
+    <string name="widget_planet_title_default" formatted="false">Cosmos do Saber 3D</string>
+    <string name="widget_planet_preview_desc" formatted="false">Prévia do cosmos do saber</string>
+    <string name="widget_planet_subtitle_default" formatted="false">0 nós · 0 links</string>
+    <string name="widget_quick_stats_default" formatted="false">Seu cofre está pronto para escrever</string>
+    <string name="widget_quick_new_btn" formatted="false">+ Nova nota</string>
+    <string name="widget_sticky_title_default" formatted="false">Nota adesiva</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 Adesiva</string>
+    <string name="widget_sticky_body_default" formatted="false">Fixe qualquer nota colorida ou checklist</string>
+    <string name="widget_tree_title_default" formatted="false">Árvore de ideias</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 Semente</string>
+    <string name="widget_tree_preview_desc" formatted="false">Prévia da árvore de ideias</string>
+    <string name="widget_tree_subtitle_default" formatted="false">Toque para abrir a Floresta de ideias</string>
+</resources>

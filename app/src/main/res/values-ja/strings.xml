@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · クイックノート</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · アイデアの森</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · 3D 太陽系と地球</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · カラー付箋</string>
+    <string name="shortcut_new_note_short" formatted="false">クイックノート</string>
+    <string name="shortcut_new_note_long" formatted="false">新しいテキストノートを作成</string>
+    <string name="shortcut_checklist_short" formatted="false">チェックリスト</string>
+    <string name="shortcut_checklist_long" formatted="false">インタラクティブなチェックリストを作成</string>
+    <string name="shortcut_ink_short" formatted="false">インクノート</string>
+    <string name="shortcut_ink_long" formatted="false">手書きノートブックを開く</string>
+    <string name="shortcut_calendar_short" formatted="false">カレンダー</string>
+    <string name="shortcut_calendar_long" formatted="false">ノートとタスクのカレンダーを開く</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH</string>
+    <string name="widget_planet_title_default" formatted="false">3D 知識コスモス</string>
+    <string name="widget_planet_preview_desc" formatted="false">知識コスモスのプレビュー</string>
+    <string name="widget_planet_subtitle_default" formatted="false">0 ノード · 0 リンク</string>
+    <string name="widget_quick_stats_default" formatted="false">保管庫はいつでも書けます</string>
+    <string name="widget_quick_new_btn" formatted="false">+ 新規ノート</string>
+    <string name="widget_sticky_title_default" formatted="false">付箋ノート</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 付箋</string>
+    <string name="widget_sticky_body_default" formatted="false">カラーノートやチェックリストを固定</string>
+    <string name="widget_tree_title_default" formatted="false">アイデアツリー</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 種</string>
+    <string name="widget_tree_preview_desc" formatted="false">アイデアツリーのプレビュー</string>
+    <string name="widget_tree_subtitle_default" formatted="false">タップしてアイデアの森を開く</string>
+</resources>

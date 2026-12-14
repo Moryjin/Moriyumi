@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -129,7 +132,7 @@ internal fun TreeStudioHeroCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(tree.rootTitle, style = MaterialTheme.typography.titleLarge, color = c.foreground, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    "${tree.totalSubstantiveWords} / ${tree.wordGoal} كلمة · ${tree.nodes.size} عقدة · ${tree.stage.badgeAr}",
+                    trf("%1\$s / %2\$s كلمة · %3\$s عقدة · %4\$s", tree.totalSubstantiveWords, tree.wordGoal, tree.nodes.size, tr(tree.stage.badgeAr)),
                     style = MaterialTheme.typography.labelSmall,
                     color = c.muted,
                 )
@@ -138,7 +141,7 @@ internal fun TreeStudioHeroCard(
                 IconButton(onClick = onToggleDragMode, modifier = Modifier.size(34.dp)) {
                     Icon(
                         imageVector = Icons.Rounded.OpenWith,
-                        contentDescription = "تحديد موضع العقد بالسحب",
+                        contentDescription = tr("تحديد موضع العقد بالسحب"),
                         tint = if (isPlacementDragMode) c.secondary else c.muted,
                         modifier = Modifier.size(19.dp),
                     )
@@ -146,7 +149,7 @@ internal fun TreeStudioHeroCard(
                 IconButton(onClick = onToggleFullscreen, modifier = Modifier.size(34.dp)) {
                     Icon(
                         imageVector = Icons.Rounded.Fullscreen,
-                        contentDescription = "ملء الشاشة",
+                        contentDescription = tr("ملء الشاشة"),
                         tint = c.primary,
                         modifier = Modifier.size(20.dp),
                     )
@@ -167,7 +170,7 @@ internal fun TreeStudioHeroCard(
                     modifier = Modifier.clip(RoundedCornerShape(50)).clickable { onSelectStyle(style) },
                 ) {
                     Text(
-                        text = style.badgeAr,
+                        text = tr(style.badgeAr),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         color = if (active) c.primary else c.muted,
@@ -194,7 +197,7 @@ internal fun TreeStudioHeroCard(
         if (isPlacementDragMode && tree.visualStyle != IdeaTreeVisualStyle.SPHERE_3D) {
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "وضع التحريك الحر مفعّل: اسحب أي عقدة بإصبعك لتثبيتها في المكان الذي تريده!",
+                text = tr("وضع التحريك الحر مفعّل: اسحب أي عقدة بإصبعك لتثبيتها في المكان الذي تريده!"),
                 style = MaterialTheme.typography.labelSmall,
                 color = c.secondary,
             )
@@ -216,14 +219,14 @@ internal fun TreeStudioHeroCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "العقدة المختارة: ${selectedNode.displayTitle}",
+                            text = trf("العقدة المختارة: %1\$s", selectedNode.displayTitle),
                             style = MaterialTheme.typography.labelLarge,
                             color = c.foreground,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        Text("${selectedNode.substantiveWords} كلمة", style = MaterialTheme.typography.labelSmall, color = c.primary)
+                        Text(trf("%1\$s كلمة", selectedNode.substantiveWords), style = MaterialTheme.typography.labelSmall, color = c.primary)
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         item {
@@ -234,7 +237,7 @@ internal fun TreeStudioHeroCard(
                             ) {
                                 Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = c.onPrimary, modifier = Modifier.size(14.dp))
-                                    Text("فتح", style = MaterialTheme.typography.labelSmall, color = c.onPrimary)
+                                    Text(tr("فتح"), style = MaterialTheme.typography.labelSmall, color = c.onPrimary)
                                 }
                             }
                         }
@@ -247,7 +250,7 @@ internal fun TreeStudioHeroCard(
                             ) {
                                 Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Icon(Icons.Rounded.AccountTree, contentDescription = null, tint = c.secondary, modifier = Modifier.size(14.dp))
-                                    Text("وضع ملاحظة هنا", style = MaterialTheme.typography.labelSmall, color = c.secondary)
+                                    Text(tr("وضع ملاحظة هنا"), style = MaterialTheme.typography.labelSmall, color = c.secondary)
                                 }
                             }
                         }
@@ -260,7 +263,7 @@ internal fun TreeStudioHeroCard(
                             ) {
                                 Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = null, tint = c.primary, modifier = Modifier.size(14.dp))
-                                    Text(if (selectedNode.imageUri != null) "تغيير الصورة" else "إضافة صورة", style = MaterialTheme.typography.labelSmall, color = c.primary)
+                                    Text(if (selectedNode.imageUri != null) tr("تغيير الصورة") else tr("إضافة صورة"), style = MaterialTheme.typography.labelSmall, color = c.primary)
                                 }
                             }
                         }
@@ -273,7 +276,7 @@ internal fun TreeStudioHeroCard(
                                 ) {
                                     Row(modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Icon(Icons.Rounded.ImageNotSupported, contentDescription = null, tint = c.error, modifier = Modifier.size(14.dp))
-                                        Text("إزالة الصورة", style = MaterialTheme.typography.labelSmall, color = c.error)
+                                        Text(tr("إزالة الصورة"), style = MaterialTheme.typography.labelSmall, color = c.error)
                                     }
                                 }
                             }
@@ -288,7 +291,7 @@ internal fun TreeStudioHeroCard(
                                 ) {
                                     Row(modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Icon(Icons.Rounded.Refresh, contentDescription = null, tint = c.muted, modifier = Modifier.size(14.dp))
-                                        Text("موضع تلقائي", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                        Text(tr("موضع تلقائي"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                                     }
                                 }
                             }
@@ -316,7 +319,7 @@ internal fun TreeStudioHeroCard(
             ) {
                 Icon(Icons.Rounded.EmojiEvents, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("استلام ${tree.rewardTier.labelAr} (+${tree.rewardTier.xpBonus} XP)", fontWeight = FontWeight.Bold)
+                Text(trf("استلام %1\$s (+%2\$s XP)", tr(tree.rewardTier.labelAr), tree.rewardTier.xpBonus), fontWeight = FontWeight.Bold)
             }
         } else if (tree.rewardAlreadyClaimed) {
             Spacer(Modifier.height(10.dp))
@@ -331,7 +334,7 @@ internal fun TreeStudioHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = c.primary)
-                    Text("شجرة مكتملة ومكافأتها محفوظة في غابتك 🏆", style = MaterialTheme.typography.labelLarge, color = c.primary)
+                    Text(tr("شجرة مكتملة ومكافأتها محفوظة في غابتك 🏆"), style = MaterialTheme.typography.labelLarge, color = c.primary)
                 }
             }
         }
@@ -350,7 +353,7 @@ internal fun TreeGrowthGuidanceCard(
         borderColor = c.secondary.copy(alpha = 0.4f),
         contentPadding = PaddingValues(14.dp),
     ) {
-        Text("الخطوة التالية لنمو الشجرة", style = MaterialTheme.typography.titleSmall, color = c.secondary)
+        Text(tr("الخطوة التالية لنمو الشجرة"), style = MaterialTheme.typography.titleSmall, color = c.secondary)
         Spacer(Modifier.height(4.dp))
         Text(tree.nextMilestoneHintAr, style = MaterialTheme.typography.bodyMedium, color = c.foreground)
         Spacer(Modifier.height(10.dp))
@@ -360,7 +363,7 @@ internal fun TreeGrowthGuidanceCard(
                 border = BorderStroke(1.dp, c.primary),
                 modifier = Modifier.weight(1f),
             ) {
-                Text("فتح الجذر", color = c.primary)
+                Text(tr("فتح الجذر"), color = c.primary)
             }
             Button(
                 onClick = onAddRootBranch,
@@ -369,7 +372,7 @@ internal fun TreeGrowthGuidanceCard(
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("إضافة ملاحظة / غصن")
+                Text(tr("إضافة ملاحظة / غصن"))
             }
         }
     }
@@ -406,21 +409,22 @@ internal fun TreeBranchNodeCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val imgSuffix = if (node.imageUri != null) tr(" · 🖼️ صورة") else ""
                 Text(
-                    text = "${node.substantiveWords} كلمة حقيقية · عمق ${node.depth}${if (node.imageUri != null) " · 🖼️ صورة" else ""}",
+                    text = trf("%1\$s كلمة حقيقية · عمق %2\$s%3\$s", node.substantiveWords, node.depth, imgSuffix),
                     style = MaterialTheme.typography.labelSmall,
                     color = c.muted,
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 IconButton(onClick = onPickImage, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = "صورة للعقدة", tint = c.primary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.AddPhotoAlternate, contentDescription = tr("صورة للعقدة"), tint = c.primary, modifier = Modifier.size(18.dp))
                 }
                 IconButton(onClick = onBranchFromHere, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Rounded.AccountTree, contentDescription = "تفريع غصن", tint = c.secondary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.AccountTree, contentDescription = tr("تفريع غصن"), tint = c.secondary, modifier = Modifier.size(18.dp))
                 }
                 IconButton(onClick = onOpen, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Rounded.OpenInNew, contentDescription = "فتح الملاحظة", tint = c.foreground, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Rounded.OpenInNew, contentDescription = tr("فتح الملاحظة"), tint = c.foreground, modifier = Modifier.size(18.dp))
                 }
             }
         }

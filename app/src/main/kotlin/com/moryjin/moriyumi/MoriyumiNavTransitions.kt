@@ -21,15 +21,15 @@ internal object MoriyumiNavTransitions {
         val from = initialState.destination.route
         val to = targetState.destination.route
         if (from in tabRoutes && to in tabRoutes) {
-            return fadeIn(tween(160, easing = MoriyumiMotion.EaseOut)) +
-                scaleIn(initialScale = 0.985f, animationSpec = tween(160, easing = MoriyumiMotion.EaseOut))
+            return fadeIn(tween(190, easing = MoriyumiMotion.EaseOut)) +
+                scaleIn(initialScale = 0.975f, animationSpec = tween(210, easing = MoriyumiMotion.EaseOut))
         }
         val sign = if (isRtl) -1 else 1
         return slideInHorizontally(
-            animationSpec = tween(220, easing = MoriyumiMotion.NavCurve),
-            initialOffsetX = { (it * 0.18f * sign).toInt() },
-        ) + fadeIn(tween(160, easing = MoriyumiMotion.EaseOut)) +
-            scaleIn(initialScale = 0.985f, animationSpec = tween(220, easing = MoriyumiMotion.NavCurve))
+            animationSpec = tween(260, easing = MoriyumiMotion.NavCurve),
+            initialOffsetX = { (it * 0.22f * sign).toInt() },
+        ) + fadeIn(tween(180, easing = MoriyumiMotion.EaseOut)) +
+            scaleIn(initialScale = 0.975f, animationSpec = tween(260, easing = MoriyumiMotion.NavCurve))
     }
 
     fun AnimatedContentTransitionScope<NavBackStackEntry>.exitTransition(
@@ -39,14 +39,15 @@ internal object MoriyumiNavTransitions {
         val from = initialState.destination.route
         val to = targetState.destination.route
         if (from in tabRoutes && to in tabRoutes) {
-            return fadeOut(tween(120, easing = MoriyumiMotion.EaseOut))
+            return fadeOut(tween(140, easing = MoriyumiMotion.EaseOut)) +
+                scaleOut(targetScale = 0.985f, animationSpec = tween(140, easing = MoriyumiMotion.EaseOut))
         }
         val sign = if (isRtl) 1 else -1
         return slideOutHorizontally(
-            animationSpec = tween(190, easing = MoriyumiMotion.NavCurve),
-            targetOffsetX = { (it * 0.10f * sign).toInt() },
-        ) + scaleOut(targetScale = 0.97f, animationSpec = tween(190, easing = MoriyumiMotion.NavCurve)) +
-            fadeOut(tween(140, easing = MoriyumiMotion.EaseOut))
+            animationSpec = tween(220, easing = MoriyumiMotion.NavCurve),
+            targetOffsetX = { (it * 0.12f * sign).toInt() },
+        ) + scaleOut(targetScale = 0.965f, animationSpec = tween(220, easing = MoriyumiMotion.NavCurve)) +
+            fadeOut(tween(160, easing = MoriyumiMotion.EaseOut))
     }
 
     fun AnimatedContentTransitionScope<NavBackStackEntry>.popEnterTransition(

@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -145,7 +148,7 @@ fun IdeaForestScreen(
             context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         vm.updateTreeNodeImage(targetId, uri.toString())
-        Toast.makeText(context, "تم تثبيت الصورة على العقدة بنجاح", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, tr("تم تثبيت الصورة على العقدة بنجاح"), Toast.LENGTH_SHORT).show()
     }
 
     val freeNotesForTree = remember(notes) { notes.filter { it.treeId.isNullOrBlank() } }
@@ -155,8 +158,8 @@ fun IdeaForestScreen(
 
         Column(modifier = Modifier.fillMaxSize()) {
             AtelierTopBar(
-                title = "غابة الأفكار",
-                subtitle = "${trees.size} شجرة · أشكال متعددة، صور، وتحديد موضع حر",
+                title = tr("غابة الأفكار"),
+                subtitle = trf("%1\$s شجرة · أشكال متعددة، صور، وتحديد موضع حر", trees.size),
                 onBack = onBack,
                 leading = if (onBack == null && onOpenDrawer != null) {
                     {
@@ -169,7 +172,7 @@ fun IdeaForestScreen(
                             onClick = onOpenDrawer,
                         ) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Menu, contentDescription = "القائمة الجانبية", tint = c.foreground, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.Menu, contentDescription = tr("القائمة الجانبية"), tint = c.foreground, modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -189,7 +192,7 @@ fun IdeaForestScreen(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("شجرة جديدة", style = MaterialTheme.typography.labelLarge)
+                        Text(tr("شجرة جديدة"), style = MaterialTheme.typography.labelLarge)
                     }
                 },
             )
@@ -214,9 +217,9 @@ fun IdeaForestScreen(
                                     Icon(Icons.Rounded.Park, contentDescription = null, tint = c.primary, modifier = Modifier.size(36.dp))
                                 }
                             }
-                            Text("ازرع أول شجرة فكرة الآن 🌱", style = MaterialTheme.typography.headlineSmall, color = c.foreground, textAlign = TextAlign.Center)
+                            Text(tr("ازرع أول شجرة فكرة الآن 🌱"), style = MaterialTheme.typography.headlineSmall, color = c.foreground, textAlign = TextAlign.Center)
                             Text(
-                                "أنشئ عدداً غير محدود من الأشجار، اختر شكلها (شجرة، فطيرة، هرم مقلوب، أو كرة 3D)، ضع ملاحظاتك في المكان الذي تريده، وأضف صوراً مباشرة على أغصانها!",
+                                tr("أنشئ عدداً غير محدود من الأشجار، اختر شكلها (شجرة، فطيرة، هرم مقلوب، أو كرة 3D)، ضع ملاحظاتك في المكان الذي تريده، وأضف صوراً مباشرة على أغصانها!"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.muted,
                                 textAlign = TextAlign.Center,
@@ -228,7 +231,7 @@ fun IdeaForestScreen(
                             ) {
                                 Icon(Icons.Rounded.Eco, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("زراعة أول شجرة فكرة")
+                                Text(tr("زراعة أول شجرة فكرة"))
                             }
                         }
                     }
@@ -277,7 +280,7 @@ fun IdeaForestScreen(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Icon(Icons.Rounded.Add, contentDescription = null, tint = c.secondary, modifier = Modifier.size(15.dp))
-                                Text("شجرة جديدة", style = MaterialTheme.typography.labelMedium, color = c.secondary)
+                                Text(tr("شجرة جديدة"), style = MaterialTheme.typography.labelMedium, color = c.secondary)
                             }
                         }
                     }
@@ -334,9 +337,10 @@ fun IdeaForestScreen(
                                             scope.launch {
                                                 val sticker = vm.claimIdeaTreeReward(activeTree)
                                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                val stickerPart = sticker?.let { trf(" + ملصق %1\$s", tr(it.nameAr)) } ?: ""
                                                 Toast.makeText(
                                                     context,
-                                                    "🌸 مبارك! استلمت مكافأة الشجرة (+${activeTree.rewardTier.xpBonus} XP${sticker?.let { " + ملصق ${it.nameAr}" } ?: ""})",
+                                                    trf("🌸 مبارك! استلمت مكافأة الشجرة (+%1\$s XP%2\$s)", activeTree.rewardTier.xpBonus, stickerPart),
                                                     Toast.LENGTH_LONG,
                                                 ).show()
                                             }
@@ -428,9 +432,10 @@ fun IdeaForestScreen(
                                             scope.launch {
                                                 val sticker = vm.claimIdeaTreeReward(activeTree)
                                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                val stickerPart = sticker?.let { trf(" + ملصق %1\$s", tr(it.nameAr)) } ?: ""
                                                 Toast.makeText(
                                                     context,
-                                                    "🌸 مبارك! استلمت مكافأة الشجرة (+${activeTree.rewardTier.xpBonus} XP${sticker?.let { " + ملصق ${it.nameAr}" } ?: ""})",
+                                                    trf("🌸 مبارك! استلمت مكافأة الشجرة (+%1\$s XP%2\$s)", activeTree.rewardTier.xpBonus, stickerPart),
                                                     Toast.LENGTH_LONG,
                                                 ).show()
                                             }
@@ -450,7 +455,7 @@ fun IdeaForestScreen(
                                     )
                                 }
                                 item {
-                                    Text("عقد وأغصان الشجرة (${activeTree.nodes.size})", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                                    Text(trf("عقد وأغصان الشجرة (%1\$s)", activeTree.nodes.size), style = MaterialTheme.typography.titleMedium, color = c.foreground)
                                 }
                                 items(activeTree.nodes, key = { it.noteId }) { node ->
                                     val fullNote = notes.firstOrNull { it.id == node.noteId }
@@ -517,7 +522,7 @@ fun IdeaForestScreen(
                                         ) {
                                             Icon(Icons.Rounded.OpenWith, contentDescription = null, tint = if (isPlacementDragMode) c.secondary else c.foreground, modifier = Modifier.size(16.dp))
                                             Text(
-                                                if (isPlacementDragMode) "وضع تحريك العقد مفعّل" else "حرّك العقد بيدك",
+                                                if (isPlacementDragMode) tr("وضع تحريك العقد مفعّل") else tr("حرّك العقد بيدك"),
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = if (isPlacementDragMode) c.secondary else c.foreground,
                                             )
@@ -531,7 +536,7 @@ fun IdeaForestScreen(
                                         onClick = { showFullscreenCanvas = false },
                                     ) {
                                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                            Icon(Icons.Rounded.FullscreenExit, contentDescription = "إغلاق ملء الشاشة", tint = c.foreground)
+                                            Icon(Icons.Rounded.FullscreenExit, contentDescription = tr("إغلاق ملء الشاشة"), tint = c.foreground)
                                         }
                                     }
                                 }
@@ -548,17 +553,17 @@ fun IdeaForestScreen(
         AlertDialog(
             onDismissRequest = { showPlantDialog = false },
             containerColor = c.surface,
-            title = { Text("إنشاء شجرة جديدة 🌱", color = c.foreground) },
+            title = { Text(tr("إنشاء شجرة جديدة 🌱"), color = c.foreground) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = seedTitleInput,
                         onValueChange = { seedTitleInput = it },
                         singleLine = true,
-                        placeholder = { Text("عنوان الفكرة الأساسية...", color = c.muted) },
+                        placeholder = { Text(tr("عنوان الفكرة الأساسية..."), color = c.muted) },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text("اختر الشكل البصري للشجرة:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Text(tr("اختر الشكل البصري للشجرة:"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(IdeaTreeVisualStyle.entries) { style ->
                             val selected = seedStyleInput == style
@@ -569,7 +574,7 @@ fun IdeaForestScreen(
                                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { seedStyleInput = style },
                             ) {
                                 Text(
-                                    text = style.badgeAr,
+                                    text = tr(style.badgeAr),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (selected) c.onPrimary else c.foreground,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
@@ -578,7 +583,7 @@ fun IdeaForestScreen(
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(500 to "500 كلمة (فضّي)", 1000 to "1,000 كلمة (ذهبي)").forEach { (goal, lbl) ->
+                        listOf(500 to tr("500 كلمة (فضّي)"), 1000 to tr("1,000 كلمة (ذهبي)")).forEach { (goal, lbl) ->
                             val active = seedGoalInput == goal
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -597,7 +602,7 @@ fun IdeaForestScreen(
                         }
                     }
                     if (freeNotesForTree.isNotEmpty()) {
-                        Text("أو حوّل ملاحظة موجودة لشجرة مستقلة:", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        Text(tr("أو حوّل ملاحظة موجودة لشجرة مستقلة:"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(freeNotesForTree.take(8), key = { it.id }) { freeNote ->
                                 Surface(
@@ -608,7 +613,7 @@ fun IdeaForestScreen(
                                         vm.convertNoteToSeedTree(freeNote, seedGoalInput, seedStyleInput)
                                         selectedTreeId = freeNote.id
                                         showPlantDialog = false
-                                        Toast.makeText(context, "تم تحويل الملاحظة إلى شجرة مستقلة!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, tr("تم تحويل الملاحظة إلى شجرة مستقلة!"), Toast.LENGTH_SHORT).show()
                                     },
                                 ) {
                                     Text(
@@ -635,10 +640,10 @@ fun IdeaForestScreen(
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                ) { Text("زراعة والكتابة") }
+                ) { Text(tr("زراعة والكتابة")) }
             },
             dismissButton = {
-                TextButton(onClick = { showPlantDialog = false }) { Text("إلغاء", color = c.muted) }
+                TextButton(onClick = { showPlantDialog = false }) { Text(tr("إلغاء"), color = c.muted) }
             },
         )
     }
@@ -646,11 +651,11 @@ fun IdeaForestScreen(
     // Add Branch OR Place Existing Vault Note Into a Specific Slot Under Selected Parent
     val parentForBranch = branchParentNote
     if (parentForBranch != null && activeTree != null) {
-        val slots = listOf(-1 to "تلقائي", 0 to "يسار الشجرة", 1 to "يمين الشجرة", 2 to "قمة الشجرة")
+        val slots = listOf(-1 to tr("تلقائي"), 0 to tr("يسار الشجرة"), 1 to tr("يمين الشجرة"), 2 to tr("قمة الشجرة"))
         AlertDialog(
             onDismissRequest = { branchParentNote = null },
             containerColor = c.surface,
-            title = { Text("تثبيت ملاحظة على «${deriveDisplayTitle(parentForBranch.title, parentForBranch.content).take(18)}»", color = c.foreground) },
+            title = { Text(trf("تثبيت ملاحظة على «%1\$s»", deriveDisplayTitle(parentForBranch.title, parentForBranch.content).take(18)), color = c.foreground) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -659,18 +664,18 @@ fun IdeaForestScreen(
                             color = if (!attachModeExisting) c.primary else c.background.copy(alpha = 0.5f),
                             modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { attachModeExisting = false },
                         ) {
-                            Text("غصن جديد", style = MaterialTheme.typography.labelMedium, color = if (!attachModeExisting) c.onPrimary else c.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
+                            Text(tr("غصن جديد"), style = MaterialTheme.typography.labelMedium, color = if (!attachModeExisting) c.onPrimary else c.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
                         }
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = if (attachModeExisting) c.primary else c.background.copy(alpha = 0.5f),
                             modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { attachModeExisting = true },
                         ) {
-                            Text("ملاحظة موجودة", style = MaterialTheme.typography.labelMedium, color = if (attachModeExisting) c.onPrimary else c.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
+                            Text(tr("ملاحظة موجودة"), style = MaterialTheme.typography.labelMedium, color = if (attachModeExisting) c.onPrimary else c.muted, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 8.dp))
                         }
                     }
 
-                    Text("موضع الملاحظة على الشجرة:", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                    Text(tr("موضع الملاحظة على الشجرة:"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(slots) { (slotVal, slotLabel) ->
                             val active = branchSlotInput == slotVal
@@ -690,13 +695,13 @@ fun IdeaForestScreen(
                             value = branchTitleInput,
                             onValueChange = { branchTitleInput = it },
                             singleLine = true,
-                            placeholder = { Text("عنوان الغصن الفرعي...", color = c.muted) },
+                            placeholder = { Text(tr("عنوان الغصن الفرعي..."), color = c.muted) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
                         val attachable = notes.filter { it.id != parentForBranch.id && it.id != activeTree.rootNoteId && it.treeId != activeTree.treeId }
                         if (attachable.isEmpty()) {
-                            Text("لا توجد ملاحظات حرة خارج هذه الشجرة حالياً.", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                            Text(tr("لا توجد ملاحظات حرة خارج هذه الشجرة حالياً."), style = MaterialTheme.typography.bodySmall, color = c.muted)
                         } else {
                             LazyColumn(modifier = Modifier.height(160.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 items(attachable, key = { it.id }) { candidate ->
@@ -708,7 +713,7 @@ fun IdeaForestScreen(
                                             vm.attachExistingNoteToTree(candidate, activeTree.treeId, parentForBranch.id, branchSlotInput)
                                             selectedNodeId = candidate.id
                                             branchParentNote = null
-                                            Toast.makeText(context, "تم وضع الملاحظة على الشجرة!", Toast.LENGTH_SHORT).show()
+                                            Toast.makeText(context, tr("تم وضع الملاحظة على الشجرة!"), Toast.LENGTH_SHORT).show()
                                         },
                                     ) {
                                         Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -734,11 +739,11 @@ fun IdeaForestScreen(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                    ) { Text("تفريع والكتابة") }
+                    ) { Text(tr("تفريع والكتابة")) }
                 }
             },
             dismissButton = {
-                TextButton(onClick = { branchParentNote = null }) { Text("إلغاء", color = c.muted) }
+                TextButton(onClick = { branchParentNote = null }) { Text(tr("إلغاء"), color = c.muted) }
             },
         )
     }

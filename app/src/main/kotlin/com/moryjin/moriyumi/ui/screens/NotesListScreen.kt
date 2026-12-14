@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.Manifest
 import android.content.ClipboardManager
 import android.content.Context
@@ -351,19 +354,19 @@ fun NotesStudioScreen(
                     onClick = onOpenDrawer,
                 ) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Menu, contentDescription = "القائمة الجانبية", tint = c.foreground, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Menu, contentDescription = tr("القائمة الجانبية"), tint = c.foreground, modifier = Modifier.size(20.dp))
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = drawerFolderFilter?.let { folderById[it]?.name } ?: settings.vaultName,
+                        text = drawerFolderFilter?.let { folderById[it]?.name } ?: tr(settings.vaultName),
                         style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = c.foreground,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RollingOdometerText(value = filtered.size, suffix = "ملاحظة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        RollingOdometerText(value = filtered.size, suffix = tr("ملاحظة"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                         if (drawerTagFilter != null) {
                             Text("· #$drawerTagFilter", style = MaterialTheme.typography.labelSmall, color = c.primary)
                         }
@@ -371,9 +374,9 @@ fun NotesStudioScreen(
                 }
                 // Compact 1-tap View Mode cycle (LIST -> GRID -> KANBAN)
                 val (nextMode, currentViewIcon, currentViewDesc) = when (settings.homeViewMode) {
-                    "GRID" -> Triple("KANBAN", Icons.Rounded.GridView, "تبديل العرض (الشبكة)")
-                    "KANBAN" -> Triple("LIST", Icons.Rounded.ViewWeek, "تبديل العرض (كانبان)")
-                    else -> Triple("GRID", Icons.Rounded.ViewList, "تبديل العرض (القائمة)")
+                    "GRID" -> Triple("KANBAN", Icons.Rounded.GridView, tr("تبديل العرض (الشبكة)"))
+                    "KANBAN" -> Triple("LIST", Icons.Rounded.ViewWeek, tr("تبديل العرض (كانبان)"))
+                    else -> Triple("GRID", Icons.Rounded.ViewList, tr("تبديل العرض (القائمة)"))
                 }
                 Surface(
                     shape = RoundedCornerShape(12.dp),
@@ -397,7 +400,7 @@ fun NotesStudioScreen(
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Tune,
-                            contentDescription = "تصفية وألوان",
+                            contentDescription = tr("تصفية وألوان"),
                             tint = if (showFilterPanel || hasActiveFilter) c.primary else c.foreground,
                             modifier = Modifier.size(19.dp),
                         )
@@ -417,7 +420,7 @@ fun NotesStudioScreen(
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = if (showSearchBar) Icons.Rounded.Close else Icons.Rounded.Search,
-                            contentDescription = "بحث",
+                            contentDescription = tr("بحث"),
                             tint = if (showSearchBar) c.primary else c.foreground,
                             modifier = Modifier.size(19.dp),
                         )
@@ -435,7 +438,7 @@ fun NotesStudioScreen(
                     AtelierSearchBar(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = "ابحث في ملاحظاتك والوسوم #...",
+                        placeholder = tr("ابحث في ملاحظاتك والوسوم #..."),
                     )
                 }
             }
@@ -461,7 +464,7 @@ fun NotesStudioScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
-                                text = "الكل",
+                                text = tr("الكل"),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                 color = if (active) c.primary else c.foreground,
@@ -513,8 +516,8 @@ fun NotesStudioScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Icon(Icons.Rounded.Add, contentDescription = "مجلد جديد", tint = c.muted, modifier = Modifier.size(14.dp))
-                            Text("مجلد", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                            Icon(Icons.Rounded.Add, contentDescription = tr("مجلد جديد"), tint = c.muted, modifier = Modifier.size(14.dp))
+                            Text(tr("مجلد"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                         }
                     }
                 }
@@ -578,7 +581,7 @@ fun NotesStudioScreen(
                                         modifier = Modifier.size(24.dp).clip(CircleShape).clickable { vm.setColorFilter(null) },
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Text("كل", style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.muted)
+                                            Text(tr("كل"), style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.muted)
                                         }
                                     }
                                 }
@@ -599,9 +602,9 @@ fun NotesStudioScreen(
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 listOf(
-                                    Triple("LIST", Icons.Rounded.ViewList, "قائمة"),
-                                    Triple("GRID", Icons.Rounded.GridView, "شبكة"),
-                                    Triple("KANBAN", Icons.Rounded.ViewWeek, "كانبان"),
+                                    Triple("LIST", Icons.Rounded.ViewList, tr("قائمة")),
+                                    Triple("GRID", Icons.Rounded.GridView, tr("شبكة")),
+                                    Triple("KANBAN", Icons.Rounded.ViewWeek, tr("كانبان")),
                                 ).forEach { (mode, icon, desc) ->
                                     val active = settings.homeViewMode == mode
                                     Surface(
@@ -634,10 +637,10 @@ fun NotesStudioScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (filter != VaultNotesFilter.ALL) {
-                        AtelierChip(label = filter.label, containerColor = c.surfaceTint, contentColor = c.primary)
+                        AtelierChip(label = tr(filter.label), containerColor = c.surfaceTint, contentColor = c.primary)
                     }
                     if (selectedColorFilter != null) {
-                        AtelierChip(label = "تصفية لونية", containerColor = c.surfaceTint, contentColor = c.primary)
+                        AtelierChip(label = tr("تصفية لونية"), containerColor = c.surfaceTint, contentColor = c.primary)
                     }
                     Spacer(modifier = Modifier.weight(1f))
                     TextButton(
@@ -647,7 +650,7 @@ fun NotesStudioScreen(
                         },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                     ) {
-                        Text("مسح التصفية", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        Text(tr("مسح التصفية"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                     }
                 }
             }
@@ -655,20 +658,34 @@ fun NotesStudioScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             val nowMs = remember(filtered.size) { System.currentTimeMillis() }
+            val bodyModeKey = if (filtered.isEmpty()) "EMPTY" else settings.homeViewMode
 
-            if (filtered.isEmpty()) {
-                Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp)) {
+            AnimatedContent(
+                targetState = bodyModeKey,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                transitionSpec = {
+                    if (reduceMotion) {
+                        fadeIn(tween(100)) togetherWith fadeOut(tween(100))
+                    } else {
+                        (fadeIn(tween(200, easing = MoriyumiMotion.EaseOut)) + scaleIn(initialScale = 0.975f, animationSpec = tween(220, easing = MoriyumiMotion.EaseOut)))
+                            .togetherWith(fadeOut(tween(130, easing = MoriyumiMotion.EaseOut)) + scaleOut(targetScale = 0.985f, animationSpec = tween(130)))
+                    }
+                },
+                label = "notesViewModeTransition",
+            ) { activeMode ->
+            if (activeMode == "EMPTY") {
+                Box(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                     AtelierEmptyState(
-                        title = if (searchQuery.isNotBlank() || selectedColorFilter != null) "لا توجد نتائج مطابقة" else "خزنتك جاهزة لأول فكرة",
-                        subtitle = "أنشئ ملاحظة نصية أو قائمة مهام أو دفتر حبر، أو استورد ملف Word / PDF / Markdown دون إنترنت.",
-                        actionLabel = "إنشاء ملاحظة جديدة",
+                        title = if (searchQuery.isNotBlank() || selectedColorFilter != null) tr("لا توجد نتائج مطابقة") else tr("خزنتك جاهزة لأول فكرة"),
+                        subtitle = tr("أنشئ ملاحظة نصية أو قائمة مهام أو دفتر حبر، أو استورد ملف Word / PDF / Markdown دون إنترنت."),
+                        actionLabel = tr("إنشاء ملاحظة جديدة"),
                         onAction = { showQuickCreateNoteSheet = true },
                     )
                 }
-            } else if (settings.homeViewMode == "KANBAN") {
+            } else if (activeMode == "KANBAN") {
                 // 3-Column Offline Kanban Board (💡 أفكار · ⚡ قيد العمل · ✅ مكتمل)
                 LazyRow(
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -687,7 +704,7 @@ fun NotesStudioScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text = "${columnStatus.badgeEmoji} ${columnStatus.labelAr}",
+                                        text = "${columnStatus.badgeEmoji} ${tr(columnStatus.labelAr)}",
                                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                         color = c.foreground,
                                     )
@@ -707,7 +724,7 @@ fun NotesStudioScreen(
                                             },
                                         ) {
                                             Text(
-                                                text = if (note.isSecretLocked) "ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
+                                                text = if (note.isSecretLocked) tr("ملاحظة سرّية") else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
                                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                                 color = c.foreground,
                                                 maxLines = 2,
@@ -716,10 +733,10 @@ fun NotesStudioScreen(
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Text(
                                                 text = when {
-                                                    sealed -> "كبسولة زمنية مختومة"
-                                                    note.isSecretLocked -> "ملاحظة سرّية محمية"
-                                                    note.noteKind == NoteKind.CHECKLIST -> "${note.cachedChecklistDone} / ${note.cachedChecklistTotal} مهام منجزة"
-                                                    else -> cleanSummaryExcerpt(note.excerpt, 90).ifBlank { "ملاحظة فارغة" }
+                                                    sealed -> tr("كبسولة زمنية مختومة")
+                                                    note.isSecretLocked -> tr("ملاحظة سرّية محمية")
+                                                    note.noteKind == NoteKind.CHECKLIST -> trf("%1\$s / %2\$s مهام منجزة", note.cachedChecklistDone, note.cachedChecklistTotal)
+                                                    else -> cleanSummaryExcerpt(note.excerpt, 90).ifBlank { tr("ملاحظة فارغة") }
                                                 },
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = c.muted,
@@ -752,11 +769,11 @@ fun NotesStudioScreen(
                         }
                     }
                 }
-            } else if (settings.homeViewMode == "GRID") {
+            } else if (activeMode == "GRID") {
                 // 2-Column ColorNote Sticky Mori Glass Grid!
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -765,6 +782,10 @@ fun NotesStudioScreen(
                         val tintColor = note.colorHex?.let { parseHexColor(it, c.primary) }
                         val sealed = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
                         AtelierCard(
+                            modifier = if (reduceMotion) Modifier else Modifier.animateItem(
+                                fadeInSpec = tween(180, easing = MoriyumiMotion.EaseOut),
+                                placementSpec = MoriyumiMotion.snappySpring(),
+                            ),
                             containerColor = tintColor?.copy(alpha = 0.18f) ?: if (note.isPinned) c.surfaceTint.copy(alpha = 0.72f) else c.surface,
                             borderColor = tintColor?.copy(alpha = 0.6f) ?: if (note.isPinned) c.primary.copy(alpha = 0.45f) else c.border,
                             contentPadding = PaddingValues(13.dp),
@@ -779,7 +800,7 @@ fun NotesStudioScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = if (note.isSecretLocked) "ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
+                                    text = if (note.isSecretLocked) tr("ملاحظة سرّية") else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = c.foreground,
                                     maxLines = 2,
@@ -793,10 +814,10 @@ fun NotesStudioScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = when {
-                                    sealed -> "كبسولة زمنية مختومة"
-                                    note.isSecretLocked -> "ملاحظة سرّية محمية"
-                                    note.noteKind == NoteKind.CHECKLIST -> "قائمة مهام (${note.cachedChecklistDone}/${note.cachedChecklistTotal})"
-                                    else -> cleanSummaryExcerpt(note.excerpt, 120).ifBlank { "اضغط للكتابة..." }
+                                    sealed -> tr("كبسولة زمنية مختومة")
+                                    note.isSecretLocked -> tr("ملاحظة سرّية محمية")
+                                    note.noteKind == NoteKind.CHECKLIST -> trf("قائمة مهام (%1\$s/%2\$s)", note.cachedChecklistDone, note.cachedChecklistTotal)
+                                    else -> cleanSummaryExcerpt(note.excerpt, 120).ifBlank { tr("اضغط للكتابة...") }
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.muted,
@@ -807,7 +828,7 @@ fun NotesStudioScreen(
                             val planetLabel = solarPlanets.firstOrNull { it.id == note.planetId }?.nameAr
                             if (planetLabel != null) {
                                 Text(
-                                    text = planetLabel,
+                                    text = tr(planetLabel),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = tintColor ?: c.primary,
                                     maxLines = 1,
@@ -821,7 +842,7 @@ fun NotesStudioScreen(
                 // Notes Feed with Swipe Gestures, ColorNote Tints & Tapped-Item Shared-Element Morph (H2)
                 var transitioningNoteId by remember { mutableStateOf<String?>(null) }
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -835,9 +856,9 @@ fun NotesStudioScreen(
                         val sealed = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
                         val excerptSample = remember(note.id, note.updatedAtMs, note.isSecretLocked, sealed) {
                             when {
-                                sealed -> "كبسولة زمنية مختومة — ستُفتح في موعدها المحدد"
-                                note.isSecretLocked -> "ملاحظة سرّية محمية — اضغط لفتح الخزنة"
-                                note.noteKind == NoteKind.CHECKLIST -> "قائمة مهام تفاعلية (${note.cachedChecklistDone} / ${note.cachedChecklistTotal} منجز)"
+                                sealed -> tr("كبسولة زمنية مختومة — ستُفتح في موعدها المحدد")
+                                note.isSecretLocked -> tr("ملاحظة سرّية محمية — اضغط لفتح الخزنة")
+                                note.noteKind == NoteKind.CHECKLIST -> trf("قائمة مهام تفاعلية (%1\$s / %2\$s منجز)", note.cachedChecklistDone, note.cachedChecklistTotal)
                                 else -> cleanSummaryExcerpt(note.excerpt, 240)
                             }
                         }
@@ -860,7 +881,11 @@ fun NotesStudioScreen(
                             }
                         }
 
-                        StaggeredReveal(index = index, modifier = cardModifier) {
+                        val animItemMod = if (reduceMotion) Modifier else Modifier.animateItem(
+                            fadeInSpec = tween(180, easing = MoriyumiMotion.EaseOut),
+                            placementSpec = MoriyumiMotion.snappySpring(),
+                        )
+                        StaggeredReveal(index = index, modifier = cardModifier.then(animItemMod)) {
                             SwipeableNoteActionRow(
                                 isPinned = note.isPinned,
                                 onSwipePin = { vm.togglePinById(note.id) },
@@ -895,7 +920,7 @@ fun NotesStudioScreen(
                                                 Icon(Icons.Rounded.Lock, contentDescription = null, tint = c.secondary, modifier = Modifier.size(15.dp))
                                             }
                                             Text(
-                                                text = if (note.isSecretLocked) "ملاحظة سرّية" else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
+                                                text = if (note.isSecretLocked) tr("ملاحظة سرّية") else "${note.moodEmoji?.plus(" ") ?: ""}${deriveDisplayTitle(note.title, note.excerpt)}",
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = c.foreground,
                                                 maxLines = 1,
@@ -906,7 +931,7 @@ fun NotesStudioScreen(
                                             IconButton(onClick = { notePendingMoveFolder = note }, modifier = Modifier.size(30.dp)) {
                                                 Icon(
                                                     imageVector = Icons.Rounded.Folder,
-                                                    contentDescription = "نقل إلى مجلد",
+                                                    contentDescription = tr("نقل إلى مجلد"),
                                                     tint = if (folder != null) parseHexColor(folder.colorHex, c.secondary) else c.muted,
                                                     modifier = Modifier.size(17.dp),
                                                 )
@@ -914,7 +939,7 @@ fun NotesStudioScreen(
                                             IconButton(onClick = { vm.toggleFavoriteById(note.id) }, modifier = Modifier.size(30.dp)) {
                                                 Icon(
                                                     imageVector = if (note.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                                                    contentDescription = "مفضلة",
+                                                    contentDescription = tr("مفضلة"),
                                                     tint = if (note.isFavorite) c.primary else c.muted,
                                                     modifier = Modifier.size(18.dp),
                                                 )
@@ -922,7 +947,7 @@ fun NotesStudioScreen(
                                             IconButton(onClick = { notePendingDelete = note }, modifier = Modifier.size(30.dp)) {
                                                 Icon(
                                                     imageVector = Icons.Rounded.Delete,
-                                                    contentDescription = "حذف الملاحظة",
+                                                    contentDescription = tr("حذف الملاحظة"),
                                                     tint = c.error.copy(alpha = 0.78f),
                                                     modifier = Modifier.size(17.dp),
                                                 )
@@ -959,21 +984,21 @@ fun NotesStudioScreen(
                                             }
                                             if (note.kanbanStatus != KanbanStatus.IDEA) {
                                                 AtelierChip(
-                                                    label = note.kanbanStatus.labelAr,
+                                                    label = tr(note.kanbanStatus.labelAr),
                                                     containerColor = c.secondarySoft,
                                                     contentColor = c.secondary,
                                                 )
                                             }
                                             if (noteWordCount >= 500) {
                                                 AtelierChip(
-                                                    label = "$noteWordCount كلمة",
+                                                    label = trf("%1\$s كلمة", noteWordCount),
                                                     containerColor = c.secondarySoft,
                                                     contentColor = c.secondary,
                                                 )
                                             }
                                             if (wikiLinksCount > 0) {
                                                 AtelierChip(
-                                                    label = "$wikiLinksCount رابط",
+                                                    label = trf("%1\$s رابط", wikiLinksCount),
                                                     containerColor = c.surfaceTint,
                                                     contentColor = c.primary,
                                                 )
@@ -992,6 +1017,7 @@ fun NotesStudioScreen(
                         }
                     }
                 }
+            }
             }
         }
 
@@ -1014,7 +1040,7 @@ fun NotesStudioScreen(
                 )
                 .tactilePressScale(fabInteraction, pressedScale = 0.94f),
         ) {
-            Icon(Icons.Rounded.Edit, contentDescription = "إنشاء جديد", modifier = Modifier.size(22.dp))
+            Icon(Icons.Rounded.Edit, contentDescription = tr("إنشاء جديد"), modifier = Modifier.size(22.dp))
         }
 
         // VÆLITH 3-Way Quick Create Dialog (Clean Vector Icons, Zero Emoji Clutter)
@@ -1022,7 +1048,7 @@ fun NotesStudioScreen(
             AlertDialog(
                 onDismissRequest = { showQuickCreateNoteSheet = false },
                 containerColor = c.surface,
-                title = { Text("إنشاء في خزنتك", color = c.foreground, fontWeight = FontWeight.Bold) },
+                title = { Text(tr("إنشاء في خزنتك"), color = c.foreground, fontWeight = FontWeight.Bold) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         AtelierCard(
@@ -1040,8 +1066,8 @@ fun NotesStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(Icons.Rounded.Description, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
                                 Column {
-                                    Text("ملاحظة نصية", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                                    Text("كتابة حرة تدعم الروابط [[...]] والبطاقات والجداول", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                    Text(tr("ملاحظة نصية"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                                    Text(tr("كتابة حرة تدعم الروابط [[...]] والبطاقات والجداول"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                                 }
                             }
                         }
@@ -1060,8 +1086,8 @@ fun NotesStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(Icons.Rounded.CheckBox, contentDescription = null, tint = c.secondary, modifier = Modifier.size(20.dp))
                                 Column {
-                                    Text("قائمة مهام تفاعلية", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                                    Text("مربعات إنجاز وفرز تلقائي للمهام المنجزة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                    Text(tr("قائمة مهام تفاعلية"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                                    Text(tr("مربعات إنجاز وفرز تلقائي للمهام المنجزة"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                                 }
                             }
                         }
@@ -1077,15 +1103,15 @@ fun NotesStudioScreen(
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(Icons.Rounded.DriveFileRenameOutline, contentDescription = null, tint = c.foreground, modifier = Modifier.size(20.dp))
                                 Column {
-                                    Text("دفتر حبر وقلم متعدد الصفحات", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                                    Text("ورق مسطّر أو شبكي أو كورنيل مع شريط المذاكرة", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                    Text(tr("دفتر حبر وقلم متعدد الصفحات"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                                    Text(tr("ورق مسطّر أو شبكي أو كورنيل مع شريط المذاكرة"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                                 }
                             }
                         }
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { showQuickCreateNoteSheet = false }) { Text("إغلاق", color = c.muted) }
+                    TextButton(onClick = { showQuickCreateNoteSheet = false }) { Text(tr("إغلاق"), color = c.muted) }
                 },
             )
         }
@@ -1095,10 +1121,11 @@ fun NotesStudioScreen(
             AlertDialog(
                 onDismissRequest = { notePendingDelete = null },
                 containerColor = c.surface,
-                title = { Text("تأكيد حذف الملاحظة", color = c.foreground) },
+                title = { Text(tr("تأكيد حذف الملاحظة"), color = c.foreground) },
                 text = {
+                    val targetTitle = if (toDelete.isSecretLocked) tr("ملاحظة سرّية") else tr(deriveDisplayTitle(toDelete.title, toDelete.excerpt))
                     Text(
-                        text = "هل تريد نقل «${if (toDelete.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(toDelete.title, toDelete.excerpt)}» إلى سلة المحذوفات؟ يمكنك استعادتها لاحقاً من السلة.",
+                        text = trf("هل تريد نقل «%1\$s» إلى سلة المحذوفات؟ يمكنك استعادتها لاحقاً من السلة.", targetTitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.muted,
                     )
@@ -1108,13 +1135,13 @@ fun NotesStudioScreen(
                         onClick = {
                             vm.moveToTrashById(toDelete.id)
                             notePendingDelete = null
-                            Toast.makeText(vaultContext, "تم نقل الملاحظة إلى سلة المحذوفات", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(vaultContext, tr("تم نقل الملاحظة إلى سلة المحذوفات"), Toast.LENGTH_SHORT).show()
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = c.error, contentColor = Color.White),
-                    ) { Text("حذف") }
+                    ) { Text(tr("حذف")) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { notePendingDelete = null }) { Text("إلغاء", color = c.muted) }
+                    TextButton(onClick = { notePendingDelete = null }) { Text(tr("إلغاء"), color = c.muted) }
                 },
             )
         }
@@ -1125,14 +1152,14 @@ fun NotesStudioScreen(
             AlertDialog(
                 onDismissRequest = { showQuickCreateFolder = false },
                 containerColor = c.surface,
-                title = { Text("إنشاء مجلد جديد", color = c.foreground) },
+                title = { Text(tr("إنشاء مجلد جديد"), color = c.foreground) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         OutlinedTextField(
                             value = newFolderNameDraft,
                             onValueChange = { newFolderNameDraft = it },
                             singleLine = true,
-                            placeholder = { Text("مثلاً: الدراسة، الرواية، العمل...", color = c.muted) },
+                            placeholder = { Text(tr("مثلاً: الدراسة، الرواية، العمل..."), color = c.muted) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1155,14 +1182,14 @@ fun NotesStudioScreen(
                             if (newFolderNameDraft.isNotBlank()) {
                                 vm.createFolder(newFolderNameDraft, newFolderColorDraft)
                                 showQuickCreateFolder = false
-                                Toast.makeText(vaultContext, "تم إنشاء المجلد", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(vaultContext, tr("تم إنشاء المجلد"), Toast.LENGTH_SHORT).show()
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                    ) { Text("إنشاء") }
+                    ) { Text(tr("إنشاء")) }
                 },
                 dismissButton = {
-                    TextButton(onClick = { showQuickCreateFolder = false }) { Text("إلغاء", color = c.muted) }
+                    TextButton(onClick = { showQuickCreateFolder = false }) { Text(tr("إلغاء"), color = c.muted) }
                 },
             )
         }
@@ -1173,7 +1200,7 @@ fun NotesStudioScreen(
             AlertDialog(
                 onDismissRequest = { notePendingMoveFolder = null },
                 containerColor = c.surface,
-                title = { Text("نقل الملاحظة إلى مجلد", color = c.foreground) },
+                title = { Text(tr("نقل الملاحظة إلى مجلد"), color = c.foreground) },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
@@ -1183,10 +1210,10 @@ fun NotesStudioScreen(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
                                 vm.moveNoteToFolderById(toMove.id, null)
                                 notePendingMoveFolder = null
-                                Toast.makeText(vaultContext, "تم إخراج الملاحظة إلى «الكل»", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(vaultContext, tr("تم إخراج الملاحظة إلى «الكل»"), Toast.LENGTH_SHORT).show()
                             },
                         ) {
-                            Text("بدون مجلد (الكل)", style = MaterialTheme.typography.bodyMedium, color = c.foreground, modifier = Modifier.padding(12.dp))
+                            Text(tr("بدون مجلد (الكل)"), style = MaterialTheme.typography.bodyMedium, color = c.foreground, modifier = Modifier.padding(12.dp))
                         }
                         folders.forEach { fld ->
                             val selected = toMove.folderId == fld.id
@@ -1198,7 +1225,7 @@ fun NotesStudioScreen(
                                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable {
                                     vm.moveNoteToFolderById(toMove.id, fld.id)
                                     notePendingMoveFolder = null
-                                    Toast.makeText(vaultContext, "تم النقل إلى «${fld.name}»", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(vaultContext, trf("تم النقل إلى «%1\$s»", fld.name), Toast.LENGTH_SHORT).show()
                                 },
                             ) {
                                 Row(
@@ -1222,13 +1249,13 @@ fun NotesStudioScreen(
                         ) {
                             Icon(Icons.Rounded.Add, contentDescription = null, tint = c.secondary, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("إنشاء مجلد جديد", color = c.secondary)
+                            Text(tr("إنشاء مجلد جديد"), color = c.secondary)
                         }
                     }
                 },
                 confirmButton = {},
                 dismissButton = {
-                    TextButton(onClick = { notePendingMoveFolder = null }) { Text("إغلاق", color = c.muted) }
+                    TextButton(onClick = { notePendingMoveFolder = null }) { Text(tr("إغلاق"), color = c.muted) }
                 },
             )
         }

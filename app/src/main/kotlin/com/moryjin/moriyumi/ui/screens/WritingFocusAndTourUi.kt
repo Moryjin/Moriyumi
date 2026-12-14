@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -203,7 +206,7 @@ fun DailyGoalAndFocusStrip(
                         modifier = Modifier.size(18.dp),
                     )
                     Text(
-                        text = "اليوم: $todayWords / $goal كلمة",
+                        text = trf("اليوم: %1\$s / %2\$s كلمة", todayWords, goal),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                         color = c.foreground,
                         maxLines = 1,
@@ -211,7 +214,7 @@ fun DailyGoalAndFocusStrip(
                     )
                     if (gam.dailyGoalStreak > 0) {
                         AtelierChip(
-                            label = "ستريك ${gam.dailyGoalStreak}",
+                            label = trf("ستريك %1\$s", gam.dailyGoalStreak),
                             containerColor = c.primary.copy(alpha = 0.16f),
                             contentColor = c.primary,
                         )
@@ -235,7 +238,7 @@ fun DailyGoalAndFocusStrip(
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = if (focus.isActive) formatStopwatch(focus.elapsedSeconds) else "مؤقت الكتابة",
+                            text = if (focus.isActive) formatStopwatch(focus.elapsedSeconds) else tr("مؤقت الكتابة"),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = if (focus.isActive) c.onPrimary else c.primary,
                         )
@@ -295,9 +298,9 @@ fun WritingFocusAndGoalSheet(
             vm.updateFocusTimerSettings(graceMinutes, repeatMinutes, customMessage)
             vm.startFocusWritingSession()
             if (!granted) {
-                Toast.makeText(context, "بدأ المؤقت، لكن فعّل إشعارات التطبيق لتصلك تحذيرات المغادرة!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, tr("بدأ المؤقت، لكن فعّل إشعارات التطبيق لتصلك تحذيرات المغادرة!"), Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(context, "بدأ مؤقت الكتابة الصارم! لو خرجت سننبهك للعودة.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, tr("بدأ مؤقت الكتابة الصارم! لو خرجت سننبهك للعودة."), Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -316,7 +319,7 @@ fun WritingFocusAndGoalSheet(
             }
         }
         vm.startFocusWritingSession()
-        Toast.makeText(context, "بدأ مؤقت الكتابة الصارم — تركيز كامل!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, tr("بدأ مؤقت الكتابة الصارم — تركيز كامل!"), Toast.LENGTH_SHORT).show()
     }
 
     ModalBottomSheet(
@@ -340,12 +343,12 @@ fun WritingFocusAndGoalSheet(
                 Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = c.primary)
                 Column {
                     Text(
-                        text = "مؤقت الكتابة الصارم",
+                        text = tr("مؤقت الكتابة الصارم"),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = c.foreground,
                     )
                     Text(
-                        text = "إذا غادرت التطبيق أثناء الجلسة تصلك تحذيرات متكررة للعودة برسالتك الخاصة",
+                        text = tr("إذا غادرت التطبيق أثناء الجلسة تصلك تحذيرات متكررة للعودة برسالتك الخاصة"),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.muted,
                     )
@@ -365,9 +368,9 @@ fun WritingFocusAndGoalSheet(
                     )
                     Text(
                         text = if (focus.isActive) {
-                            "الجلسة نشطة · كتبت +${focus.sessionWordsWritten} كلمة حتى الآن"
+                            trf("الجلسة نشطة · كتبت +%1\$s كلمة حتى الآن", focus.sessionWordsWritten)
                         } else {
-                            "اضغط بدء الكتابة لتفعيل المراقبة الذكية ضد التشتت"
+                            tr("اضغط بدء الكتابة لتفعيل المراقبة الذكية ضد التشتت")
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = if (focus.isActive) c.success else c.muted,
@@ -381,14 +384,14 @@ fun WritingFocusAndGoalSheet(
                             Button(
                                 onClick = {
                                     vm.stopFocusWritingSession()
-                                    Toast.makeText(context, "تم إيقاف مؤقت الكتابة", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tr("تم إيقاف مؤقت الكتابة"), Toast.LENGTH_SHORT).show()
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.error, contentColor = Color.White),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("إيقاف جلسة الكتابة")
+                                Text(tr("إيقاف جلسة الكتابة"))
                             }
                         } else {
                             Button(
@@ -398,7 +401,7 @@ fun WritingFocusAndGoalSheet(
                             ) {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("بدء جلسة الكتابة الآن")
+                                Text(tr("بدء جلسة الكتابة الآن"))
                             }
                         }
                     }
@@ -407,7 +410,7 @@ fun WritingFocusAndGoalSheet(
 
             // Leave grace & repeat interval pickers
             Text(
-                text = "مهلة التحذير بعد مغادرة التطبيق:",
+                text = tr("مهلة التحذير بعد مغادرة التطبيق:"),
                 style = MaterialTheme.typography.labelLarge,
                 color = c.foreground,
             )
@@ -424,7 +427,7 @@ fun WritingFocusAndGoalSheet(
                         },
                     ) {
                         Text(
-                            text = if (min == 1) "دقيقة واحدة" else "$min دقائق",
+                            text = if (min == 1) tr("دقيقة واحدة") else trf("%1\$s دقائق", min),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = if (selected) c.onPrimary else c.foreground,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -434,7 +437,7 @@ fun WritingFocusAndGoalSheet(
             }
 
             Text(
-                text = "تكرار التحذيرات إذا لم ترجع:",
+                text = tr("تكرار التحذيرات إذا لم ترجع:"),
                 style = MaterialTheme.typography.labelLarge,
                 color = c.foreground,
             )
@@ -452,9 +455,9 @@ fun WritingFocusAndGoalSheet(
                     ) {
                         Text(
                             text = when (min) {
-                                1 -> "كل دقيقة"
-                                2 -> "كل دقيقتين"
-                                else -> "كل $min دقائق"
+                                1 -> tr("كل دقيقة")
+                                2 -> tr("كل دقيقتين")
+                                else -> trf("كل %1\$s دقائق", min)
                             },
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = if (selected) c.background else c.foreground,
@@ -468,8 +471,8 @@ fun WritingFocusAndGoalSheet(
             OutlinedTextField(
                 value = customMessage,
                 onValueChange = { customMessage = it.take(240) },
-                label = { Text("رسالتك الشخصية التي تُعيدك للكتابة") },
-                placeholder = { Text("مثال: تذكّر حلمك! ارجع الآن واكتب 50 كلمة فقط…") },
+                label = { Text(tr("رسالتك الشخصية التي تُعيدك للكتابة")) },
+                placeholder = { Text(tr("مثال: تذكّر حلمك! ارجع الآن واكتب 50 كلمة فقط…")) },
                 minLines = 2,
                 maxLines = 3,
                 modifier = Modifier.fillMaxWidth(),
@@ -477,9 +480,9 @@ fun WritingFocusAndGoalSheet(
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val quickPrompts = listOf(
-                    "لا تستسلم للتشتت — ارجع لصفحتك الآن!",
-                    "5 دقائق كتابة الآن خير من ساعة تصفح!",
-                    "حافظ على الستريك اليومي ولا تكسر السلسلة!",
+                    tr("لا تستسلم للتشتت — ارجع لصفحتك الآن!"),
+                    tr("5 دقائق كتابة الآن خير من ساعة تصفح!"),
+                    tr("حافظ على الستريك اليومي ولا تكسر السلسلة!"),
                 )
                 items(quickPrompts) { prompt ->
                     Surface(
@@ -504,11 +507,11 @@ fun WritingFocusAndGoalSheet(
             OutlinedButton(
                 onClick = {
                     vm.updateFocusTimerSettings(graceMinutes, repeatMinutes, customMessage)
-                    Toast.makeText(context, "تم حفظ إعدادات مؤقت الكتابة والرسالة!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, tr("تم حفظ إعدادات مؤقت الكتابة والرسالة!"), Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("حفظ إعدادات المؤقت والرسالة")
+                Text(tr("حفظ إعدادات المؤقت والرسالة"))
             }
 
             HorizontalDivider(color = c.border)
@@ -521,12 +524,12 @@ fun WritingFocusAndGoalSheet(
                 Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = c.primary)
                 Column {
                     Text(
-                        text = "الهدف اليومي للكلمات والستريك",
+                        text = tr("الهدف اليومي للكلمات والستريك"),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = c.foreground,
                     )
                     Text(
-                        text = "حدّد هدفك اليومي واجعله يتطوّر تدريجياً حسب وتيرتك",
+                        text = tr("حدّد هدفك اليومي واجعله يتطوّر تدريجياً حسب وتيرتك"),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.muted,
                     )
@@ -544,12 +547,12 @@ fun WritingFocusAndGoalSheet(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "إنجاز اليوم: $todayWords / ${gam.dailyWordGoal} كلمة",
+                            text = trf("إنجاز اليوم: %1\$s / %2\$s كلمة", todayWords, gam.dailyWordGoal),
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                             color = c.foreground,
                         )
                         AtelierChip(
-                            label = "ستريك: ${gam.dailyGoalStreak} يوم",
+                            label = trf("ستريك: %1\$s يوم", gam.dailyGoalStreak),
                             containerColor = c.primary.copy(alpha = 0.16f),
                             contentColor = c.primary,
                         )
@@ -565,13 +568,13 @@ fun WritingFocusAndGoalSheet(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Text("أطول ستريك: ${gam.longestDailyGoalStreak} يوم", style = MaterialTheme.typography.labelSmall, color = c.muted)
-                        Text("إجمالي الأيام المنجزة: ${gam.totalGoalDaysCompleted}", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        Text(trf("أطول ستريك: %1\$s يوم", gam.longestDailyGoalStreak), style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        Text(trf("إجمالي الأيام المنجزة: %1\$s", gam.totalGoalDaysCompleted), style = MaterialTheme.typography.labelSmall, color = c.muted)
                     }
                 }
             }
 
-            Text("اختر هدفك اليومي (كلمة / يوم):", style = MaterialTheme.typography.labelLarge, color = c.foreground)
+            Text(tr("اختر هدفك اليومي (كلمة / يوم):"), style = MaterialTheme.typography.labelLarge, color = c.foreground)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(listOf(250, 500, 750, 1000, 1500)) { preset ->
                     val selected = goalInput.toIntOrNull() == preset
@@ -582,7 +585,7 @@ fun WritingFocusAndGoalSheet(
                         modifier = Modifier.clickable { goalInput = preset.toString() },
                     ) {
                         Text(
-                            text = "$preset كلمة",
+                            text = trf("%1\$s كلمة", preset),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = if (selected) c.onPrimary else c.foreground,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -594,7 +597,7 @@ fun WritingFocusAndGoalSheet(
             OutlinedTextField(
                 value = goalInput,
                 onValueChange = { raw -> goalInput = raw.filter { it.isDigit() }.take(5) },
-                label = { Text("عدد الكلمات اليومي المخصّص (50 – 20,000)") },
+                label = { Text(tr("عدد الكلمات اليومي المخصّص (50 – 20,000)")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -614,12 +617,12 @@ fun WritingFocusAndGoalSheet(
                     Icon(Icons.Rounded.TrendingUp, contentDescription = null, tint = c.secondary)
                     Column {
                         Text(
-                            text = "التصعيد التدريجي التلقائي للهدف",
+                            text = tr("التصعيد التدريجي التلقائي للهدف"),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = c.foreground,
                         )
                         Text(
-                            text = "ارفع هدفك تلقائياً كلما أتممت فترة متواصلة",
+                            text = tr("ارفع هدفك تلقائياً كلما أتممت فترة متواصلة"),
                             style = MaterialTheme.typography.bodySmall,
                             color = c.muted,
                         )
@@ -629,7 +632,7 @@ fun WritingFocusAndGoalSheet(
             }
 
             if (autoIncrease) {
-                Text("مقدار الزيادة في كل ترقية:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                Text(tr("مقدار الزيادة في كل ترقية:"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(listOf(50, 100, 150, 200)) { delta ->
                         val selected = stepAmount == delta
@@ -640,7 +643,7 @@ fun WritingFocusAndGoalSheet(
                             modifier = Modifier.clickable { stepAmount = delta },
                         ) {
                             Text(
-                                text = "+$delta كلمة",
+                                text = trf("+%1\$s كلمة", delta),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = if (selected) c.background else c.foreground,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -649,7 +652,7 @@ fun WritingFocusAndGoalSheet(
                     }
                 }
 
-                Text("تُطبّق الزيادة كل:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                Text(tr("تُطبّق الزيادة كل:"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(listOf(7, 14, 30)) { days ->
                         val selected = stepDays == days
@@ -660,7 +663,7 @@ fun WritingFocusAndGoalSheet(
                             modifier = Modifier.clickable { stepDays = days },
                         ) {
                             Text(
-                                text = "كل $days يوم منجز",
+                                text = trf("كل %1\$s يوم منجز", days),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = if (selected) c.onPrimary else c.foreground,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
@@ -681,13 +684,13 @@ fun WritingFocusAndGoalSheet(
                         increaseEveryDays = stepDays,
                     )
                     vm.updateFocusTimerSettings(graceMinutes, repeatMinutes, customMessage)
-                    Toast.makeText(context, "تم حفظ هدفك اليومي ($parsedGoal كلمة) بنجاح!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, trf("تم حفظ هدفك اليومي (%1\$s كلمة) بنجاح!", parsedGoal), Toast.LENGTH_SHORT).show()
                     onDismiss()
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("حفظ الهدف اليومي والإعدادات")
+                Text(tr("حفظ الهدف اليومي والإعدادات"))
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -724,53 +727,53 @@ fun OnboardingTourAssistantOverlay(
     val steps = remember {
         listOf(
             TourStepSpec(
-                badge = "مساعد فاليث · 1 / 5",
-                title = "أهلاً بك في خزنتك المعرفية الخاصة!",
-                body = "أنا مساعدك الشخصي في فاليث (VÆLITH) — سآخذك في جولة سريعة لتبدأ بأقوى انطلاقة ممكنة.",
+                badge = tr("مساعد فاليث · 1 / 5"),
+                title = tr("أهلاً بك في خزنتك المعرفية الخاصة!"),
+                body = tr("أنا مساعدك الشخصي في فاليث (VÆLITH) — سآخذك في جولة سريعة لتبدأ بأقوى انطلاقة ممكنة."),
                 bullets = listOf(
-                    "محلي 100% بلا إنترنت ولا تتبّع — ملاحظاتك ملكك وحدك",
-                    "اربط أفكارك بـ [[الروابط المعرفية]] و #الوسوم الفورية",
-                    "استخرج أي ملاحظة بضغطة واحدة إلى PDF أو Word أو TXT أو MD",
+                    tr("محلي 100% بلا إنترنت ولا تتبّع — ملاحظاتك ملكك وحدك"),
+                    tr("اربط أفكارك بـ [[الروابط المعرفية]] و #الوسوم الفورية"),
+                    tr("استخرج أي ملاحظة بضغطة واحدة إلى PDF أو Word أو TXT أو MD"),
                 ),
                 icon = Icons.Rounded.AutoAwesome,
             ),
             TourStepSpec(
-                badge = "غابة الأفكار · 2 / 5",
-                title = "ازرع بذرة فكرة وراقبها تزهر شجرة!",
-                body = "في تبويب «الشجرة»، كل فكرة تبدأ ببذرة واحدة ثم تنمو شتلة وتتفرّع إلى أغصان وملاحظات مرتبطة.",
+                badge = tr("غابة الأفكار · 2 / 5"),
+                title = tr("ازرع بذرة فكرة وراقبها تزهر شجرة!"),
+                body = tr("في تبويب «الشجرة»، كل فكرة تبدأ ببذرة واحدة ثم تنمو شتلة وتتفرّع إلى أغصان وملاحظات مرتبطة."),
                 bullets = listOf(
-                    "الشتلة تتوقف بانتظارك حتى تفرّع منها غصنين على الأقل",
-                    "أكمل 500 كلمة متماسكة لتحصل على الإزهار الفضّي (+300 XP)",
-                    "أو 1,000+ كلمة لتحصل على الشجرة الذهبية الأسطورية (+650 XP + ملصق نادر)",
+                    tr("الشتلة تتوقف بانتظارك حتى تفرّع منها غصنين على الأقل"),
+                    tr("أكمل 500 كلمة متماسكة لتحصل على الإزهار الفضّي (+300 XP)"),
+                    tr("أو 1,000+ كلمة لتحصل على الشجرة الذهبية الأسطورية (+650 XP + ملصق نادر)"),
                 ),
                 icon = Icons.Rounded.Park,
             ),
             TourStepSpec(
-                badge = "الخطاطات والكوكب 3D · 3 / 5",
-                title = "ارسم خطاطاتك واستكشف كوكب أفكارك!",
-                body = "حوّل أفكارك إلى مخططات بصرية قابلة للتحريك، واستعرض روابط خزنتك على كوكب ثلاثي الأبعاد.",
+                badge = tr("الخطاطات والكوكب 3D · 3 / 5"),
+                title = tr("ارسم خطاطاتك واستكشف كوكب أفكارك!"),
+                body = tr("حوّل أفكارك إلى مخططات بصرية قابلة للتحريك، واستعرض روابط خزنتك على كوكب ثلاثي الأبعاد."),
                 bullets = listOf(
-                    "استوديو خطاطات بـ 5 أشكال هندسية وأسهم مُعنونة وتصدير PNG",
-                    "كوكب معرفي تفاعلي ثلاثي الأبعاد للانتقال السريع بين الملاحظات",
-                    "واجهة تابليت ذكية بشاشتين (Two-Pane) على الشاشات الكبيرة",
+                    tr("استوديو خطاطات بـ 5 أشكال هندسية وأسهم مُعنونة وتصدير PNG"),
+                    tr("كوكب معرفي تفاعلي ثلاثي الأبعاد للانتقال السريع بين الملاحظات"),
+                    tr("واجهة تابليت ذكية بشاشتين (Two-Pane) على الشاشات الكبيرة"),
                 ),
                 icon = Icons.Rounded.AccountTree,
             ),
             TourStepSpec(
-                badge = "الالتزام اليومي · 4 / 5",
-                title = "اضبط هدفك اليومي ورسالة العودة للكتابة",
-                body = "اختر عدد الكلمات الذي تريد كتابته يومياً للحفاظ على الستريك، واكتب رسالتك لنفسك التي ينبّهك بها مؤقت الكتابة الصارم إذا خرجت من التطبيق:",
+                badge = tr("الالتزام اليومي · 4 / 5"),
+                title = tr("اضبط هدفك اليومي ورسالة العودة للكتابة"),
+                body = tr("اختر عدد الكلمات الذي تريد كتابته يومياً للحفاظ على الستريك، واكتب رسالتك لنفسك التي ينبّهك بها مؤقت الكتابة الصارم إذا خرجت من التطبيق:"),
                 bullets = emptyList(),
                 icon = Icons.Rounded.LocalFireDepartment,
             ),
             TourStepSpec(
-                badge = "الحماية والنسخ · 5 / 5",
-                title = "بياناتك محمية ومستعدّة للانطلاق!",
-                body = "يمكنك في أي وقت حفظ نسخة احتياطية مشفّرة عبر Google Drive من الإعدادات دون أي أذونات إنترنت.",
+                badge = tr("الحماية والنسخ · 5 / 5"),
+                title = tr("بياناتك محمية ومستعدّة للانطلاق!"),
+                body = tr("يمكنك في أي وقت حفظ نسخة احتياطية مشفّرة عبر Google Drive من الإعدادات دون أي أذونات إنترنت."),
                 bullets = listOf(
-                    "نسخ احتياطي مشفّر واستعادة سلسة عبر Google Drive أو جهازك",
-                    "توقيع رسمي دائم يحفظ خزنتك بسلاسة مع كل تحديث قادم",
-                    "يمكنك إعادة تشغيل هذه الجولة في أي وقت من الإعدادات",
+                    tr("نسخ احتياطي مشفّر واستعادة سلسة عبر Google Drive أو جهازك"),
+                    tr("توقيع رسمي دائم يحفظ خزنتك بسلاسة مع كل تحديث قادم"),
+                    tr("يمكنك إعادة تشغيل هذه الجولة في أي وقت من الإعدادات"),
                 ),
                 icon = Icons.Rounded.CloudUpload,
             ),
@@ -837,7 +840,7 @@ fun OnboardingTourAssistantOverlay(
                             onClick = { finishAndSave() },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         ) {
-                            Text("تخطي", color = c.muted, style = MaterialTheme.typography.labelLarge)
+                            Text(tr("تخطي"), color = c.muted, style = MaterialTheme.typography.labelLarge)
                         }
                     }
 
@@ -940,7 +943,7 @@ fun OnboardingTourAssistantOverlay(
                                 // Interactive setup inside Step 4 (idx == 3) — Equal-width 4-chip Row (ZERO clipping!)
                                 if (idx == 3) {
                                     Text(
-                                        text = "هدفك اليومي المبدئي (كلمة / يوم):",
+                                        text = tr("هدفك اليومي المبدئي (كلمة / يوم):"),
                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                                         color = c.foreground,
                                     )
@@ -972,8 +975,8 @@ fun OnboardingTourAssistantOverlay(
                                     OutlinedTextField(
                                         value = personalMsg,
                                         onValueChange = { personalMsg = it.take(200) },
-                                        label = { Text("رسالتك لنفسك عند الخروج (اختياري)") },
-                                        placeholder = { Text("مثال: ارجع لكتابتك الآن وحافظ على الستريك!") },
+                                        label = { Text(tr("رسالتك لنفسك عند الخروج (اختياري)")) },
+                                        placeholder = { Text(tr("مثال: ارجع لكتابتك الآن وحافظ على الستريك!")) },
                                         singleLine = true,
                                         modifier = Modifier.fillMaxWidth(),
                                     )
@@ -990,7 +993,7 @@ fun OnboardingTourAssistantOverlay(
                     ) {
                         if (stepIndex > 0) {
                             OutlinedButton(onClick = { stepIndex -= 1 }) {
-                                Text("السابق")
+                                Text(tr("السابق"))
                             }
                         } else {
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1001,14 +1004,14 @@ fun OnboardingTourAssistantOverlay(
                                 onClick = { stepIndex += 1 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                             ) {
-                                Text("التالي")
+                                Text(tr("التالي"))
                             }
                         } else {
                             Button(
                                 onClick = { finishAndSave() },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                             ) {
-                                Text("ابدأ الكتابة الآن")
+                                Text(tr("ابدأ الكتابة الآن"))
                             }
                         }
                     }

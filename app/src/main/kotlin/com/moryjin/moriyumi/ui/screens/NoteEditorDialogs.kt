@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,10 +73,10 @@ internal fun EditorDeleteConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        title = { Text("تأكيد حذف الملاحظة", color = c.foreground) },
+        title = { Text(tr("تأكيد حذف الملاحظة"), color = c.foreground) },
         text = {
             Text(
-                text = "هل تريد نقل «$displayTitle» إلى سلة المحذوفات؟ يمكنك استعادتها من السلة في أي وقت.",
+                text = trf("هل تريد نقل «%1\$s» إلى سلة المحذوفات؟ يمكنك استعادتها من السلة في أي وقت.", displayTitle),
                 style = MaterialTheme.typography.bodyMedium,
                 color = c.muted,
             )
@@ -82,10 +85,10 @@ internal fun EditorDeleteConfirmDialog(
             Button(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(containerColor = c.error, contentColor = Color.White),
-            ) { Text("حذف") }
+            ) { Text(tr("حذف")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء", color = c.muted) }
+            TextButton(onClick = onDismiss) { Text(tr("إلغاء"), color = c.muted) }
         },
     )
 }
@@ -101,12 +104,12 @@ internal fun EditorRenameDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        title = { Text("تسمية الملاحظة في الخزنة", color = c.foreground) },
+        title = { Text(tr("تسمية الملاحظة في الخزنة"), color = c.foreground) },
         text = {
             OutlinedTextField(
                 value = renameDraft,
                 onValueChange = onDraftChange,
-                label = { Text("اسم الملاحظة (لا يظهر داخل النص)") },
+                label = { Text(tr("اسم الملاحظة (لا يظهر داخل النص)")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -115,10 +118,10 @@ internal fun EditorRenameDialog(
             Button(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-            ) { Text("حفظ") }
+            ) { Text(tr("حفظ")) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("إلغاء", color = c.muted) }
+            TextButton(onClick = onDismiss) { Text(tr("إلغاء"), color = c.muted) }
         },
     )
 }
@@ -132,10 +135,10 @@ internal fun EditorAudioPermissionRationaleDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = c.surface,
-        title = { Text("إذن الميكروفون للتسجيل المحلي", color = c.foreground) },
+        title = { Text(tr("إذن الميكروفون للتسجيل المحلي"), color = c.foreground) },
         text = {
             Text(
-                "يستخدم فاليث الميكروفون حصراً عند ضغطك على زر التسجيل لحفظ ملاحظة صوتية داخل التخزين الخاص على جهازك فقط. لا يملك التطبيق إذن إنترنت ولا يرسل أي صوت لأي خادم.",
+                tr("يستخدم فاليث الميكروفون حصراً عند ضغطك على زر التسجيل لحفظ ملاحظة صوتية داخل التخزين الخاص على جهازك فقط. لا يملك التطبيق إذن إنترنت ولا يرسل أي صوت لأي خادم."),
                 color = c.muted,
             )
         },
@@ -143,11 +146,11 @@ internal fun EditorAudioPermissionRationaleDialog(
             Button(
                 onClick = onGrant,
                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-            ) { Text("متابعة ومنح الإذن") }
+            ) { Text(tr("متابعة ومنح الإذن")) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("ليس الآن", color = c.muted)
+                Text(tr("ليس الآن"), color = c.muted)
             }
         },
     )
@@ -163,9 +166,9 @@ internal fun EditorOutlineSheet(
     val c = MoriyumiTheme.colors
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surface) {
         Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("فهرس العناوين (${outline.size})", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+            Text(trf("فهرس العناوين (%1\$s)", outline.size), style = MaterialTheme.typography.titleLarge, color = c.foreground)
             if (outline.isEmpty()) {
-                Text("أضف عناوين باستخدام # أو ## أو ### لتظهر هنا كفهرس قفز فوري.", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                Text(tr("أضف عناوين باستخدام # أو ## أو ### لتظهر هنا كفهرس قفز فوري."), style = MaterialTheme.typography.bodySmall, color = c.muted)
             } else {
                 LazyColumn(modifier = Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(outline) { h ->
@@ -206,8 +209,8 @@ internal fun EditorLocalGraphSheet(
     val graph = localGraph
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surface) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Text("الشبكة الموضعية لهذه الملاحظة", style = MaterialTheme.typography.titleLarge, color = c.foreground)
-            Text("${graph?.nodes?.size ?: 0} عقدة متصلة · انقر مرتين على أي عقدة لفتحها", style = MaterialTheme.typography.bodySmall, color = c.muted)
+            Text(tr("الشبكة الموضعية لهذه الملاحظة"), style = MaterialTheme.typography.titleLarge, color = c.foreground)
+            Text(trf("%1\$s عقدة متصلة · انقر مرتين على أي عقدة لفتحها", graph?.nodes?.size ?: 0), style = MaterialTheme.typography.bodySmall, color = c.muted)
             Spacer(modifier = Modifier.height(10.dp))
             Box(
                 modifier = Modifier.fillMaxWidth().height(310.dp).clip(RoundedCornerShape(20.dp)).background(c.background),
@@ -244,14 +247,14 @@ internal fun EditorSnapshotsSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surface) {
         Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("سجل النسخ المحلية (${snapshots.size})", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                Text(trf("سجل النسخ المحلية (%1\$s)", snapshots.size), style = MaterialTheme.typography.titleLarge, color = c.foreground)
                 Button(
                     onClick = onSaveSnapshotNow,
                     colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                ) { Text("حفظ لقطة") }
+                ) { Text(tr("حفظ لقطة")) }
             }
             if (snapshots.isEmpty()) {
-                Text("تُحفظ النسخ تلقائياً عند مغادرة الملاحظة أو الضغط على «لقطة».", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                Text(tr("تُحفظ النسخ تلقائياً عند مغادرة الملاحظة أو الضغط على «لقطة»."), style = MaterialTheme.typography.bodySmall, color = c.muted)
             } else {
                 snapshots.forEach { snap ->
                     Surface(
@@ -273,7 +276,7 @@ internal fun EditorSnapshotsSheet(
                                 onClick = { onRestoreSnapshot(snap) },
                                 border = BorderStroke(1.dp, c.primary),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            ) { Text("استعادة", style = MaterialTheme.typography.labelSmall, color = c.primary) }
+                            ) { Text(tr("استعادة"), style = MaterialTheme.typography.labelSmall, color = c.primary) }
                         }
                     }
                 }
@@ -294,7 +297,7 @@ internal fun EditorFolderPickerSheet(
     val c = MoriyumiTheme.colors
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surface) {
         Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("اختر مجلد الملاحظة", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+            Text(tr("اختر مجلد الملاحظة"), style = MaterialTheme.typography.titleLarge, color = c.foreground)
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = if (selectedFolderId == null) c.surfaceTint else c.background,
@@ -302,7 +305,7 @@ internal fun EditorFolderPickerSheet(
                     onSelectFolder(null)
                 },
             ) {
-                Text("بدون مجلد", style = MaterialTheme.typography.bodyMedium, color = c.foreground, modifier = Modifier.padding(12.dp))
+                Text(tr("بدون مجلد"), style = MaterialTheme.typography.bodyMedium, color = c.foreground, modifier = Modifier.padding(12.dp))
             }
             folders.forEach { f ->
                 Surface(
@@ -344,8 +347,8 @@ internal fun EditorExportSheet(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("استخراج وتصدير الملاحظة", style = MaterialTheme.typography.titleLarge, color = c.foreground)
-            Text("اختر الصيغة لحفظ الملف مباشرة على جهازك أو في Google Drive:", style = MaterialTheme.typography.bodySmall, color = c.muted)
+            Text(tr("استخراج وتصدير الملاحظة"), style = MaterialTheme.typography.titleLarge, color = c.foreground)
+            Text(tr("اختر الصيغة لحفظ الملف مباشرة على جهازك أو في Google Drive:"), style = MaterialTheme.typography.bodySmall, color = c.muted)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
@@ -356,7 +359,7 @@ internal fun EditorExportSheet(
                 ) {
                     Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(17.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("PDF عربي")
+                    Text(tr("PDF عربي"))
                 }
                 Button(
                     onClick = { onExportDocx("$safeBaseName.docx") },
@@ -377,7 +380,7 @@ internal fun EditorExportSheet(
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("ملف نصي (.txt)", color = c.primary)
+                    Text(tr("ملف نصي (.txt)"), color = c.primary)
                 }
                 OutlinedButton(
                     onClick = { onExportMd("$safeBaseName.md") },
@@ -401,7 +404,7 @@ internal fun EditorExportSheet(
                     Icon(Icons.Rounded.Park, contentDescription = null, tint = c.secondary, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = if (!hasTreeId) "تحويل إلى بذرة في غابة الأفكار" else "تفريع غصن فكرة جديد من هذه الملاحظة",
+                        text = if (!hasTreeId) tr("تحويل إلى بذرة في غابة الأفكار") else tr("تفريع غصن فكرة جديد من هذه الملاحظة"),
                         color = c.secondary,
                     )
                 }

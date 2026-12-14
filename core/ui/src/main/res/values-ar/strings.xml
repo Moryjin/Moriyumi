@@ -1,0 +1,1317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vx_0001" formatted="false">\n&gt; [!tip] ملاحظة\n&gt; </string>
+    <string name="vx_0002"> + ملصق %1$s</string>
+    <string name="vx_0003"> · تم ترقية هدفك القادم تلقائياً إلى %1$s كلمة!</string>
+    <string name="vx_0004" formatted="false"> · 🖼️ صورة</string>
+    <string name="vx_0005">## الفصل %1$s: %2$s</string>
+    <string name="vx_0006" formatted="false">## صفحة </string>
+    <string name="vx_0007" formatted="false">## فهرس الفصول</string>
+    <string name="vx_0008" formatted="false">${h}س ${m}د</string>
+    <string name="vx_0009" formatted="false">${m}د ${s}ث</string>
+    <string name="vx_0010" formatted="false">${s}ث</string>
+    <string name="vx_0011">%1$s\nتقدمك اليوم: %2$s / %3$s كلمة</string>
+    <string name="vx_0012">%1$s (+ إنشاء)</string>
+    <string name="vx_0013">%1$s / %2$s كلمة · %3$s عقدة · %4$s</string>
+    <string name="vx_0014">%1$s / %2$s كلمة · %3$s عقدة · %4$s شجرة</string>
+    <string name="vx_0015">%1$s / %2$s مهام منجزة</string>
+    <string name="vx_0016">%1$s · %2$s صفحة · آخر صفحة %3$s</string>
+    <string name="vx_0017">%1$s · %2$s ملاحظة · %3$s كلمة</string>
+    <string name="vx_0018">%1$s اتصال</string>
+    <string name="vx_0019">%1$s دفتر رقمي · 5 قوالب ورق</string>
+    <string name="vx_0020">%1$s دقائق</string>
+    <string name="vx_0021">%1$s رابط</string>
+    <string name="vx_0022">%1$s شجرة · أشكال متعددة، صور، وتحديد موضع حر</string>
+    <string name="vx_0023">%1$s صادر · %2$s خلفي</string>
+    <string name="vx_0024">%1$s عقدة · %2$s رابط · %3$s</string>
+    <string name="vx_0025">%1$s عقدة · %2$s رابط سهمي</string>
+    <string name="vx_0026">%1$s عقدة · %2$s سهم</string>
+    <string name="vx_0027">%1$s عقدة متصلة · انقر مرتين على أي عقدة لفتحها</string>
+    <string name="vx_0028">%1$s عقدة معرفية · %2$s رابط متشابك</string>
+    <string name="vx_0029">%1$s فصل/ملاحظة</string>
+    <string name="vx_0030">%1$s كلمة</string>
+    <string name="vx_0031">%1$s كلمة حقيقية · عمق %2$s%3$s</string>
+    <string name="vx_0032">%1$s مجلد · %2$s وسم</string>
+    <string name="vx_0033">%1$s مستحقة اليوم · %2$s إجمالي</string>
+    <string name="vx_0034">%1$s ملاحظة · التزام %2$s يوم</string>
+    <string name="vx_0035">%1$s ملاحظة محذوفة</string>
+    <string name="vx_0036">%1$s ملاحظة مسجلة</string>
+    <string name="vx_0037">%1$s. %2$s (%3$s كلمة)</string>
+    <string name="vx_0038">%1$s: %2$s كلمة</string>
+    <string name="vx_0039" formatted="false">**نص**</string>
+    <string name="vx_0040" formatted="false">+ صف</string>
+    <string name="vx_0041" formatted="false">+ عمود</string>
+    <string name="vx_0042">+%1$s كلمة</string>
+    <string name="vx_0043" formatted="false">- عمود</string>
+    <string name="vx_0044" formatted="false">/استيراد</string>
+    <string name="vx_0045" formatted="false">/قالب</string>
+    <string name="vx_0046" formatted="false">/كوكب</string>
+    <string name="vx_0047" formatted="false">/مظهر</string>
+    <string name="vx_0048" formatted="false">/يومية</string>
+    <string name="vx_0049" formatted="false">1 · التنظيم والوقت</string>
+    <string name="vx_0050" formatted="false">1,000 كلمة (ذهبي)</string>
+    <string name="vx_0051" formatted="false">2 · الاستوديوهات الإبداعية</string>
+    <string name="vx_0052" formatted="false">3 · الخزنة والنظام</string>
+    <string name="vx_0053" formatted="false">5 دقائق كتابة الآن خير من ساعة تصفح!</string>
+    <string name="vx_0054" formatted="false">500 كلمة (فضّي)</string>
+    <string name="vx_0055">&gt; تأليف: %1$s</string>
+    <string name="vx_0056" formatted="false">PDF عربي</string>
+    <string name="vx_0057" formatted="false">VÆLITH 1.0 «رين»</string>
+    <string name="vx_0058" formatted="false">VÆLITH 1.0.0 — رين (Ren)</string>
+    <string name="vx_0059" formatted="false">VÆLITH v1.0.0 «رين»</string>
+    <string name="vx_0060" formatted="false">VÆLITH · فاليث «رين»</string>
+    <string name="vx_0061" formatted="false">[#*_`&gt;\\[\\]()!.,،؛:؟</string>
+    <string name="vx_0062" formatted="false">[[رابط]]</string>
+    <string name="vx_0063" formatted="false">morax21hp (v6 ريماي)</string>
+    <string name="vx_0064" formatted="false">v6 «ريماي»</string>
+    <string name="vx_0065">· ~%1$s د</string>
+    <string name="vx_0066" formatted="false">· جارٍ الحفظ…</string>
+    <string name="vx_0067" formatted="false">· حفظ تلقائي</string>
+    <string name="vx_0068" formatted="false">· ✓ محفوظ تلقائياً</string>
+    <string name="vx_0069" formatted="false">آخر نسخة لـ Drive: </string>
+    <string name="vx_0070" formatted="false">آسيا</string>
+    <string name="vx_0071" formatted="false">آيسلندا</string>
+    <string name="vx_0072" formatted="false">آيو</string>
+    <string name="vx_0073" formatted="false">أبريل</string>
+    <string name="vx_0074">أبعاد الصورة تتجاوز الحد الآمن (%1$s×%2$s)</string>
+    <string name="vx_0075" formatted="false">أبعاد الصورة غير صالحة أو الملف تالف</string>
+    <string name="vx_0076" formatted="false">أدخل 6 أرقام على الأقل للرمز الجديد</string>
+    <string name="vx_0077" formatted="false">أدخل الرمز السري أو استخدم البصمة للمتابعة</string>
+    <string name="vx_0078" formatted="false">أدخل الرمز السري الحالي لإيقاف القفل</string>
+    <string name="vx_0079" formatted="false">أدخل مفتاح الاسترداد ورمزاً سرياً جديداً (6 أرقام على الأقل)</string>
+    <string name="vx_0080" formatted="false">أرشيف Word يحتوي عدداً غير آمن من العناصر</string>
+    <string name="vx_0081" formatted="false">أزرق منتصف الليل</string>
+    <string name="vx_0082" formatted="false">أسبوع التزام</string>
+    <string name="vx_0083" formatted="false">أسبوعياً</string>
+    <string name="vx_0084" formatted="false">أستراليا</string>
+    <string name="vx_0085" formatted="false">أسطورة الكلمات</string>
+    <string name="vx_0086" formatted="false">أسطورة فاليث</string>
+    <string name="vx_0087" formatted="false">أسطوري</string>
+    <string name="vx_0088" formatted="false">أسفل</string>
+    <string name="vx_0089" formatted="false">أسفل الملاحظة</string>
+    <string name="vx_0090" formatted="false">أسلوب Zettelkasten لربط الأفكار الدائمة</string>
+    <string name="vx_0091" formatted="false">أسود عميق موفّر للطاقة لشاشات OLED</string>
+    <string name="vx_0092" formatted="false">أصبحت هذه الملاحظة بذرة في غابة الأفكار!</string>
+    <string name="vx_0093" formatted="false">أضف عناوين باستخدام # أو ## أو ### لتظهر هنا كفهرس قفز فوري.</string>
+    <string name="vx_0094" formatted="false">أضف عناوين بصيغة # أو ## داخل الملاحظة لتظهر هنا تلقائياً.</string>
+    <string name="vx_0095" formatted="false">أضف عُقداً بأشكال متعددة (فكرة، قرار، بداية/نهاية، ملاحظة)، اسحبها بحرية على اللوحة، اربطها بأسهم مُعنونة، وصدّرها كصورة PNG عالية الدقة.</string>
+    <string name="vx_0096">أضف غصناً ثانوياً متفرعاً (أو فرعاً رئيسياً ثالثاً بـ %1$s+ كلمة) لتنسيق الشجرة</string>
+    <string name="vx_0097" formatted="false">أضف مهمة جديدة...</string>
+    <string name="vx_0098">أطول ستريك: %1$s يوم</string>
+    <string name="vx_0099" formatted="false">أعدها</string>
+    <string name="vx_0100" formatted="false">أعلى</string>
+    <string name="vx_0101" formatted="false">أعلى الملاحظة</string>
+    <string name="vx_0102" formatted="false">أعماق الأحلام والأسرار الهادئة</string>
+    <string name="vx_0103" formatted="false">أغسطس</string>
+    <string name="vx_0104" formatted="false">أفريقيا</string>
+    <string name="vx_0105" formatted="false">أفغانستان</string>
+    <string name="vx_0106" formatted="false">أفكار</string>
+    <string name="vx_0107" formatted="false">أفكار خاطفة وملاحظات سريعة</string>
+    <string name="vx_0108" formatted="false">أفكار صافية تحت الجليد</string>
+    <string name="vx_0109" formatted="false">أفكارك لا تزال حية — ارجع الآن واكتب بضعة أسطر قبل أن تبرد!</string>
+    <string name="vx_0110" formatted="false">أفهم — ولّد المفتاح</string>
+    <string name="vx_0111" formatted="false">أقسام ذكية</string>
+    <string name="vx_0112">أقمار %1$s:</string>
+    <string name="vx_0113" formatted="false">أكبر قمر للأبحاث العميقة</string>
+    <string name="vx_0114" formatted="false">أكتوبر</string>
+    <string name="vx_0115" formatted="false">أكمل 500 كلمة متماسكة لتحصل على الإزهار الفضّي (+300 XP)</string>
+    <string name="vx_0116" formatted="false">ألبوم الـ 100 ملصق</string>
+    <string name="vx_0117" formatted="false">ألمانيا</string>
+    <string name="vx_0118" formatted="false">ألوان وخصائص وكوكب الملاحظة</string>
+    <string name="vx_0119" formatted="false">أمريكا</string>
+    <string name="vx_0120" formatted="false">أمريكا الجنوبية</string>
+    <string name="vx_0121" formatted="false">أمريكا الشمالية</string>
+    <string name="vx_0122" formatted="false">أنا مساعدك الشخصي في فاليث (VÆLITH) — سآخذك في جولة سريعة لتبدأ بأقوى انطلاقة ممكنة.</string>
+    <string name="vx_0123">أنجزت هدف اليوم (%1$s كلمة)! ستريك: %2$s يوم (+120 XP)%3$s</string>
+    <string name="vx_0124" formatted="false">أنشئ عدداً غير محدود من الأشجار، اختر شكلها (شجرة، فطيرة، هرم مقلوب، أو كرة 3D)، ضع ملاحظاتك في المكان الذي تريده، وأضف صوراً مباشرة على أغصانها!</string>
+    <string name="vx_0125" formatted="false">أنشئ ملاحظة نصية أو قائمة مهام أو دفتر حبر، أو استورد ملف Word / PDF / Markdown دون إنترنت.</string>
+    <string name="vx_0126" formatted="false">أنهيت كل مراجعات اليوم! 🎉</string>
+    <string name="vx_0127" formatted="false">أهلاً بك في خزنتك المعرفية الخاصة!</string>
+    <string name="vx_0128" formatted="false">أو 1,000+ كلمة لتحصل على الشجرة الذهبية الأسطورية (+650 XP + ملصق نادر)</string>
+    <string name="vx_0129" formatted="false">أو حوّل ملاحظة موجودة لشجرة مستقلة:</string>
+    <string name="vx_0130" formatted="false">أوامر سريعة</string>
+    <string name="vx_0131" formatted="false">أوبسيديان VÆLITH</string>
+    <string name="vx_0132" formatted="false">أوبسيديان زجاجي بحواف بلاتينية ووميض بنفسجي ملكي</string>
+    <string name="vx_0133" formatted="false">أورانوس</string>
+    <string name="vx_0134" formatted="false">أوركسترا الصمت</string>
+    <string name="vx_0135" formatted="false">أوروبا</string>
+    <string name="vx_0136" formatted="false">أوزبكستان</string>
+    <string name="vx_0137" formatted="false">أوقيانوسيا</string>
+    <string name="vx_0138" formatted="false">أوكرانيا</string>
+    <string name="vx_0139" formatted="false">أولويات اليوم، الأفكار، والمراجعة المسائية</string>
+    <string name="vx_0140" formatted="false">أيرلندا</string>
+    <string name="vx_0141" formatted="false">إثيوبيا</string>
+    <string name="vx_0142">إجمالي الأيام المنجزة: %1$s</string>
+    <string name="vx_0143" formatted="false">إدارة</string>
+    <string name="vx_0144" formatted="false">إدراج الجدول</string>
+    <string name="vx_0145">إدراج رابط جديد [[%1$s]]</string>
+    <string name="vx_0146" formatted="false">إذا غادرت التطبيق أثناء الجلسة تصلك تحذيرات متكررة للعودة برسالتك الخاصة</string>
+    <string name="vx_0147" formatted="false">إذن الميكروفون للتسجيل المحلي</string>
+    <string name="vx_0148" formatted="false">إزالة الصورة</string>
+    <string name="vx_0149" formatted="false">إزهار الغابة الفضي</string>
+    <string name="vx_0150" formatted="false">إسبانيا</string>
+    <string name="vx_0151" formatted="false">إشارة مرجعية</string>
+    <string name="vx_0152" formatted="false">إضافة</string>
+    <string name="vx_0153" formatted="false">إضافة صورة</string>
+    <string name="vx_0154" formatted="false">إضافة عقدة للخطاطة</string>
+    <string name="vx_0155" formatted="false">إضافة كوكب جديد</string>
+    <string name="vx_0156" formatted="false">إضافة مجلد جديد</string>
+    <string name="vx_0157" formatted="false">إضافة ملاحظة / غصن</string>
+    <string name="vx_0158" formatted="false">إضافة وسم جديد</string>
+    <string name="vx_0159" formatted="false">إعادة</string>
+    <string name="vx_0160" formatted="false">إعادة التوسيط</string>
+    <string name="vx_0161" formatted="false">إعادة توليد مفتاح الاسترداد الاختياري</string>
+    <string name="vx_0162" formatted="false">إعادة جولة المساعد</string>
+    <string name="vx_0163" formatted="false">إغلاق</string>
+    <string name="vx_0164" formatted="false">إغلاق التبويب</string>
+    <string name="vx_0165" formatted="false">إغلاق ملء الشاشة</string>
+    <string name="vx_0166" formatted="false">إفراغ السلة</string>
+    <string name="vx_0167" formatted="false">إلغاء</string>
+    <string name="vx_0168" formatted="false">إلغاء التثبيت</string>
+    <string name="vx_0169" formatted="false">إلغاء القفل السري</string>
+    <string name="vx_0170" formatted="false">إلهام يومي</string>
+    <string name="vx_0171" formatted="false">إمبراطور المخطوطات</string>
+    <string name="vx_0172">إنجاز اليوم: %1$s / %2$s كلمة</string>
+    <string name="vx_0173" formatted="false">إنجاز جميل</string>
+    <string name="vx_0174" formatted="false">إنجازات الأسبوع وتصحيح المسار للأسبوع القادم</string>
+    <string name="vx_0175" formatted="false">إنجازات هادئة بلا مقاطعة</string>
+    <string name="vx_0176" formatted="false">إندونيسيا</string>
+    <string name="vx_0177" formatted="false">إنسيلادوس</string>
+    <string name="vx_0178" formatted="false">إنشاء</string>
+    <string name="vx_0179" formatted="false">إنشاء أول خطاطة الآن</string>
+    <string name="vx_0180" formatted="false">إنشاء الكوكب</string>
+    <string name="vx_0181" formatted="false">إنشاء جديد</string>
+    <string name="vx_0182" formatted="false">إنشاء خطاطة جديدة</string>
+    <string name="vx_0183" formatted="false">إنشاء شجرة جديدة 🌱</string>
+    <string name="vx_0184" formatted="false">إنشاء في خزنتك</string>
+    <string name="vx_0185" formatted="false">إنشاء مجلد جديد</string>
+    <string name="vx_0186" formatted="false">إنشاء ملاحظة جديدة</string>
+    <string name="vx_0187">إنشاء ملاحظة جديدة «%1$s»</string>
+    <string name="vx_0188" formatted="false">إنشاء ملاحظة من قالب جاهز</string>
+    <string name="vx_0189" formatted="false">إيران</string>
+    <string name="vx_0190" formatted="false">إيطاليا</string>
+    <string name="vx_0191" formatted="false">إيقاع هادئ</string>
+    <string name="vx_0192" formatted="false">إيقاف</string>
+    <string name="vx_0193" formatted="false">إيقاف المؤقت</string>
+    <string name="vx_0194" formatted="false">إيقاف جلسة الكتابة</string>
+    <string name="vx_0195" formatted="false">ابحث داخل الملاحظة...</string>
+    <string name="vx_0196" formatted="false">ابحث عن عقدة للتحليق إليها على الكوكب...</string>
+    <string name="vx_0197" formatted="false">ابحث عن ملاحظة أو اكتب / للأوامر...</string>
+    <string name="vx_0198" formatted="false">ابحث في ملاحظاتك والوسوم #...</string>
+    <string name="vx_0199" formatted="false">ابدأ التدوين لتضيء خريطتك المعرفية</string>
+    <string name="vx_0200" formatted="false">ابدأ الكتابة الآن</string>
+    <string name="vx_0201" formatted="false">ابدأ بكتابة جذور هذه الفكرة هنا حبة بحبة...</string>
+    <string name="vx_0202" formatted="false">اجتماع — {{date}}</string>
+    <string name="vx_0203" formatted="false">احتفظ بهذا المفتاح في مكان آمن الآن ولن يُعرض مجدداً:</string>
+    <string name="vx_0204" formatted="false">احمِ ملاحظاتك الخاصة برمز سري (6 أرقام على الأقل) وبصمة جهازك.</string>
+    <string name="vx_0205" formatted="false">اختر Google Drive من قائمة الحفظ</string>
+    <string name="vx_0206" formatted="false">اختر الشكل البصري للشجرة:</string>
+    <string name="vx_0207" formatted="false">اختر الصيغة لحفظ الملف مباشرة على جهازك أو في Google Drive:</string>
+    <string name="vx_0208" formatted="false">اختر المظهر (مع انتقال لوني سلس)</string>
+    <string name="vx_0209" formatted="false">اختر الهدف...</string>
+    <string name="vx_0210" formatted="false">اختر عدد الكلمات الذي تريد كتابته يومياً للحفاظ على الستريك، واكتب رسالتك لنفسك التي ينبّهك بها مؤقت الكتابة الصارم إذا خرجت من التطبيق:</string>
+    <string name="vx_0211" formatted="false">اختر قالب ورق أعلاه للبدء بالكتابة اليدوية، استخدام شريط المذاكرة (Study Tape)، ومؤشر الليزر — مجاناً وبلا حد للدفاتر!</string>
+    <string name="vx_0212" formatted="false">اختر لغة الواجهة المفضلة لديك (يتغيّر الاتجاه والنصوص فوراً)</string>
+    <string name="vx_0213" formatted="false">اختر مجلد الملاحظة</string>
+    <string name="vx_0214" formatted="false">اختر مجلداً</string>
+    <string name="vx_0215" formatted="false">اختر ملاحظة من القائمة أو أنشئ ملاحظة جديدة</string>
+    <string name="vx_0216" formatted="false">اختر هدفك اليومي (كلمة / يوم):</string>
+    <string name="vx_0217" formatted="false">اربط أفكارك بـ [[الروابط المعرفية]] و #الوسوم الفورية</string>
+    <string name="vx_0218" formatted="false">اربط ملاحظاتك باستخدام [[اسم الملاحظة]] أو الوسوم #وسم لتنمو خريطتك المعرفية هنا.</string>
+    <string name="vx_0219" formatted="false">ارجع للكتابة الآن! مؤقت فاليث يعمل</string>
+    <string name="vx_0220" formatted="false">ارسم خطاطاتك واستكشف كوكب أفكارك!</string>
+    <string name="vx_0221" formatted="false">ارفع هدفك تلقائياً كلما أتممت فترة متواصلة</string>
+    <string name="vx_0222" formatted="false">ازرع أول شجرة فكرة الآن 🌱</string>
+    <string name="vx_0223" formatted="false">ازرع أول شجرة فكرة في فاليث</string>
+    <string name="vx_0224" formatted="false">ازرع بذرة فكرة وراقبها تزهر شجرة!</string>
+    <string name="vx_0225" formatted="false">استبدال</string>
+    <string name="vx_0226" formatted="false">استبدال بـ...</string>
+    <string name="vx_0227" formatted="false">استخدام الرمز السري</string>
+    <string name="vx_0228" formatted="false">استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك</string>
+    <string name="vx_0229" formatted="false">استخراج PDF / Word / TXT</string>
+    <string name="vx_0230" formatted="false">استخراج النص</string>
+    <string name="vx_0231" formatted="false">استخراج وتصدير الملاحظة</string>
+    <string name="vx_0232" formatted="false">استخرج أي ملاحظة بضغطة واحدة إلى PDF أو Word أو TXT أو MD</string>
+    <string name="vx_0233" formatted="false">استرداد خزنة VÆLITH</string>
+    <string name="vx_0234" formatted="false">استرداد وفتح الخزنة</string>
+    <string name="vx_0235" formatted="false">استعادة</string>
+    <string name="vx_0236" formatted="false">استعادة من Drive</string>
+    <string name="vx_0237" formatted="false">استعادة نسخة</string>
+    <string name="vx_0238">استلام %1$s (+%2$s XP)</string>
+    <string name="vx_0239" formatted="false">استوديو الخطاطات</string>
+    <string name="vx_0240" formatted="false">استوديو خطاطات بـ 5 أشكال هندسية وأسهم مُعنونة وتصدير PNG</string>
+    <string name="vx_0241" formatted="false">استوديو صناعة الخطاطات</string>
+    <string name="vx_0242" formatted="false">استيراد</string>
+    <string name="vx_0243" formatted="false">استيراد ملف (MD · PDF · Word)</string>
+    <string name="vx_0244" formatted="false">استيراد ملف MD أو PDF أو Word</string>
+    <string name="vx_0245" formatted="false">اسحب أي عقدة!</string>
+    <string name="vx_0246" formatted="false">اسم الخزنة</string>
+    <string name="vx_0247" formatted="false">اسم الخطاطة</string>
+    <string name="vx_0248" formatted="false">اسم الكوكب (مثلاً: روايتي)</string>
+    <string name="vx_0249" formatted="false">اسم المجلد</string>
+    <string name="vx_0250" formatted="false">اسم الملاحظة (لا يظهر داخل النص)</string>
+    <string name="vx_0251" formatted="false">اسم الملف غير آمن أو يحتوي على مسار اجتياز (Path Traversal)</string>
+    <string name="vx_0252" formatted="false">اسم الوسم</string>
+    <string name="vx_0253" formatted="false">اسم عنصر غير آمن داخل ملف Word</string>
+    <string name="vx_0254" formatted="false">اسم قمر تابع (اختياري)</string>
+    <string name="vx_0255" formatted="false">اضبط هدفك اليومي للكلمات والتصعيد التلقائي والستريك، وخصّص رسالة العودة للكتابة في المؤقت، أو أعد تشغيل جولة المساعد التعريفية.</string>
+    <string name="vx_0256" formatted="false">اضبط هدفك اليومي ورسالة العودة للكتابة</string>
+    <string name="vx_0257" formatted="false">اضغط أي مربع</string>
+    <string name="vx_0258" formatted="false">اضغط بدء الكتابة لتفعيل المراقبة الذكية ضد التشتت</string>
+    <string name="vx_0259" formatted="false">اضغط على أي ملصق مفتوح لتعيينه كشعار مميز لخزنتك في المستكشف الجانبي.</string>
+    <string name="vx_0260" formatted="false">اضغط على العقدة الهدف لرسم السهم</string>
+    <string name="vx_0261" formatted="false">اضغط لفتح الملاحظة بعد التحقق</string>
+    <string name="vx_0262" formatted="false">اضغط للكتابة...</string>
+    <string name="vx_0263" formatted="false">افتح الخزنة بالرمز السري أولاً</string>
+    <string name="vx_0264" formatted="false">افتح الملاحظة في فاليث</string>
+    <string name="vx_0265" formatted="false">افتح اليوم</string>
+    <string name="vx_0266" formatted="false">افتح فاليث للتحقق وعرض الملاحظة</string>
+    <string name="vx_0267" formatted="false">افتح فاليث للوصول إلى ملاحظاتك</string>
+    <string name="vx_0268" formatted="false">افتح يومية هذا التاريخ ←</string>
+    <string name="vx_0269" formatted="false">افتراضي</string>
+    <string name="vx_0270" formatted="false">اقتباس</string>
+    <string name="vx_0271">اكتب %1$s كلمة إضافية في البذرة الأساسية لتنبت وتتحول إلى شتلة 🌿</string>
+    <string name="vx_0272" formatted="false">اكتب 1,000 كلمة إجمالية</string>
+    <string name="vx_0273" formatted="false">اكتب 10,000 كلمة إجمالية</string>
+    <string name="vx_0274" formatted="false">اكتب 100 كلمة في خزنتك</string>
+    <string name="vx_0275" formatted="false">اكتب 100,000 كلمة إجمالية</string>
+    <string name="vx_0276" formatted="false">اكتب 2,500 كلمة إجمالية</string>
+    <string name="vx_0277" formatted="false">اكتب 25,000 كلمة إجمالية</string>
+    <string name="vx_0278" formatted="false">اكتب 5,000 كلمة إجمالية</string>
+    <string name="vx_0279" formatted="false">اكتب 50,000 كلمة إجمالية</string>
+    <string name="vx_0280" formatted="false">اكتب 500 كلمة إجمالية</string>
+    <string name="vx_0281">اكتب أكثر أو استورد مستنداً لفتح هذا الملصق (%1$s)</string>
+    <string name="vx_0282" formatted="false">اكتب أو استورد مستنداً لفتح ملصق جديد!</string>
+    <string name="vx_0283" formatted="false">اكتب اقتباسك هنا...</string>
+    <string name="vx_0284" formatted="false">اكتب بحرية هنا... (يدعم [[الروابط]] و #الوسوم)</string>
+    <string name="vx_0285" formatted="false">اكتب تفاصيل هذا الغصن المتفرّع هنا...</string>
+    <string name="vx_0286" formatted="false">اكتب داخل أي ملاحظة سطراً بصيغة:\nالسؤال :: الإجابة\nمثل: عاصمة فلسطين :: القدس\nوسيحوّلها فاليث تلقائياً لبطاقات تكرار متباعد SM-2!</string>
+    <string name="vx_0287" formatted="false">اكشف الإجابة</string>
+    <string name="vx_0288" formatted="false">الأحد</string>
+    <string name="vx_0289" formatted="false">الأربعاء</string>
+    <string name="vx_0290" formatted="false">الأرجنتين</string>
+    <string name="vx_0291" formatted="false">الأردن</string>
+    <string name="vx_0292" formatted="false">الأرض</string>
+    <string name="vx_0293" formatted="false">الأساطير</string>
+    <string name="vx_0294" formatted="false">الأسود الأوبسيدياني الكلاسيكي مع الفضة والعاج</string>
+    <string name="vx_0295">الأعمدة: %1$s</string>
+    <string name="vx_0296">الإصدار المثبّت: %1$s — يفتح صفحة التحميل الرسمية في متصفحك دون أي اتصال داخل التطبيق.</string>
+    <string name="vx_0297" formatted="false">الإعدادات</string>
+    <string name="vx_0298" formatted="false">الإعدادات والخزنة</string>
+    <string name="vx_0299" formatted="false">الإمارات</string>
+    <string name="vx_0300" formatted="false">الإنجازات</string>
+    <string name="vx_0301" formatted="false">الابتكار والتفكير خارج الصندوق</string>
+    <string name="vx_0302" formatted="false">الاثنين</string>
+    <string name="vx_0303" formatted="false">الاقتباسات، الأفكار الجوهرية، والروابط المعرفية</string>
+    <string name="vx_0304" formatted="false">الالتزام اليومي · 4 / 5</string>
+    <string name="vx_0305">الانتقال إلى %1$s</string>
+    <string name="vx_0306" formatted="false">الانتقال السريع والأوامر</string>
+    <string name="vx_0307" formatted="false">البحرين</string>
+    <string name="vx_0308" formatted="false">البداية</string>
+    <string name="vx_0309" formatted="false">البرازيل</string>
+    <string name="vx_0310" formatted="false">البرتغال</string>
+    <string name="vx_0311" formatted="false">التالي</string>
+    <string name="vx_0312" formatted="false">التالية</string>
+    <string name="vx_0313" formatted="false">التبديل إلى التحرير المتصل للنص الكامل</string>
+    <string name="vx_0314" formatted="false">التحقق من التحديثات</string>
+    <string name="vx_0315" formatted="false">التحقق من وجود تحديث جديد الآن</string>
+    <string name="vx_0316" formatted="false">التحليل والخطوة الأولى</string>
+    <string name="vx_0317" formatted="false">التشتيت لحظي، لكن ما تكتبه يبقى! عُد إلى فاليث وأكمل جلستك.</string>
+    <string name="vx_0318" formatted="false">التشيك</string>
+    <string name="vx_0319" formatted="false">التصعيد التدريجي التلقائي للهدف</string>
+    <string name="vx_0320" formatted="false">التفاصيل</string>
+    <string name="vx_0321" formatted="false">التقويم وذكريات اليوم</string>
+    <string name="vx_0322" formatted="false">الثلاثاء</string>
+    <string name="vx_0323" formatted="false">الجزائر</string>
+    <string name="vx_0324">الجلسة نشطة · كتبت +%1$s كلمة حتى الآن</string>
+    <string name="vx_0325" formatted="false">الجمال والفن والإلهام الأدبي</string>
+    <string name="vx_0326" formatted="false">الجمعة</string>
+    <string name="vx_0327" formatted="false">الحالة</string>
+    <string name="vx_0328">الحجم الحالي: %1$sx</string>
+    <string name="vx_0329" formatted="false">الحضور، القرارات، وخطوات التنفيذ</string>
+    <string name="vx_0330" formatted="false">الحكمة</string>
+    <string name="vx_0331" formatted="false">الحماية والنسخ · 5 / 5</string>
+    <string name="vx_0332" formatted="false">الختم الخرافي الكامل</string>
+    <string name="vx_0333" formatted="false">الخزنة السرية مقفلة — يجب التحقق من الرمز قبل حفظ الملاحظة السرية</string>
+    <string name="vx_0334" formatted="false">الخطاطات</string>
+    <string name="vx_0335" formatted="false">الخطاطات والكوكب 3D · 3 / 5</string>
+    <string name="vx_0336" formatted="false">الخطوة التالية لنمو الشجرة</string>
+    <string name="vx_0337" formatted="false">الخميس</string>
+    <string name="vx_0338" formatted="false">الخيال</string>
+    <string name="vx_0339" formatted="false">الدنمارك</string>
+    <string name="vx_0340" formatted="false">الرؤية، المراحل، والمخاطر المحتملة</string>
+    <string name="vx_0341" formatted="false">الرحلة</string>
+    <string name="vx_0342" formatted="false">الرمز الجديد يجب أن يكون 6 خانات على الأقل</string>
+    <string name="vx_0343" formatted="false">الرمز الحالي مطلوب للإيقاف</string>
+    <string name="vx_0344" formatted="false">الرمز السري</string>
+    <string name="vx_0345" formatted="false">الرمز السري الجديد (6 أرقام على الأقل)</string>
+    <string name="vx_0346">الرمز السري الجديد يجب أن يتكون من %1$s أرقام على الأقل</string>
+    <string name="vx_0347" formatted="false">الرمز السري الحالي (مطلوب للتعديل أو الإيقاف)</string>
+    <string name="vx_0348" formatted="false">الرمز السري الحالي غير صحيح</string>
+    <string name="vx_0349" formatted="false">الرمز السري غير صحيح</string>
+    <string name="vx_0350" formatted="false">الرمز السري لفتح الملاحظة</string>
+    <string name="vx_0351">الرمز غير صحيح — تم القفل المؤقت لمدة %1$s ثانية</string>
+    <string name="vx_0352">الروابط الخلفية (%1$s) · غير مربوطة (%2$s)</string>
+    <string name="vx_0353">الروابط الصادرة (%1$s)</string>
+    <string name="vx_0354" formatted="false">الزهرة</string>
+    <string name="vx_0355" formatted="false">السابق</string>
+    <string name="vx_0356" formatted="false">السابقة</string>
+    <string name="vx_0357" formatted="false">السبت</string>
+    <string name="vx_0358" formatted="false">السعودية</string>
+    <string name="vx_0359" formatted="false">السلة</string>
+    <string name="vx_0360">السلسلة: %1$s يوم · الكلمات: %2$s · %3$s</string>
+    <string name="vx_0361" formatted="false">السماح بفتح القفل بالبصمة</string>
+    <string name="vx_0362" formatted="false">السنغال</string>
+    <string name="vx_0363" formatted="false">السودان</string>
+    <string name="vx_0364" formatted="false">السويد</string>
+    <string name="vx_0365" formatted="false">الشبكة الموضعية</string>
+    <string name="vx_0366" formatted="false">الشبكة الموضعية لهذه الملاحظة</string>
+    <string name="vx_0367" formatted="false">الشتلة تتوقف بانتظارك حتى تفرّع منها غصنين على الأقل</string>
+    <string name="vx_0368" formatted="false">الشجرة</string>
+    <string name="vx_0369" formatted="false">الشرارة الأولى</string>
+    <string name="vx_0370" formatted="false">الشمس</string>
+    <string name="vx_0371" formatted="false">الشهر التالي</string>
+    <string name="vx_0372" formatted="false">الشهر السابق</string>
+    <string name="vx_0373">الصفوف: %1$s</string>
+    <string name="vx_0374" formatted="false">الصومال</string>
+    <string name="vx_0375" formatted="false">الصين</string>
+    <string name="vx_0376" formatted="false">الطبيعة</string>
+    <string name="vx_0377" formatted="false">الطموح والمشاريع والتحديات</string>
+    <string name="vx_0378" formatted="false">العراق</string>
+    <string name="vx_0379">العقدة المختارة: %1$s</string>
+    <string name="vx_0380" formatted="false">العقل الثاني</string>
+    <string name="vx_0381" formatted="false">العنصر</string>
+    <string name="vx_0382" formatted="false">العودة</string>
+    <string name="vx_0383" formatted="false">العودة إلى الرمز السري</string>
+    <string name="vx_0384">العودة إلى مصدر PDF · صفحة %1$s</string>
+    <string name="vx_0385" formatted="false">العودة للكتابة</string>
+    <string name="vx_0386">الفصل %1$s</string>
+    <string name="vx_0387" formatted="false">الفكرة الأساسية</string>
+    <string name="vx_0388" formatted="false">الفلبين</string>
+    <string name="vx_0389" formatted="false">الفن</string>
+    <string name="vx_0390" formatted="false">القائمة الجانبية</string>
+    <string name="vx_0391">القسم %1$s</string>
+    <string name="vx_0392">القفل مفعّل — رمزك محمي بـ PBKDF2 600k ومفتاح Keystore، والقفل التلقائي بعد %1$s دقيقة.</string>
+    <string name="vx_0393" formatted="false">القمر</string>
+    <string name="vx_0394" formatted="false">الكل</string>
+    <string name="vx_0395" formatted="false">الكل (100)</string>
+    <string name="vx_0396" formatted="false">الكوكب</string>
+    <string name="vx_0397" formatted="false">الكوكب والقمر (نقل فوري)</string>
+    <string name="vx_0398" formatted="false">الكونغو</string>
+    <string name="vx_0399" formatted="false">الكويت</string>
+    <string name="vx_0400" formatted="false">المؤقت والهدف اليومي</string>
+    <string name="vx_0401" formatted="false">المترابطة</string>
+    <string name="vx_0402" formatted="false">المثبّتة</string>
+    <string name="vx_0403" formatted="false">المجلدات والوسوم</string>
+    <string name="vx_0404" formatted="false">المجموعة الشمسية</string>
+    <string name="vx_0405" formatted="false">المجموعة الشمسية وكوكب الأرض</string>
+    <string name="vx_0406">المراجعات: %1$s · الفاصل القادم: %2$s يوم</string>
+    <string name="vx_0407" formatted="false">المرسم</string>
+    <string name="vx_0408" formatted="false">المريخ</string>
+    <string name="vx_0409" formatted="false">المساهمون في الميزات والأفكار:</string>
+    <string name="vx_0410" formatted="false">المستند الكامل</string>
+    <string name="vx_0411" formatted="false">المستوى</string>
+    <string name="vx_0412">المستوى %1$s · %2$s/%3$s إنجاز · %4$s ملصق</string>
+    <string name="vx_0413" formatted="false">المشتري</string>
+    <string name="vx_0414" formatted="false">المصدر أو التوقيع</string>
+    <string name="vx_0415" formatted="false">المطوّر ومؤسس المشروع</string>
+    <string name="vx_0416" formatted="false">المغرب</string>
+    <string name="vx_0417" formatted="false">المغلقة</string>
+    <string name="vx_0418" formatted="false">المفتوحة</string>
+    <string name="vx_0419" formatted="false">المفضلة</string>
+    <string name="vx_0420" formatted="false">المقدمة</string>
+    <string name="vx_0421" formatted="false">المكسيك</string>
+    <string name="vx_0422" formatted="false">الملاحظات</string>
+    <string name="vx_0423" formatted="false">الملاحظات التي تحذفها تظهر هنا لإمكانية استعادتها لاحقاً.</string>
+    <string name="vx_0424" formatted="false">الملاحظات المثبتة في شريط الإشعارات</string>
+    <string name="vx_0425" formatted="false">الملاحظة غير موجودة</string>
+    <string name="vx_0426" formatted="false">الملف فارغ</string>
+    <string name="vx_0427" formatted="false">الملف ليس مستند PDF صالحاً (ترويسة %PDF- مفقودة)</string>
+    <string name="vx_0428" formatted="false">الملف ليس مستند Word (.docx) صالحاً أو أنه محمي بكلمة مرور</string>
+    <string name="vx_0429" formatted="false">الملف يحتوي بيانات ثنائية غير نصية ولا يمكن استيراده كمستند Markdown</string>
+    <string name="vx_0430" formatted="false">الموسوعات والكتب والمعرفة الكبرى</string>
+    <string name="vx_0431" formatted="false">النتيجة النهائية</string>
+    <string name="vx_0432" formatted="false">النجوم</string>
+    <string name="vx_0433" formatted="false">النرويج</string>
+    <string name="vx_0434" formatted="false">النسخ الاحتياطي المشفّر</string>
+    <string name="vx_0435" formatted="false">النسخ الاحتياطي عبر Google Drive</string>
+    <string name="vx_0436" formatted="false">النص المستخرج من مستند Word يتجاوز الحد الأقصى المسموح</string>
+    <string name="vx_0437">النص المستخرج من ملف PDF يتجاوز الحد الآمن (%1$s حرف)</string>
+    <string name="vx_0438" formatted="false">النص المشارك فارغ</string>
+    <string name="vx_0439">النص المشارك يتجاوز الحد الآمن (%1$s حرف)</string>
+    <string name="vx_0440" formatted="false">النص المشفر تالف أو ناقص</string>
+    <string name="vx_0441" formatted="false">النمسا</string>
+    <string name="vx_0442" formatted="false">الهدف اليومي للكلمات والستريك</string>
+    <string name="vx_0443" formatted="false">الهدوء</string>
+    <string name="vx_0444" formatted="false">الهند</string>
+    <string name="vx_0445" formatted="false">الوسوم المعرفية (#)</string>
+    <string name="vx_0446" formatted="false">اليابان</string>
+    <string name="vx_0447" formatted="false">اليمن</string>
+    <string name="vx_0448" formatted="false">اليوم</string>
+    <string name="vx_0449">اليوم: %1$s / %2$s كلمة</string>
+    <string name="vx_0450" formatted="false">اليومية</string>
+    <string name="vx_0451" formatted="false">اليونان</string>
+    <string name="vx_0452" formatted="false">انتقال سريع</string>
+    <string name="vx_0453" formatted="false">انسخ صورة من المتصفح أو شاركها إلى فاليث لإضافتها فوراً دون إنترنت</string>
+    <string name="vx_0454" formatted="false">انطلاقة صاروخية</string>
+    <string name="vx_0455" formatted="false">باكستان</string>
+    <string name="vx_0456" formatted="false">بحث</string>
+    <string name="vx_0457" formatted="false">بحث واستبدال</string>
+    <string name="vx_0458" formatted="false">بحر اللؤلؤ</string>
+    <string name="vx_0459" formatted="false">بدء جلسة الكتابة الآن</string>
+    <string name="vx_0460" formatted="false">بدأ المؤقت، لكن فعّل إشعارات التطبيق لتصلك تحذيرات المغادرة!</string>
+    <string name="vx_0461" formatted="false">بدأ مؤقت الكتابة الصارم — تركيز كامل!</string>
+    <string name="vx_0462" formatted="false">بدأ مؤقت الكتابة الصارم! لو خرجت سننبهك للعودة.</string>
+    <string name="vx_0463" formatted="false">بداية / نهاية</string>
+    <string name="vx_0464" formatted="false">بداية كاتب</string>
+    <string name="vx_0465" formatted="false">بداية مشرقة</string>
+    <string name="vx_0466" formatted="false">بدون عنوان</string>
+    <string name="vx_0467" formatted="false">بدون مجلد</string>
+    <string name="vx_0468" formatted="false">بدون مجلد (الكل)</string>
+    <string name="vx_0469" formatted="false">بذرة الإلهام الأولى</string>
+    <string name="vx_0470" formatted="false">بذرة فكرة</string>
+    <string name="vx_0471" formatted="false">بذرة فكرة جديدة</string>
+    <string name="vx_0472" formatted="false">بريطانيا</string>
+    <string name="vx_0473" formatted="false">بطاقات الحفظ (SM-2)</string>
+    <string name="vx_0474" formatted="false">بطاقة اقتباس PNG</string>
+    <string name="vx_0475" formatted="false">بطاقة فكرة مترابطة</string>
+    <string name="vx_0476" formatted="false">بعد 2س</string>
+    <string name="vx_0477" formatted="false">بعد 30د</string>
+    <string name="vx_0478" formatted="false">بلجيكا</string>
+    <string name="vx_0479" formatted="false">بنغلاديش</string>
+    <string name="vx_0480" formatted="false">بنفسجي ناعم</string>
+    <string name="vx_0481" formatted="false">بنما</string>
+    <string name="vx_0482" formatted="false">بوصلة البحار</string>
+    <string name="vx_0483" formatted="false">بوصلة المعرفة</string>
+    <string name="vx_0484" formatted="false">بولندا</string>
+    <string name="vx_0485" formatted="false">بيانات مفتاح الاسترداد غير مكتملة</string>
+    <string name="vx_0486" formatted="false">بياناتك محمية ومستعدّة للانطلاق!</string>
+    <string name="vx_0487" formatted="false">بيرو</string>
+    <string name="vx_0488" formatted="false">تأكيد حذف الملاحظة</string>
+    <string name="vx_0489" formatted="false">تأمل عميق</string>
+    <string name="vx_0490" formatted="false">تأملات ليلية وخواطر هادئة</string>
+    <string name="vx_0491" formatted="false">تاج الأوبسيديان</string>
+    <string name="vx_0492" formatted="false">تاج التركيز</string>
+    <string name="vx_0493" formatted="false">تايلاند</string>
+    <string name="vx_0494" formatted="false">تبديل العرض (الشبكة)</string>
+    <string name="vx_0495" formatted="false">تبديل العرض (القائمة)</string>
+    <string name="vx_0496" formatted="false">تبديل العرض (كانبان)</string>
+    <string name="vx_0497" formatted="false">تبديل المظهر</string>
+    <string name="vx_0498" formatted="false">تبديل مظهر الاستوديو فوراً</string>
+    <string name="vx_0499" formatted="false">تبديل وضع قائمة المهام</string>
+    <string name="vx_0500">تبقّى %1$s كلمة حقيقية عبر فروع الشجرة لتزهر بالكامل وتستلم مكافأتك (%2$s كلمة) 🌸</string>
+    <string name="vx_0501" formatted="false">تثبيت</string>
+    <string name="vx_0502" formatted="false">تثبيت الملاحظة في شريط الإشعارات</string>
+    <string name="vx_0503">تثبيت ملاحظة على «%1$s»</string>
+    <string name="vx_0504" formatted="false">تجميع ككتاب</string>
+    <string name="vx_0505" formatted="false">تحديث الرمز</string>
+    <string name="vx_0506" formatted="false">تحديد موضع العقد بالسحب</string>
+    <string name="vx_0507" formatted="false">تحذير هام — مفتاح الاسترداد</string>
+    <string name="vx_0508" formatted="false">تحرير</string>
+    <string name="vx_0509" formatted="false">تحويل إلى بذرة في غابة الأفكار</string>
+    <string name="vx_0510" formatted="false">تخطي</string>
+    <string name="vx_0511">تذكير #%1$s — صفحتك بانتظارك في فاليث!</string>
+    <string name="vx_0512" formatted="false">تذكيرات ملاحظات فاليث</string>
+    <string name="vx_0513" formatted="false">تراجع</string>
+    <string name="vx_0514" formatted="false">ترايتون</string>
+    <string name="vx_0515" formatted="false">تركواز عميق</string>
+    <string name="vx_0516" formatted="false">تركيا</string>
+    <string name="vx_0517" formatted="false">تسمية السهم (اختياري: نعم / لا / يؤدي إلى)</string>
+    <string name="vx_0518" formatted="false">تسمية الملاحظة</string>
+    <string name="vx_0519" formatted="false">تسمية الملاحظة في الخزنة</string>
+    <string name="vx_0520" formatted="false">تشغيل</string>
+    <string name="vx_0521" formatted="false">تشغيل/إيقاف المدار</string>
+    <string name="vx_0522" formatted="false">تشيلي</string>
+    <string name="vx_0523" formatted="false">تصدير PDF المعلَّق</string>
+    <string name="vx_0524" formatted="false">تصدير PDF معلَّق</string>
+    <string name="vx_0525" formatted="false">تصدير PNG</string>
+    <string name="vx_0526" formatted="false">تصدير الخزنة كملف مضغوط (.zip)</string>
+    <string name="vx_0527" formatted="false">تصدير ومشاركة PNG</string>
+    <string name="vx_0528" formatted="false">تصدير ومشاركة الخطاطة كصورة PNG</string>
+    <string name="vx_0529" formatted="false">تصغير</string>
+    <string name="vx_0530" formatted="false">تصفية لونية</string>
+    <string name="vx_0531" formatted="false">تصفية وألوان</string>
+    <string name="vx_0532" formatted="false">تصنيف في مجلد</string>
+    <string name="vx_0533" formatted="false">تعديل</string>
+    <string name="vx_0534" formatted="false">تعديل العقدة</string>
+    <string name="vx_0535">تعذر إنشاء البطاقة: %1$s</string>
+    <string name="vx_0536" formatted="false">تعذر إنشاء ملف Markdown</string>
+    <string name="vx_0537" formatted="false">تعذر إنشاء ملف PDF</string>
+    <string name="vx_0538" formatted="false">تعذر إنشاء ملف TXT</string>
+    <string name="vx_0539" formatted="false">تعذر إنشاء ملف Word</string>
+    <string name="vx_0540" formatted="false">تعذر إنشاء ملف ZIP</string>
+    <string name="vx_0541" formatted="false">تعذر استيراد الملف</string>
+    <string name="vx_0542">تعذر التصدير: %1$s</string>
+    <string name="vx_0543" formatted="false">تعذر تحديث الرمز</string>
+    <string name="vx_0544" formatted="false">تعذر تصدير PDF المعلَّق</string>
+    <string name="vx_0545">تعذر تصدير ZIP: %1$s</string>
+    <string name="vx_0546" formatted="false">تعذر تصدير الصورة</string>
+    <string name="vx_0547">تعذر حفظ النسخة: %1$s</string>
+    <string name="vx_0548" formatted="false">تعذر فتح المتصفح للتحقق من التحديثات</string>
+    <string name="vx_0549" formatted="false">تعذر فتح الملف للحفظ</string>
+    <string name="vx_0550" formatted="false">تعذر فتح خزنة الجهاز الآمنة</string>
+    <string name="vx_0551" formatted="false">تعذر فتح مفتاح التشفير</string>
+    <string name="vx_0552" formatted="false">تعذر فتح ملف PDF</string>
+    <string name="vx_0553" formatted="false">تعذر قبول الصورة المشاركة</string>
+    <string name="vx_0554" formatted="false">تعذر قبول النص المشارك</string>
+    <string name="vx_0555" formatted="false">تعذر قراءة الملف النصي</string>
+    <string name="vx_0556" formatted="false">تعذر قراءة ملف PDF</string>
+    <string name="vx_0557" formatted="false">تعذر قراءة ملف Word</string>
+    <string name="vx_0558" formatted="false">تعذرت استعادة الملف — تأكد من كلمة المرور.</string>
+    <string name="vx_0559">تعذرت المزامنة المحلية: %1$s</string>
+    <string name="vx_0560">تعذرت مشاركة النسخة: %1$s</string>
+    <string name="vx_0561" formatted="false">تعليقات PDF</string>
+    <string name="vx_0562" formatted="false">تغيير الصورة</string>
+    <string name="vx_0563" formatted="false">تغيير حجم الكوكب</string>
+    <string name="vx_0564" formatted="false">تفتح الإنجازات بصمت في صالة الإنجازات دون تنبيهات أثناء الكتابة</string>
+    <string name="vx_0565" formatted="false">تفريع غصن</string>
+    <string name="vx_0566" formatted="false">تفريع غصن فكرة جديد من هذه الملاحظة</string>
+    <string name="vx_0567" formatted="false">تفريع والكتابة</string>
+    <string name="vx_0568" formatted="false">تفعيل التحرير بالأقسام الذكي (أسرع للنصوص الضخمة)</string>
+    <string name="vx_0569" formatted="false">تفعيل القفل</string>
+    <string name="vx_0570" formatted="false">تفعيل مفتاح استرداد اختياري للطوارئ</string>
+    <string name="vx_0571" formatted="false">تقويم الملاحظات والذكريات</string>
+    <string name="vx_0572" formatted="false">تكبير</string>
+    <string name="vx_0573" formatted="false">تكرار التحذيرات إذا لم ترجع:</string>
+    <string name="vx_0574" formatted="false">تلاوة صوتية</string>
+    <string name="vx_0575" formatted="false">تلقائي</string>
+    <string name="vx_0576" formatted="false">تم</string>
+    <string name="vx_0577" formatted="false">تم إخراج الملاحظة إلى «الكل»</string>
+    <string name="vx_0578" formatted="false">تم إرسال النسخة إلى Google Drive بنجاح</string>
+    <string name="vx_0579">تم إرفاق %1$s</string>
+    <string name="vx_0580" formatted="false">تم إلغاء التذكير</string>
+    <string name="vx_0581" formatted="false">تم إلغاء القفل السري</string>
+    <string name="vx_0582" formatted="false">تم إنشاء المجلد</string>
+    <string name="vx_0583">تم إنشاء ملاحظة مرتبطة بصفحة %1$s</string>
+    <string name="vx_0584" formatted="false">تم إيقاف القفل بنجاح</string>
+    <string name="vx_0585" formatted="false">تم إيقاف مؤقت الكتابة</string>
+    <string name="vx_0586">تم استبدال %1$s موضع</string>
+    <string name="vx_0587" formatted="false">تم استخراج الملاحظة بصيغة TXT بنجاح!</string>
+    <string name="vx_0588" formatted="false">تم استخراج النص كملاحظة</string>
+    <string name="vx_0589">تم استيراد «%1$s» بنجاح!</string>
+    <string name="vx_0590" formatted="false">تم التقاط النص المشترك داخل فاليث</string>
+    <string name="vx_0591">تم النقل إلى «%1$s»</string>
+    <string name="vx_0592" formatted="false">تم تثبيت الصورة على العقدة بنجاح</string>
+    <string name="vx_0593" formatted="false">تم تثبيت الملاحظة في شريط الإشعارات 📌</string>
+    <string name="vx_0594">تم تجميع «%1$s» ككتاب منسّق في ملاحظاتك!</string>
+    <string name="vx_0595" formatted="false">تم تحديث اسم الخزنة</string>
+    <string name="vx_0596" formatted="false">تم تحويل الإشارة إلى رابط معرفي!</string>
+    <string name="vx_0597" formatted="false">تم تحويل الملاحظة إلى شجرة مستقلة!</string>
+    <string name="vx_0598" formatted="false">تم تصدير الملاحظة بصيغة PDF بنجاح</string>
+    <string name="vx_0599" formatted="false">تم تصدير كامل الخزنة كملفات Markdown (.zip) متوافقة مع Obsidian!</string>
+    <string name="vx_0600" formatted="false">تم تصدير مستند Word (.docx) بنجاح!</string>
+    <string name="vx_0601">تم تعيين «%1$s» شعاراً لخزنتك!</string>
+    <string name="vx_0602" formatted="false">تم تفريع غصن فكرة جديد!</string>
+    <string name="vx_0603" formatted="false">تم تفعيل القفل السري لهذه الملاحظة 🔒</string>
+    <string name="vx_0604" formatted="false">تم تفعيل/تحديث خزنة الأمان بنجاح</string>
+    <string name="vx_0605">تم تقييد المحاولات مؤقتاً — انتظر %1$s ثانية</string>
+    <string name="vx_0606" formatted="false">تم جدولة التذكير المحلي بنجاح 🔔</string>
+    <string name="vx_0607" formatted="false">تم حفظ إعدادات مؤقت الكتابة والرسالة!</string>
+    <string name="vx_0608" formatted="false">تم حفظ التسجيل الصوتي</string>
+    <string name="vx_0609" formatted="false">تم حفظ الصورة داخل الملاحظة</string>
+    <string name="vx_0610" formatted="false">تم حفظ الصورة محلياً داخل ملاحظة جديدة</string>
+    <string name="vx_0611" formatted="false">تم حفظ النسخة الاحتياطية المشفّرة بنجاح.</string>
+    <string name="vx_0612" formatted="false">تم حفظ لقطة الآن</string>
+    <string name="vx_0613" formatted="false">تم حفظ ملف Markdown (.md) بنجاح!</string>
+    <string name="vx_0614" formatted="false">تم حفظ ملف النسخة الاحتياطية بنجاح.</string>
+    <string name="vx_0615" formatted="false">تم حفظ نسخة محلية في السجل</string>
+    <string name="vx_0616">تم حفظ هدفك اليومي (%1$s كلمة) بنجاح!</string>
+    <string name="vx_0617" formatted="false">تم ختم الكبسولة الزمنية ⏳</string>
+    <string name="vx_0618" formatted="false">تم رفض مستند Word لاحتوائه على تعريف DOCTYPE/ENTITY غير آمن</string>
+    <string name="vx_0619" formatted="false">تم فتح الكبسولة الزمنية</string>
+    <string name="vx_0620" formatted="false">تم فك التثبيت من الشريط</string>
+    <string name="vx_0621" formatted="false">تم نسخ مفتاح الاسترداد كعنصر حساس</string>
+    <string name="vx_0622" formatted="false">تم نقل الملاحظة إلى سلة المحذوفات</string>
+    <string name="vx_0623" formatted="false">تم نقل الملاحظة إلى وجهتها الكونية بنجاح 🪐</string>
+    <string name="vx_0624" formatted="false">تم وضع الملاحظة على الشجرة!</string>
+    <string name="vx_0625" formatted="false">تمت إزالة شعار الخزنة</string>
+    <string name="vx_0626">تمت استعادة النسخة الاحتياطية بنجاح (%1$s ملاحظة).</string>
+    <string name="vx_0627" formatted="false">تمت استعادة هذه النسخة</string>
+    <string name="vx_0628">تمت الاستعادة بنجاح (%1$s ملاحظة)</string>
+    <string name="vx_0629">تمت مزامنة %1$s ملاحظة داخل المجلد المحلي بنجاح</string>
+    <string name="vx_0630" formatted="false">تملأ التاريخ واليوم والروابط تلقائياً</string>
+    <string name="vx_0631" formatted="false">تنبيه</string>
+    <string name="vx_0632" formatted="false">تنبيه فوري</string>
+    <string name="vx_0633" formatted="false">تنبيهات مستمرة تُعيدك إلى الكتابة عند مغادرة التطبيق أثناء جلسة التركيز</string>
+    <string name="vx_0634" formatted="false">تنزانيا</string>
+    <string name="vx_0635" formatted="false">تنسيق النسخة المشفّرة غير صالح</string>
+    <string name="vx_0636" formatted="false">تنين الخيال</string>
+    <string name="vx_0637" formatted="false">توسيط</string>
+    <string name="vx_0638" formatted="false">توصية أمنية: رمزك الحالي أقصر من 6 أرقام — يُنصح بتحديثه إلى 6 أرقام على الأقل لحماية أقوى.</string>
+    <string name="vx_0639">توقفت الشتلة عند حدها! فرّع منها %1$s غصن رئيسي (%2$s+ كلمة لكل غصن) لتنمو شجرة 🌳</string>
+    <string name="vx_0640" formatted="false">توقيع رسمي دائم يحفظ خزنتك بسلاسة مع كل تحديث قادم</string>
+    <string name="vx_0641" formatted="false">تونس</string>
+    <string name="vx_0642" formatted="false">تيتان</string>
+    <string name="vx_0643" formatted="false">تيتانيا</string>
+    <string name="vx_0644" formatted="false">تُحفظ النسخ تلقائياً عند مغادرة الملاحظة أو الضغط على «لقطة».</string>
+    <string name="vx_0645" formatted="false">تُطبّق الزيادة كل:</string>
+    <string name="vx_0646" formatted="false">ث</string>
+    <string name="vx_0647" formatted="false">ثبّت أي ملاحظة ملونة أو قائمة مهام لتظهر هنا فوراً</string>
+    <string name="vx_0648" formatted="false">ج</string>
+    <string name="vx_0649" formatted="false">جارٍ استيراد المستند...</string>
+    <string name="vx_0650">جارٍ الانتقال إلى %1$s...</string>
+    <string name="vx_0651">جارٍ الانتقال إلى قمر %1$s...</string>
+    <string name="vx_0652" formatted="false">جارٍ التحقق...</string>
+    <string name="vx_0653" formatted="false">جارٍ التشفير...</string>
+    <string name="vx_0654" formatted="false">جارٍ فك التشفير...</string>
+    <string name="vx_0655" formatted="false">جدول</string>
+    <string name="vx_0656" formatted="false">جزر القمر</string>
+    <string name="vx_0657" formatted="false">جنوب أفريقيا</string>
+    <string name="vx_0658" formatted="false">جوهرة الأزل</string>
+    <string name="vx_0659" formatted="false">جوهرة الفكرة</string>
+    <string name="vx_0660" formatted="false">جيبوتي</string>
+    <string name="vx_0661" formatted="false">جيد</string>
+    <string name="vx_0662" formatted="false">ح</string>
+    <string name="vx_0663" formatted="false">حارس الخزنة العظمى</string>
+    <string name="vx_0664" formatted="false">حافظ على الستريك اليومي ولا تكسر السلسلة!</string>
+    <string name="vx_0665" formatted="false">حافظ على سلسلة كتابة 100 يوم</string>
+    <string name="vx_0666" formatted="false">حافظ على سلسلة كتابة 14 يوماً</string>
+    <string name="vx_0667" formatted="false">حافظ على سلسلة كتابة 3 أيام</string>
+    <string name="vx_0668" formatted="false">حافظ على سلسلة كتابة 30 يوماً</string>
+    <string name="vx_0669" formatted="false">حافظ على سلسلة كتابة 7 أيام</string>
+    <string name="vx_0670" formatted="false">حبر أسود</string>
+    <string name="vx_0671" formatted="false">حبر العنبر</string>
+    <string name="vx_0672" formatted="false">حبر داكن</string>
+    <string name="vx_0673" formatted="false">حبر سماوي</string>
+    <string name="vx_0674" formatted="false">حبر متدفق</string>
+    <string name="vx_0675" formatted="false">حجر أوبسيديان</string>
+    <string name="vx_0676" formatted="false">حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)</string>
+    <string name="vx_0677">حجم الكوكب: %1$sx</string>
+    <string name="vx_0678" formatted="false">حجم الملف النصي يتجاوز الحد الآمن</string>
+    <string name="vx_0679" formatted="false">حجم الملف النصي يتجاوز الحد الآمن (15 ميجابايت)</string>
+    <string name="vx_0680" formatted="false">حجم النسخة المشفّرة يتجاوز الحد الآمن</string>
+    <string name="vx_0681">حجم خط المحرّر: %1$s</string>
+    <string name="vx_0682" formatted="false">حجم مستند Word المفكوك يتجاوز الحد الآمن (20 MB)</string>
+    <string name="vx_0683" formatted="false">حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)</string>
+    <string name="vx_0684" formatted="false">حجم ملف Word المضغوط يتجاوز الحد الآمن (25 MB)</string>
+    <string name="vx_0685" formatted="false">حدّد عقدة بالضغط عليها أولاً ثم اضغط ربط</string>
+    <string name="vx_0686" formatted="false">حدّد هدفك اليومي واجعله يتطوّر تدريجياً حسب وتيرتك</string>
+    <string name="vx_0687" formatted="false">حذف</string>
+    <string name="vx_0688" formatted="false">حذف الخطاطة</string>
+    <string name="vx_0689" formatted="false">حذف الكوكب</string>
+    <string name="vx_0690" formatted="false">حذف الملاحظة</string>
+    <string name="vx_0691" formatted="false">حذف الوسم</string>
+    <string name="vx_0692" formatted="false">حذف نهائي</string>
+    <string name="vx_0693" formatted="false">حرّك العقد بيدك</string>
+    <string name="vx_0694" formatted="false">حرّك الكوكب واختر أي نقطة!</string>
+    <string name="vx_0695" formatted="false">حفظ</string>
+    <string name="vx_0696" formatted="false">حفظ إعدادات المؤقت والرسالة</string>
+    <string name="vx_0697" formatted="false">حفظ الحجم</string>
+    <string name="vx_0698" formatted="false">حفظ النسخة الاحتياطية في Google Drive</string>
+    <string name="vx_0699" formatted="false">حفظ الهدف اليومي والإعدادات</string>
+    <string name="vx_0700" formatted="false">حفظ لقطة</string>
+    <string name="vx_0701" formatted="false">حفظ نسخة احتياطية</string>
+    <string name="vx_0702" formatted="false">حقيبة رحالة</string>
+    <string name="vx_0703" formatted="false">حكيم الكلمات</string>
+    <string name="vx_0704" formatted="false">حلقات الانضباط والتنظيم الزمني</string>
+    <string name="vx_0705" formatted="false">حلقات فلكية حول الكوكب</string>
+    <string name="vx_0706" formatted="false">حماية معاينة التطبيقات الأخيرة</string>
+    <string name="vx_0707" formatted="false">حوّل أفكارك إلى مخططات بصرية قابلة للتحريك، واستعرض روابط خزنتك على كوكب ثلاثي الأبعاد.</string>
+    <string name="vx_0708" formatted="false">خ</string>
+    <string name="vx_0709" formatted="false">خاتم الحكماء</string>
+    <string name="vx_0710" formatted="false">خرافي</string>
+    <string name="vx_0711" formatted="false">خريطة الالتزام (12 أسبوعاً)</string>
+    <string name="vx_0712" formatted="false">خريطة طريق</string>
+    <string name="vx_0713" formatted="false">خزنة VÆLITH مقفلة</string>
+    <string name="vx_0714" formatted="false">خزنة الأمان والقفل</string>
+    <string name="vx_0715" formatted="false">خزنة فاليث</string>
+    <string name="vx_0716" formatted="false">خزنة محصّنة</string>
+    <string name="vx_0717" formatted="false">خزنة محلية 100% بلا إنترنت · خصوصية كاملة</string>
+    <string name="vx_0718" formatted="false">خزنة محلية نقية بدون إنترنت</string>
+    <string name="vx_0719" formatted="false">خزنتك جاهزة لأول فكرة</string>
+    <string name="vx_0720" formatted="false">خصائص وتصدير</string>
+    <string name="vx_0721" formatted="false">خطأ غير متوقع</string>
+    <string name="vx_0722" formatted="false">خطاطات ومخططات انسيابية دون إنترنت</string>
+    <string name="vx_0723" formatted="false">خطاطة أفكار</string>
+    <string name="vx_0724" formatted="false">خطاطة جديدة</string>
+    <string name="vx_0725" formatted="false">خطة مشروع</string>
+    <string name="vx_0726" formatted="false">خطة مشروع — {{date}}</string>
+    <string name="vx_0727" formatted="false">خطط بعيدة المدى</string>
+    <string name="vx_0728" formatted="false">خطوة أولى</string>
+    <string name="vx_0729" formatted="false">خطوة واحدة صغيرة الآن تصنع فصلاً كاملاً — ارجع لصفحتك فوراً.</string>
+    <string name="vx_0730" formatted="false">دفاتر الحبر والورق</string>
+    <string name="vx_0731" formatted="false">دفاتر الحبر والورق (Jnotes)</string>
+    <string name="vx_0732">دفتر %1$s</string>
+    <string name="vx_0733" formatted="false">دفتر المعرفة</string>
+    <string name="vx_0734" formatted="false">دفتر حبر</string>
+    <string name="vx_0735" formatted="false">دفتر حبر جديد</string>
+    <string name="vx_0736" formatted="false">دفتر حبر وقلم متعدد الصفحات</string>
+    <string name="vx_0737" formatted="false">دقة الصورة تتجاوز الحد الآمن للذاكرة (16 ميجابكسل)</string>
+    <string name="vx_0738" formatted="false">دقيقة واحدة</string>
+    <string name="vx_0739" formatted="false">دوّن يومك وأفكارك بحرية هنا...</string>
+    <string name="vx_0740" formatted="false">ديسمبر</string>
+    <string name="vx_0741" formatted="false">ديموس</string>
+    <string name="vx_0742" formatted="false">ر</string>
+    <string name="vx_0743">رأس %1$s</string>
+    <string name="vx_0744" formatted="false">رائد الإبداع</string>
+    <string name="vx_0745" formatted="false">رائع</string>
+    <string name="vx_0746" formatted="false">رابط</string>
+    <string name="vx_0747" formatted="false">رابط Flexcil للصفحة</string>
+    <string name="vx_0748" formatted="false">رابط ذهبي</string>
+    <string name="vx_0749" formatted="false">رابط ملاحظة</string>
+    <string name="vx_0750" formatted="false">رانيا طلحان</string>
+    <string name="vx_0751" formatted="false">ربط بسهم</string>
+    <string name="vx_0752" formatted="false">ربط تلقائي</string>
+    <string name="vx_0753" formatted="false">ربط معرفي سريع [[...]]</string>
+    <string name="vx_0754" formatted="false">رجوع</string>
+    <string name="vx_0755" formatted="false">رجوع / القائمة</string>
+    <string name="vx_0756" formatted="false">رسالة ودّ</string>
+    <string name="vx_0757" formatted="false">رسالتك الشخصية التي تُعيدك للكتابة</string>
+    <string name="vx_0758" formatted="false">رسالتك لنفسك عند الخروج (اختياري)</string>
+    <string name="vx_0759" formatted="false">رسم السهم</string>
+    <string name="vx_0760" formatted="false">رمز سري جديد (6 إلى 12 رقم)</string>
+    <string name="vx_0761" formatted="false">روائي فاليث</string>
+    <string name="vx_0762" formatted="false">روح فاليث</string>
+    <string name="vx_0763" formatted="false">روسيا</string>
+    <string name="vx_0764" formatted="false">رومانيا</string>
+    <string name="vx_0765" formatted="false">رياح هادئة</string>
+    <string name="vx_0766" formatted="false">ريان فلكي</string>
+    <string name="vx_0767" formatted="false">ريشة ذهبية</string>
+    <string name="vx_0768" formatted="false">رين</string>
+    <string name="vx_0769" formatted="false">زجاج VÆLITH</string>
+    <string name="vx_0770" formatted="false">زجاج سماوي</string>
+    <string name="vx_0771" formatted="false">زحل</string>
+    <string name="vx_0772" formatted="false">زراعة أول شجرة فكرة</string>
+    <string name="vx_0773" formatted="false">زراعة والكتابة</string>
+    <string name="vx_0774" formatted="false">زمرد هادئ</string>
+    <string name="vx_0775" formatted="false">زهرة ياسمين</string>
+    <string name="vx_0776" formatted="false">زياد مفرح</string>
+    <string name="vx_0777" formatted="false">س</string>
+    <string name="vx_0778" formatted="false">ساعة رملية</string>
+    <string name="vx_0779" formatted="false">سبتمبر</string>
+    <string name="vx_0780">ستريك %1$s</string>
+    <string name="vx_0781">ستريك %1$s يوم</string>
+    <string name="vx_0782">ستريك: %1$s يوم</string>
+    <string name="vx_0783" formatted="false">سجل النسخ</string>
+    <string name="vx_0784">سجل النسخ المحلية (%1$s)</string>
+    <string name="vx_0785" formatted="false">سحابة هادئة</string>
+    <string name="vx_0786" formatted="false">سديم البنفسج</string>
+    <string name="vx_0787">سرعة الدورة الفلكية: %1$sx</string>
+    <string name="vx_0788" formatted="false">سريلانكا</string>
+    <string name="vx_0789" formatted="false">سطر أول</string>
+    <string name="vx_0790" formatted="false">سفير الخيال</string>
+    <string name="vx_0791" formatted="false">سكون الغابة</string>
+    <string name="vx_0792" formatted="false">سلة المحذوفات</string>
+    <string name="vx_0793" formatted="false">سلة المحذوفات فارغة</string>
+    <string name="vx_0794" formatted="false">سنغافورة</string>
+    <string name="vx_0795" formatted="false">سهل</string>
+    <string name="vx_0796" formatted="false">سوريا</string>
+    <string name="vx_0797" formatted="false">سويسرا</string>
+    <string name="vx_0798" formatted="false">سيد الكلمات</string>
+    <string name="vx_0799" formatted="false">سيد الملاحم</string>
+    <string name="vx_0800" formatted="false">شائع</string>
+    <string name="vx_0801" formatted="false">شبكة</string>
+    <string name="vx_0802" formatted="false">شبكة 2D</string>
+    <string name="vx_0803" formatted="false">شبكة أفكار</string>
+    <string name="vx_0804" formatted="false">شبكة الروابط</string>
+    <string name="vx_0805" formatted="false">شبكة المعرفة</string>
+    <string name="vx_0806" formatted="false">شتلة الفكر الحي</string>
+    <string name="vx_0807" formatted="false">شتلة تنتظر التفرّع</string>
+    <string name="vx_0808" formatted="false">شجرة أسطورية مزهرة</string>
+    <string name="vx_0809" formatted="false">شجرة الحكمة</string>
+    <string name="vx_0810" formatted="false">شجرة المعرفة المورقة</string>
+    <string name="vx_0811" formatted="false">شجرة المهارات والأفكار</string>
+    <string name="vx_0812" formatted="false">شجرة جديدة</string>
+    <string name="vx_0813">شجرة ذهبية مكتملة ومنسّقة (%1$s كلمة) — مؤهلة للمكافأة الأسطورية! 🏆</string>
+    <string name="vx_0814" formatted="false">شجرة عضوية</string>
+    <string name="vx_0815" formatted="false">شجرة فاليث الذهبية الأسطورية</string>
+    <string name="vx_0816" formatted="false">شجرة مزهرة مكتملة</string>
+    <string name="vx_0817">شجرة مزهرة مكتملة (%1$s كلمة) — استلم مكافأتك أو طوّرها إلى 1,000 كلمة للإزهار الذهبي 🌸</string>
+    <string name="vx_0818" formatted="false">شجرة مكتملة ومكافأتها محفوظة في غابتك 🏆</string>
+    <string name="vx_0819" formatted="false">شجرة مهارات</string>
+    <string name="vx_0820" formatted="false">شجرة نامية</string>
+    <string name="vx_0821" formatted="false">شجرتك جاهزة للإزهار الكامل!</string>
+    <string name="vx_0822" formatted="false">شرارة إبداع وبدايات</string>
+    <string name="vx_0823" formatted="false">شرارة الحماس</string>
+    <string name="vx_0824" formatted="false">شريط المذاكرة</string>
+    <string name="vx_0825" formatted="false">شعار الخزنة</string>
+    <string name="vx_0826" formatted="false">شعاع صباح</string>
+    <string name="vx_0827" formatted="false">شعلة الأتيليه</string>
+    <string name="vx_0828" formatted="false">شفق القطب</string>
+    <string name="vx_0829" formatted="false">شلال الأفكار</string>
+    <string name="vx_0830" formatted="false">شمس العنبر</string>
+    <string name="vx_0831" formatted="false">شمعة دافئة</string>
+    <string name="vx_0832" formatted="false">شهر من الإبداع</string>
+    <string name="vx_0833" formatted="false">صالة الإنجازات</string>
+    <string name="vx_0834" formatted="false">صالة الإنجازات والألبوم</string>
+    <string name="vx_0835" formatted="false">صامت</string>
+    <string name="vx_0836" formatted="false">صانع الخطاطات والمخططات الانسيابية</string>
+    <string name="vx_0837" formatted="false">صانع العوالم</string>
+    <string name="vx_0838" formatted="false">صعب</string>
+    <string name="vx_0839">صفحة %1$s / %2$s</string>
+    <string name="vx_0840">صفحة %1$s / %2$s · %3$s</string>
+    <string name="vx_0841">صفحة %1$s من %2$s</string>
+    <string name="vx_0842" formatted="false">صفحة PDF</string>
+    <string name="vx_0843" formatted="false">صفحة جديدة</string>
+    <string name="vx_0844" formatted="false">صفحة فارغة — اضغط «تحرير» في الأعلى للبدء.</string>
+    <string name="vx_0845" formatted="false">صوت</string>
+    <string name="vx_0846" formatted="false">صورة للعقدة</string>
+    <string name="vx_0847" formatted="false">صورة مرفقة</string>
+    <string name="vx_0848" formatted="false">صيغة الملف ليست صورة مدعومة</string>
+    <string name="vx_0849" formatted="false">صيغة الملف ليست صورة مدعومة (PNG / JPEG / WebP / GIF)</string>
+    <string name="vx_0850" formatted="false">ضوضاء بنية للتركيز</string>
+    <string name="vx_0851" formatted="false">طائرة ورقية</string>
+    <string name="vx_0852" formatted="false">طول IV غير صالح</string>
+    <string name="vx_0853" formatted="false">طول الملح غير صالح</string>
+    <string name="vx_0854" formatted="false">عاج VÆLITH</string>
+    <string name="vx_0855" formatted="false">عاج دافئ عالي التباين للقراءة والكتابة النهارية</string>
+    <string name="vx_0856" formatted="false">عادة راسخة</string>
+    <string name="vx_0857" formatted="false">عارض PDF</string>
+    <string name="vx_0858" formatted="false">عارض محلي</string>
+    <string name="vx_0859" formatted="false">عالم خاص بملاحظاتك</string>
+    <string name="vx_0860" formatted="false">عالمك اليومي والقارات</string>
+    <string name="vx_0861" formatted="false">عبدالعظيم الشريقي / موري</string>
+    <string name="vx_0862" formatted="false">عبقري التدوين</string>
+    <string name="vx_0863" formatted="false">عدد الكلمات اليومي المخصّص (50 – 20,000)</string>
+    <string name="vx_0864" formatted="false">عدد دورات KDF خارج النطاق الآمن</string>
+    <string name="vx_0865">عرض المزيد (+%1$s · %2$s/%3$s)</string>
+    <string name="vx_0866" formatted="false">عريض</string>
+    <string name="vx_0867" formatted="false">عشرة آلاف كلمة</string>
+    <string name="vx_0868" formatted="false">عطارد</string>
+    <string name="vx_0869">عقد وأغصان الشجرة (%1$s)</string>
+    <string name="vx_0870" formatted="false">عقدة</string>
+    <string name="vx_0871" formatted="false">علامة مرجعية</string>
+    <string name="vx_0872" formatted="false">علامة وقت</string>
+    <string name="vx_0873" formatted="false">عمق سماوي ليلي هادئ للكتابة والتركيز الطويل</string>
+    <string name="vx_0874" formatted="false">عمل</string>
+    <string name="vx_0875" formatted="false">عمود</string>
+    <string name="vx_0876" formatted="false">عميد المؤلفين</string>
+    <string name="vx_0877" formatted="false">عن فاليث (VÆLITH) والمطوّر والمساهمين</string>
+    <string name="vx_0878" formatted="false">عنبر ذهبي</string>
+    <string name="vx_0879" formatted="false">عند تفعيل القفل تُخفى معاينة التطبيق في قائمة التطبيقات الأخيرة على أندرويد 13+ مع إبقاء لقطات الشاشة مسموحة.</string>
+    <string name="vx_0880" formatted="false">عنقاء الإلهام</string>
+    <string name="vx_0881" formatted="false">عنوان</string>
+    <string name="vx_0882" formatted="false">عنوان الغصن الفرعي...</string>
+    <string name="vx_0883" formatted="false">عنوان الفكرة الأساسية...</string>
+    <string name="vx_0884" formatted="false">عوالم غنية بالقصص</string>
+    <string name="vx_0885" formatted="false">عُمان</string>
+    <string name="vx_0886" formatted="false">غابة الأفكار</string>
+    <string name="vx_0887" formatted="false">غابة الأفكار · 2 / 5</string>
+    <string name="vx_0888" formatted="false">غانا</string>
+    <string name="vx_0889" formatted="false">غانيميد</string>
+    <string name="vx_0890" formatted="false">غصن جديد</string>
+    <string name="vx_0891" formatted="false">غصن زيتون</string>
+    <string name="vx_0892" formatted="false">غصن فكرة جديد</string>
+    <string name="vx_0893" formatted="false">فارس القلم</string>
+    <string name="vx_0894" formatted="false">فاصل</string>
+    <string name="vx_0895" formatted="false">فاليث</string>
+    <string name="vx_0896" formatted="false">فاليث (VÆLITH) — مساحتك الخاصة والهادئة للكتابة والتفكير ودفاتر الحبر وبناء المعرفة. يعمل محلياً بالكامل على جهازك بخصوصية تامة.</string>
+    <string name="vx_0897" formatted="false">فبراير</string>
+    <string name="vx_0898" formatted="false">فتح</string>
+    <string name="vx_0899" formatted="false">فتح PDF</string>
+    <string name="vx_0900" formatted="false">فتح أو إنشاء ملاحظة اليوم</string>
+    <string name="vx_0901" formatted="false">فتح الجذر</string>
+    <string name="vx_0902" formatted="false">فتح الخزنة</string>
+    <string name="vx_0903" formatted="false">فتح الملاحظة</string>
+    <string name="vx_0904" formatted="false">فتح بالبصمة</string>
+    <string name="vx_0905" formatted="false">فتح خزنة VÆLITH</string>
+    <string name="vx_0906" formatted="false">فتح كوكب الخريطة الذهنية 3D</string>
+    <string name="vx_0907" formatted="false">فتح مبكر الآن</string>
+    <string name="vx_0908">فتحت شارة جديدة: %1$s (+%2$s XP)</string>
+    <string name="vx_0909" formatted="false">فراشة الإلهام</string>
+    <string name="vx_0910" formatted="false">فراغ OLED</string>
+    <string name="vx_0911" formatted="false">فرشاة رسم</string>
+    <string name="vx_0912" formatted="false">فرنسا</string>
+    <string name="vx_0913" formatted="false">فشل فك تشفير الملاحظة السرية</string>
+    <string name="vx_0914" formatted="false">فطيرة دائرية</string>
+    <string name="vx_0915" formatted="false">فكرة</string>
+    <string name="vx_0916" formatted="false">فكرة / خطوة</string>
+    <string name="vx_0917" formatted="false">فكرة — {{date}}</string>
+    <string name="vx_0918" formatted="false">فلسطين</string>
+    <string name="vx_0919" formatted="false">فنجان قهوة</string>
+    <string name="vx_0920" formatted="false">فنزويلا</string>
+    <string name="vx_0921" formatted="false">فنلندا</string>
+    <string name="vx_0922" formatted="false">فهرس التنقل</string>
+    <string name="vx_0923" formatted="false">فهرس العناوين</string>
+    <string name="vx_0924">فهرس العناوين (%1$s)</string>
+    <string name="vx_0925" formatted="false">فوبوس</string>
+    <string name="vx_0926" formatted="false">فوري</string>
+    <string name="vx_0927" formatted="false">في تبويب «الشجرة»، كل فكرة تبدأ ببذرة واحدة ثم تنمو شتلة وتتفرّع إلى أغصان وملاحظات مرتبطة.</string>
+    <string name="vx_0928" formatted="false">فيتنام</string>
+    <string name="vx_0929" formatted="false">فيجي</string>
+    <string name="vx_0930" formatted="false">قائمة</string>
+    <string name="vx_0931" formatted="false">قائمة مهام</string>
+    <string name="vx_0932" formatted="false">قائمة مهام ($done/${note.checklistItems.size}): $previewItems</string>
+    <string name="vx_0933">قائمة مهام (%1$s/%2$s)</string>
+    <string name="vx_0934" formatted="false">قائمة مهام تفاعلية</string>
+    <string name="vx_0935">قائمة مهام تفاعلية (%1$s / %2$s منجز)</string>
+    <string name="vx_0936" formatted="false">قالب</string>
+    <string name="vx_0937" formatted="false">قراءة</string>
+    <string name="vx_0938" formatted="false">قرار / شرط</string>
+    <string name="vx_0939" formatted="false">قرار محوري؟</string>
+    <string name="vx_0940" formatted="false">قصر الذاكرة</string>
+    <string name="vx_0941" formatted="false">قطر</string>
+    <string name="vx_0942" formatted="false">قطرة مطر</string>
+    <string name="vx_0943" formatted="false">قفل سري للملاحظة</string>
+    <string name="vx_0944" formatted="false">قلب المنظومة ومصدر الإشراق</string>
+    <string name="vx_0945" formatted="false">قلب دافئ</string>
+    <string name="vx_0946" formatted="false">قلم أحمر</string>
+    <string name="vx_0947" formatted="false">قلم جاف</string>
+    <string name="vx_0948" formatted="false">قلم حبر</string>
+    <string name="vx_0949" formatted="false">قلم ذهبي</string>
+    <string name="vx_0950" formatted="false">قمة الجبل</string>
+    <string name="vx_0951" formatted="false">قمة الشجرة</string>
+    <string name="vx_0952">قمر %1$s</string>
+    <string name="vx_0953">قمر %1$s (%2$s)</string>
+    <string name="vx_0954" formatted="false">قمر مخصّص</string>
+    <string name="vx_0955" formatted="false">قوس قزح</string>
+    <string name="vx_0956" formatted="false">قيد العمل</string>
+    <string name="vx_0957" formatted="false">قيد النمو</string>
+    <string name="vx_0958" formatted="false">كأس المثابرة</string>
+    <string name="vx_0959" formatted="false">كازاخستان</string>
+    <string name="vx_0960" formatted="false">كانبان</string>
+    <string name="vx_0961" formatted="false">كبسولة زمنية مختومة</string>
+    <string name="vx_0962" formatted="false">كبسولة زمنية مختومة — ستُفتح في موعدها المحدد</string>
+    <string name="vx_0963" formatted="false">كتابة حرة تدعم الروابط [[...]] والبطاقات والجداول</string>
+    <string name="vx_0964" formatted="false">كرة 3D</string>
+    <string name="vx_0965" formatted="false">كل</string>
+    <string name="vx_0966">كل %1$s دقائق</string>
+    <string name="vx_0967">كل %1$s يوم منجز</string>
+    <string name="vx_0968" formatted="false">كل دقيقة</string>
+    <string name="vx_0969" formatted="false">كل دقيقتين</string>
+    <string name="vx_0970" formatted="false">كل ملاحظات الخزنة</string>
+    <string name="vx_0971" formatted="false">كلمة</string>
+    <string name="vx_0972" formatted="false">كلمة مرور حماية النسخة (اختياري)</string>
+    <string name="vx_0973" formatted="false">كندا</string>
+    <string name="vx_0974" formatted="false">كوب شاي</string>
+    <string name="vx_0975" formatted="false">كوبا</string>
+    <string name="vx_0976" formatted="false">كود</string>
+    <string name="vx_0977" formatted="false">كورنيل للدراسة</string>
+    <string name="vx_0978" formatted="false">كوريا الجنوبية</string>
+    <string name="vx_0979" formatted="false">كوستاريكا</string>
+    <string name="vx_0980">كوكب %1$s</string>
+    <string name="vx_0981" formatted="false">كوكب الأرض · القارات</string>
+    <string name="vx_0982" formatted="false">كوكب الروابط</string>
+    <string name="vx_0983" formatted="false">كوكب المعرفة 3D</string>
+    <string name="vx_0984" formatted="false">كوكب جديد</string>
+    <string name="vx_0985" formatted="false">كوكب مخصّص</string>
+    <string name="vx_0986" formatted="false">كوكب مخصّص في مجرّتك</string>
+    <string name="vx_0987" formatted="false">كوكب معرفي تفاعلي ثلاثي الأبعاد للانتقال السريع بين الملاحظات</string>
+    <string name="vx_0988" formatted="false">كولومبيا</string>
+    <string name="vx_0989" formatted="false">كون الأفكار اللامتناهي</string>
+    <string name="vx_0990" formatted="false">كيميائي الحبر</string>
+    <string name="vx_0991" formatted="false">كينيا</string>
+    <string name="vx_0992" formatted="false">لا تستسلم للتشتت — ارجع لصفحتك الآن!</string>
+    <string name="vx_0993" formatted="false">لا توجد بطاقات حفظ بعد</string>
+    <string name="vx_0994" formatted="false">لا توجد عقد في هذا العرض</string>
+    <string name="vx_0995" formatted="false">لا توجد ملاحظات حرة خارج هذه الشجرة حالياً.</string>
+    <string name="vx_0996" formatted="false">لا توجد ملاحظات في هذا التاريخ بعد — أضف ملاحظة أو قائمة مهام بلمسة واحدة!</string>
+    <string name="vx_0997" formatted="false">لا توجد نتائج مطابقة</string>
+    <string name="vx_0998" formatted="false">لا يطلب فاليث (VÆLITH) أي إذن للاتصال بالإنترنت. جميع ملاحظاتك وروابطك ورسومك المعرفية تبقى على جهازك وحدك.</string>
+    <string name="vx_0999" formatted="false">لا يمكن ترحيل الملاحظات السرية قبل فتح القفل</string>
+    <string name="vx_1000" formatted="false">لا يوجد تسجيل نشط</string>
+    <string name="vx_1001" formatted="false">لا يُسمح بإعادة مشاركة ملفات داخلية خاصة بالتطبيق</string>
+    <string name="vx_1002" formatted="false">لا يُسمح باستيراد الروابط الرمزية (Symlinks)</string>
+    <string name="vx_1003" formatted="false">لبنان</string>
+    <string name="vx_1004" formatted="false">لصق صورة</string>
+    <string name="vx_1005" formatted="false">لغة التطبيق</string>
+    <string name="vx_1006" formatted="false">لقطة</string>
+    <string name="vx_1007" formatted="false">لم يتم تفعيل مفتاح استرداد سابقاً</string>
+    <string name="vx_1008" formatted="false">ليبيا</string>
+    <string name="vx_1009" formatted="false">ليس الآن</string>
+    <string name="vx_1010" formatted="false">ليل الزمرد</string>
+    <string name="vx_1011" formatted="false">مؤشر الليزر</string>
+    <string name="vx_1012" formatted="false">مؤقت التركيز والهدف اليومي</string>
+    <string name="vx_1013" formatted="false">مؤقت الكتابة</string>
+    <string name="vx_1014" formatted="false">مؤقت الكتابة الصارم</string>
+    <string name="vx_1015" formatted="false">مؤقت الكتابة الصارم والهدف اليومي</string>
+    <string name="vx_1016" formatted="false">مؤقت الكتابة الصارم يناديك — حافظ على الستريك اليومي ولا تكسر السلسلة!</string>
+    <string name="vx_1017" formatted="false">مؤقت الكتابة الصارم، الهدف اليومي، ومساعد الجولة</string>
+    <string name="vx_1018" formatted="false">مؤلّف واثق</string>
+    <string name="vx_1019" formatted="false">ما وراء المألوف</string>
+    <string name="vx_1020" formatted="false">مائة يوم مضيء</string>
+    <string name="vx_1021" formatted="false">مارس</string>
+    <string name="vx_1022" formatted="false">ماسة الفكر</string>
+    <string name="vx_1023" formatted="false">ماليزيا</string>
+    <string name="vx_1024" formatted="false">مايو</string>
+    <string name="vx_1025" formatted="false">متابعة ومنح الإذن</string>
+    <string name="vx_1026" formatted="false">متحمّس</string>
+    <string name="vx_1027" formatted="false">مترابطة</string>
+    <string name="vx_1028" formatted="false">متعب</string>
+    <string name="vx_1029">متفرّع من: %1$s</string>
+    <string name="vx_1030" formatted="false">مثال: ارجع لكتابتك الآن وحافظ على الستريك!</string>
+    <string name="vx_1031" formatted="false">مثال: تذكّر حلمك! ارجع الآن واكتب 50 كلمة فقط…</string>
+    <string name="vx_1032" formatted="false">مثبّتة</string>
+    <string name="vx_1033" formatted="false">مثبّتة في شريط الإشعارات (اضغط للإلغاء)</string>
+    <string name="vx_1034" formatted="false">مثلاً: الدراسة، الرواية، العمل...</string>
+    <string name="vx_1035" formatted="false">مجرّة العقل الثاني</string>
+    <string name="vx_1036" formatted="false">مجلد</string>
+    <string name="vx_1037" formatted="false">مجلد جديد</string>
+    <string name="vx_1038" formatted="false">مجلدات الخزنة</string>
+    <string name="vx_1039" formatted="false">محتوى هذه الملاحظة محمي بمفتاح أمان جهازك. يمكنك إضافة رمز سري من الإعدادات لحماية إضافية.</string>
+    <string name="vx_1040" formatted="false">محتوى هذه الملاحظة محمي ومشفّر على جهازك. أدخل رمزك السري لفتحها.</string>
+    <string name="vx_1041">محطات الإنجاز (%1$s / %2$s)</string>
+    <string name="vx_1042" formatted="false">محلي 100% بلا إنترنت ولا تتبّع — ملاحظاتك ملكك وحدك</string>
+    <string name="vx_1043" formatted="false">محمد أمين</string>
+    <string name="vx_1044" formatted="false">محمية</string>
+    <string name="vx_1045" formatted="false">مخطوطة فاليث</string>
+    <string name="vx_1046" formatted="false">مخطوطة قديمة</string>
+    <string name="vx_1047" formatted="false">مخطوطة كاملة</string>
+    <string name="vx_1048" formatted="false">مدار معاكس للأفكار النادرة</string>
+    <string name="vx_1049" formatted="false">مدارات كبلر · انقر أي كوكب للانتقال إليه</string>
+    <string name="vx_1050" formatted="false">مدغشقر</string>
+    <string name="vx_1051">مذكرة صوتية (%1$sث)</string>
+    <string name="vx_1052" formatted="false">مراجعة</string>
+    <string name="vx_1053" formatted="false">مراجعة أسبوعية</string>
+    <string name="vx_1054" formatted="false">مراجعة أسبوعية — {{date}}</string>
+    <string name="vx_1055" formatted="false">مراجعة كتاب</string>
+    <string name="vx_1056" formatted="false">مربعات Grid</string>
+    <string name="vx_1057" formatted="false">مربعات إنجاز وفرز تلقائي للمهام المنجزة</string>
+    <string name="vx_1058" formatted="false">مرة واحدة</string>
+    <string name="vx_1059" formatted="false">مرجاني دافئ</string>
+    <string name="vx_1060" formatted="false">مرسم فاليث جاهز</string>
+    <string name="vx_1061" formatted="false">مرصد المعرفة</string>
+    <string name="vx_1062" formatted="false">مرفق</string>
+    <string name="vx_1063" formatted="false">مركب الورق</string>
+    <string name="vx_1064" formatted="false">مركّز</string>
+    <string name="vx_1065" formatted="false">مروان ابلول (v7 رين)</string>
+    <string name="vx_1066" formatted="false">مزامنة مع مجلد محلي على الجهاز</string>
+    <string name="vx_1067" formatted="false">مسار أ</string>
+    <string name="vx_1068" formatted="false">مسار الملف يخرج عن المجلد المصرح به</string>
+    <string name="vx_1069" formatted="false">مسار ب</string>
+    <string name="vx_1070" formatted="false">مساعد فاليث · 1 / 5</string>
+    <string name="vx_1071" formatted="false">مستكشف الخزنة</string>
+    <string name="vx_1072" formatted="false">مستند Word فارغ ولا يحتوي على نص مقروء</string>
+    <string name="vx_1073" formatted="false">مستند Word مستورد</string>
+    <string name="vx_1074" formatted="false">مستند_مستورد.md</string>
+    <string name="vx_1075" formatted="false">مسح</string>
+    <string name="vx_1076" formatted="false">مسح التصفية</string>
+    <string name="vx_1077" formatted="false">مسح المنجز</string>
+    <string name="vx_1078" formatted="false">مسطّر</string>
+    <string name="vx_1079" formatted="false">مشاركة</string>
+    <string name="vx_1080" formatted="false">مشاركة الملاحظة</string>
+    <string name="vx_1081" formatted="false">مشاركة بطاقة الاقتباس</string>
+    <string name="vx_1082" formatted="false">مشاركة ملف النسخة الاحتياطية</string>
+    <string name="vx_1083" formatted="false">مشبك ورق</string>
+    <string name="vx_1084" formatted="false">مشروع</string>
+    <string name="vx_1085" formatted="false">مصباح الأتيليه</string>
+    <string name="vx_1086" formatted="false">مصدر PDF</string>
+    <string name="vx_1087" formatted="false">مصدر URI غير مكتمل</string>
+    <string name="vx_1088" formatted="false">مصدر الصورة غير مسموح (يجب أن يكون content://)</string>
+    <string name="vx_1089" formatted="false">مصر</string>
+    <string name="vx_1090" formatted="false">مطر ناعم</string>
+    <string name="vx_1091" formatted="false">معامل اشتقاق المفتاح غير صالح</string>
+    <string name="vx_1092" formatted="false">مغلق</string>
+    <string name="vx_1093" formatted="false">مفتاح الاسترداد</string>
+    <string name="vx_1094" formatted="false">مفتاح الاسترداد الخاص بك (يُعرض مرة واحدة)</string>
+    <string name="vx_1095" formatted="false">مفتاح الاسترداد غير صالح</string>
+    <string name="vx_1096" formatted="false">مفتاح الاسترداد غير صحيح</string>
+    <string name="vx_1097" formatted="false">مفتاح صغير</string>
+    <string name="vx_1098" formatted="false">مفضلة</string>
+    <string name="vx_1099" formatted="false">مقدار الزيادة في كل ترقية:</string>
+    <string name="vx_1100" formatted="false">مكافأة الشجرة الذهبية الأسطورية (1,000+ كلمة)</string>
+    <string name="vx_1101" formatted="false">مكافأة الشجرة الفضية (500+ كلمة)</string>
+    <string name="vx_1102" formatted="false">مكتبة الإسكندرية</string>
+    <string name="vx_1103" formatted="false">مكتبة القوالب الذكية</string>
+    <string name="vx_1104" formatted="false">مكتشفو الأخطاء وتحسين الجودة:</string>
+    <string name="vx_1105" formatted="false">مكتمل</string>
+    <string name="vx_1106" formatted="false">مكعب فكرة</string>
+    <string name="vx_1107" formatted="false">ملء الشاشة</string>
+    <string name="vx_1108">ملاحظات %1$s (%2$s)</string>
+    <string name="vx_1109" formatted="false">ملاحظات خيالية وفلسفية</string>
+    <string name="vx_1110">ملاحظات قمر %1$s (%2$s)</string>
+    <string name="vx_1111">ملاحظات يوم %1$s</string>
+    <string name="vx_1112" formatted="false">ملاحظة</string>
+    <string name="vx_1113" formatted="false">ملاحظة Moriyumi</string>
+    <string name="vx_1114" formatted="false">ملاحظة اليوم</string>
+    <string name="vx_1115" formatted="false">ملاحظة بدون عنوان</string>
+    <string name="vx_1116" formatted="false">ملاحظة جديدة</string>
+    <string name="vx_1117" formatted="false">ملاحظة خاصة مقفلة</string>
+    <string name="vx_1118">ملاحظة دراسية مرتبطة بصفحة %1$s من «%2$s».</string>
+    <string name="vx_1119" formatted="false">ملاحظة سرّية</string>
+    <string name="vx_1120" formatted="false">ملاحظة سرّية محمية</string>
+    <string name="vx_1121" formatted="false">ملاحظة سرّية محمية — اضغط لفتح الخزنة</string>
+    <string name="vx_1122" formatted="false">ملاحظة فارغة</string>
+    <string name="vx_1123" formatted="false">ملاحظة لاصقة</string>
+    <string name="vx_1124" formatted="false">ملاحظة لاصقة — فاليث</string>
+    <string name="vx_1125" formatted="false">ملاحظة مثبتة في شريط الإشعارات</string>
+    <string name="vx_1126" formatted="false">ملاحظة موجودة</string>
+    <string name="vx_1127" formatted="false">ملاحظة نصية</string>
+    <string name="vx_1128" formatted="false">ملاحظة هنا</string>
+    <string name="vx_1129" formatted="false">ملاحظة يومية</string>
+    <string name="vx_1130" formatted="false">ملحمي</string>
+    <string name="vx_1131" formatted="false">ملحوظة</string>
+    <string name="vx_1132">ملخص %1$s — ص %2$s</string>
+    <string name="vx_1133" formatted="false">ملخص اجتماع</string>
+    <string name="vx_1134" formatted="false">ملخص كتاب — {{date}}</string>
+    <string name="vx_1135" formatted="false">ملف PDF</string>
+    <string name="vx_1136" formatted="false">ملف PDF تالف أو فارغ</string>
+    <string name="vx_1137" formatted="false">ملف PDF لا يحتوي على صفحات</string>
+    <string name="vx_1138" formatted="false">ملف PDF محمي بكلمة مرور ولا يمكن استخراج نصه مباشرة</string>
+    <string name="vx_1139" formatted="false">ملف PDF يحتوي على صور ممسوحة ضوئياً فقط ولا يوجد به نص قابل للاستخراج (يمكنك فتحه داخل عارض PDF المدمج)</string>
+    <string name="vx_1140" formatted="false">ملف التسجيل مفقود</string>
+    <string name="vx_1141" formatted="false">ملف الصورة فارغ</string>
+    <string name="vx_1142" formatted="false">ملف نصي (.txt)</string>
+    <string name="vx_1143" formatted="false">ملك الكتابة</string>
+    <string name="vx_1144" formatted="false">ممتاز</string>
+    <string name="vx_1145" formatted="false">ممتن</string>
+    <string name="vx_1146" formatted="false">ممحاة</string>
+    <string name="vx_1147" formatted="false">منحوتة الرخام</string>
+    <string name="vx_1148" formatted="false">منطاد الأحلام</string>
+    <string name="vx_1149" formatted="false">منظار النجوم</string>
+    <string name="vx_1150" formatted="false">منغوليا</string>
+    <string name="vx_1151" formatted="false">منفردة</string>
+    <string name="vx_1152" formatted="false">مهام</string>
+    <string name="vx_1153" formatted="false">مهام عاجلة وسريعة</string>
+    <string name="vx_1154" formatted="false">مهلة التحذير بعد مغادرة التطبيق:</string>
+    <string name="vx_1155" formatted="false">مهم</string>
+    <string name="vx_1156" formatted="false">مهمة</string>
+    <string name="vx_1157" formatted="false">مهمة بدون عنوان</string>
+    <string name="vx_1158" formatted="false">مهندس الروابط</string>
+    <string name="vx_1159" formatted="false">موجة إلهام</string>
+    <string name="vx_1160" formatted="false">موري غلاس</string>
+    <string name="vx_1161" formatted="false">موريتانيا</string>
+    <string name="vx_1162" formatted="false">موسى علي</string>
+    <string name="vx_1163" formatted="false">موشور الضوء</string>
+    <string name="vx_1164" formatted="false">موضع الملاحظة على الشجرة:</string>
+    <string name="vx_1165" formatted="false">موضع تلقائي</string>
+    <string name="vx_1166" formatted="false">مُلهَم</string>
+    <string name="vx_1167" formatted="false">ن</string>
+    <string name="vx_1168" formatted="false">نادر</string>
+    <string name="vx_1169" formatted="false">نادي الألف كلمة</string>
+    <string name="vx_1170" formatted="false">ناسج الروايات</string>
+    <string name="vx_1171" formatted="false">نافذة أمل</string>
+    <string name="vx_1172" formatted="false">نبتون</string>
+    <string name="vx_1173" formatted="false">نجم الشمال</string>
+    <string name="vx_1174" formatted="false">نجمة الفكرة</string>
+    <string name="vx_1175" formatted="false">نسخ إلى Drive</string>
+    <string name="vx_1176" formatted="false">نسخ احتياطي مشفّر واستعادة سلسة عبر Google Drive أو جهازك</string>
+    <string name="vx_1177" formatted="false">نسخ وإغلاق</string>
+    <string name="vx_1178" formatted="false">نسمة فجر</string>
+    <string name="vx_1179" formatted="false">نسيت الرمز السري؟ استخدام مفتاح الاسترداد</string>
+    <string name="vx_1180" formatted="false">نص الاقتباس</string>
+    <string name="vx_1181" formatted="false">نص العقدة</string>
+    <string name="vx_1182" formatted="false">نص ضخم</string>
+    <string name="vx_1183" formatted="false">نصيحة</string>
+    <string name="vx_1184" formatted="false">نعم</string>
+    <string name="vx_1185" formatted="false">نغمة هادئة</string>
+    <string name="vx_1186" formatted="false">نقطة خبرة</string>
+    <string name="vx_1187" formatted="false">نقطي Dot</string>
+    <string name="vx_1188" formatted="false">نقل إلى مجلد</string>
+    <string name="vx_1189" formatted="false">نقل الملاحظة إلى مجلد</string>
+    <string name="vx_1190" formatted="false">نقل لكوكب/قمر</string>
+    <string name="vx_1191" formatted="false">نقل للسلة</string>
+    <string name="vx_1192" formatted="false">نوع MIME الفعلي للملف ليس صورة</string>
+    <string name="vx_1193" formatted="false">نوع الصورة غير صالح</string>
+    <string name="vx_1194" formatted="false">نوع المحتوى المشارك غير مدعوم</string>
+    <string name="vx_1195" formatted="false">نوفمبر</string>
+    <string name="vx_1196" formatted="false">نيبال</string>
+    <string name="vx_1197" formatted="false">نيجيريا</string>
+    <string name="vx_1198" formatted="false">نيزك العبقرية</string>
+    <string name="vx_1199" formatted="false">نيلي ليلي</string>
+    <string name="vx_1200" formatted="false">نيوزيلندا</string>
+    <string name="vx_1201" formatted="false">هادئ</string>
+    <string name="vx_1202" formatted="false">هادئ بلا مقاطعة</string>
+    <string name="vx_1203" formatted="false">هايلايتر</string>
+    <string name="vx_1204" formatted="false">هايلايتر ذهبي</string>
+    <string name="vx_1205" formatted="false">هايلايتر نعناع</string>
+    <string name="vx_1206" formatted="false">هدفك اليومي المبدئي (كلمة / يوم):</string>
+    <string name="vx_1207" formatted="false">هدوء الفكر</string>
+    <string name="vx_1208">هذه الملاحظة رسالة إلى مستقبلك، وموعد فتحها هو:\n%1$s</string>
+    <string name="vx_1209" formatted="false">هذه النسخة مشفّرة وتتطلب كلمة المرور</string>
+    <string name="vx_1210" formatted="false">هرم مقلوب</string>
+    <string name="vx_1211">هل تريد نقل «%1$s» إلى سلة المحذوفات؟ يمكنك استعادتها لاحقاً من السلة.</string>
+    <string name="vx_1212">هل تريد نقل «%1$s» إلى سلة المحذوفات؟ يمكنك استعادتها من السلة في أي وقت.</string>
+    <string name="vx_1213" formatted="false">هلال السكون</string>
+    <string name="vx_1214" formatted="false">همسة ليل</string>
+    <string name="vx_1215" formatted="false">هولندا</string>
+    <string name="vx_1216" formatted="false">هوية الخزنة والمظاهر</string>
+    <string name="vx_1217" formatted="false">واجهة تابليت ذكية بشاشتين (Two-Pane) على الشاشات الكبيرة</string>
+    <string name="vx_1218" formatted="false">وردي شفق</string>
+    <string name="vx_1219" formatted="false">ورق الاستوديو</string>
+    <string name="vx_1220" formatted="false">ورق فارغ</string>
+    <string name="vx_1221" formatted="false">ورق مسطّر أو شبكي أو كورنيل مع شريط المذاكرة</string>
+    <string name="vx_1222" formatted="false">ورقة بيضاء</string>
+    <string name="vx_1223" formatted="false">وسم منظّم</string>
+    <string name="vx_1224" formatted="false">وصف مختصر</string>
+    <string name="vx_1225" formatted="false">وضع التحريك الحر مفعّل: اسحب أي عقدة بإصبعك لتثبيتها في المكان الذي تريده!</string>
+    <string name="vx_1226" formatted="false">وضع التركيز</string>
+    <string name="vx_1227" formatted="false">وضع التعليق</string>
+    <string name="vx_1228" formatted="false">وضع الحركة الهادئة</string>
+    <string name="vx_1229" formatted="false">وضع تحريك العقد مفعّل</string>
+    <string name="vx_1230" formatted="false">وضع ملاحظة هنا</string>
+    <string name="vx_1231" formatted="false">ومضات نقية ومنظمة</string>
+    <string name="vx_1232" formatted="false">يجب التحقق من الرمز السري أو البصمة أولاً</string>
+    <string name="vx_1233" formatted="false">يجب فتح القفل أولاً لتوليد مفتاح الاسترداد</string>
+    <string name="vx_1234" formatted="false">يحفظ خزنتك (ملاحظات + أشجار + خطاطات) مباشرة في Google Drive دون أي صلاحية إنترنت داخل التطبيق</string>
+    <string name="vx_1235" formatted="false">يرجى إدخال الرمز السري الحالي أولاً</string>
+    <string name="vx_1236" formatted="false">يرجى تفعيل إذن الإشعارات ليتمكن فاليث من عرض التذكيرات</string>
+    <string name="vx_1237" formatted="false">يرجى منح إذن الميكروفون لتسجيل الملاحظات الصوتية</string>
+    <string name="vx_1238" formatted="false">يسار الشجرة</string>
+    <string name="vx_1239" formatted="false">يستخدم فاليث الميكروفون حصراً عند ضغطك على زر التسجيل لحفظ ملاحظة صوتية داخل التخزين الخاص على جهازك فقط. لا يملك التطبيق إذن إنترنت ولا يرسل أي صوت لأي خادم.</string>
+    <string name="vx_1240" formatted="false">يسمح لك مفتاح الاسترداد باسترجاع ملاحظاتك السرية المحمية إذا نسيت الرمز السري.\n\nتنبيه مهم: احفظه في مكان آمن خارج الجهاز؛ نسيان الرمز السري وفقدان مفتاح الاسترداد معاً يعني تعذر استرجاع الملاحظات السرية نهائياً.</string>
+    <string name="vx_1241" formatted="false">يقلل الرسوم المتحركة والفيزياء لتوفير البطارية</string>
+    <string name="vx_1242" formatted="false">يمكنك إعادة تشغيل هذه الجولة في أي وقت من الإعدادات</string>
+    <string name="vx_1243" formatted="false">يمكنك في أي وقت حفظ نسخة احتياطية مشفّرة عبر Google Drive من الإعدادات دون أي أذونات إنترنت.</string>
+    <string name="vx_1244" formatted="false">يمين الشجرة</string>
+    <string name="vx_1245" formatted="false">يناير</string>
+    <string name="vx_1246" formatted="false">يوليو</string>
+    <string name="vx_1247" formatted="false">يومي</string>
+    <string name="vx_1248" formatted="false">يوميات</string>
+    <string name="vx_1249" formatted="false">يوميات </string>
+    <string name="vx_1250">يوميات %1$s</string>
+    <string name="vx_1251">يوميات %1$s · وثّق أهدافك وأفكارك في ثانية</string>
+    <string name="vx_1252" formatted="false">يوميات {{date}}</string>
+    <string name="vx_1253" formatted="false">يومياً</string>
+    <string name="vx_1254" formatted="false">يونيو</string>
+    <string name="vx_1255" formatted="false">١ د</string>
+    <string name="vx_1256" formatted="false">١٥ د</string>
+    <string name="vx_1257" formatted="false">٥ د</string>
+    <string name="vx_1258" formatted="false">⏳ فتح كبسولة الزمن</string>
+    <string name="vx_1259" formatted="false">⏳ كبسولة زمن (+30 يوم)</string>
+    <string name="vx_1260" formatted="false">⏳ كبسولة زمنية مختومة</string>
+    <string name="vx_1261" formatted="false">☀️ عادي</string>
+    <string name="vx_1262">☑️ قائمة المهام (%1$s / %2$s)</string>
+    <string name="vx_1263">☑️ قائمة مهام: %1$s / %2$s مكتمل</string>
+    <string name="vx_1264" formatted="false">⚔️ مهارات</string>
+    <string name="vx_1265" formatted="false">⚡ قراءة بيونيك + طيّ الأقسام</string>
+    <string name="vx_1266" formatted="false">⚡ قراءة بيونيك + طيّ: مفعّل</string>
+    <string name="vx_1267" formatted="false">✅ جميع المهام مكتملة!</string>
+    <string name="vx_1268" formatted="false">✒️ أنشئ دفتراً جديداً بقالب ورقك المفضّل</string>
+    <string name="vx_1269" formatted="false">✨ الإجابة</string>
+    <string name="vx_1270" formatted="false">✨ بطاقة اقتباس فنية (PNG)</string>
+    <string name="vx_1271" formatted="false">✨ خصائص الملاحظة والتنظيم</string>
+    <string name="vx_1272">🌅 في مثل هذا اليوم (%1$s)</string>
+    <string name="vx_1273" formatted="false">🌐 كرة</string>
+    <string name="vx_1274" formatted="false">🌙 ليلي</string>
+    <string name="vx_1275" formatted="false">🌱 بذرة</string>
+    <string name="vx_1276" formatted="false">🌳 شجرة</string>
+    <string name="vx_1277" formatted="false">🌸 إزهار فضّي</string>
+    <string name="vx_1278">🌸 مبارك! استلمت مكافأة الشجرة (+%1$s XP%2$s)</string>
+    <string name="vx_1279" formatted="false">🌿 شتلة</string>
+    <string name="vx_1280" formatted="false">🎧 أصوات التركيز المحيطية (محلية بلا إنترنت)</string>
+    <string name="vx_1281" formatted="false">🎨 لون الملاحظة</string>
+    <string name="vx_1282" formatted="false">🏆 إزهار ذهبي</string>
+    <string name="vx_1283" formatted="false">📊 صانع الجداول المرئي</string>
+    <string name="vx_1284" formatted="false">📋 عمود لوحة كانبان</string>
+    <string name="vx_1285" formatted="false">📌 لاصقة</string>
+    <string name="vx_1286" formatted="false">📑 فهرس العناوين التلقائي</string>
+    <string name="vx_1287" formatted="false">📑 فهرس تلقائي</string>
+    <string name="vx_1288" formatted="false">📜 سيبيا</string>
+    <string name="vx_1289" formatted="false">🔒 الخزنة مقفلة</string>
+    <string name="vx_1290" formatted="false">🔒 الخصوصية وكبسولة الزمن</string>
+    <string name="vx_1291" formatted="false">🔒 تذكير بملاحظة محمية</string>
+    <string name="vx_1292" formatted="false">🔒 خزنة فاليث مقفلة</string>
+    <string name="vx_1293" formatted="false">🔒 ملاحظة سرّية</string>
+    <string name="vx_1294" formatted="false">🔒 ملاحظة محمية</string>
+    <string name="vx_1295" formatted="false">🔓 فك التشفير والفتح</string>
+    <string name="vx_1296" formatted="false">🔔 التذكيرات والتثبيت في شريط الإشعارات</string>
+    <string name="vx_1297">🔖 ص %1$s</string>
+    <string name="vx_1298" formatted="false">🔥 خريطة حرارة الكتابة (12 أسبوعاً)</string>
+    <string name="vx_1299" formatted="false">🔴 ليزر</string>
+    <string name="vx_1300" formatted="false">🔻 هرم مقلوب</string>
+    <string name="vx_1301" formatted="false">🖐️ القلم فقط</string>
+    <string name="vx_1302" formatted="false">🖐️ القلم فقط: ON</string>
+    <string name="vx_1303" formatted="false">🖐️ قلم فقط</string>
+    <string name="vx_1304" formatted="false">🖐️ لمس+قلم</string>
+    <string name="vx_1305" formatted="false">😌 مزاج اليوم</string>
+    <string name="vx_1306">🚀 نقل «%1$s»</string>
+    <string name="vx_1307" formatted="false">🥧 فطيرة</string>
+    <string name="vx_1308" formatted="false">🧠 السؤال (اضغط للكشف)</string>
+    <string name="vx_1309" formatted="false">🧹 ممحاة</string>
+    <string name="vx_1310" formatted="false">🩹 شريط</string>
+    <string name="vx_1311" formatted="false">🩹 شريط مذاكرة</string>
+    <string name="vx_1312" formatted="false">🪐 إنشاء كوكب جديد في منظومتك</string>
+    <string name="vx_1313">🪐 حجم كوكب %1$s</string>
+    <string name="vx_1314" formatted="false">تلقائي (لغة النظام)</string>
+</resources>

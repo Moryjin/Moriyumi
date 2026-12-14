@@ -1,0 +1,1317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vx_0001" formatted="false">\n&gt; [!tip] Not\n&gt; </string>
+    <string name="vx_0002"> + %1$s çıkartma</string>
+    <string name="vx_0003"> · Bir sonraki hedefin otomatik olarak %1$s kelimeye yükseltildi!</string>
+    <string name="vx_0004" formatted="false"> · 🖼️ Görsel</string>
+    <string name="vx_0005">## Bölüm %1$s: %2$s</string>
+    <string name="vx_0006" formatted="false">## Sayfa </string>
+    <string name="vx_0007" formatted="false">## Bölümler Dizini</string>
+    <string name="vx_0008" formatted="false">${h}sa ${m}dk</string>
+    <string name="vx_0009" formatted="false">${m}dk ${s}sn</string>
+    <string name="vx_0010" formatted="false">${s}sn</string>
+    <string name="vx_0011">%1$s\nBugünkü ilerlemen: %2$s / %3$s kelime</string>
+    <string name="vx_0012">%1$s (+ Oluştur)</string>
+    <string name="vx_0013">%1$s / %2$s kelime · %3$s düğüm · %4$s</string>
+    <string name="vx_0014">%1$s / %2$s kelime · %3$s düğüm · %4$s ağaç</string>
+    <string name="vx_0015">%1$s / %2$s görev tamamlandı</string>
+    <string name="vx_0016">%1$s · %2$s sayfa · Son sayfa %3$s</string>
+    <string name="vx_0017">%1$s · %2$s not · %3$s kelime</string>
+    <string name="vx_0018">%1$s bağlantı</string>
+    <string name="vx_0019">%1$s dijital defter · 5 kâğıt şablonu</string>
+    <string name="vx_0020">%1$s dakika</string>
+    <string name="vx_0021">%1$s bağlantı</string>
+    <string name="vx_0022">%1$s ağaç · Çoklu düzen, görseller ve serbest konumlandırma</string>
+    <string name="vx_0023">%1$s giden · %2$s geri</string>
+    <string name="vx_0024">%1$s düğüm · %2$s bağlantı · %3$s</string>
+    <string name="vx_0025">%1$s düğüm · %2$s ok bağlantısı</string>
+    <string name="vx_0026">%1$s düğüm · %2$s ok</string>
+    <string name="vx_0027">%1$s bağlı düğüm · Açmak için herhangi bir düğüme çift dokun</string>
+    <string name="vx_0028">%1$s bilgi düğümü · %2$s bağlantı</string>
+    <string name="vx_0029">%1$s bölüm/not</string>
+    <string name="vx_0030">%1$s kelime</string>
+    <string name="vx_0031">%1$s gerçek kelime · Derinlik %2$s%3$s</string>
+    <string name="vx_0032">%1$s klasör · %2$s etiket</string>
+    <string name="vx_0033">Bugün %1$s bekliyor · Toplam %2$s</string>
+    <string name="vx_0034">%1$s not · %2$s günlük seri</string>
+    <string name="vx_0035">%1$s silinmiş not</string>
+    <string name="vx_0036">%1$s kayıtlı not</string>
+    <string name="vx_0037">%1$s. %2$s (%3$s kelime)</string>
+    <string name="vx_0038">%1$s: %2$s kelime</string>
+    <string name="vx_0039" formatted="false">**Metin**</string>
+    <string name="vx_0040" formatted="false">+ Satır</string>
+    <string name="vx_0041" formatted="false">+ Sütun</string>
+    <string name="vx_0042">+%1$s kelime</string>
+    <string name="vx_0043" formatted="false">- Sütun</string>
+    <string name="vx_0044" formatted="false">/içeaktar</string>
+    <string name="vx_0045" formatted="false">/şablon</string>
+    <string name="vx_0046" formatted="false">/gezegen</string>
+    <string name="vx_0047" formatted="false">/tema</string>
+    <string name="vx_0048" formatted="false">/günlük</string>
+    <string name="vx_0049" formatted="false">1 · Düzen ve Zaman</string>
+    <string name="vx_0050" formatted="false">1.000 kelime (Altın)</string>
+    <string name="vx_0051" formatted="false">2 · Yaratıcı Stüdyolar</string>
+    <string name="vx_0052" formatted="false">3 · Kasa ve Sistem</string>
+    <string name="vx_0053" formatted="false">Şimdi 5 dakika yazmak, bir saat gezinmekten iyidir!</string>
+    <string name="vx_0054" formatted="false">500 kelime (Gümüş)</string>
+    <string name="vx_0055">&gt; Yazar: %1$s</string>
+    <string name="vx_0056" formatted="false">PDF Belgesi</string>
+    <string name="vx_0057" formatted="false">VÆLITH 1.0 «Ren»</string>
+    <string name="vx_0058" formatted="false">VÆLITH 1.0.0 — Ren</string>
+    <string name="vx_0059" formatted="false">VÆLITH v1.0.0 «Ren»</string>
+    <string name="vx_0060" formatted="false">VÆLITH «Ren»</string>
+    <string name="vx_0061" formatted="false">[#*_`&gt;\\[\\]()!.,;:?</string>
+    <string name="vx_0062" formatted="false">[[Bağlantı]]</string>
+    <string name="vx_0063" formatted="false">morax21hp (v6 Rimai)</string>
+    <string name="vx_0064" formatted="false">v6 «Rimai»</string>
+    <string name="vx_0065">· ~%1$s dk</string>
+    <string name="vx_0066" formatted="false">· Kaydediliyor…</string>
+    <string name="vx_0067" formatted="false">· Otomatik kayıt</string>
+    <string name="vx_0068" formatted="false">· ✓ Otomatik kaydedildi</string>
+    <string name="vx_0069" formatted="false">Son Drive yedeği: </string>
+    <string name="vx_0070" formatted="false">Asya</string>
+    <string name="vx_0071" formatted="false">İzlanda</string>
+    <string name="vx_0072" formatted="false">Io</string>
+    <string name="vx_0073" formatted="false">Nisan</string>
+    <string name="vx_0074">Görsel boyutları güvenli sınırı aşıyor (%1$s×%2$s)</string>
+    <string name="vx_0075" formatted="false">Görsel boyutları geçersiz veya dosya bozuk</string>
+    <string name="vx_0076" formatted="false">Yeni PIN için en az 6 rakam gir</string>
+    <string name="vx_0077" formatted="false">Devam etmek için PIN gir veya biyometri kullan</string>
+    <string name="vx_0078" formatted="false">Kilidi kapatmak için mevcut PIN\'i gir</string>
+    <string name="vx_0079" formatted="false">Kurtarma anahtarını ve yeni PIN\'i (en az 6 rakam) gir</string>
+    <string name="vx_0080" formatted="false">Word arşivi güvenli olmayan sayıda öğe içeriyor</string>
+    <string name="vx_0081" formatted="false">Gece Mavisi</string>
+    <string name="vx_0082" formatted="false">Haftalık İstikrar</string>
+    <string name="vx_0083" formatted="false">Haftalık</string>
+    <string name="vx_0084" formatted="false">Avustralya</string>
+    <string name="vx_0085" formatted="false">Kelime Efsanesi</string>
+    <string name="vx_0086" formatted="false">VÆLITH Efsanesi</string>
+    <string name="vx_0087" formatted="false">Efsanevi</string>
+    <string name="vx_0088" formatted="false">Alt</string>
+    <string name="vx_0089" formatted="false">Notun altı</string>
+    <string name="vx_0090" formatted="false">Kalıcı fikirleri bağlamak için Zettelkasten yöntemi</string>
+    <string name="vx_0091" formatted="false">OLED ekranlar için güç tasarruflu derin siyah</string>
+    <string name="vx_0092" formatted="false">Bu not artık Fikir Ormanı\'nda bir tohum!</string>
+    <string name="vx_0093" formatted="false">Anında atlama dizini için #, ## veya ### ile başlık ekle.</string>
+    <string name="vx_0094" formatted="false">Otomatik görünmeleri için notun içine # veya ## ile başlık ekle.</string>
+    <string name="vx_0095" formatted="false">Farklı şekillerde düğümler ekle (fikir, karar, başlangıç/bitiş, not), tuvalde serbestçe sürükle, etiketli oklarla bağla ve yüksek çözünürlüklü PNG olarak dışa aktar.</string>
+    <string name="vx_0096">Ağacı biçimlendirmek için bir alt dal (veya %1$s+ kelimelik üçüncü bir ana dal) ekle</string>
+    <string name="vx_0097" formatted="false">Yeni görev ekle...</string>
+    <string name="vx_0098">En uzun seri: %1$s gün</string>
+    <string name="vx_0099" formatted="false">Tekrar</string>
+    <string name="vx_0100" formatted="false">Üst</string>
+    <string name="vx_0101" formatted="false">Notun üstü</string>
+    <string name="vx_0102" formatted="false">Düşlerin ve dingin sırların derinlikleri</string>
+    <string name="vx_0103" formatted="false">Ağustos</string>
+    <string name="vx_0104" formatted="false">Afrika</string>
+    <string name="vx_0105" formatted="false">Afganistan</string>
+    <string name="vx_0106" formatted="false">Fikirler</string>
+    <string name="vx_0107" formatted="false">Anlık fikirler ve hızlı notlar</string>
+    <string name="vx_0108" formatted="false">Buzun altındaki berrak düşünceler</string>
+    <string name="vx_0109" formatted="false">Fikirlerin hâlâ sıcak — soğumadan geri dönüp birkaç satır yaz!</string>
+    <string name="vx_0110" formatted="false">Anladım — Anahtarı Oluştur</string>
+    <string name="vx_0111" formatted="false">Akıllı Bölümler</string>
+    <string name="vx_0112">%1$s uyduları:</string>
+    <string name="vx_0113" formatted="false">Derin araştırmalar için en büyük uydu</string>
+    <string name="vx_0114" formatted="false">Ekim</string>
+    <string name="vx_0115" formatted="false">Gümüş Çiçeklenme için tutarlı 500 kelime tamamla (+300 XP)</string>
+    <string name="vx_0116" formatted="false">100 Çıkartma Albümü</string>
+    <string name="vx_0117" formatted="false">Almanya</string>
+    <string name="vx_0118" formatted="false">Notun renkleri, özellikleri ve gezegeni</string>
+    <string name="vx_0119" formatted="false">Amerika</string>
+    <string name="vx_0120" formatted="false">Güney Amerika</string>
+    <string name="vx_0121" formatted="false">Kuzey Amerika</string>
+    <string name="vx_0122" formatted="false">Ben VÆLITH kişisel asistanınım — en güçlü başlangıcı yapman için sana hızlı bir tur düzenleyeceğim.</string>
+    <string name="vx_0123">Günlük hedefine ulaştın (%1$s kelime)! Seri: %2$s gün (+120 XP)%3$s</string>
+    <string name="vx_0124" formatted="false">Sınırsız sayıda ağaç oluştur, şeklini seç (ağaç, pasta, ters piramit veya 3D küre), notlarını dilediğin yere yerleştir ve dallarına doğrudan görsel ekle!</string>
+    <string name="vx_0125" formatted="false">Metin notu, Yapılacaklar listesi veya Mürekkep Defteri oluştur ya da çevrimdışı olarak Word / PDF / Markdown dosyası içe aktar.</string>
+    <string name="vx_0126" formatted="false">Bugünkü tüm tekrarları tamamladın! 🎉</string>
+    <string name="vx_0127" formatted="false">Kişisel bilgi kasana hoş geldin!</string>
+    <string name="vx_0128" formatted="false">Veya Efsanevi Altın Ağaç için 1.000+ kelime yaz (+650 XP + nadir çıkartma)</string>
+    <string name="vx_0129" formatted="false">Veya mevcut bir notu bağımsız bir ağaca dönüştür:</string>
+    <string name="vx_0130" formatted="false">Hızlı Komutlar</string>
+    <string name="vx_0131" formatted="false">VÆLITH Obsidyen</string>
+    <string name="vx_0132" formatted="false">Platin kenarlı ve asil mor ışıltılı camsı obsidyen</string>
+    <string name="vx_0133" formatted="false">Uranüs</string>
+    <string name="vx_0134" formatted="false">Sessizlik Orkestrası</string>
+    <string name="vx_0135" formatted="false">Avrupa</string>
+    <string name="vx_0136" formatted="false">Özbekistan</string>
+    <string name="vx_0137" formatted="false">Okyanusya</string>
+    <string name="vx_0138" formatted="false">Ukrayna</string>
+    <string name="vx_0139" formatted="false">Günün öncelikleri, fikirler ve akşam değerlendirmesi</string>
+    <string name="vx_0140" formatted="false">İrlanda</string>
+    <string name="vx_0141" formatted="false">Etiyopya</string>
+    <string name="vx_0142">Tamamlanan toplam gün: %1$s</string>
+    <string name="vx_0143" formatted="false">Yönet</string>
+    <string name="vx_0144" formatted="false">Tablo Ekle</string>
+    <string name="vx_0145">Yeni bağlantı ekle [[%1$s]]</string>
+    <string name="vx_0146" formatted="false">Oturum sırasında uygulamadan ayrılırsan kendi mesajınla geri dönmen için tekrarlı uyarılar alırsın</string>
+    <string name="vx_0147" formatted="false">Yerel ses kaydı için mikrofon izni</string>
+    <string name="vx_0148" formatted="false">Görseli Kaldır</string>
+    <string name="vx_0149" formatted="false">Gümüş Orman Çiçeklenmesi</string>
+    <string name="vx_0150" formatted="false">İspanya</string>
+    <string name="vx_0151" formatted="false">Yer İşareti</string>
+    <string name="vx_0152" formatted="false">Ekle</string>
+    <string name="vx_0153" formatted="false">Görsel Ekle</string>
+    <string name="vx_0154" formatted="false">Diyagrama Düğüm Ekle</string>
+    <string name="vx_0155" formatted="false">Yeni Gezegen Ekle</string>
+    <string name="vx_0156" formatted="false">Yeni Klasör Ekle</string>
+    <string name="vx_0157" formatted="false">Not / Dal Ekle</string>
+    <string name="vx_0158" formatted="false">Yeni Etiket Ekle</string>
+    <string name="vx_0159" formatted="false">Yinele</string>
+    <string name="vx_0160" formatted="false">Ortala</string>
+    <string name="vx_0161" formatted="false">İsteğe bağlı kurtarma anahtarını yeniden oluştur</string>
+    <string name="vx_0162" formatted="false">Asistan Turunu Tekrarla</string>
+    <string name="vx_0163" formatted="false">Kapat</string>
+    <string name="vx_0164" formatted="false">Sekmeyi Kapat</string>
+    <string name="vx_0165" formatted="false">Tam Ekrandan Çık</string>
+    <string name="vx_0166" formatted="false">Çöpü Boşalt</string>
+    <string name="vx_0167" formatted="false">İptal</string>
+    <string name="vx_0168" formatted="false">Sabitlemeyi Kaldır</string>
+    <string name="vx_0169" formatted="false">Gizli Kilidi Kaldır</string>
+    <string name="vx_0170" formatted="false">Günlük İlham</string>
+    <string name="vx_0171" formatted="false">El Yazmaları İmparatoru</string>
+    <string name="vx_0172">Bugün: %1$s / %2$s kelime</string>
+    <string name="vx_0173" formatted="false">Güzel İlerleme</string>
+    <string name="vx_0174" formatted="false">Haftanın başarıları ve gelecek hafta için rota düzeltme</string>
+    <string name="vx_0175" formatted="false">Kesintisiz, sakin başarılar</string>
+    <string name="vx_0176" formatted="false">Endonezya</string>
+    <string name="vx_0177" formatted="false">Enceladus</string>
+    <string name="vx_0178" formatted="false">Oluştur</string>
+    <string name="vx_0179" formatted="false">İlk Diyagramını Şimdi Oluştur</string>
+    <string name="vx_0180" formatted="false">Gezegen Oluştur</string>
+    <string name="vx_0181" formatted="false">Yeni Oluştur</string>
+    <string name="vx_0182" formatted="false">Yeni Diyagram Oluştur</string>
+    <string name="vx_0183" formatted="false">Yeni Ağaç Oluştur 🌱</string>
+    <string name="vx_0184" formatted="false">Kasanda Oluştur</string>
+    <string name="vx_0185" formatted="false">Yeni Klasör Oluştur</string>
+    <string name="vx_0186" formatted="false">Yeni Not Oluştur</string>
+    <string name="vx_0187">Yeni not oluştur «%1$s»</string>
+    <string name="vx_0188" formatted="false">Hazır şablondan not oluştur</string>
+    <string name="vx_0189" formatted="false">İran</string>
+    <string name="vx_0190" formatted="false">İtalya</string>
+    <string name="vx_0191" formatted="false">Sakin Ritim</string>
+    <string name="vx_0192" formatted="false">Durdur</string>
+    <string name="vx_0193" formatted="false">Zamanlayıcıyı Durdur</string>
+    <string name="vx_0194" formatted="false">Yazma Oturumunu Durdur</string>
+    <string name="vx_0195" formatted="false">Not içinde ara...</string>
+    <string name="vx_0196" formatted="false">Gezegende uçmak için bir düğüm ara...</string>
+    <string name="vx_0197" formatted="false">Not ara veya komutlar için / yaz...</string>
+    <string name="vx_0198" formatted="false">Notlarında ve #etiketlerde ara...</string>
+    <string name="vx_0199" formatted="false">Bilgi haritanı aydınlatmak için not almaya başla</string>
+    <string name="vx_0200" formatted="false">Şimdi Yazmaya Başla</string>
+    <string name="vx_0201" formatted="false">Bu fikrin köklerini adım adım buraya yazmaya başla...</string>
+    <string name="vx_0202" formatted="false">Toplantı — {{date}}</string>
+    <string name="vx_0203" formatted="false">Bu anahtarı şimdi güvenli bir yerde sakla; bir daha gösterilmeyecektir:</string>
+    <string name="vx_0204" formatted="false">Özel notlarını bir PIN (en az 6 rakam) ve cihaz biyometrisiyle koru.</string>
+    <string name="vx_0205" formatted="false">Kaydetme menüsünden Google Drive\'ı seç</string>
+    <string name="vx_0206" formatted="false">Ağacın görsel biçimini seç:</string>
+    <string name="vx_0207" formatted="false">Dosyayı doğrudan cihazına veya Google Drive\'a kaydetmek için biçim seç:</string>
+    <string name="vx_0208" formatted="false">Tema seç (akıcı renk geçişli)</string>
+    <string name="vx_0209" formatted="false">Hedef seç...</string>
+    <string name="vx_0210" formatted="false">Serini korumak için günlük kelime hedefini seç ve uygulamadan çıkarsan Sıkı Yazma Zamanlayıcısı\'nın seni uyaracağı kişisel mesajını yaz:</string>
+    <string name="vx_0211" formatted="false">El yazısıyla başlamak, Çalışma Bandı ve Lazer İşaretçi kullanmak için yukarıdan bir kâğıt şablonu seç — ücretsiz ve sınırsız defter!</string>
+    <string name="vx_0212" formatted="false">Tercih ettiğin arayüz dilini seç (metinler ve yön anında değişir)</string>
+    <string name="vx_0213" formatted="false">Not klasörünü seç</string>
+    <string name="vx_0214" formatted="false">Klasör seç</string>
+    <string name="vx_0215" formatted="false">Listeden bir not seç veya yeni bir not oluştur</string>
+    <string name="vx_0216" formatted="false">Günlük hedefini seç (kelime / gün):</string>
+    <string name="vx_0217" formatted="false">Fikirlerini [[Bilgi Bağlantıları]] ve anlık #etiketlerle bağla</string>
+    <string name="vx_0218" formatted="false">Bilgi Grafiği\'nin burada büyümesi için notlarını [[Not Adı]] veya #etiket ile bağla.</string>
+    <string name="vx_0219" formatted="false">Yazmaya hemen dön! VÆLITH zamanlayıcısı çalışıyor</string>
+    <string name="vx_0220" formatted="false">Diyagramlarını çiz ve fikir gezegenini keşfet!</string>
+    <string name="vx_0221" formatted="false">Kesintisiz bir dönemi tamamladıkça hedefini otomatik yükselt</string>
+    <string name="vx_0222" formatted="false">İlk Fikir Ağacını Şimdi Dik 🌱</string>
+    <string name="vx_0223" formatted="false">VÆLITH\'te ilk fikir ağacını dik</string>
+    <string name="vx_0224" formatted="false">Bir fikir tohumu ek ve ağaca dönüşmesini izle!</string>
+    <string name="vx_0225" formatted="false">Değiştir</string>
+    <string name="vx_0226" formatted="false">Bununla değiştir...</string>
+    <string name="vx_0227" formatted="false">PIN Kullan</string>
+    <string name="vx_0228" formatted="false">Notlarına erişmek için parmak izi veya yüz tanıma kullan</string>
+    <string name="vx_0229" formatted="false">PDF / Word / TXT Dışa Aktar</string>
+    <string name="vx_0230" formatted="false">Metni Çıkar</string>
+    <string name="vx_0231" formatted="false">Notu Çıkar ve Dışa Aktar</string>
+    <string name="vx_0232" formatted="false">Herhangi bir notu tek dokunuşla PDF, Word, TXT veya MD olarak dışa aktar</string>
+    <string name="vx_0233" formatted="false">VÆLITH Kasasını Kurtar</string>
+    <string name="vx_0234" formatted="false">Kasayı Kurtar ve Aç</string>
+    <string name="vx_0235" formatted="false">Geri Yükle</string>
+    <string name="vx_0236" formatted="false">Drive\'dan Geri Yükle</string>
+    <string name="vx_0237" formatted="false">Sürümü Geri Yükle</string>
+    <string name="vx_0238">%1$s Al (+%2$s XP)</string>
+    <string name="vx_0239" formatted="false">Diyagram Stüdyosu</string>
+    <string name="vx_0240" formatted="false">5 geometrik şekil, etiketli oklar ve PNG dışa aktarmalı Diyagram Stüdyosu</string>
+    <string name="vx_0241" formatted="false">Diyagram Oluşturma Stüdyosu</string>
+    <string name="vx_0242" formatted="false">İçe Aktar</string>
+    <string name="vx_0243" formatted="false">Dosya İçe Aktar (MD · PDF · Word)</string>
+    <string name="vx_0244" formatted="false">MD, PDF veya Word dosyası içe aktar</string>
+    <string name="vx_0245" formatted="false">Bir düğümü sürükle!</string>
+    <string name="vx_0246" formatted="false">Kasa Adı</string>
+    <string name="vx_0247" formatted="false">Diyagram Adı</string>
+    <string name="vx_0248" formatted="false">Gezegen adı (örn. Romanım)</string>
+    <string name="vx_0249" formatted="false">Klasör Adı</string>
+    <string name="vx_0250" formatted="false">Not adı (metin içinde görünmez)</string>
+    <string name="vx_0251" formatted="false">Dosya adı güvenli değil veya yol geçişi (Path Traversal) içeriyor</string>
+    <string name="vx_0252" formatted="false">Etiket Adı</string>
+    <string name="vx_0253" formatted="false">Word dosyası içinde güvenli olmayan öğe adı</string>
+    <string name="vx_0254" formatted="false">Bağlı uydu adı (isteğe bağlı)</string>
+    <string name="vx_0255" formatted="false">Günlük kelime hedefini, otomatik artışı ve serini ayarla; zamanlayıcıdaki geri dönüş mesajını özelleştir veya tanıtım turunu yeniden başlat.</string>
+    <string name="vx_0256" formatted="false">Günlük hedefini ve yazmaya dönüş mesajını ayarla</string>
+    <string name="vx_0257" formatted="false">Bir kareye dokun</string>
+    <string name="vx_0258" formatted="false">Dikkat dağınıklığına karşı akıllı takibi etkinleştirmek için Yazmaya Başla\'ya dokun</string>
+    <string name="vx_0259" formatted="false">Kenar çubuğunda kasa amblemi olarak atamak için açılmış bir çıkartmaya dokun.</string>
+    <string name="vx_0260" formatted="false">Oku çizmek için hedef düğüme dokun</string>
+    <string name="vx_0261" formatted="false">Doğrulamadan sonra notu açmak için dokun</string>
+    <string name="vx_0262" formatted="false">Yazmak için dokun...</string>
+    <string name="vx_0263" formatted="false">Önce kasayı PIN ile aç</string>
+    <string name="vx_0264" formatted="false">Notu VÆLITH\'te aç</string>
+    <string name="vx_0265" formatted="false">Bugünü Aç</string>
+    <string name="vx_0266" formatted="false">Doğrulamak ve notu görüntülemek için VÆLITH\'i aç</string>
+    <string name="vx_0267" formatted="false">Notlarına erişmek için VÆLITH\'i aç</string>
+    <string name="vx_0268" formatted="false">Bu tarihin günlüğünü aç →</string>
+    <string name="vx_0269" formatted="false">Varsayılan</string>
+    <string name="vx_0270" formatted="false">Alıntı</string>
+    <string name="vx_0271">Ana tohuma %1$s kelime daha yaz ki filizlenip fidana dönüşsün 🌿</string>
+    <string name="vx_0272" formatted="false">Toplam 1.000 kelime yaz</string>
+    <string name="vx_0273" formatted="false">Toplam 10.000 kelime yaz</string>
+    <string name="vx_0274" formatted="false">Kasanda 100 kelime yaz</string>
+    <string name="vx_0275" formatted="false">Toplam 100.000 kelime yaz</string>
+    <string name="vx_0276" formatted="false">Toplam 2.500 kelime yaz</string>
+    <string name="vx_0277" formatted="false">Toplam 25.000 kelime yaz</string>
+    <string name="vx_0278" formatted="false">Toplam 5.000 kelime yaz</string>
+    <string name="vx_0279" formatted="false">Toplam 50.000 kelime yaz</string>
+    <string name="vx_0280" formatted="false">Toplam 500 kelime yaz</string>
+    <string name="vx_0281">Bu çıkartmayı açmak için daha fazla yaz veya belge içe aktar (%1$s)</string>
+    <string name="vx_0282" formatted="false">Yeni çıkartma açmak için yaz veya belge içe aktar!</string>
+    <string name="vx_0283" formatted="false">Alıntını buraya yaz...</string>
+    <string name="vx_0284" formatted="false">Buraya özgürce yaz... ([[Bağlantılar]] ve #etiketler desteklenir)</string>
+    <string name="vx_0285" formatted="false">Bu alt dalın ayrıntılarını buraya yaz...</string>
+    <string name="vx_0286" formatted="false">Herhangi bir notun içine şu biçimde bir satır yaz:\nSoru :: Cevap\nÖrn: Türkiye\'nin başkenti :: Ankara\nVÆLITH bunu otomatik olarak SM-2 aralıklı tekrar kartlarına dönüştürür!</string>
+    <string name="vx_0287" formatted="false">Cevabı Göster</string>
+    <string name="vx_0288" formatted="false">Pazar</string>
+    <string name="vx_0289" formatted="false">Çarşamba</string>
+    <string name="vx_0290" formatted="false">Arjantin</string>
+    <string name="vx_0291" formatted="false">Ürdün</string>
+    <string name="vx_0292" formatted="false">Dünya</string>
+    <string name="vx_0293" formatted="false">Efsaneler</string>
+    <string name="vx_0294" formatted="false">Gümüş ve fildişi dokunuşlu klasik obsidyen siyahı</string>
+    <string name="vx_0295">Sütun: %1$s</string>
+    <string name="vx_0296">Yüklü sürüm: %1$s — Uygulama içinden bağlantı kurmadan tarayıcında resmi indirme sayfasını açar.</string>
+    <string name="vx_0297" formatted="false">Ayarlar</string>
+    <string name="vx_0298" formatted="false">Ayarlar ve Kasa</string>
+    <string name="vx_0299" formatted="false">Birleşik Arap Emirlikleri</string>
+    <string name="vx_0300" formatted="false">Başarımlar</string>
+    <string name="vx_0301" formatted="false">Yenilik ve kalıpların dışında düşünme</string>
+    <string name="vx_0302" formatted="false">Pazartesi</string>
+    <string name="vx_0303" formatted="false">Alıntılar, temel fikirler ve bilgi bağlantıları</string>
+    <string name="vx_0304" formatted="false">Günlük İstikrar · 4 / 5</string>
+    <string name="vx_0305">%1$s konumuna git</string>
+    <string name="vx_0306" formatted="false">Hızlı Geçiş ve Komutlar</string>
+    <string name="vx_0307" formatted="false">Bahreyn</string>
+    <string name="vx_0308" formatted="false">Başlangıç</string>
+    <string name="vx_0309" formatted="false">Brezilya</string>
+    <string name="vx_0310" formatted="false">Portekiz</string>
+    <string name="vx_0311" formatted="false">İleri</string>
+    <string name="vx_0312" formatted="false">Sonraki</string>
+    <string name="vx_0313" formatted="false">Tam metin kesintisiz düzenlemeye geç</string>
+    <string name="vx_0314" formatted="false">Güncellemeleri Denetle</string>
+    <string name="vx_0315" formatted="false">Yeni güncelleme olup olmadığını şimdi denetle</string>
+    <string name="vx_0316" formatted="false">Analiz ve ilk adım</string>
+    <string name="vx_0317" formatted="false">Dikkat dağınıklığı geçicidir, ama yazdıkların kalır! VÆLITH\'e dön ve oturumunu tamamla.</string>
+    <string name="vx_0318" formatted="false">Çekya</string>
+    <string name="vx_0319" formatted="false">Otomatik kademeli hedef yükseltme</string>
+    <string name="vx_0320" formatted="false">Ayrıntılar</string>
+    <string name="vx_0321" formatted="false">Takvim ve Günün Anıları</string>
+    <string name="vx_0322" formatted="false">Salı</string>
+    <string name="vx_0323" formatted="false">Cezayir</string>
+    <string name="vx_0324">Oturum etkin · Şimdiye kadar +%1$s kelime yazdın</string>
+    <string name="vx_0325" formatted="false">Güzellik, sanat ve edebî ilham</string>
+    <string name="vx_0326" formatted="false">Cuma</string>
+    <string name="vx_0327" formatted="false">Durum</string>
+    <string name="vx_0328">Mevcut boyut: %1$sx</string>
+    <string name="vx_0329" formatted="false">Katılımcılar, kararlar ve uygulama adımları</string>
+    <string name="vx_0330" formatted="false">Bilgelik</string>
+    <string name="vx_0331" formatted="false">Güvenlik ve Yedekleme · 5 / 5</string>
+    <string name="vx_0332" formatted="false">Tam Mitsel Mühür</string>
+    <string name="vx_0333" formatted="false">Gizli kasa kilitli — Gizli Not kaydedilmeden önce PIN doğrulanmalıdır</string>
+    <string name="vx_0334" formatted="false">Diyagramlar</string>
+    <string name="vx_0335" formatted="false">Diyagramlar ve 3D Gezegen · 3 / 5</string>
+    <string name="vx_0336" formatted="false">Ağacın Büyümesi İçin Sonraki Adım</string>
+    <string name="vx_0337" formatted="false">Perşembe</string>
+    <string name="vx_0338" formatted="false">Hayal Gücü</string>
+    <string name="vx_0339" formatted="false">Danimarka</string>
+    <string name="vx_0340" formatted="false">Vizyon, aşamalar ve olası riskler</string>
+    <string name="vx_0341" formatted="false">Yolculuk</string>
+    <string name="vx_0342" formatted="false">Yeni PIN en az 6 haneli olmalıdır</string>
+    <string name="vx_0343" formatted="false">Kapatmak için mevcut PIN gerekli</string>
+    <string name="vx_0344" formatted="false">PIN Kodu</string>
+    <string name="vx_0345" formatted="false">Yeni PIN (en az 6 rakam)</string>
+    <string name="vx_0346">Yeni PIN en az %1$s rakamdan oluşmalıdır</string>
+    <string name="vx_0347" formatted="false">Mevcut PIN (değiştirmek veya kapatmak için gerekli)</string>
+    <string name="vx_0348" formatted="false">Mevcut PIN hatalı</string>
+    <string name="vx_0349" formatted="false">PIN hatalı</string>
+    <string name="vx_0350" formatted="false">Notu açmak için PIN</string>
+    <string name="vx_0351">PIN hatalı — %1$s saniye boyunca geçici olarak kilitlendi</string>
+    <string name="vx_0352">Geri Bağlantılar (%1$s) · Bağlanmamış (%2$s)</string>
+    <string name="vx_0353">Giden Bağlantılar (%1$s)</string>
+    <string name="vx_0354" formatted="false">Venüs</string>
+    <string name="vx_0355" formatted="false">Geri</string>
+    <string name="vx_0356" formatted="false">Önceki</string>
+    <string name="vx_0357" formatted="false">Cumartesi</string>
+    <string name="vx_0358" formatted="false">Suudi Arabistan</string>
+    <string name="vx_0359" formatted="false">Çöp</string>
+    <string name="vx_0360">Seri: %1$s gün · Kelime: %2$s · %3$s</string>
+    <string name="vx_0361" formatted="false">Biyometri ile kilit açmaya izin ver</string>
+    <string name="vx_0362" formatted="false">Senegal</string>
+    <string name="vx_0363" formatted="false">Sudan</string>
+    <string name="vx_0364" formatted="false">İsveç</string>
+    <string name="vx_0365" formatted="false">Yerel Grafik</string>
+    <string name="vx_0366" formatted="false">Bu notun yerel grafiği</string>
+    <string name="vx_0367" formatted="false">Fidan, kendisinden en az iki dal çıkarmanı bekliyor</string>
+    <string name="vx_0368" formatted="false">Ağaç</string>
+    <string name="vx_0369" formatted="false">İlk Kıvılcım</string>
+    <string name="vx_0370" formatted="false">Güneş</string>
+    <string name="vx_0371" formatted="false">Sonraki Ay</string>
+    <string name="vx_0372" formatted="false">Önceki Ay</string>
+    <string name="vx_0373">Satır: %1$s</string>
+    <string name="vx_0374" formatted="false">Somali</string>
+    <string name="vx_0375" formatted="false">Çin</string>
+    <string name="vx_0376" formatted="false">Doğa</string>
+    <string name="vx_0377" formatted="false">Tutku, projeler ve hedefler</string>
+    <string name="vx_0378" formatted="false">Irak</string>
+    <string name="vx_0379">Seçili düğüm: %1$s</string>
+    <string name="vx_0380" formatted="false">İkinci Beyin</string>
+    <string name="vx_0381" formatted="false">Öğe</string>
+    <string name="vx_0382" formatted="false">Geri Dön</string>
+    <string name="vx_0383" formatted="false">PIN Girişine Dön</string>
+    <string name="vx_0384">PDF Kaynağına Dön · Sayfa %1$s</string>
+    <string name="vx_0385" formatted="false">Yazmaya Dön</string>
+    <string name="vx_0386">Bölüm %1$s</string>
+    <string name="vx_0387" formatted="false">Ana Fikir</string>
+    <string name="vx_0388" formatted="false">Filipinler</string>
+    <string name="vx_0389" formatted="false">Sanat</string>
+    <string name="vx_0390" formatted="false">Yan Menü</string>
+    <string name="vx_0391">Bölüm %1$s</string>
+    <string name="vx_0392">Kilit etkin — PIN\'in PBKDF2 600k ve cihaz güvenlik anahtarıyla korunuyor; %1$s dk sonra otomatik kilitlenir.</string>
+    <string name="vx_0393" formatted="false">Ay</string>
+    <string name="vx_0394" formatted="false">Tümü</string>
+    <string name="vx_0395" formatted="false">Tümü (100)</string>
+    <string name="vx_0396" formatted="false">Gezegen</string>
+    <string name="vx_0397" formatted="false">Gezegen ve Uydu (Anında Aktarım)</string>
+    <string name="vx_0398" formatted="false">Kongo</string>
+    <string name="vx_0399" formatted="false">Kuveyt</string>
+    <string name="vx_0400" formatted="false">Zamanlayıcı ve Günlük Hedef</string>
+    <string name="vx_0401" formatted="false">Bağlı</string>
+    <string name="vx_0402" formatted="false">Sabitlenenler</string>
+    <string name="vx_0403" formatted="false">Klasörler ve Etiketler</string>
+    <string name="vx_0404" formatted="false">Güneş Sistemi</string>
+    <string name="vx_0405" formatted="false">Güneş Sistemi ve Dünya Gezegeni</string>
+    <string name="vx_0406">Tekrar: %1$s · Sonraki aralık: %2$s gün</string>
+    <string name="vx_0407" formatted="false">Atölye</string>
+    <string name="vx_0408" formatted="false">Mars</string>
+    <string name="vx_0409" formatted="false">Özellik ve Fikir Katkıcıları:</string>
+    <string name="vx_0410" formatted="false">Tüm Belge</string>
+    <string name="vx_0411" formatted="false">Seviye</string>
+    <string name="vx_0412">Seviye %1$s · %2$s/%3$s başarım · %4$s çıkartma</string>
+    <string name="vx_0413" formatted="false">Jüpiter</string>
+    <string name="vx_0414" formatted="false">Kaynak veya İmza</string>
+    <string name="vx_0415" formatted="false">Geliştirici ve Proje Kurucusu</string>
+    <string name="vx_0416" formatted="false">Fas</string>
+    <string name="vx_0417" formatted="false">Kilitli</string>
+    <string name="vx_0418" formatted="false">Açık</string>
+    <string name="vx_0419" formatted="false">Favoriler</string>
+    <string name="vx_0420" formatted="false">Giriş</string>
+    <string name="vx_0421" formatted="false">Meksika</string>
+    <string name="vx_0422" formatted="false">Notlar</string>
+    <string name="vx_0423" formatted="false">Sildiğin notlar daha sonra geri yükleyebilmen için burada görünür.</string>
+    <string name="vx_0424" formatted="false">Bildirim çubuğuna sabitlenen notlar</string>
+    <string name="vx_0425" formatted="false">Not bulunamadı</string>
+    <string name="vx_0426" formatted="false">Dosya boş</string>
+    <string name="vx_0427" formatted="false">Dosya geçerli bir PDF belgesi değil (%PDF- üstbilgisi eksik)</string>
+    <string name="vx_0428" formatted="false">Dosya geçerli bir Word (.docx) belgesi değil veya parola korumalı</string>
+    <string name="vx_0429" formatted="false">Dosya metin dışı ikili veri içeriyor ve Markdown olarak içe aktarılamıyor</string>
+    <string name="vx_0430" formatted="false">Ansiklopediler, kitaplar ve kapsamlı bilgi</string>
+    <string name="vx_0431" formatted="false">Nihai Sonuç</string>
+    <string name="vx_0432" formatted="false">Yıldızlar</string>
+    <string name="vx_0433" formatted="false">Norveç</string>
+    <string name="vx_0434" formatted="false">Şifreli Yedek</string>
+    <string name="vx_0435" formatted="false">Google Drive Yedekleme</string>
+    <string name="vx_0436" formatted="false">Word belgesinden çıkarılan metin izin verilen sınırı aşıyor</string>
+    <string name="vx_0437">PDF dosyasından çıkarılan metin güvenli sınırı aşıyor (%1$s karakter)</string>
+    <string name="vx_0438" formatted="false">Paylaşılan metin boş</string>
+    <string name="vx_0439">Paylaşılan metin güvenli sınırı aşıyor (%1$s karakter)</string>
+    <string name="vx_0440" formatted="false">Şifreli metin bozuk veya eksik</string>
+    <string name="vx_0441" formatted="false">Avusturya</string>
+    <string name="vx_0442" formatted="false">Günlük Kelime Hedefi ve Seri</string>
+    <string name="vx_0443" formatted="false">Huzur</string>
+    <string name="vx_0444" formatted="false">Hindistan</string>
+    <string name="vx_0445" formatted="false">Bilgi Etiketleri (#)</string>
+    <string name="vx_0446" formatted="false">Japonya</string>
+    <string name="vx_0447" formatted="false">Yemen</string>
+    <string name="vx_0448" formatted="false">Bugün</string>
+    <string name="vx_0449">Bugün: %1$s / %2$s kelime</string>
+    <string name="vx_0450" formatted="false">Günlük</string>
+    <string name="vx_0451" formatted="false">Yunanistan</string>
+    <string name="vx_0452" formatted="false">Hızlı Geçiş</string>
+    <string name="vx_0453" formatted="false">Çevrimdışı anında eklemek için tarayıcıdan görsel kopyala veya VÆLITH ile paylaş</string>
+    <string name="vx_0454" formatted="false">Roket Başlangıç</string>
+    <string name="vx_0455" formatted="false">Pakistan</string>
+    <string name="vx_0456" formatted="false">Ara</string>
+    <string name="vx_0457" formatted="false">Bul ve Değiştir</string>
+    <string name="vx_0458" formatted="false">İnci Denizi</string>
+    <string name="vx_0459" formatted="false">Yazma Oturumunu Şimdi Başlat</string>
+    <string name="vx_0460" formatted="false">Zamanlayıcı başladı; ayrılma uyarıları için uygulama bildirimlerini etkinleştir!</string>
+    <string name="vx_0461" formatted="false">Sıkı Yazma Zamanlayıcısı başladı — tam odak!</string>
+    <string name="vx_0462" formatted="false">Sıkı Yazma Zamanlayıcısı başladı! Ayrılırsan geri dönmen için seni uyaracağız.</string>
+    <string name="vx_0463" formatted="false">Başlangıç / Bitiş</string>
+    <string name="vx_0464" formatted="false">Yazarın İlk Adımı</string>
+    <string name="vx_0465" formatted="false">Parlak Başlangıç</string>
+    <string name="vx_0466" formatted="false">Başlıksız</string>
+    <string name="vx_0467" formatted="false">Klasörsüz</string>
+    <string name="vx_0468" formatted="false">Klasörsüz (Tümü)</string>
+    <string name="vx_0469" formatted="false">İlk İlham Tohumu</string>
+    <string name="vx_0470" formatted="false">Fikir Tohumu</string>
+    <string name="vx_0471" formatted="false">Yeni Fikir Tohumu</string>
+    <string name="vx_0472" formatted="false">Birleşik Krallık</string>
+    <string name="vx_0473" formatted="false">Bilgi Kartları (SM-2)</string>
+    <string name="vx_0474" formatted="false">PNG Alıntı Kartı</string>
+    <string name="vx_0475" formatted="false">Bağlantılı Fikir Kartı</string>
+    <string name="vx_0476" formatted="false">2 sa sonra</string>
+    <string name="vx_0477" formatted="false">30 dk sonra</string>
+    <string name="vx_0478" formatted="false">Belçika</string>
+    <string name="vx_0479" formatted="false">Bangladeş</string>
+    <string name="vx_0480" formatted="false">Yumuşak Mor</string>
+    <string name="vx_0481" formatted="false">Panama</string>
+    <string name="vx_0482" formatted="false">Denizler Pusulası</string>
+    <string name="vx_0483" formatted="false">Bilgi Pusulası</string>
+    <string name="vx_0484" formatted="false">Polonya</string>
+    <string name="vx_0485" formatted="false">Kurtarma anahtarı verileri eksik</string>
+    <string name="vx_0486" formatted="false">Verilerin güvende ve başlamaya hazırsın!</string>
+    <string name="vx_0487" formatted="false">Peru</string>
+    <string name="vx_0488" formatted="false">Not Silmeyi Onayla</string>
+    <string name="vx_0489" formatted="false">Derin Tefekkür</string>
+    <string name="vx_0490" formatted="false">Gece düşünceleri ve sakin notlar</string>
+    <string name="vx_0491" formatted="false">Obsidyen Tacı</string>
+    <string name="vx_0492" formatted="false">Odak Tacı</string>
+    <string name="vx_0493" formatted="false">Tayland</string>
+    <string name="vx_0494" formatted="false">Görünümü Değiştir (Izgara)</string>
+    <string name="vx_0495" formatted="false">Görünümü Değiştir (Liste)</string>
+    <string name="vx_0496" formatted="false">Görünümü Değiştir (Kanban)</string>
+    <string name="vx_0497" formatted="false">Temayı Değiştir</string>
+    <string name="vx_0498" formatted="false">Stüdyo temasını anında değiştir</string>
+    <string name="vx_0499" formatted="false">Yapılacaklar modunu aç/kapat</string>
+    <string name="vx_0500">Tam çiçeklenme ve ödülünü (%2$s kelime) almak için dallarda %1$s gerçek kelime kaldı 🌸</string>
+    <string name="vx_0501" formatted="false">Sabitle</string>
+    <string name="vx_0502" formatted="false">Notu bildirim çubuğuna sabitle</string>
+    <string name="vx_0503">«%1$s» üzerine not sabitle</string>
+    <string name="vx_0504" formatted="false">Kitap Olarak Derle</string>
+    <string name="vx_0505" formatted="false">PIN\'i Güncelle</string>
+    <string name="vx_0506" formatted="false">Düğümleri sürükleyerek konumlandır</string>
+    <string name="vx_0507" formatted="false">Önemli Uyarı — Kurtarma Anahtarı</string>
+    <string name="vx_0508" formatted="false">Düzenle</string>
+    <string name="vx_0509" formatted="false">Fikir Ormanı\'nda tohuma dönüştür</string>
+    <string name="vx_0510" formatted="false">Atla</string>
+    <string name="vx_0511">Hatırlatıcı #%1$s — Sayfan VÆLITH\'te seni bekliyor!</string>
+    <string name="vx_0512" formatted="false">VÆLITH Not Hatırlatıcıları</string>
+    <string name="vx_0513" formatted="false">Geri Al</string>
+    <string name="vx_0514" formatted="false">Triton</string>
+    <string name="vx_0515" formatted="false">Derin Turkuaz</string>
+    <string name="vx_0516" formatted="false">Türkiye</string>
+    <string name="vx_0517" formatted="false">Ok etiketi (isteğe bağlı: Evet / Hayır / Yol açar)</string>
+    <string name="vx_0518" formatted="false">Notu Adlandır</string>
+    <string name="vx_0519" formatted="false">Kasada notu adlandır</string>
+    <string name="vx_0520" formatted="false">Oynat</string>
+    <string name="vx_0521" formatted="false">Yörüngeyi Başlat/Durdur</string>
+    <string name="vx_0522" formatted="false">Şili</string>
+    <string name="vx_0523" formatted="false">Açıklamalı PDF Dışa Aktar</string>
+    <string name="vx_0524" formatted="false">Açıklamalı PDF Dışa Aktar</string>
+    <string name="vx_0525" formatted="false">PNG Dışa Aktar</string>
+    <string name="vx_0526" formatted="false">Kasayı sıkıştırılmış dosya (.zip) olarak dışa aktar</string>
+    <string name="vx_0527" formatted="false">PNG Dışa Aktar ve Paylaş</string>
+    <string name="vx_0528" formatted="false">Diyagramı PNG görseli olarak dışa aktar ve paylaş</string>
+    <string name="vx_0529" formatted="false">Uzaklaştır</string>
+    <string name="vx_0530" formatted="false">Renk Filtresi</string>
+    <string name="vx_0531" formatted="false">Filtre ve Renkler</string>
+    <string name="vx_0532" formatted="false">Klasöre Taşı</string>
+    <string name="vx_0533" formatted="false">Düzenle</string>
+    <string name="vx_0534" formatted="false">Düğümü Düzenle</string>
+    <string name="vx_0535">Kart oluşturulamadı: %1$s</string>
+    <string name="vx_0536" formatted="false">Markdown dosyası oluşturulamadı</string>
+    <string name="vx_0537" formatted="false">PDF dosyası oluşturulamadı</string>
+    <string name="vx_0538" formatted="false">TXT dosyası oluşturulamadı</string>
+    <string name="vx_0539" formatted="false">Word dosyası oluşturulamadı</string>
+    <string name="vx_0540" formatted="false">ZIP dosyası oluşturulamadı</string>
+    <string name="vx_0541" formatted="false">Dosya içe aktarılamadı</string>
+    <string name="vx_0542">Dışa aktarılamadı: %1$s</string>
+    <string name="vx_0543" formatted="false">PIN güncellenemedi</string>
+    <string name="vx_0544" formatted="false">Açıklamalı PDF dışa aktarılamadı</string>
+    <string name="vx_0545">ZIP dışa aktarılamadı: %1$s</string>
+    <string name="vx_0546" formatted="false">Görsel dışa aktarılamadı</string>
+    <string name="vx_0547">Yedek kaydedilemedi: %1$s</string>
+    <string name="vx_0548" formatted="false">Güncellemeleri denetlemek için tarayıcı açılamadı</string>
+    <string name="vx_0549" formatted="false">Kaydetmek için dosya açılamadı</string>
+    <string name="vx_0550" formatted="false">Cihazın güvenli deposu açılamadı</string>
+    <string name="vx_0551" formatted="false">Şifreleme anahtarı açılamadı</string>
+    <string name="vx_0552" formatted="false">PDF dosyası açılamadı</string>
+    <string name="vx_0553" formatted="false">Paylaşılan görsel kabul edilemedi</string>
+    <string name="vx_0554" formatted="false">Paylaşılan metin kabul edilemedi</string>
+    <string name="vx_0555" formatted="false">Metin dosyası okunamadı</string>
+    <string name="vx_0556" formatted="false">PDF dosyası okunamadı</string>
+    <string name="vx_0557" formatted="false">Word dosyası okunamadı</string>
+    <string name="vx_0558" formatted="false">Dosya geri yüklenemedi — parolanı kontrol et.</string>
+    <string name="vx_0559">Yerel eşitleme başarısız: %1$s</string>
+    <string name="vx_0560">Yedek paylaşılamadı: %1$s</string>
+    <string name="vx_0561" formatted="false">PDF Açıklamaları</string>
+    <string name="vx_0562" formatted="false">Görseli Değiştir</string>
+    <string name="vx_0563" formatted="false">Gezegen Boyutunu Değiştir</string>
+    <string name="vx_0564" formatted="false">Başarımlar yazarken bildirim göstermeden Başarım Salonu\'nda sessizce açılır</string>
+    <string name="vx_0565" formatted="false">Dal Çıkar</string>
+    <string name="vx_0566" formatted="false">Bu nottan yeni bir fikir dalı çıkar</string>
+    <string name="vx_0567" formatted="false">Dal Çıkar ve Yaz</string>
+    <string name="vx_0568" formatted="false">Akıllı bölüm düzenlemeyi aç (büyük metinlerde daha hızlı)</string>
+    <string name="vx_0569" formatted="false">Kilidi Etkinleştir</string>
+    <string name="vx_0570" formatted="false">İsteğe bağlı acil kurtarma anahtarını etkinleştir</string>
+    <string name="vx_0571" formatted="false">Notlar ve Anılar Takvimi</string>
+    <string name="vx_0572" formatted="false">Yakınlaştır</string>
+    <string name="vx_0573" formatted="false">Geri dönmezsen uyarıları tekrarla:</string>
+    <string name="vx_0574" formatted="false">Sesli Okuma</string>
+    <string name="vx_0575" formatted="false">Otomatik</string>
+    <string name="vx_0576" formatted="false">Bitti</string>
+    <string name="vx_0577" formatted="false">Not «Tümü» bölümüne taşındı</string>
+    <string name="vx_0578" formatted="false">Yedek Google Drive\'a başarıyla gönderildi</string>
+    <string name="vx_0579">%1$s eklendi</string>
+    <string name="vx_0580" formatted="false">Hatırlatıcı iptal edildi</string>
+    <string name="vx_0581" formatted="false">Gizli kilit kaldırıldı</string>
+    <string name="vx_0582" formatted="false">Klasör oluşturuldu</string>
+    <string name="vx_0583">Sayfa %1$s ile bağlantılı not oluşturuldu</string>
+    <string name="vx_0584" formatted="false">Kilit başarıyla kapatıldı</string>
+    <string name="vx_0585" formatted="false">Yazma zamanlayıcısı durduruldu</string>
+    <string name="vx_0586">%1$s eşleşme değiştirildi</string>
+    <string name="vx_0587" formatted="false">Not TXT biçiminde başarıyla dışa aktarıldı!</string>
+    <string name="vx_0588" formatted="false">Metin not olarak çıkarıldı</string>
+    <string name="vx_0589">«%1$s» başarıyla içe aktarıldı!</string>
+    <string name="vx_0590" formatted="false">Paylaşılan metin VÆLITH\'e kaydedildi</string>
+    <string name="vx_0591">«%1$s» konumuna taşındı</string>
+    <string name="vx_0592" formatted="false">Görsel düğüme başarıyla eklendi</string>
+    <string name="vx_0593" formatted="false">Not bildirim çubuğuna sabitlendi 📌</string>
+    <string name="vx_0594">«%1$s» notlarında biçimli bir kitap olarak derlendi!</string>
+    <string name="vx_0595" formatted="false">Kasa adı güncellendi</string>
+    <string name="vx_0596" formatted="false">Bahsetme bilgi bağlantısına dönüştürüldü!</string>
+    <string name="vx_0597" formatted="false">Not bağımsız bir ağaca dönüştürüldü!</string>
+    <string name="vx_0598" formatted="false">Not PDF olarak başarıyla dışa aktarıldı</string>
+    <string name="vx_0599" formatted="false">Tüm kasa Obsidian uyumlu Markdown (.zip) dosyaları olarak dışa aktarıldı!</string>
+    <string name="vx_0600" formatted="false">Word (.docx) belgesi başarıyla dışa aktarıldı!</string>
+    <string name="vx_0601">«%1$s» kasa amblemin olarak ayarlandı!</string>
+    <string name="vx_0602" formatted="false">Yeni fikir dalı oluşturuldu!</string>
+    <string name="vx_0603" formatted="false">Bu not için gizli kilit etkinleştirildi 🔒</string>
+    <string name="vx_0604" formatted="false">Güvenlik kasası başarıyla etkinleştirildi/güncellendi</string>
+    <string name="vx_0605">Denemeler geçici olarak kısıtlandı — %1$s saniye bekle</string>
+    <string name="vx_0606" formatted="false">Yerel hatırlatıcı başarıyla planlandı 🔔</string>
+    <string name="vx_0607" formatted="false">Yazma zamanlayıcısı ve mesaj ayarları kaydedildi!</string>
+    <string name="vx_0608" formatted="false">Ses kaydı kaydedildi</string>
+    <string name="vx_0609" formatted="false">Görsel notun içine kaydedildi</string>
+    <string name="vx_0610" formatted="false">Görsel yerel olarak yeni bir nota kaydedildi</string>
+    <string name="vx_0611" formatted="false">Şifreli Yedek başarıyla kaydedildi.</string>
+    <string name="vx_0612" formatted="false">Anlık görüntü şimdi kaydedildi</string>
+    <string name="vx_0613" formatted="false">Markdown (.md) dosyası başarıyla kaydedildi!</string>
+    <string name="vx_0614" formatted="false">Yedek dosyası başarıyla kaydedildi.</string>
+    <string name="vx_0615" formatted="false">Geçmişe yerel bir sürüm kaydedildi</string>
+    <string name="vx_0616">Günlük hedefin (%1$s kelime) başarıyla kaydedildi!</string>
+    <string name="vx_0617" formatted="false">Zaman Kapsülü mühürlendi ⏳</string>
+    <string name="vx_0618" formatted="false">Word belgesi güvenli olmayan DOCTYPE/ENTITY tanımı içerdiği için reddedildi</string>
+    <string name="vx_0619" formatted="false">Zaman Kapsülü açıldı</string>
+    <string name="vx_0620" formatted="false">Bildirim çubuğundan kaldırıldı</string>
+    <string name="vx_0621" formatted="false">Kurtarma anahtarı hassas öğe olarak kopyalandı</string>
+    <string name="vx_0622" formatted="false">Not Çöp Kutusu\'na taşındı</string>
+    <string name="vx_0623" formatted="false">Not evrendeki yeni konumuna başarıyla taşındı 🪐</string>
+    <string name="vx_0624" formatted="false">Not ağaca yerleştirildi!</string>
+    <string name="vx_0625" formatted="false">Kasa amblemi kaldırıldı</string>
+    <string name="vx_0626">Yedek başarıyla geri yüklendi (%1$s not).</string>
+    <string name="vx_0627" formatted="false">Bu sürüm geri yüklendi</string>
+    <string name="vx_0628">Geri yükleme başarılı (%1$s not)</string>
+    <string name="vx_0629">%1$s not yerel klasörle başarıyla eşitlendi</string>
+    <string name="vx_0630" formatted="false">Tarihi, günü ve bağlantıları otomatik doldurur</string>
+    <string name="vx_0631" formatted="false">Uyarı</string>
+    <string name="vx_0632" formatted="false">Anlık Uyarı</string>
+    <string name="vx_0633" formatted="false">Odak oturumundayken uygulamadan ayrılırsan seni yazmaya döndüren sürekli uyarılar</string>
+    <string name="vx_0634" formatted="false">Tanzanya</string>
+    <string name="vx_0635" formatted="false">Şifreli yedek biçimi geçersiz</string>
+    <string name="vx_0636" formatted="false">Hayal Ejderhası</string>
+    <string name="vx_0637" formatted="false">Ortala</string>
+    <string name="vx_0638" formatted="false">Güvenlik önerisi: Mevcut PIN\'in 6 rakamdan kısa — daha güçlü koruma için en az 6 rakama yükseltmen önerilir.</string>
+    <string name="vx_0639">Fidan sınırına ulaştı! Ağaca dönüşmesi için %1$s ana dal (her dalda %2$s+ kelime) çıkar 🌳</string>
+    <string name="vx_0640" formatted="false">Gelecek her güncellemeyle kasanı güvenle koruyan kalıcı resmi imza</string>
+    <string name="vx_0641" formatted="false">Tunus</string>
+    <string name="vx_0642" formatted="false">Titan</string>
+    <string name="vx_0643" formatted="false">Titania</string>
+    <string name="vx_0644" formatted="false">Nottan ayrıldığında veya «Anlık» düğmesine bastığında sürümler otomatik kaydedilir.</string>
+    <string name="vx_0645" formatted="false">Artış sıklığı:</string>
+    <string name="vx_0646" formatted="false">Sa</string>
+    <string name="vx_0647" formatted="false">Burada anında görünmesi için renkli bir not veya Yapılacaklar listesi sabitle</string>
+    <string name="vx_0648" formatted="false">Cu</string>
+    <string name="vx_0649" formatted="false">Belge içe aktarılıyor...</string>
+    <string name="vx_0650">%1$s konumuna gidiliyor...</string>
+    <string name="vx_0651">%1$s uydusuna gidiliyor...</string>
+    <string name="vx_0652" formatted="false">Doğrulanıyor...</string>
+    <string name="vx_0653" formatted="false">Şifreleniyor...</string>
+    <string name="vx_0654" formatted="false">Şifre çözülüyor...</string>
+    <string name="vx_0655" formatted="false">Tablo</string>
+    <string name="vx_0656" formatted="false">Komorlar</string>
+    <string name="vx_0657" formatted="false">Güney Afrika</string>
+    <string name="vx_0658" formatted="false">Ebediyet Mücevheri</string>
+    <string name="vx_0659" formatted="false">Fikir Mücevheri</string>
+    <string name="vx_0660" formatted="false">Cibuti</string>
+    <string name="vx_0661" formatted="false">İyi</string>
+    <string name="vx_0662" formatted="false">Pz</string>
+    <string name="vx_0663" formatted="false">Büyük Kasa Muhafızı</string>
+    <string name="vx_0664" formatted="false">Günlük serini koru ve zinciri kırma!</string>
+    <string name="vx_0665" formatted="false">100 günlük yazma serisini koru</string>
+    <string name="vx_0666" formatted="false">14 günlük yazma serisini koru</string>
+    <string name="vx_0667" formatted="false">3 günlük yazma serisini koru</string>
+    <string name="vx_0668" formatted="false">30 günlük yazma serisini koru</string>
+    <string name="vx_0669" formatted="false">7 günlük yazma serisini koru</string>
+    <string name="vx_0670" formatted="false">Siyah Mürekkep</string>
+    <string name="vx_0671" formatted="false">Kehribar Mürekkep</string>
+    <string name="vx_0672" formatted="false">Koyu Mürekkep</string>
+    <string name="vx_0673" formatted="false">Gök Mürekkebi</string>
+    <string name="vx_0674" formatted="false">Akıcı Mürekkep</string>
+    <string name="vx_0675" formatted="false">Obsidyen Taşı</string>
+    <string name="vx_0676" formatted="false">Görsel boyutu izin verilen sınırı aşıyor (25 MB)</string>
+    <string name="vx_0677">Gezegen boyutu: %1$sx</string>
+    <string name="vx_0678" formatted="false">Metin dosyası boyutu güvenli sınırı aşıyor</string>
+    <string name="vx_0679" formatted="false">Metin dosyası boyutu güvenli sınırı aşıyor (15 MB)</string>
+    <string name="vx_0680" formatted="false">Şifreli yedek boyutu güvenli sınırı aşıyor</string>
+    <string name="vx_0681">Düzenleyici yazı boyutu: %1$s</string>
+    <string name="vx_0682" formatted="false">Açılmış Word belgesi boyutu güvenli sınırı aşıyor (20 MB)</string>
+    <string name="vx_0683" formatted="false">PDF dosyası boyutu güvenli sınırı aşıyor (50 MB)</string>
+    <string name="vx_0684" formatted="false">Sıkıştırılmış Word dosyası boyutu güvenli sınırı aşıyor (25 MB)</string>
+    <string name="vx_0685" formatted="false">Önce bir düğüme dokunarak seç, ardından Bağla\'ya bas</string>
+    <string name="vx_0686" formatted="false">Günlük hedefini belirle ve tempona göre kademeli olarak gelişsin</string>
+    <string name="vx_0687" formatted="false">Sil</string>
+    <string name="vx_0688" formatted="false">Diyagramı Sil</string>
+    <string name="vx_0689" formatted="false">Gezegeni Sil</string>
+    <string name="vx_0690" formatted="false">Notu Sil</string>
+    <string name="vx_0691" formatted="false">Etiketi Sil</string>
+    <string name="vx_0692" formatted="false">Kalıcı Olarak Sil</string>
+    <string name="vx_0693" formatted="false">Düğümleri elle taşı</string>
+    <string name="vx_0694" formatted="false">Gezegeni döndür ve bir nokta seç!</string>
+    <string name="vx_0695" formatted="false">Kaydet</string>
+    <string name="vx_0696" formatted="false">Zamanlayıcı ve Mesaj Ayarlarını Kaydet</string>
+    <string name="vx_0697" formatted="false">Boyutu Kaydet</string>
+    <string name="vx_0698" formatted="false">Yedeği Google Drive\'a Kaydet</string>
+    <string name="vx_0699" formatted="false">Günlük Hedefi ve Ayarları Kaydet</string>
+    <string name="vx_0700" formatted="false">Anlık Görüntü Kaydet</string>
+    <string name="vx_0701" formatted="false">Yedek Kaydet</string>
+    <string name="vx_0702" formatted="false">Gezgin Çantası</string>
+    <string name="vx_0703" formatted="false">Kelime Bilgesi</string>
+    <string name="vx_0704" formatted="false">Disiplin ve zaman düzeni halkaları</string>
+    <string name="vx_0705" formatted="false">Gezegen etrafında astronomik halkalar</string>
+    <string name="vx_0706" formatted="false">Son Uygulamalar Önizleme Koruması</string>
+    <string name="vx_0707" formatted="false">Fikirlerini etkileşimli görsel diyagramlara dönüştür ve kasa bağlantılarını 3D bir gezegen üzerinde keşfet.</string>
+    <string name="vx_0708" formatted="false">Pr</string>
+    <string name="vx_0709" formatted="false">Bilgeler Yüzüğü</string>
+    <string name="vx_0710" formatted="false">Mitsel</string>
+    <string name="vx_0711" formatted="false">İstikrar Haritası (12 Hafta)</string>
+    <string name="vx_0712" formatted="false">Yol Haritası</string>
+    <string name="vx_0713" formatted="false">VÆLITH Kasası Kilitli</string>
+    <string name="vx_0714" formatted="false">Güvenlik Kasası ve Kilit</string>
+    <string name="vx_0715" formatted="false">VÆLITH Kasası</string>
+    <string name="vx_0716" formatted="false">Korunaklı Kasa</string>
+    <string name="vx_0717" formatted="false">Tamamen yerel, çevrimdışı kasa · Tam gizlilik</string>
+    <string name="vx_0718" formatted="false">İnternetsiz saf yerel kasa</string>
+    <string name="vx_0719" formatted="false">Kasan ilk fikrin için hazır</string>
+    <string name="vx_0720" formatted="false">Özellikler ve Dışa Aktar</string>
+    <string name="vx_0721" formatted="false">Beklenmeyen hata</string>
+    <string name="vx_0722" formatted="false">Çevrimdışı diyagramlar ve akış şemaları</string>
+    <string name="vx_0723" formatted="false">Fikir Diyagramı</string>
+    <string name="vx_0724" formatted="false">Yeni Diyagram</string>
+    <string name="vx_0725" formatted="false">Proje Planı</string>
+    <string name="vx_0726" formatted="false">Proje Planı — {{date}}</string>
+    <string name="vx_0727" formatted="false">Uzun vadeli planlar</string>
+    <string name="vx_0728" formatted="false">İlk Adım</string>
+    <string name="vx_0729" formatted="false">Şimdi atılan küçük bir adım bütün bir bölümü kurar — sayfana hemen dön.</string>
+    <string name="vx_0730" formatted="false">Mürekkep ve Kâğıt Defterleri</string>
+    <string name="vx_0731" formatted="false">Mürekkep Defterleri (Jnotes)</string>
+    <string name="vx_0732">Defter %1$s</string>
+    <string name="vx_0733" formatted="false">Bilgi Defteri</string>
+    <string name="vx_0734" formatted="false">Mürekkep Defteri</string>
+    <string name="vx_0735" formatted="false">Yeni Mürekkep Defteri</string>
+    <string name="vx_0736" formatted="false">Çok sayfalı Mürekkep Defteri ve kalem</string>
+    <string name="vx_0737" formatted="false">Görsel çözünürlüğü güvenli bellek sınırını aşıyor (16 megapiksel)</string>
+    <string name="vx_0738" formatted="false">1 dakika</string>
+    <string name="vx_0739" formatted="false">Gününü ve fikirlerini buraya özgürce yaz...</string>
+    <string name="vx_0740" formatted="false">Aralık</string>
+    <string name="vx_0741" formatted="false">Deimos</string>
+    <string name="vx_0742" formatted="false">Ça</string>
+    <string name="vx_0743">Başlık %1$s</string>
+    <string name="vx_0744" formatted="false">Yaratıcılık Öncüsü</string>
+    <string name="vx_0745" formatted="false">Harika</string>
+    <string name="vx_0746" formatted="false">Bağlantı</string>
+    <string name="vx_0747" formatted="false">Sayfa için Flexcil bağlantısı</string>
+    <string name="vx_0748" formatted="false">Altın Bağlantı</string>
+    <string name="vx_0749" formatted="false">Not Bağlantısı</string>
+    <string name="vx_0750" formatted="false">Rania Talhan</string>
+    <string name="vx_0751" formatted="false">Okla Bağla</string>
+    <string name="vx_0752" formatted="false">Otomatik Bağla</string>
+    <string name="vx_0753" formatted="false">Hızlı bilgi bağlantısı [[...]]</string>
+    <string name="vx_0754" formatted="false">Geri</string>
+    <string name="vx_0755" formatted="false">Geri / Menü</string>
+    <string name="vx_0756" formatted="false">Dostluk Mesajı</string>
+    <string name="vx_0757" formatted="false">Seni yazmaya döndüren kişisel mesajın</string>
+    <string name="vx_0758" formatted="false">Çıkarken kendine bırakacağın mesaj (isteğe bağlı)</string>
+    <string name="vx_0759" formatted="false">Ok Çiz</string>
+    <string name="vx_0760" formatted="false">Yeni PIN (6 ila 12 rakam)</string>
+    <string name="vx_0761" formatted="false">VÆLITH Romancısı</string>
+    <string name="vx_0762" formatted="false">VÆLITH Ruhu</string>
+    <string name="vx_0763" formatted="false">Rusya</string>
+    <string name="vx_0764" formatted="false">Romanya</string>
+    <string name="vx_0765" formatted="false">Sakin Rüzgâr</string>
+    <string name="vx_0766" formatted="false">Rayan Falaki</string>
+    <string name="vx_0767" formatted="false">Altın Tüy</string>
+    <string name="vx_0768" formatted="false">Ren</string>
+    <string name="vx_0769" formatted="false">VÆLITH Cam</string>
+    <string name="vx_0770" formatted="false">Gök Camı</string>
+    <string name="vx_0771" formatted="false">Satürn</string>
+    <string name="vx_0772" formatted="false">İlk fikir ağacını dik</string>
+    <string name="vx_0773" formatted="false">Dik ve Yaz</string>
+    <string name="vx_0774" formatted="false">Dingin Zümrüt</string>
+    <string name="vx_0775" formatted="false">Yasemin Çiçeği</string>
+    <string name="vx_0776" formatted="false">Ziad Mufarreh</string>
+    <string name="vx_0777" formatted="false">Ct</string>
+    <string name="vx_0778" formatted="false">Kum Saati</string>
+    <string name="vx_0779" formatted="false">Eylül</string>
+    <string name="vx_0780">%1$s Seri</string>
+    <string name="vx_0781">%1$s günlük seri</string>
+    <string name="vx_0782">Seri: %1$s gün</string>
+    <string name="vx_0783" formatted="false">Sürüm Geçmişi</string>
+    <string name="vx_0784">Yerel Sürüm Geçmişi (%1$s)</string>
+    <string name="vx_0785" formatted="false">Dingin Bulut</string>
+    <string name="vx_0786" formatted="false">Menekşe Bulutsusu</string>
+    <string name="vx_0787">Yörünge hızı: %1$sx</string>
+    <string name="vx_0788" formatted="false">Sri Lanka</string>
+    <string name="vx_0789" formatted="false">İlk Satır</string>
+    <string name="vx_0790" formatted="false">Hayal Elçisi</string>
+    <string name="vx_0791" formatted="false">Orman Sükûneti</string>
+    <string name="vx_0792" formatted="false">Çöp Kutusu</string>
+    <string name="vx_0793" formatted="false">Çöp Kutusu boş</string>
+    <string name="vx_0794" formatted="false">Singapur</string>
+    <string name="vx_0795" formatted="false">Kolay</string>
+    <string name="vx_0796" formatted="false">Suriye</string>
+    <string name="vx_0797" formatted="false">İsviçre</string>
+    <string name="vx_0798" formatted="false">Kelime Ustası</string>
+    <string name="vx_0799" formatted="false">Destanlar Ustası</string>
+    <string name="vx_0800" formatted="false">Yaygın</string>
+    <string name="vx_0801" formatted="false">Grafik</string>
+    <string name="vx_0802" formatted="false">2D Grafik</string>
+    <string name="vx_0803" formatted="false">Fikir Grafiği</string>
+    <string name="vx_0804" formatted="false">Bağlantı Ağı</string>
+    <string name="vx_0805" formatted="false">Bilgi Grafiği</string>
+    <string name="vx_0806" formatted="false">Canlı Düşünce Fidanı</string>
+    <string name="vx_0807" formatted="false">Dallanmayı bekleyen fidan</string>
+    <string name="vx_0808" formatted="false">Çiçek Açmış Efsanevi Ağaç</string>
+    <string name="vx_0809" formatted="false">Bilgelik Ağacı</string>
+    <string name="vx_0810" formatted="false">Gür Bilgi Ağacı</string>
+    <string name="vx_0811" formatted="false">Beceri ve Fikir Ağacı</string>
+    <string name="vx_0812" formatted="false">Yeni Ağaç</string>
+    <string name="vx_0813">Tamamlanmış ve düzenlenmiş Altın Ağaç (%1$s kelime) — Efsanevi ödüle hazır! 🏆</string>
+    <string name="vx_0814" formatted="false">Organik Ağaç</string>
+    <string name="vx_0815" formatted="false">Efsanevi Altın VÆLITH Ağacı</string>
+    <string name="vx_0816" formatted="false">Çiçek Açmış Tam Ağaç</string>
+    <string name="vx_0817">Çiçek açmış tam ağaç (%1$s kelime) — Ödülünü al veya Altın Çiçeklenme için 1.000 kelimeye geliştir 🌸</string>
+    <string name="vx_0818" formatted="false">Tamamlanmış ağaç — ödülü ormanında saklandı 🏆</string>
+    <string name="vx_0819" formatted="false">Beceri Ağacı</string>
+    <string name="vx_0820" formatted="false">Büyüyen Ağaç</string>
+    <string name="vx_0821" formatted="false">Ağacın tam çiçeklenmeye hazır!</string>
+    <string name="vx_0822" formatted="false">Yaratıcılık kıvılcımı ve başlangıçlar</string>
+    <string name="vx_0823" formatted="false">Coşku Kıvılcımı</string>
+    <string name="vx_0824" formatted="false">Çalışma Bandı</string>
+    <string name="vx_0825" formatted="false">Kasa Amblemi</string>
+    <string name="vx_0826" formatted="false">Sabah Işını</string>
+    <string name="vx_0827" formatted="false">Atölye Meşalesi</string>
+    <string name="vx_0828" formatted="false">Kutup Işıkları</string>
+    <string name="vx_0829" formatted="false">Fikir Şelalesi</string>
+    <string name="vx_0830" formatted="false">Kehribar Güneş</string>
+    <string name="vx_0831" formatted="false">Sıcak Mum</string>
+    <string name="vx_0832" formatted="false">Bir Ay Yaratıcılık</string>
+    <string name="vx_0833" formatted="false">Başarım Salonu</string>
+    <string name="vx_0834" formatted="false">Başarım Salonu ve Albüm</string>
+    <string name="vx_0835" formatted="false">Sessiz</string>
+    <string name="vx_0836" formatted="false">Diyagram ve Akış Şeması Stüdyosu</string>
+    <string name="vx_0837" formatted="false">Dünya Kurucu</string>
+    <string name="vx_0838" formatted="false">Zor</string>
+    <string name="vx_0839">Sayfa %1$s / %2$s</string>
+    <string name="vx_0840">Sayfa %1$s / %2$s · %3$s</string>
+    <string name="vx_0841">Sayfa %1$s / %2$s</string>
+    <string name="vx_0842" formatted="false">PDF Sayfası</string>
+    <string name="vx_0843" formatted="false">Yeni Sayfa</string>
+    <string name="vx_0844" formatted="false">Boş sayfa — Başlamak için yukarıdaki «Düzenle»ye dokun.</string>
+    <string name="vx_0845" formatted="false">Ses</string>
+    <string name="vx_0846" formatted="false">Düğüm Görseli</string>
+    <string name="vx_0847" formatted="false">Ekli Görsel</string>
+    <string name="vx_0848" formatted="false">Dosya biçimi desteklenen bir görsel değil</string>
+    <string name="vx_0849" formatted="false">Dosya biçimi desteklenen bir görsel değil (PNG / JPEG / WebP / GIF)</string>
+    <string name="vx_0850" formatted="false">Odaklanma için kahverengi gürültü</string>
+    <string name="vx_0851" formatted="false">Kâğıt Uçak</string>
+    <string name="vx_0852" formatted="false">Geçersiz IV uzunluğu</string>
+    <string name="vx_0853" formatted="false">Geçersiz tuz uzunluğu</string>
+    <string name="vx_0854" formatted="false">VÆLITH Fildişi</string>
+    <string name="vx_0855" formatted="false">Gündüz okuma ve yazma için yüksek kontrastlı sıcak fildişi</string>
+    <string name="vx_0856" formatted="false">Köklü Alışkanlık</string>
+    <string name="vx_0857" formatted="false">PDF Görüntüleyici</string>
+    <string name="vx_0858" formatted="false">Yerel Görüntüleyici</string>
+    <string name="vx_0859" formatted="false">Notlarına özel bir dünya</string>
+    <string name="vx_0860" formatted="false">Günlük dünyan ve kıtalar</string>
+    <string name="vx_0861" formatted="false">Abdelazim Al-Shuraiki / Mori</string>
+    <string name="vx_0862" formatted="false">Not Alma Dehası</string>
+    <string name="vx_0863" formatted="false">Özel günlük kelime hedefi (50 – 20.000)</string>
+    <string name="vx_0864" formatted="false">KDF yineleme sayısı güvenli aralığın dışında</string>
+    <string name="vx_0865">Daha fazla göster (+%1$s · %2$s/%3$s)</string>
+    <string name="vx_0866" formatted="false">Kalın</string>
+    <string name="vx_0867" formatted="false">On Bin Kelime</string>
+    <string name="vx_0868" formatted="false">Merkür</string>
+    <string name="vx_0869">Ağaç Düğümleri ve Dalları (%1$s)</string>
+    <string name="vx_0870" formatted="false">Düğüm</string>
+    <string name="vx_0871" formatted="false">Yer İşareti</string>
+    <string name="vx_0872" formatted="false">Zaman Damgası</string>
+    <string name="vx_0873" formatted="false">Uzun yazım ve odaklanma için sakin gece mavisi derinlik</string>
+    <string name="vx_0874" formatted="false">İş</string>
+    <string name="vx_0875" formatted="false">Sütun</string>
+    <string name="vx_0876" formatted="false">Yazarların Duayeni</string>
+    <string name="vx_0877" formatted="false">VÆLITH, Geliştirici ve Katkıcılar Hakkında</string>
+    <string name="vx_0878" formatted="false">Altın Kehribar</string>
+    <string name="vx_0879" formatted="false">Kilit etkinken Android 13+ üzerinde Son Uygulamalar önizlemesi gizlenir; ekran görüntüleri ise izinli kalır.</string>
+    <string name="vx_0880" formatted="false">İlham Anka Kuşu</string>
+    <string name="vx_0881" formatted="false">Başlık</string>
+    <string name="vx_0882" formatted="false">Alt dal başlığı...</string>
+    <string name="vx_0883" formatted="false">Ana fikir başlığı...</string>
+    <string name="vx_0884" formatted="false">Öykülerle dolu dünyalar</string>
+    <string name="vx_0885" formatted="false">Umman</string>
+    <string name="vx_0886" formatted="false">Fikir Ormanı</string>
+    <string name="vx_0887" formatted="false">Fikir Ormanı · 2 / 5</string>
+    <string name="vx_0888" formatted="false">Gana</string>
+    <string name="vx_0889" formatted="false">Ganymede</string>
+    <string name="vx_0890" formatted="false">Yeni Dal</string>
+    <string name="vx_0891" formatted="false">Zeytin Dalı</string>
+    <string name="vx_0892" formatted="false">Yeni Fikir Dalı</string>
+    <string name="vx_0893" formatted="false">Kalem Şövalyesi</string>
+    <string name="vx_0894" formatted="false">Ayırıcı</string>
+    <string name="vx_0895" formatted="false">VÆLITH</string>
+    <string name="vx_0896" formatted="false">VÆLITH — Yazma, düşünme, Mürekkep Defterleri ve bilgi inşası için özel ve sakin alanın. Tam gizlilikle tamamen cihazında çevrimdışı çalışır.</string>
+    <string name="vx_0897" formatted="false">Şubat</string>
+    <string name="vx_0898" formatted="false">Aç</string>
+    <string name="vx_0899" formatted="false">PDF Aç</string>
+    <string name="vx_0900" formatted="false">Bugünün notunu aç veya oluştur</string>
+    <string name="vx_0901" formatted="false">Kökü Aç</string>
+    <string name="vx_0902" formatted="false">Kasayı Aç</string>
+    <string name="vx_0903" formatted="false">Notu Aç</string>
+    <string name="vx_0904" formatted="false">Biyometriyle Aç</string>
+    <string name="vx_0905" formatted="false">VÆLITH Kasasını Aç</string>
+    <string name="vx_0906" formatted="false">3D Zihin Haritası Gezegenini Aç</string>
+    <string name="vx_0907" formatted="false">Şimdi Erken Aç</string>
+    <string name="vx_0908">Yeni rozet açıldı: %1$s (+%2$s XP)</string>
+    <string name="vx_0909" formatted="false">İlham Kelebeği</string>
+    <string name="vx_0910" formatted="false">OLED Boşluğu</string>
+    <string name="vx_0911" formatted="false">Boya Fırçası</string>
+    <string name="vx_0912" formatted="false">Fransa</string>
+    <string name="vx_0913" formatted="false">Gizli Notun şifresi çözülemedi</string>
+    <string name="vx_0914" formatted="false">Dairesel Pasta</string>
+    <string name="vx_0915" formatted="false">Fikir</string>
+    <string name="vx_0916" formatted="false">Fikir / Adım</string>
+    <string name="vx_0917" formatted="false">Fikir — {{date}}</string>
+    <string name="vx_0918" formatted="false">Filistin</string>
+    <string name="vx_0919" formatted="false">Kahve Fincanı</string>
+    <string name="vx_0920" formatted="false">Venezuela</string>
+    <string name="vx_0921" formatted="false">Finlandiya</string>
+    <string name="vx_0922" formatted="false">Gezinme Dizini</string>
+    <string name="vx_0923" formatted="false">İçindekiler</string>
+    <string name="vx_0924">İçindekiler (%1$s)</string>
+    <string name="vx_0925" formatted="false">Phobos</string>
+    <string name="vx_0926" formatted="false">Anında</string>
+    <string name="vx_0927" formatted="false">«Ağaç» sekmesinde her fikir tek bir tohumla başlar, fidana dönüşür ve bağlı dallarla notlara ayrılır.</string>
+    <string name="vx_0928" formatted="false">Vietnam</string>
+    <string name="vx_0929" formatted="false">Fiji</string>
+    <string name="vx_0930" formatted="false">Liste</string>
+    <string name="vx_0931" formatted="false">Yapılacaklar</string>
+    <string name="vx_0932" formatted="false">Yapılacaklar ($done/${note.checklistItems.size}): $previewItems</string>
+    <string name="vx_0933">Yapılacaklar (%1$s/%2$s)</string>
+    <string name="vx_0934" formatted="false">Etkileşimli Yapılacaklar</string>
+    <string name="vx_0935">Etkileşimli Yapılacaklar (%1$s / %2$s tamamlandı)</string>
+    <string name="vx_0936" formatted="false">Şablon</string>
+    <string name="vx_0937" formatted="false">Oku</string>
+    <string name="vx_0938" formatted="false">Karar / Koşul</string>
+    <string name="vx_0939" formatted="false">Kritik karar mı?</string>
+    <string name="vx_0940" formatted="false">Hafıza Sarayı</string>
+    <string name="vx_0941" formatted="false">Katar</string>
+    <string name="vx_0942" formatted="false">Yağmur Damlası</string>
+    <string name="vx_0943" formatted="false">Not İçin Gizli Kilit</string>
+    <string name="vx_0944" formatted="false">Sistemin kalbi ve ışık kaynağı</string>
+    <string name="vx_0945" formatted="false">Sıcak Kalp</string>
+    <string name="vx_0946" formatted="false">Kırmızı Kalem</string>
+    <string name="vx_0947" formatted="false">Tükenmez Kalem</string>
+    <string name="vx_0948" formatted="false">Dolma Kalem</string>
+    <string name="vx_0949" formatted="false">Altın Kalem</string>
+    <string name="vx_0950" formatted="false">Dağ Zirvesi</string>
+    <string name="vx_0951" formatted="false">Ağaç Tepesi</string>
+    <string name="vx_0952">%1$s Uydusu</string>
+    <string name="vx_0953">%1$s Uydusu (%2$s)</string>
+    <string name="vx_0954" formatted="false">Özel Uydu</string>
+    <string name="vx_0955" formatted="false">Gökkuşağı</string>
+    <string name="vx_0956" formatted="false">Devam Ediyor</string>
+    <string name="vx_0957" formatted="false">Büyüyor</string>
+    <string name="vx_0958" formatted="false">Azim Kupası</string>
+    <string name="vx_0959" formatted="false">Kazakistan</string>
+    <string name="vx_0960" formatted="false">Kanban</string>
+    <string name="vx_0961" formatted="false">Mühürlü Zaman Kapsülü</string>
+    <string name="vx_0962" formatted="false">Mühürlü Zaman Kapsülü — belirlenen tarihte açılacak</string>
+    <string name="vx_0963" formatted="false">[[...]] bağlantıları, kartlar ve tablolarla serbest yazım</string>
+    <string name="vx_0964" formatted="false">3D Küre</string>
+    <string name="vx_0965" formatted="false">Tümü</string>
+    <string name="vx_0966">Her %1$s dakikada</string>
+    <string name="vx_0967">Her %1$s tamamlanan günde</string>
+    <string name="vx_0968" formatted="false">Her dakika</string>
+    <string name="vx_0969" formatted="false">Her 2 dakikada</string>
+    <string name="vx_0970" formatted="false">Kasadaki Tüm Notlar</string>
+    <string name="vx_0971" formatted="false">kelime</string>
+    <string name="vx_0972" formatted="false">Yedek koruma parolası (isteğe bağlı)</string>
+    <string name="vx_0973" formatted="false">Kanada</string>
+    <string name="vx_0974" formatted="false">Çay Fincanı</string>
+    <string name="vx_0975" formatted="false">Küba</string>
+    <string name="vx_0976" formatted="false">Kod</string>
+    <string name="vx_0977" formatted="false">Cornell Çalışma</string>
+    <string name="vx_0978" formatted="false">Güney Kore</string>
+    <string name="vx_0979" formatted="false">Kosta Rika</string>
+    <string name="vx_0980">%1$s Gezegeni</string>
+    <string name="vx_0981" formatted="false">Dünya Gezegeni · Kıtalar</string>
+    <string name="vx_0982" formatted="false">Bağlantılar Gezegeni</string>
+    <string name="vx_0983" formatted="false">3D Bilgi Gezegeni</string>
+    <string name="vx_0984" formatted="false">Yeni Gezegen</string>
+    <string name="vx_0985" formatted="false">Özel Gezegen</string>
+    <string name="vx_0986" formatted="false">Galaksinde özel bir gezegen</string>
+    <string name="vx_0987" formatted="false">Notlar arasında hızlı geçiş için etkileşimli 3D bilgi gezegeni</string>
+    <string name="vx_0988" formatted="false">Kolombiya</string>
+    <string name="vx_0989" formatted="false">Sonsuz Fikirler Evreni</string>
+    <string name="vx_0990" formatted="false">Mürekkep Simyacısı</string>
+    <string name="vx_0991" formatted="false">Kenya</string>
+    <string name="vx_0992" formatted="false">Dikkat dağınıklığına teslim olma — sayfana hemen dön!</string>
+    <string name="vx_0993" formatted="false">Henüz bilgi kartı yok</string>
+    <string name="vx_0994" formatted="false">Bu görünümde düğüm yok</string>
+    <string name="vx_0995" formatted="false">Şu anda bu ağacın dışında serbest not bulunmuyor.</string>
+    <string name="vx_0996" formatted="false">Bu tarihte henüz not yok — tek dokunuşla bir not veya Yapılacaklar listesi ekle!</string>
+    <string name="vx_0997" formatted="false">Eşleşen sonuç yok</string>
+    <string name="vx_0998" formatted="false">VÆLITH hiçbir internet erişim izni istemez. Tüm notların, bağlantıların ve bilgi diyagramların yalnızca senin cihazında kalır.</string>
+    <string name="vx_0999" formatted="false">Kilit açılmadan Gizli Notlar taşınamaz</string>
+    <string name="vx_1000" formatted="false">Etkin kayıt yok</string>
+    <string name="vx_1001" formatted="false">Uygulamanın dahili dosyalarının yeniden paylaşılmasına izin verilmez</string>
+    <string name="vx_1002" formatted="false">Sembolik bağlantıların (Symlink) içe aktarılmasına izin verilmez</string>
+    <string name="vx_1003" formatted="false">Lübnan</string>
+    <string name="vx_1004" formatted="false">Görsel Yapıştır</string>
+    <string name="vx_1005" formatted="false">Uygulama Dili</string>
+    <string name="vx_1006" formatted="false">Anlık</string>
+    <string name="vx_1007" formatted="false">Daha önce bir kurtarma anahtarı etkinleştirilmemiş</string>
+    <string name="vx_1008" formatted="false">Libya</string>
+    <string name="vx_1009" formatted="false">Şimdi Değil</string>
+    <string name="vx_1010" formatted="false">Zümrüt Gecesi</string>
+    <string name="vx_1011" formatted="false">Lazer İşaretçi</string>
+    <string name="vx_1012" formatted="false">Odak Zamanlayıcısı ve Günlük Hedef</string>
+    <string name="vx_1013" formatted="false">Yazma Zamanlayıcısı</string>
+    <string name="vx_1014" formatted="false">Sıkı Yazma Zamanlayıcısı</string>
+    <string name="vx_1015" formatted="false">Sıkı Yazma Zamanlayıcısı ve Günlük Hedef</string>
+    <string name="vx_1016" formatted="false">Sıkı Yazma Zamanlayıcısı seni çağırıyor — günlük serini koru ve zinciri kırma!</string>
+    <string name="vx_1017" formatted="false">Sıkı Yazma Zamanlayıcısı, günlük hedef ve tur asistanı</string>
+    <string name="vx_1018" formatted="false">Özgüvenli Yazar</string>
+    <string name="vx_1019" formatted="false">Sıra Dışı</string>
+    <string name="vx_1020" formatted="false">Yüz Parlak Gün</string>
+    <string name="vx_1021" formatted="false">Mart</string>
+    <string name="vx_1022" formatted="false">Düşünce Elması</string>
+    <string name="vx_1023" formatted="false">Malezya</string>
+    <string name="vx_1024" formatted="false">Mayıs</string>
+    <string name="vx_1025" formatted="false">Devam Et ve İzin Ver</string>
+    <string name="vx_1026" formatted="false">Heyecanlı</string>
+    <string name="vx_1027" formatted="false">Bağlı</string>
+    <string name="vx_1028" formatted="false">Yorgun</string>
+    <string name="vx_1029">Bağlı olduğu dal: %1$s</string>
+    <string name="vx_1030" formatted="false">Örn: Yazına hemen dön ve serini koru!</string>
+    <string name="vx_1031" formatted="false">Örn: Hayalini hatırla! Hemen dön ve sadece 50 kelime yaz…</string>
+    <string name="vx_1032" formatted="false">Sabitlendi</string>
+    <string name="vx_1033" formatted="false">Bildirim çubuğuna sabitlendi (kaldırmak için dokun)</string>
+    <string name="vx_1034" formatted="false">Örn: Ders, Roman, İş...</string>
+    <string name="vx_1035" formatted="false">İkinci Beyin Galaksisi</string>
+    <string name="vx_1036" formatted="false">Klasör</string>
+    <string name="vx_1037" formatted="false">Yeni Klasör</string>
+    <string name="vx_1038" formatted="false">Kasa Klasörleri</string>
+    <string name="vx_1039" formatted="false">Bu notun içeriği cihazının güvenlik anahtarıyla korunuyor. Ek koruma için Ayarlar\'dan PIN ekleyebilirsin.</string>
+    <string name="vx_1040" formatted="false">Bu notun içeriği cihazında şifreli ve korumalıdır. Açmak için PIN\'ini gir.</string>
+    <string name="vx_1041">Başarım Dönüm Noktaları (%1$s / %2$s)</string>
+    <string name="vx_1042" formatted="false">Tamamen yerel, çevrimdışı ve takipsiz — notların yalnızca sana aittir</string>
+    <string name="vx_1043" formatted="false">Mohammed Amin</string>
+    <string name="vx_1044" formatted="false">Korumalı</string>
+    <string name="vx_1045" formatted="false">VÆLITH El Yazması</string>
+    <string name="vx_1046" formatted="false">Kadim Yazma</string>
+    <string name="vx_1047" formatted="false">Tam Yazma</string>
+    <string name="vx_1048" formatted="false">Nadir fikirler için ters yörünge</string>
+    <string name="vx_1049" formatted="false">Kepler yörüngeleri · Gitmek için herhangi bir gezegene dokun</string>
+    <string name="vx_1050" formatted="false">Madagaskar</string>
+    <string name="vx_1051">Sesli not (%1$ssn)</string>
+    <string name="vx_1052" formatted="false">Tekrar</string>
+    <string name="vx_1053" formatted="false">Haftalık Değerlendirme</string>
+    <string name="vx_1054" formatted="false">Haftalık Değerlendirme — {{date}}</string>
+    <string name="vx_1055" formatted="false">Kitap İncelemesi</string>
+    <string name="vx_1056" formatted="false">Kareli (Grid)</string>
+    <string name="vx_1057" formatted="false">Onay kutuları ve tamamlanan görevler için otomatik sıralama</string>
+    <string name="vx_1058" formatted="false">Bir kez</string>
+    <string name="vx_1059" formatted="false">Sıcak Mercan</string>
+    <string name="vx_1060" formatted="false">VÆLITH Atölyesi Hazır</string>
+    <string name="vx_1061" formatted="false">Bilgi Gözlemevi</string>
+    <string name="vx_1062" formatted="false">Ek</string>
+    <string name="vx_1063" formatted="false">Kâğıt Gemi</string>
+    <string name="vx_1064" formatted="false">Odaklanmış</string>
+    <string name="vx_1065" formatted="false">Marwan Abloul (v7 Ren)</string>
+    <string name="vx_1066" formatted="false">Cihazdaki yerel klasörle eşitle</string>
+    <string name="vx_1067" formatted="false">Yol A</string>
+    <string name="vx_1068" formatted="false">Dosya yolu izin verilen klasörün dışına çıkıyor</string>
+    <string name="vx_1069" formatted="false">Yol B</string>
+    <string name="vx_1070" formatted="false">VÆLITH Asistanı · 1 / 5</string>
+    <string name="vx_1071" formatted="false">Kasa Gezgini</string>
+    <string name="vx_1072" formatted="false">Word belgesi boş ve okunabilir metin içermiyor</string>
+    <string name="vx_1073" formatted="false">İçe Aktarılan Word Belgesi</string>
+    <string name="vx_1074" formatted="false">ice_aktarilan_belge.md</string>
+    <string name="vx_1075" formatted="false">Temizle</string>
+    <string name="vx_1076" formatted="false">Filtreyi Temizle</string>
+    <string name="vx_1077" formatted="false">Tamamlananları Temizle</string>
+    <string name="vx_1078" formatted="false">Çizgili</string>
+    <string name="vx_1079" formatted="false">Paylaş</string>
+    <string name="vx_1080" formatted="false">Notu Paylaş</string>
+    <string name="vx_1081" formatted="false">Alıntı Kartını Paylaş</string>
+    <string name="vx_1082" formatted="false">Yedek Dosyasını Paylaş</string>
+    <string name="vx_1083" formatted="false">Ataç</string>
+    <string name="vx_1084" formatted="false">Proje</string>
+    <string name="vx_1085" formatted="false">Atölye Lambası</string>
+    <string name="vx_1086" formatted="false">PDF Kaynağı</string>
+    <string name="vx_1087" formatted="false">URI kaynağı eksik</string>
+    <string name="vx_1088" formatted="false">Görsel kaynağına izin verilmiyor (content:// olmalıdır)</string>
+    <string name="vx_1089" formatted="false">Mısır</string>
+    <string name="vx_1090" formatted="false">Hafif Yağmur</string>
+    <string name="vx_1091" formatted="false">Geçersiz anahtar türetme parametresi</string>
+    <string name="vx_1092" formatted="false">Kilitli</string>
+    <string name="vx_1093" formatted="false">Kurtarma Anahtarı</string>
+    <string name="vx_1094" formatted="false">Kurtarma Anahtarın (Yalnızca bir kez gösterilir)</string>
+    <string name="vx_1095" formatted="false">Kurtarma anahtarı geçersiz</string>
+    <string name="vx_1096" formatted="false">Kurtarma anahtarı hatalı</string>
+    <string name="vx_1097" formatted="false">Küçük Anahtar</string>
+    <string name="vx_1098" formatted="false">Favori</string>
+    <string name="vx_1099" formatted="false">Her yükseltmedeki artış miktarı:</string>
+    <string name="vx_1100" formatted="false">Efsanevi Altın Ağaç Ödülü (1.000+ kelime)</string>
+    <string name="vx_1101" formatted="false">Gümüş Ağaç Ödülü (500+ kelime)</string>
+    <string name="vx_1102" formatted="false">İskenderiye Kütüphanesi</string>
+    <string name="vx_1103" formatted="false">Akıllı Şablon Kitaplığı</string>
+    <string name="vx_1104" formatted="false">Hata Avcıları ve Kalite Geliştiricileri:</string>
+    <string name="vx_1105" formatted="false">Tamamlandı</string>
+    <string name="vx_1106" formatted="false">Fikir Küpü</string>
+    <string name="vx_1107" formatted="false">Tam Ekran</string>
+    <string name="vx_1108">%1$s Notları (%2$s)</string>
+    <string name="vx_1109" formatted="false">Hayal gücü ve felsefe notları</string>
+    <string name="vx_1110">%1$s Uydusu Notları (%2$s)</string>
+    <string name="vx_1111">%1$s Günü Notları</string>
+    <string name="vx_1112" formatted="false">Not</string>
+    <string name="vx_1113" formatted="false">Moriyumi Notu</string>
+    <string name="vx_1114" formatted="false">Günün Notu</string>
+    <string name="vx_1115" formatted="false">Başlıksız Not</string>
+    <string name="vx_1116" formatted="false">Yeni Not</string>
+    <string name="vx_1117" formatted="false">Kilitli Özel Not</string>
+    <string name="vx_1118">«%2$s» belgesinin %1$s. sayfasına bağlı çalışma notu.</string>
+    <string name="vx_1119" formatted="false">Gizli Not</string>
+    <string name="vx_1120" formatted="false">Korumalı Gizli Not</string>
+    <string name="vx_1121" formatted="false">Korumalı Gizli Not — Kasayı açmak için dokun</string>
+    <string name="vx_1122" formatted="false">Boş Not</string>
+    <string name="vx_1123" formatted="false">Yapışkan Not</string>
+    <string name="vx_1124" formatted="false">Yapışkan Not — VÆLITH</string>
+    <string name="vx_1125" formatted="false">Bildirim çubuğuna sabitlenmiş not</string>
+    <string name="vx_1126" formatted="false">Mevcut Not</string>
+    <string name="vx_1127" formatted="false">Metin Notu</string>
+    <string name="vx_1128" formatted="false">Buraya Not</string>
+    <string name="vx_1129" formatted="false">Günlük Not</string>
+    <string name="vx_1130" formatted="false">Destansı</string>
+    <string name="vx_1131" formatted="false">Not</string>
+    <string name="vx_1132">%1$s Özeti — s. %2$s</string>
+    <string name="vx_1133" formatted="false">Toplantı Özeti</string>
+    <string name="vx_1134" formatted="false">Kitap Özeti — {{date}}</string>
+    <string name="vx_1135" formatted="false">PDF Dosyası</string>
+    <string name="vx_1136" formatted="false">PDF dosyası bozuk veya boş</string>
+    <string name="vx_1137" formatted="false">PDF dosyası sayfa içermiyor</string>
+    <string name="vx_1138" formatted="false">PDF dosyası parola korumalı; metni doğrudan çıkarılamaz</string>
+    <string name="vx_1139" formatted="false">PDF dosyası yalnızca taranmış görseller içeriyor ve çıkarılabilir metin yok (yerleşik PDF görüntüleyicide açabilirsin)</string>
+    <string name="vx_1140" formatted="false">Kayıt dosyası eksik</string>
+    <string name="vx_1141" formatted="false">Görsel dosyası boş</string>
+    <string name="vx_1142" formatted="false">Metin dosyası (.txt)</string>
+    <string name="vx_1143" formatted="false">Yazım Kralı</string>
+    <string name="vx_1144" formatted="false">Mükemmel</string>
+    <string name="vx_1145" formatted="false">Minnettar</string>
+    <string name="vx_1146" formatted="false">Silgi</string>
+    <string name="vx_1147" formatted="false">Mermer Heykel</string>
+    <string name="vx_1148" formatted="false">Düş Balonu</string>
+    <string name="vx_1149" formatted="false">Yıldız Teleskobu</string>
+    <string name="vx_1150" formatted="false">Moğolistan</string>
+    <string name="vx_1151" formatted="false">Bağımsız</string>
+    <string name="vx_1152" formatted="false">Görevler</string>
+    <string name="vx_1153" formatted="false">Acil ve hızlı görevler</string>
+    <string name="vx_1154" formatted="false">Uygulamadan ayrıldıktan sonra uyarı gecikmesi:</string>
+    <string name="vx_1155" formatted="false">Önemli</string>
+    <string name="vx_1156" formatted="false">Görev</string>
+    <string name="vx_1157" formatted="false">Başlıksız Görev</string>
+    <string name="vx_1158" formatted="false">Bağlantı Mimarı</string>
+    <string name="vx_1159" formatted="false">İlham Dalgası</string>
+    <string name="vx_1160" formatted="false">Mori Cam</string>
+    <string name="vx_1161" formatted="false">Moritanya</string>
+    <string name="vx_1162" formatted="false">Moussa Ali</string>
+    <string name="vx_1163" formatted="false">Işık Prizması</string>
+    <string name="vx_1164" formatted="false">Notun ağaçtaki konumu:</string>
+    <string name="vx_1165" formatted="false">Otomatik Konum</string>
+    <string name="vx_1166" formatted="false">İlhamlı</string>
+    <string name="vx_1167" formatted="false">Pt</string>
+    <string name="vx_1168" formatted="false">Nadir</string>
+    <string name="vx_1169" formatted="false">Bin Kelime Kulübü</string>
+    <string name="vx_1170" formatted="false">Roman Dokuyucu</string>
+    <string name="vx_1171" formatted="false">Umut Penceresi</string>
+    <string name="vx_1172" formatted="false">Neptün</string>
+    <string name="vx_1173" formatted="false">Kutup Yıldızı</string>
+    <string name="vx_1174" formatted="false">Fikir Yıldızı</string>
+    <string name="vx_1175" formatted="false">Drive\'a Yedekle</string>
+    <string name="vx_1176" formatted="false">Google Drive veya cihazın üzerinden Şifreli Yedek ve sorunsuz geri yükleme</string>
+    <string name="vx_1177" formatted="false">Kopyala ve Kapat</string>
+    <string name="vx_1178" formatted="false">Şafak Esintisi</string>
+    <string name="vx_1179" formatted="false">PIN\'ini mi unuttun? Kurtarma anahtarını kullan</string>
+    <string name="vx_1180" formatted="false">Alıntı Metni</string>
+    <string name="vx_1181" formatted="false">Düğüm Metni</string>
+    <string name="vx_1182" formatted="false">Büyük Metin</string>
+    <string name="vx_1183" formatted="false">İpucu</string>
+    <string name="vx_1184" formatted="false">Evet</string>
+    <string name="vx_1185" formatted="false">Sakin Melodi</string>
+    <string name="vx_1186" formatted="false">XP</string>
+    <string name="vx_1187" formatted="false">Noktalı (Dot)</string>
+    <string name="vx_1188" formatted="false">Klasöre Taşı</string>
+    <string name="vx_1189" formatted="false">Notu Klasöre Taşı</string>
+    <string name="vx_1190" formatted="false">Gezegene/Uyduya Taşı</string>
+    <string name="vx_1191" formatted="false">Çöp Kutusuna Taşı</string>
+    <string name="vx_1192" formatted="false">Dosyanın gerçek MIME türü bir görsel değil</string>
+    <string name="vx_1193" formatted="false">Geçersiz görsel türü</string>
+    <string name="vx_1194" formatted="false">Paylaşılan içerik türü desteklenmiyor</string>
+    <string name="vx_1195" formatted="false">Kasım</string>
+    <string name="vx_1196" formatted="false">Nepal</string>
+    <string name="vx_1197" formatted="false">Nijerya</string>
+    <string name="vx_1198" formatted="false">Deha Meteoru</string>
+    <string name="vx_1199" formatted="false">Gece Çividi</string>
+    <string name="vx_1200" formatted="false">Yeni Zelanda</string>
+    <string name="vx_1201" formatted="false">Sakin</string>
+    <string name="vx_1202" formatted="false">Kesintisiz sakinlik</string>
+    <string name="vx_1203" formatted="false">Fosforlu Kalem</string>
+    <string name="vx_1204" formatted="false">Altın Fosforlu Kalem</string>
+    <string name="vx_1205" formatted="false">Nane Fosforlu Kalem</string>
+    <string name="vx_1206" formatted="false">Başlangıç günlük hedefin (kelime / gün):</string>
+    <string name="vx_1207" formatted="false">Zihin Sükûneti</string>
+    <string name="vx_1208">Bu not geleceğine yazılmış bir mektuptur; açılış tarihi:\n%1$s</string>
+    <string name="vx_1209" formatted="false">Bu yedek şifrelidir ve parola gerektirir</string>
+    <string name="vx_1210" formatted="false">Ters Piramit</string>
+    <string name="vx_1211">«%1$s» notunu Çöp Kutusu\'na taşımak istiyor musun? Daha sonra Çöp Kutusu\'ndan geri yükleyebilirsin.</string>
+    <string name="vx_1212">«%1$s» notunu Çöp Kutusu\'na taşımak istiyor musun? İstediğin zaman Çöp Kutusu\'ndan geri yükleyebilirsin.</string>
+    <string name="vx_1213" formatted="false">Sükûnet Hilali</string>
+    <string name="vx_1214" formatted="false">Gece Fısıltısı</string>
+    <string name="vx_1215" formatted="false">Hollanda</string>
+    <string name="vx_1216" formatted="false">Kasa Kimliği ve Temalar</string>
+    <string name="vx_1217" formatted="false">Büyük ekranlarda akıllı çift bölmeli (Two-Pane) tablet arayüzü</string>
+    <string name="vx_1218" formatted="false">Şafak Pembesi</string>
+    <string name="vx_1219" formatted="false">Stüdyo Kâğıdı</string>
+    <string name="vx_1220" formatted="false">Boş Kâğıt</string>
+    <string name="vx_1221" formatted="false">Çalışma Bandı ile çizgili, kareli veya Cornell kâğıt</string>
+    <string name="vx_1222" formatted="false">Beyaz Sayfa</string>
+    <string name="vx_1223" formatted="false">Düzenli Etiket</string>
+    <string name="vx_1224" formatted="false">Kısa Açıklama</string>
+    <string name="vx_1225" formatted="false">Serbest taşıma modu etkin: İstediğin yere sabitlemek için herhangi bir düğümü parmağınla sürükle!</string>
+    <string name="vx_1226" formatted="false">Odak Modu</string>
+    <string name="vx_1227" formatted="false">Açıklama Modu</string>
+    <string name="vx_1228" formatted="false">Sakin Hareket Modu</string>
+    <string name="vx_1229" formatted="false">Düğüm taşıma modu etkin</string>
+    <string name="vx_1230" formatted="false">Notu Buraya Yerleştir</string>
+    <string name="vx_1231" formatted="false">Duru ve düzenli fikir parıltıları</string>
+    <string name="vx_1232" formatted="false">Önce PIN veya biyometri doğrulanmalıdır</string>
+    <string name="vx_1233" formatted="false">Kurtarma anahtarı oluşturmak için önce kilidi açmalısın</string>
+    <string name="vx_1234" formatted="false">Uygulama içinde internet izni olmadan kasanı (notlar + ağaçlar + diyagramlar) doğrudan Google Drive\'a kaydeder</string>
+    <string name="vx_1235" formatted="false">Lütfen önce mevcut PIN\'ini gir</string>
+    <string name="vx_1236" formatted="false">VÆLITH\'in hatırlatıcıları gösterebilmesi için lütfen bildirim iznini etkinleştir</string>
+    <string name="vx_1237" formatted="false">Sesli not kaydetmek için lütfen mikrofon izni ver</string>
+    <string name="vx_1238" formatted="false">Ağacın Solu</string>
+    <string name="vx_1239" formatted="false">VÆLITH mikrofonu yalnızca kayıt düğmesine bastığında sesli notu cihazının özel deposuna kaydetmek için kullanır. Uygulamanın internet izni yoktur ve hiçbir sunucuya ses göndermez.</string>
+    <string name="vx_1240" formatted="false">Kurtarma anahtarı, PIN\'ini unutursan korumalı Gizli Notlarını geri almanı sağlar.\n\nÖnemli uyarı: Bunu cihaz dışında güvenli bir yerde sakla; hem PIN\'ini unutmak hem de kurtarma anahtarını kaybetmek Gizli Notların bir daha asla kurtarılamaması anlamına gelir.</string>
+    <string name="vx_1241" formatted="false">Pil tasarrufu için animasyonları ve fiziği azaltır</string>
+    <string name="vx_1242" formatted="false">Bu turu istediğin zaman Ayarlar\'dan yeniden başlatabilirsin</string>
+    <string name="vx_1243" formatted="false">İstediğin zaman Ayarlar\'dan internet izni gerekmeden Google Drive üzerinden Şifreli Yedek kaydedebilirsin.</string>
+    <string name="vx_1244" formatted="false">Ağacın Sağı</string>
+    <string name="vx_1245" formatted="false">Ocak</string>
+    <string name="vx_1246" formatted="false">Temmuz</string>
+    <string name="vx_1247" formatted="false">Günlük</string>
+    <string name="vx_1248" formatted="false">Günlük</string>
+    <string name="vx_1249" formatted="false">Günlük </string>
+    <string name="vx_1250">%1$s Günlüğü</string>
+    <string name="vx_1251">%1$s Günlüğü · Hedeflerini ve fikirlerini saniyeler içinde kaydet</string>
+    <string name="vx_1252" formatted="false">Günlük {{date}}</string>
+    <string name="vx_1253" formatted="false">Her gün</string>
+    <string name="vx_1254" formatted="false">Haziran</string>
+    <string name="vx_1255" formatted="false">1 dk</string>
+    <string name="vx_1256" formatted="false">15 dk</string>
+    <string name="vx_1257" formatted="false">5 dk</string>
+    <string name="vx_1258" formatted="false">⏳ Zaman Kapsülünü Aç</string>
+    <string name="vx_1259" formatted="false">⏳ Zaman Kapsülü (+30 gün)</string>
+    <string name="vx_1260" formatted="false">⏳ Mühürlü Zaman Kapsülü</string>
+    <string name="vx_1261" formatted="false">☀️ Normal</string>
+    <string name="vx_1262">☑️ Yapılacaklar (%1$s / %2$s)</string>
+    <string name="vx_1263">☑️ Yapılacaklar: %1$s / %2$s tamamlandı</string>
+    <string name="vx_1264" formatted="false">⚔️ Beceriler</string>
+    <string name="vx_1265" formatted="false">⚡ Biyonik Okuma + Bölüm Daraltma</string>
+    <string name="vx_1266" formatted="false">⚡ Biyonik Okuma + Daraltma: Açık</string>
+    <string name="vx_1267" formatted="false">✅ Tüm görevler tamamlandı!</string>
+    <string name="vx_1268" formatted="false">✒️ Tercih ettiğin kâğıt şablonuyla yeni bir defter oluştur</string>
+    <string name="vx_1269" formatted="false">✨ Cevap</string>
+    <string name="vx_1270" formatted="false">✨ Sanatsal Alıntı Kartı (PNG)</string>
+    <string name="vx_1271" formatted="false">✨ Not Özellikleri ve Düzenleme</string>
+    <string name="vx_1272">🌅 Tarihte Bugün (%1$s)</string>
+    <string name="vx_1273" formatted="false">🌐 Küre</string>
+    <string name="vx_1274" formatted="false">🌙 Gece</string>
+    <string name="vx_1275" formatted="false">🌱 Tohum</string>
+    <string name="vx_1276" formatted="false">🌳 Ağaç</string>
+    <string name="vx_1277" formatted="false">🌸 Gümüş Çiçeklenme</string>
+    <string name="vx_1278">🌸 Tebrikler! Ağaç ödülünü aldın (+%1$s XP%2$s)</string>
+    <string name="vx_1279" formatted="false">🌿 Fidan</string>
+    <string name="vx_1280" formatted="false">🎧 Ortam Odak Sesleri (Çevrimdışı)</string>
+    <string name="vx_1281" formatted="false">🎨 Not Rengi</string>
+    <string name="vx_1282" formatted="false">🏆 Altın Çiçeklenme</string>
+    <string name="vx_1283" formatted="false">📊 Görsel Tablo Oluşturucu</string>
+    <string name="vx_1284" formatted="false">📋 Kanban Panosu Sütunu</string>
+    <string name="vx_1285" formatted="false">📌 Yapışkan</string>
+    <string name="vx_1286" formatted="false">📑 Otomatik İçindekiler</string>
+    <string name="vx_1287" formatted="false">📑 Otomatik Dizin</string>
+    <string name="vx_1288" formatted="false">📜 Sepya</string>
+    <string name="vx_1289" formatted="false">🔒 Kasa Kilitli</string>
+    <string name="vx_1290" formatted="false">🔒 Gizlilik ve Zaman Kapsülü</string>
+    <string name="vx_1291" formatted="false">🔒 Korumalı Not Hatırlatıcısı</string>
+    <string name="vx_1292" formatted="false">🔒 VÆLITH Kasası Kilitli</string>
+    <string name="vx_1293" formatted="false">🔒 Gizli Not</string>
+    <string name="vx_1294" formatted="false">🔒 Korumalı Not</string>
+    <string name="vx_1295" formatted="false">🔓 Şifreyi Çöz ve Aç</string>
+    <string name="vx_1296" formatted="false">🔔 Hatırlatıcılar ve Bildirim Çubuğuna Sabitleme</string>
+    <string name="vx_1297">🔖 s. %1$s</string>
+    <string name="vx_1298" formatted="false">🔥 Yazma Isı Haritası (12 Hafta)</string>
+    <string name="vx_1299" formatted="false">🔴 Lazer</string>
+    <string name="vx_1300" formatted="false">🔻 Ters Piramit</string>
+    <string name="vx_1301" formatted="false">🖐️ Sadece Kalem</string>
+    <string name="vx_1302" formatted="false">🖐️ Sadece Kalem: AÇIK</string>
+    <string name="vx_1303" formatted="false">🖐️ Sadece Kalem</string>
+    <string name="vx_1304" formatted="false">🖐️ Dokunma+Kalem</string>
+    <string name="vx_1305" formatted="false">😌 Günün Ruh Hali</string>
+    <string name="vx_1306">🚀 «%1$s» Taşı</string>
+    <string name="vx_1307" formatted="false">🥧 Pasta</string>
+    <string name="vx_1308" formatted="false">🧠 Soru (Görmek için dokun)</string>
+    <string name="vx_1309" formatted="false">🧹 Silgi</string>
+    <string name="vx_1310" formatted="false">🩹 Bant</string>
+    <string name="vx_1311" formatted="false">🩹 Çalışma Bandı</string>
+    <string name="vx_1312" formatted="false">🪐 Sisteminde yeni bir gezegen oluştur</string>
+    <string name="vx_1313">🪐 %1$s Gezegen Boyutu</string>
+    <string name="vx_1314" formatted="false">Sistem Varsayılanı</string>
+</resources>
