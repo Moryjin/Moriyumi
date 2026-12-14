@@ -1,0 +1,933 @@
+package com.moryjin.vaelith.desktop.storage
+
+import com.moryjin.moriyumi.core.model.AttachmentType
+import com.moryjin.moriyumi.core.model.ChecklistItem
+import com.moryjin.moriyumi.core.model.CustomPlanetRecord
+import com.moryjin.moriyumi.core.model.DefaultPenCase
+import com.moryjin.moriyumi.core.model.DefaultSolarSystem
+import com.moryjin.moriyumi.core.model.DiagramDocument
+import com.moryjin.moriyumi.core.model.DiagramEdge
+import com.moryjin.moriyumi.core.model.DiagramNode
+import com.moryjin.moriyumi.core.model.FlashcardItem
+import com.moryjin.moriyumi.core.model.FolderItem
+import com.moryjin.moriyumi.core.model.GamificationState
+import com.moryjin.moriyumi.core.model.InkNotebook
+import com.moryjin.moriyumi.core.model.InkPage
+import com.moryjin.moriyumi.core.model.KanbanStatus
+import com.moryjin.moriyumi.core.model.MoriyumiBackupBundle
+import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
+import com.moryjin.moriyumi.core.model.NoteAttachment
+import com.moryjin.moriyumi.core.model.NoteItem
+import com.moryjin.moriyumi.core.model.NoteKind
+import com.moryjin.moriyumi.core.model.NoteSnapshot
+import com.moryjin.moriyumi.core.model.NoteSummary
+import com.moryjin.moriyumi.core.model.PaperTemplate
+import com.moryjin.moriyumi.core.model.PenPreset
+import com.moryjin.moriyumi.core.model.ReminderRepeat
+import com.moryjin.moriyumi.core.model.SolarMoonDef
+import com.moryjin.moriyumi.core.model.TagItem
+import com.moryjin.moriyumi.core.model.countWords
+import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
+import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine.hexToBytes
+import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine.toHex
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+
+@Serializable
+data class DesktopAppSettings(
+    val themeMode: MoriyumiThemeMode = MoriyumiThemeMode.MORI_GLASS,
+    val fontSizeSp: Float = 17f,
+    val vaultName: String = "خزنة فاليث",
+    val reduceMotion: Boolean = false,
+    val quietAchievements: Boolean = true,
+    val securityEnabled: Boolean = false,
+    val autoLockMinutes: Int = 5,
+    val minimizeToTrayOnClose: Boolean = false,
+    val startWithWindows: Boolean = false,
+    val markdownMirrorDir: String = "",
+    val markdownMirrorAutoSync: Boolean = false,
+    val onboardingCompleted: Boolean = false,
+    val focusCustomReturnMessage: String = "",
+    val defaultFocusMinutes: Int = 25,
+    val ambientPreset: String = "OFF",
+    val ambientVolume: Float = 0.5f,
+    val lastActiveStudio: String = "WRITING",
+    val inspectorVisible: Boolean = true,
+)
+
+/**
+ * Reactive desktop vault repository backed by encrypted [VaelithDesktopDatabase].
+ *
+ * - Maintains reactive [StateFlow] projections for all 8 Android v7 entity collections,
+ *   [GamificationState], and [DesktopAppSettings].
+ * - Enforces SEC-03 AES-256-GCM encryption with AAD `"VAELITH-SEC03-V1:<noteId>"` for secret notes.
+ * - Exposes atomic [replaceAllFromBackup] and [exportBackupBundle] for backup/mirror services.
+ */
+class DesktopVaultRepository(
+    val vaultDir: Path,
+    private val db: VaelithDesktopDatabase,
+    secretNoteKey: ByteArray,
+) : AutoCloseable {
+
+    private val secretNoteKey: ByteArray = secretNoteKey.copyOf()
+    private val closed = AtomicBoolean(false)
+    private val metaMutex = Mutex()
+    private val json = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+        encodeDefaults = true
+    }
+
+    @Serializable
+    private data class SecretNotePayload(
+        val title: String,
+        val content: String,
+        val checklistJson: String = "[]",
+        val attachmentsJson: String = "[]",
+    )
+
+    private val _activeSummaries = MutableStateFlow<List<NoteSummary>>(emptyList())
+    val activeSummaries: StateFlow<List<NoteSummary>> = _activeSummaries.asStateFlow()
+
+    private val _trashedNotes = MutableStateFlow<List<NoteItem>>(emptyList())
+    val trashedNotes: StateFlow<List<NoteItem>> = _trashedNotes.asStateFlow()
+
+    private val _folders = MutableStateFlow<List<FolderItem>>(emptyList())
+    val folders: StateFlow<List<FolderItem>> = _folders.asStateFlow()
+
+    private val _tags = MutableStateFlow<List<TagItem>>(emptyList())
+    val tags: StateFlow<List<TagItem>> = _tags.asStateFlow()
+
+    private val _diagrams = MutableStateFlow<List<DiagramDocument>>(emptyList())
+    val diagrams: StateFlow<List<DiagramDocument>> = _diagrams.asStateFlow()
+
+    private val _inkNotebooks = MutableStateFlow<List<InkNotebook>>(emptyList())
+    val inkNotebooks: StateFlow<List<InkNotebook>> = _inkNotebooks.asStateFlow()
+
+    private val _flashcards = MutableStateFlow<List<FlashcardItem>>(emptyList())
+    val flashcards: StateFlow<List<FlashcardItem>> = _flashcards.asStateFlow()
+
+    private val _customPlanets = MutableStateFlow<List<CustomPlanetRecord>>(emptyList())
+    val customPlanets: StateFlow<List<CustomPlanetRecord>> = _customPlanets.asStateFlow()
+
+    private val _gamification = MutableStateFlow(GamificationState())
+    val gamification: StateFlow<GamificationState> = _gamification.asStateFlow()
+
+    private val _settings = MutableStateFlow(DesktopAppSettings())
+    val settings: StateFlow<DesktopAppSettings> = _settings.asStateFlow()
+
+    init {
+        require(this.secretNoteKey.size == SECRET_KEY_BYTES) {
+            "secretNoteKey must be $SECRET_KEY_BYTES bytes"
+        }
+        refreshAllFlowsSync()
+    }
+
+    // -------------------------------------------------------------------------
+    // Notes
+    // -------------------------------------------------------------------------
+
+    suspend fun getNoteById(id: String, unlockSecret: Boolean = false): NoteItem? = withContext(Dispatchers.IO) {
+        val record = db.getNoteById(id) ?: return@withContext null
+        recordToNote(record, unlockSecret)
+    }
+
+    suspend fun getAllActiveNotesOnce(unlockSecrets: Boolean = false): List<NoteItem> = withContext(Dispatchers.IO) {
+        db.queryActiveNotes().map { recordToNote(it, unlockSecrets) }
+    }
+
+    suspend fun getAllNotesOnce(unlockSecrets: Boolean = false): List<NoteItem> = withContext(Dispatchers.IO) {
+        db.queryAllNotes().map { recordToNote(it, unlockSecrets) }
+    }
+
+    suspend fun searchActiveNoteIds(query: String): List<String> = withContext(Dispatchers.IO) {
+        db.searchActiveNoteIds(query)
+    }
+
+    suspend fun upsertNote(note: NoteItem) = withContext(Dispatchers.IO) {
+        val record = prepareNoteRecordForWrite(note)
+        db.withTransaction {
+            db.upsertNote(record)
+            if (note.isSecretLocked) {
+                // SEC-03: Never retain plaintext version history for secret-locked notes
+                db.deleteSnapshotsForNote(note.id)
+            }
+        }
+        refreshNotesSync()
+    }
+
+    suspend fun moveToTrash(noteId: String) = withContext(Dispatchers.IO) {
+        val existing = db.getNoteById(noteId) ?: return@withContext
+        val updated = existing.copy(
+            isTrashed = true,
+            trashedAtMs = System.currentTimeMillis(),
+            isPinned = false,
+        )
+        db.upsertNote(updated)
+        refreshNotesSync()
+    }
+
+    suspend fun restoreFromTrash(noteId: String) = withContext(Dispatchers.IO) {
+        val existing = db.getNoteById(noteId) ?: return@withContext
+        val updated = existing.copy(
+            isTrashed = false,
+            trashedAtMs = null,
+        )
+        db.upsertNote(updated)
+        refreshNotesSync()
+    }
+
+    suspend fun deleteNoteForever(noteId: String) = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            db.deleteSnapshotsForNote(noteId)
+            db.deleteFlashcardsForNote(noteId)
+            db.detachChildrenOfNote(noteId)
+            db.clearLinkedNote(noteId)
+            db.deleteNoteForever(noteId)
+        }
+        refreshNotesSync()
+        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+    }
+
+    suspend fun emptyTrash() = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            db.deleteSnapshotsForTrashedNotes()
+            db.deleteFlashcardsForTrashedNotes()
+            db.detachChildrenOfTrashedNotes()
+            db.clearLinkedNotesForTrashedNotes()
+            db.emptyTrash()
+        }
+        refreshNotesSync()
+        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+    }
+
+    // -------------------------------------------------------------------------
+    // Folders & Tags
+    // -------------------------------------------------------------------------
+
+    suspend fun upsertFolder(folder: FolderItem) = withContext(Dispatchers.IO) {
+        db.upsertFolder(FolderRecord(folder.id, folder.name, folder.colorHex, folder.createdAtMs))
+        _folders.value = db.queryAllFolders().map { it.toModel() }
+    }
+
+    suspend fun deleteFolder(folderId: String) = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            db.clearFolderFromNotes(folderId)
+            db.deleteFolder(folderId)
+        }
+        _folders.value = db.queryAllFolders().map { it.toModel() }
+        refreshNotesSync()
+    }
+
+    suspend fun upsertTag(tag: TagItem) = withContext(Dispatchers.IO) {
+        db.upsertTag(TagRecord(tag.id, tag.name, tag.colorHex))
+        _tags.value = db.queryAllTags().map { it.toModel() }
+    }
+
+    suspend fun deleteTag(tagId: String) = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            val allNotes = db.queryAllNotes()
+            val updated = allNotes.mapNotNull { row ->
+                val tags = runCatching { json.decodeFromString<List<String>>(row.tagIdsJson) }
+                    .getOrDefault(emptyList())
+                if (tagId in tags) {
+                    row.copy(tagIdsJson = json.encodeToString(tags.filterNot { it == tagId }))
+                } else {
+                    null
+                }
+            }
+            if (updated.isNotEmpty()) db.upsertNotes(updated)
+            db.deleteTag(tagId)
+        }
+        _tags.value = db.queryAllTags().map { it.toModel() }
+        refreshNotesSync()
+    }
+
+    // -------------------------------------------------------------------------
+    // Snapshots
+    // -------------------------------------------------------------------------
+
+    suspend fun createSnapshot(note: NoteItem): NoteSnapshot = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        // SEC-03: Never persist plaintext snapshots for secret-locked notes
+        if (note.isSecretLocked || db.getNoteById(note.id)?.isSecretLocked == true) {
+            return@withContext NoteSnapshot(
+                id = UUID.randomUUID().toString(),
+                noteId = note.id,
+                title = "",
+                content = "",
+                savedAtMs = now,
+            )
+        }
+        val safeContent = if (note.content.length > MAX_SNAPSHOT_CHARS) {
+            note.content.take(MAX_SNAPSHOT_CHARS)
+        } else {
+            note.content
+        }
+        val record = NoteSnapshotRecord(
+            id = UUID.randomUUID().toString(),
+            noteId = note.id,
+            title = note.title,
+            content = safeContent,
+            savedAtMs = now,
+        )
+        db.withTransaction {
+            db.insertSnapshot(record)
+            val allForNote = db.querySnapshotsForNote(note.id)
+            if (allForNote.size > MAX_SNAPSHOTS_PER_NOTE) {
+                db.deleteSnapshotsByIds(allForNote.drop(MAX_SNAPSHOTS_PER_NOTE).map { it.id })
+            }
+        }
+        record.toModel()
+    }
+
+    suspend fun getSnapshotsForNote(noteId: String): List<NoteSnapshot> = withContext(Dispatchers.IO) {
+        db.querySnapshotsForNote(noteId).map { it.toModel() }
+    }
+
+    // -------------------------------------------------------------------------
+    // Diagrams, Ink Notebooks, Flashcards, Custom Planets
+    // -------------------------------------------------------------------------
+
+    suspend fun upsertDiagram(doc: DiagramDocument) = withContext(Dispatchers.IO) {
+        db.upsertDiagram(doc.toRecord())
+        _diagrams.value = db.queryAllDiagrams().map { it.toModel() }
+    }
+
+    suspend fun deleteDiagram(id: String) = withContext(Dispatchers.IO) {
+        db.deleteDiagram(id)
+        _diagrams.value = db.queryAllDiagrams().map { it.toModel() }
+    }
+
+    suspend fun upsertInkNotebook(nb: InkNotebook) = withContext(Dispatchers.IO) {
+        db.upsertInkNotebook(nb.toRecord())
+        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+    }
+
+    suspend fun deleteInkNotebook(id: String) = withContext(Dispatchers.IO) {
+        db.deleteInkNotebook(id)
+        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+    }
+
+    suspend fun upsertFlashcard(card: FlashcardItem) = withContext(Dispatchers.IO) {
+        db.upsertFlashcard(card.toRecord())
+        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+    }
+
+    suspend fun deleteFlashcard(id: String) = withContext(Dispatchers.IO) {
+        db.deleteFlashcard(id)
+        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+    }
+
+    suspend fun upsertCustomPlanet(planet: CustomPlanetRecord) = withContext(Dispatchers.IO) {
+        db.upsertCustomPlanet(planet.toRecord())
+        _customPlanets.value = db.queryAllCustomPlanets().map { it.toModel() }
+    }
+
+    suspend fun deleteCustomPlanet(id: String) = withContext(Dispatchers.IO) {
+        db.deleteCustomPlanet(id)
+        _customPlanets.value = db.queryAllCustomPlanets().map { it.toModel() }
+    }
+
+    // -------------------------------------------------------------------------
+    // Gamification & Desktop Settings (kv_meta)
+    // -------------------------------------------------------------------------
+
+    suspend fun updateGamification(transform: (GamificationState) -> GamificationState) = metaMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val current = loadGamificationSync()
+            val next = sanitizeGamification(transform(current))
+            db.putMeta(META_GAMIFICATION, json.encodeToString(next))
+            _gamification.value = next
+        }
+    }
+
+    suspend fun updateSettings(transform: (DesktopAppSettings) -> DesktopAppSettings) = metaMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val current = loadSettingsSync()
+            val next = sanitizeSettings(transform(current))
+            db.putMeta(META_SETTINGS, json.encodeToString(next))
+            _settings.value = next
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Attachments
+    // -------------------------------------------------------------------------
+
+    suspend fun saveAttachmentFromFile(
+        source: Path,
+        type: AttachmentType,
+        durationSec: Int = 0,
+    ): NoteAttachment = withContext(Dispatchers.IO) {
+        require(Files.isRegularFile(source)) { "Attachment source file does not exist: $source" }
+        val attachmentsDir = vaultDir.resolve(ATTACHMENTS_DIR_NAME)
+        Files.createDirectories(attachmentsDir)
+
+        val id = UUID.randomUUID().toString()
+        val originalName = source.fileName?.toString()?.takeIf { it.isNotBlank() } ?: "attachment"
+        val safeName = sanitizeFilename(originalName)
+        val target = attachmentsDir.resolve("${id}_${safeName}")
+        Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING)
+
+        NoteAttachment(
+            id = id,
+            type = type,
+            name = originalName,
+            uri = target.toAbsolutePath().normalize().toUri().toString(),
+            sizeBytes = Files.size(target),
+            durationSec = durationSec.coerceAtLeast(0),
+            createdAtMs = System.currentTimeMillis(),
+        )
+    }
+
+    // -------------------------------------------------------------------------
+    // Backup Bundle Export & Atomic Replace (for Task 4)
+    // -------------------------------------------------------------------------
+
+    suspend fun replaceAllFromBackup(bundle: MoriyumiBackupBundle) = metaMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val sanitizedGamification = sanitizeGamification(bundle.gamification)
+            val noteRecords = bundle.notes.map { note ->
+                if (note.isSecretLocked && !note.isLockedContentUnavailable) {
+                    encryptNoteToRecord(note)
+                } else {
+                    note.toPlainRecord()
+                }
+            }
+            val folderRecords = bundle.folders.map { FolderRecord(it.id, it.name, it.colorHex, it.createdAtMs) }
+            val tagRecords = bundle.tags.map { TagRecord(it.id, it.name, it.colorHex) }
+            val diagramRecords = bundle.diagrams.map { it.toRecord() }
+            val inkRecords = bundle.inkNotebooks.map { it.toRecord() }
+            val flashcardRecords = bundle.flashcards.map { it.toRecord() }
+            val planetRecords = bundle.customPlanets.map { it.toRecord() }
+
+            db.withTransaction {
+                db.deleteAllSnapshots()
+                db.deleteAllFlashcards()
+                db.deleteAllInkNotebooks()
+                db.deleteAllDiagrams()
+                db.deleteAllCustomPlanets()
+                db.deleteAllTags()
+                db.deleteAllFolders()
+                db.deleteAllNotes()
+
+                db.upsertFolders(folderRecords)
+                db.upsertTags(tagRecords)
+                db.upsertNotes(noteRecords)
+                db.upsertDiagrams(diagramRecords)
+                db.upsertInkNotebooks(inkRecords)
+                db.upsertFlashcards(flashcardRecords)
+                db.upsertCustomPlanets(planetRecords)
+                db.putMeta(META_GAMIFICATION, json.encodeToString(sanitizedGamification))
+            }
+            refreshAllFlowsSync()
+        }
+    }
+
+    suspend fun exportBackupBundle(): MoriyumiBackupBundle = withContext(Dispatchers.IO) {
+        db.withTransaction {
+            val allNotes = db.queryAllNotes().map { recordToNote(it, unlockSecret = true) }
+            val allFolders = db.queryAllFolders().map { it.toModel() }
+            val allTags = db.queryAllTags().map { it.toModel() }
+            val allDiagrams = db.queryAllDiagrams().map { it.toModel() }
+            val allInk = db.queryAllInkNotebooks().map { it.toModel() }
+            val allFlashcards = db.queryAllFlashcards().map { it.toModel() }
+            val allPlanets = db.queryAllCustomPlanets().map { it.toModel() }
+            val currentGamification = loadGamificationSync()
+
+            MoriyumiBackupBundle(
+                version = 7,
+                exportedAtMs = System.currentTimeMillis(),
+                notes = allNotes,
+                folders = allFolders,
+                tags = allTags,
+                diagrams = allDiagrams,
+                inkNotebooks = allInk,
+                flashcards = allFlashcards,
+                customPlanets = allPlanets,
+                gamification = currentGamification,
+            )
+        }
+    }
+
+    override fun close() {
+        if (closed.compareAndSet(false, true)) {
+            MoriyumiSecurityEngine.wipe(secretNoteKey)
+            db.close()
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // SEC-03 Encryption / Decryption (AES-256-GCM, AAD = "VAELITH-SEC03-V1:<noteId>")
+    // -------------------------------------------------------------------------
+
+    private fun prepareNoteRecordForWrite(note: NoteItem): NoteRecord {
+        if (!note.isSecretLocked) {
+            return note.toPlainRecord()
+        }
+        if (note.isLockedContentUnavailable) {
+            val existing = db.getNoteById(note.id)
+            if (existing != null && existing.encryptionVersion >= 1 && !existing.encryptedPayload.isNullOrBlank()) {
+                return note.toPlainRecord().copy(
+                    title = "",
+                    content = "",
+                    checklistJson = "[]",
+                    attachmentsJson = "[]",
+                    cachedWordCount = 0,
+                    cachedExcerpt = "",
+                    cachedWikiLinksCount = 0,
+                    cachedInlineTagsJson = "[]",
+                    cachedChecklistDone = 0,
+                    cachedChecklistTotal = 0,
+                    encryptedPayload = existing.encryptedPayload,
+                    encryptionVersion = existing.encryptionVersion,
+                )
+            }
+        }
+        return encryptNoteToRecord(note)
+    }
+
+    private fun encryptNoteToRecord(note: NoteItem): NoteRecord {
+        check(!closed.get()) { "Repository is closed" }
+        val payload = SecretNotePayload(
+            title = note.title,
+            content = note.content,
+            checklistJson = json.encodeToString(note.checklistItems),
+            attachmentsJson = json.encodeToString(note.attachments),
+        )
+        val payloadJson = json.encodeToString(payload)
+        val envelope = encryptSec03Payload(note.id, payloadJson)
+        return note.toPlainRecord().copy(
+            title = "",
+            content = "",
+            checklistJson = "[]",
+            attachmentsJson = "[]",
+            cachedWordCount = 0,
+            cachedExcerpt = "",
+            cachedWikiLinksCount = 0,
+            cachedInlineTagsJson = "[]",
+            cachedChecklistDone = 0,
+            cachedChecklistTotal = 0,
+            encryptedPayload = envelope,
+            encryptionVersion = 1,
+        )
+    }
+
+    private fun encryptSec03Payload(noteId: String, payloadJson: String): String {
+        require(noteId.isNotBlank()) { "noteId must not be blank" }
+        val iv = MoriyumiSecurityEngine.generateRandomKeyBytes(GCM_IV_BYTES)
+        val aad = "$SEC03_PREFIX:$noteId"
+        val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(secretNoteKey, "AES"), GCMParameterSpec(GCM_TAG_BITS, iv))
+        cipher.updateAAD(aad.toByteArray(Charsets.UTF_8))
+        val ciphertext = cipher.doFinal(payloadJson.toByteArray(Charsets.UTF_8))
+        return "$SEC03_PREFIX:${iv.toHex()}:${ciphertext.toHex()}"
+    }
+
+    private fun decryptSec03Payload(noteId: String, envelope: String): SecretNotePayload {
+        check(!closed.get()) { "Repository is closed" }
+        val parts = envelope.trim().split(":")
+        require(parts.size == 3 && parts[0] == SEC03_PREFIX) { "Invalid SEC-03 payload envelope" }
+        val iv = parts[1].hexToBytes()
+        require(iv.size == GCM_IV_BYTES) { "Invalid SEC-03 IV length" }
+        val ciphertext = parts[2].hexToBytes()
+        require(ciphertext.size >= GCM_MIN_CIPHERTEXT_BYTES) { "Corrupted SEC-03 ciphertext" }
+
+        val aad = "$SEC03_PREFIX:$noteId"
+        val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(secretNoteKey, "AES"), GCMParameterSpec(GCM_TAG_BITS, iv))
+        cipher.updateAAD(aad.toByteArray(Charsets.UTF_8))
+        val plaintext = String(cipher.doFinal(ciphertext), Charsets.UTF_8)
+        return json.decodeFromString<SecretNotePayload>(plaintext)
+    }
+
+    private fun recordToNote(record: NoteRecord, unlockSecret: Boolean): NoteItem {
+        val base = record.toModel()
+        if (!record.isSecretLocked || !unlockSecret) {
+            return base
+        }
+        return if (record.encryptionVersion >= 1 && !record.encryptedPayload.isNullOrBlank()) {
+            val payload = decryptSec03Payload(record.id, record.encryptedPayload)
+            val checklist = runCatching {
+                json.decodeFromString<List<ChecklistItem>>(payload.checklistJson)
+            }.getOrDefault(emptyList())
+            val attachments = runCatching {
+                json.decodeFromString<List<NoteAttachment>>(payload.attachmentsJson)
+            }.getOrDefault(emptyList())
+            base.copy(
+                title = payload.title,
+                content = payload.content,
+                checklistItems = checklist,
+                attachments = attachments,
+                isLockedContentUnavailable = false,
+            )
+        } else {
+            base.copy(isLockedContentUnavailable = false)
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // StateFlow Refresh & Model Mappers
+    // -------------------------------------------------------------------------
+
+    private fun refreshAllFlowsSync() {
+        refreshNotesSync()
+        _folders.value = db.queryAllFolders().map { it.toModel() }
+        _tags.value = db.queryAllTags().map { it.toModel() }
+        _diagrams.value = db.queryAllDiagrams().map { it.toModel() }
+        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+        _customPlanets.value = db.queryAllCustomPlanets().map { it.toModel() }
+        _gamification.value = loadGamificationSync()
+        _settings.value = loadSettingsSync()
+    }
+
+    private fun refreshNotesSync() {
+        _activeSummaries.value = db.queryActiveSummaries().map { it.toModel() }
+        _trashedNotes.value = db.queryTrashedNotes().map { it.toModel() }
+    }
+
+    private fun loadGamificationSync(): GamificationState {
+        val raw = db.getMeta(META_GAMIFICATION) ?: return GamificationState()
+        return runCatching { sanitizeGamification(json.decodeFromString<GamificationState>(raw)) }
+            .getOrDefault(GamificationState())
+    }
+
+    private fun loadSettingsSync(): DesktopAppSettings {
+        val raw = db.getMeta(META_SETTINGS) ?: return DesktopAppSettings()
+        return runCatching { sanitizeSettings(json.decodeFromString<DesktopAppSettings>(raw)) }
+            .getOrDefault(DesktopAppSettings())
+    }
+
+    private fun sanitizeGamification(g: GamificationState): GamificationState = g.copy(
+        dailyWordGoal = g.dailyWordGoal.coerceIn(50, 20_000),
+        goalIncreaseStep = g.goalIncreaseStep.coerceIn(10, 2_000),
+        goalIncreaseEveryDays = g.goalIncreaseEveryDays.coerceIn(1, 90),
+        dailyWordsToday = g.dailyWordsToday.coerceAtLeast(0),
+        dailyGoalStreak = g.dailyGoalStreak.coerceAtLeast(0),
+        longestDailyGoalStreak = g.longestDailyGoalStreak.coerceAtLeast(0),
+        totalGoalDaysCompleted = g.totalGoalDaysCompleted.coerceAtLeast(0),
+        unseenAchievementsCount = g.unseenAchievementsCount.coerceAtLeast(0),
+        completedTreeIds = g.completedTreeIds.distinct(),
+        unlockedMilestones = g.unlockedMilestones.distinct(),
+    )
+
+    private fun sanitizeSettings(s: DesktopAppSettings): DesktopAppSettings = s.copy(
+        fontSizeSp = s.fontSizeSp.coerceIn(12f, 32f),
+        vaultName = s.vaultName.trim().ifBlank { "خزنة فاليث" },
+        autoLockMinutes = s.autoLockMinutes.coerceIn(0, 120),
+        focusCustomReturnMessage = s.focusCustomReturnMessage.take(240),
+        defaultFocusMinutes = s.defaultFocusMinutes.coerceIn(1, 180),
+        ambientVolume = s.ambientVolume.coerceIn(0f, 1f),
+    )
+
+    private fun NoteSummaryRecord.toModel(): NoteSummary = NoteSummary(
+        id = id,
+        title = title,
+        excerpt = excerpt,
+        cachedWordCount = cachedWordCount,
+        charCount = charCount,
+        folderId = folderId,
+        isFavorite = isFavorite,
+        isPinned = isPinned,
+        timeSpentSec = timeSpentSec,
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+        treeId = treeId,
+        parentNoteId = parentNoteId,
+        treeNodeImageUri = treeNodeImageUri,
+        colorHex = colorHex,
+        noteKind = runCatching { NoteKind.valueOf(noteKind) }.getOrDefault(NoteKind.TEXT),
+        moodEmoji = moodEmoji,
+        kanbanStatus = runCatching { KanbanStatus.valueOf(kanbanStatus) }.getOrDefault(KanbanStatus.IDEA),
+        reminderAtMs = reminderAtMs,
+        isStatusBarPinned = isStatusBarPinned,
+        calendarDateKey = calendarDateKey,
+        planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+        moonId = moonId,
+        countryCode = countryCode,
+        isSecretLocked = isSecretLocked,
+        timeCapsuleUnlockAtMs = timeCapsuleUnlockAtMs,
+        cachedLinkCount = cachedWikiLinksCount,
+        cachedInlineTags = runCatching { json.decodeFromString<List<String>>(cachedInlineTagsJson) }
+            .getOrDefault(emptyList()),
+        cachedChecklistDone = cachedChecklistDone,
+        cachedChecklistTotal = cachedChecklistTotal,
+    )
+
+    private fun NoteRecord.toModel(): NoteItem = NoteItem(
+        id = id,
+        title = title,
+        content = content,
+        folderId = folderId,
+        tagIds = runCatching { json.decodeFromString<List<String>>(tagIdsJson) }.getOrDefault(emptyList()),
+        isFavorite = isFavorite,
+        isPinned = isPinned,
+        isTrashed = isTrashed,
+        trashedAtMs = trashedAtMs,
+        timeSpentSec = timeSpentSec,
+        attachments = runCatching { json.decodeFromString<List<NoteAttachment>>(attachmentsJson) }
+            .getOrDefault(emptyList()),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+        treeId = treeId,
+        parentNoteId = parentNoteId,
+        treeWordGoal = treeWordGoal,
+        treeVisualStyle = treeVisualStyle,
+        treeNodeSlot = treeNodeSlot,
+        treeNodePosX = treeNodePosX,
+        treeNodePosY = treeNodePosY,
+        treeNodeImageUri = treeNodeImageUri,
+        colorHex = colorHex,
+        noteKind = runCatching { NoteKind.valueOf(noteKind) }.getOrDefault(NoteKind.TEXT),
+        checklistItems = runCatching { json.decodeFromString<List<ChecklistItem>>(checklistJson) }
+            .getOrDefault(emptyList()),
+        moodEmoji = moodEmoji,
+        kanbanStatus = runCatching { KanbanStatus.valueOf(kanbanStatus) }.getOrDefault(KanbanStatus.IDEA),
+        reminderAtMs = reminderAtMs,
+        reminderRepeat = runCatching { ReminderRepeat.valueOf(reminderRepeat) }.getOrDefault(ReminderRepeat.NONE),
+        isStatusBarPinned = isStatusBarPinned,
+        calendarDateKey = calendarDateKey,
+        planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+        moonId = moonId,
+        countryCode = countryCode,
+        geoLat = geoLat,
+        geoLon = geoLon,
+        isSecretLocked = isSecretLocked,
+        timeCapsuleUnlockAtMs = timeCapsuleUnlockAtMs,
+        sourcePdfUri = sourcePdfUri,
+        sourcePdfPage = sourcePdfPage,
+        isLockedContentUnavailable = isSecretLocked && encryptionVersion >= 1 && !encryptedPayload.isNullOrBlank(),
+    )
+
+    private fun NoteItem.toPlainRecord(): NoteRecord {
+        val sampleForMeta = if (content.length > 60_000) content.substring(0, 60_000) else content
+        val linkCount = if (isSecretLocked) 0 else WIKI_LINK_REGEX.findAll(sampleForMeta).count()
+        val inlineTags = if (isSecretLocked) {
+            emptyList()
+        } else {
+            INLINE_TAG_REGEX.findAll(sampleForMeta)
+                .map { it.groupValues[1] }
+                .distinct()
+                .take(24)
+                .toList()
+        }
+        val excerptText = if (isSecretLocked) "" else content.take(240).replace('\n', ' ').trim()
+        val chkTotal = if (isSecretLocked) 0 else checklistItems.size
+        val chkDone = if (isSecretLocked) 0 else checklistItems.count { it.isDone }
+        val words = if (isSecretLocked || isLockedContentUnavailable) 0 else countWords("$title $content")
+
+        return NoteRecord(
+            id = id,
+            title = title,
+            content = content,
+            folderId = folderId,
+            tagIdsJson = json.encodeToString(tagIds),
+            isFavorite = isFavorite,
+            isPinned = isPinned,
+            isTrashed = isTrashed,
+            trashedAtMs = trashedAtMs,
+            timeSpentSec = timeSpentSec,
+            attachmentsJson = json.encodeToString(attachments),
+            createdAtMs = createdAtMs,
+            updatedAtMs = updatedAtMs,
+            cachedWordCount = words,
+            treeId = treeId,
+            parentNoteId = parentNoteId,
+            treeWordGoal = treeWordGoal,
+            treeVisualStyle = treeVisualStyle,
+            treeNodeSlot = treeNodeSlot,
+            treeNodePosX = treeNodePosX,
+            treeNodePosY = treeNodePosY,
+            treeNodeImageUri = treeNodeImageUri,
+            colorHex = colorHex,
+            noteKind = noteKind.name,
+            checklistJson = json.encodeToString(checklistItems),
+            moodEmoji = moodEmoji,
+            kanbanStatus = kanbanStatus.name,
+            reminderAtMs = reminderAtMs,
+            reminderRepeat = reminderRepeat.name,
+            isStatusBarPinned = isStatusBarPinned,
+            calendarDateKey = calendarDateKey,
+            planetId = planetId.ifBlank { DefaultSolarSystem.EARTH_ID },
+            moonId = moonId,
+            countryCode = countryCode,
+            geoLat = geoLat,
+            geoLon = geoLon,
+            isSecretLocked = isSecretLocked,
+            timeCapsuleUnlockAtMs = timeCapsuleUnlockAtMs,
+            sourcePdfUri = sourcePdfUri,
+            sourcePdfPage = sourcePdfPage,
+            encryptedPayload = null,
+            encryptionVersion = 0,
+            cachedExcerpt = excerptText,
+            cachedWikiLinksCount = linkCount,
+            cachedInlineTagsJson = json.encodeToString(inlineTags),
+            cachedChecklistDone = chkDone,
+            cachedChecklistTotal = chkTotal,
+        )
+    }
+
+    private fun FolderRecord.toModel() = FolderItem(id, name, colorHex, createdAtMs)
+    private fun TagRecord.toModel() = TagItem(id, name, colorHex)
+    private fun NoteSnapshotRecord.toModel() = NoteSnapshot(id, noteId, title, content, savedAtMs)
+
+    private fun DiagramRecord.toModel() = DiagramDocument(
+        id = id,
+        title = title,
+        nodes = runCatching { json.decodeFromString<List<DiagramNode>>(nodesJson) }.getOrDefault(emptyList()),
+        edges = runCatching { json.decodeFromString<List<DiagramEdge>>(edgesJson) }.getOrDefault(emptyList()),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+    )
+
+    private fun DiagramDocument.toRecord() = DiagramRecord(
+        id = id,
+        title = title,
+        nodesJson = json.encodeToString(nodes),
+        edgesJson = json.encodeToString(edges),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+    )
+
+    private fun InkNotebookRecord.toModel() = InkNotebook(
+        id = id,
+        title = title,
+        linkedNoteId = linkedNoteId,
+        sourcePdfUri = sourcePdfUri,
+        paperTemplate = runCatching { PaperTemplate.valueOf(paperTemplate) }.getOrDefault(PaperTemplate.RULED),
+        coverColorHex = coverColorHex,
+        pages = runCatching { json.decodeFromString<List<InkPage>>(pagesJson) }
+            .getOrDefault(listOf(InkPage(0)))
+            .ifEmpty { listOf(InkPage(0)) },
+        penPresets = runCatching { json.decodeFromString<List<PenPreset>>(penPresetsJson) }
+            .getOrDefault(DefaultPenCase.PRESETS)
+            .ifEmpty { DefaultPenCase.PRESETS },
+        lastPageIndex = lastPageIndex.coerceAtLeast(0),
+        bookmarkedPages = runCatching { json.decodeFromString<List<Int>>(bookmarkedPagesJson) }
+            .getOrDefault(emptyList()),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+    )
+
+    private fun InkNotebook.toRecord() = InkNotebookRecord(
+        id = id,
+        title = title,
+        linkedNoteId = linkedNoteId,
+        sourcePdfUri = sourcePdfUri,
+        paperTemplate = paperTemplate.name,
+        coverColorHex = coverColorHex,
+        pagesJson = json.encodeToString(pages),
+        penPresetsJson = json.encodeToString(penPresets),
+        lastPageIndex = lastPageIndex.coerceAtLeast(0),
+        bookmarkedPagesJson = json.encodeToString(bookmarkedPages.distinct().sorted()),
+        createdAtMs = createdAtMs,
+        updatedAtMs = updatedAtMs,
+    )
+
+    private fun FlashcardRecord.toModel() = FlashcardItem(
+        id = id,
+        noteId = noteId,
+        front = front,
+        back = back,
+        repetitions = repetitions,
+        intervalDays = intervalDays,
+        easeFactor = easeFactor,
+        nextReviewAtMs = nextReviewAtMs,
+        lastReviewedAtMs = lastReviewedAtMs,
+        createdAtMs = createdAtMs,
+    )
+
+    private fun FlashcardItem.toRecord() = FlashcardRecord(
+        id = id,
+        noteId = noteId,
+        front = front,
+        back = back,
+        repetitions = repetitions,
+        intervalDays = intervalDays,
+        easeFactor = easeFactor,
+        nextReviewAtMs = nextReviewAtMs,
+        lastReviewedAtMs = lastReviewedAtMs,
+        createdAtMs = createdAtMs,
+    )
+
+    private fun CustomPlanetDbRecord.toModel() = CustomPlanetRecord(
+        id = id,
+        nameAr = nameAr,
+        subtitleAr = subtitleAr,
+        primaryColorHex = primaryColorHex,
+        accentColorHex = accentColorHex,
+        atmosphereHex = atmosphereHex,
+        radiusScale = radiusScale.coerceIn(0.5f, 2.2f),
+        orbitDistance = orbitDistance.coerceIn(0.28f, 1.55f),
+        eccentricity = eccentricity.coerceIn(0f, 0.22f),
+        hasRings = hasRings,
+        moons = runCatching { json.decodeFromString<List<SolarMoonDef>>(moonsJson) }.getOrDefault(emptyList()),
+        isOverrideForDefault = isOverrideForDefault,
+        createdAtMs = createdAtMs,
+    )
+
+    private fun CustomPlanetRecord.toRecord() = CustomPlanetDbRecord(
+        id = id,
+        nameAr = nameAr,
+        subtitleAr = subtitleAr,
+        primaryColorHex = primaryColorHex,
+        accentColorHex = accentColorHex,
+        atmosphereHex = atmosphereHex,
+        radiusScale = radiusScale.coerceIn(0.5f, 2.2f),
+        orbitDistance = orbitDistance.coerceIn(0.28f, 1.55f),
+        eccentricity = eccentricity.coerceIn(0f, 0.22f),
+        hasRings = hasRings,
+        moonsJson = json.encodeToString(moons),
+        isOverrideForDefault = isOverrideForDefault,
+        createdAtMs = createdAtMs,
+    )
+
+    private fun sanitizeFilename(raw: String): String {
+        val cleaned = raw
+            .replace(UNSAFE_FILENAME_CHARS, "_")
+            .trim()
+            .trim('.')
+            .take(120)
+        return cleaned.ifBlank { "attachment" }
+    }
+
+    companion object {
+        private const val SECRET_KEY_BYTES = 32
+        private const val GCM_IV_BYTES = 12
+        private const val GCM_TAG_BITS = 128
+        private const val GCM_MIN_CIPHERTEXT_BYTES = 16
+        private const val AES_GCM_TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val SEC03_PREFIX = "VAELITH-SEC03-V1"
+
+        private const val MAX_SNAPSHOTS_PER_NOTE = 10
+        private const val MAX_SNAPSHOT_CHARS = 250_000
+        private const val ATTACHMENTS_DIR_NAME = "attachments"
+
+        private const val META_GAMIFICATION = "gamification_state"
+        private const val META_SETTINGS = "desktop_app_settings"
+
+        private val WIKI_LINK_REGEX = Regex("\\[\\[([^\\[\\]]+)]]")
+        private val INLINE_TAG_REGEX = Regex("(?:^|\\s)#([\\p{L}\\p{N}_\\-]{1,40})")
+        private val UNSAFE_FILENAME_CHARS = Regex("[<>:\"/\\\\|?*\\u0000-\\u001F]+")
+    }
+}
