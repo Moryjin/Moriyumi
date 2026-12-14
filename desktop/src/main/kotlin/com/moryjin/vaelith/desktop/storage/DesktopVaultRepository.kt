@@ -57,7 +57,7 @@ data class DesktopAppSettings(
     val quietAchievements: Boolean = true,
     val securityEnabled: Boolean = false,
     val autoLockMinutes: Int = 5,
-    val minimizeToTrayOnClose: Boolean = false,
+    val minimizeToTrayOnClose: Boolean = true,
     val startWithWindows: Boolean = false,
     val markdownMirrorDir: String = "",
     val markdownMirrorAutoSync: Boolean = false,

@@ -212,6 +212,12 @@ class DesktopVaultController(
         _statusMessage.value = null
     }
 
+    fun enqueueMoriRestore(path: Path) {
+        val normalized = path.toAbsolutePath().normalize()
+        _pendingMoriImportPath.value = normalized
+        postStatusMessage("تم رصد نسخة .mori — أدخل كلمة المرور للاستعادة")
+    }
+
     fun clearPendingMoriImport() {
         _pendingMoriImportPath.value = null
     }

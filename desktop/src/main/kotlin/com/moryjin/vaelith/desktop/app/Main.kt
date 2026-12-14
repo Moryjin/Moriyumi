@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,8 +32,11 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
+import com.moryjin.moriyumi.core.model.NoteKind
 import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
+import com.moryjin.vaelith.desktop.state.DesktopStudio
 import com.moryjin.vaelith.desktop.state.DesktopVaultController
+import com.moryjin.vaelith.desktop.state.FocusAndReminderScheduler
 import com.moryjin.vaelith.desktop.state.TabsCoordinator
 import com.moryjin.vaelith.desktop.storage.DesktopMarkdownMirrorService
 import com.moryjin.vaelith.desktop.storage.DesktopVaultRepository
@@ -50,15 +54,22 @@ import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassBackdrop
 import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassCard
 import com.moryjin.vaelith.desktop.ui.theme.VaelithPrimaryButton
 import com.moryjin.vaelith.desktop.win32.DwmWindowEffects
+import com.moryjin.vaelith.desktop.win32.WindowsTrayAndToast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.awt.Dimension
+import java.awt.Frame
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+import javax.swing.SwingUtilities
 
 private data class VaultLaunchConfig(
     val vaultDir: Path,
@@ -72,6 +83,7 @@ private sealed interface VaultAppSession {
         val repo: DesktopVaultRepository,
         val scope: CoroutineScope,
         val controller: DesktopVaultController,
+        val scheduler: FocusAndReminderScheduler,
     ) : VaultAppSession
     data class FatalError(val message: String) : VaultAppSession
 }
@@ -98,10 +110,23 @@ private fun resolveVaultLaunchConfig(): VaultLaunchConfig {
     )
 }
 
+internal fun extractMoriPathFromArgs(args: List<String>): Path? {
+    for (raw in args) {
+        val cleaned = raw.trim().trim('"').trim()
+        if (cleaned.isEmpty() || cleaned.startsWith("-")) continue
+        if (cleaned.lowercase(Locale.ROOT).endsWith(".mori")) {
+            val path = runCatching { Path.of(cleaned).toAbsolutePath().normalize() }.getOrNull()
+            if (path != null) return path
+        }
+    }
+    return null
+}
+
 private fun openUnlockedSession(
     config: VaultLaunchConfig,
     keyManager: VaultKeyManager,
     success: UnlockResult.Success,
+    tray: WindowsTrayAndToast,
 ): VaultAppSession {
     val dbPath = config.vaultDir.resolve("vaelith.db")
     return try {
@@ -119,6 +144,22 @@ private fun openUnlockedSession(
             storageMode = config.mode,
             scope = scope,
         )
+        val scheduler = FocusAndReminderScheduler(
+            repo = repo,
+            scope = scope,
+            onReminderDue = { event ->
+                tray.showNotification("تذكير VÆLITH", event.title)
+            },
+            onFocusComplete = { completedSessions ->
+                tray.showNotification(
+                    "اكتملت جلسة التركيز",
+                    "أنجزت $completedSessions جلسة تركيز عميق بنجاح",
+                )
+            },
+        ).apply {
+            setFocusMinutes(repo.settings.value.defaultFocusMinutes)
+            startLoop()
+        }
 
         // Safe legacy v6 auto-migration check (never modifies source file, skips if vault non-empty)
         scope.launch(Dispatchers.IO) {
@@ -142,6 +183,7 @@ private fun openUnlockedSession(
             repo = repo,
             scope = scope,
             controller = controller,
+            scheduler = scheduler,
         )
     } catch (t: Throwable) {
         VaultAppSession.FatalError(
@@ -152,8 +194,9 @@ private fun openUnlockedSession(
     }
 }
 
-private fun closeSessionCleanly(session: VaultAppSession) {
+private fun closeSessionCleanly(session: VaultAppSession?) {
     if (session is VaultAppSession.Unlocked) {
+        runCatching { session.scheduler.close() }
         runCatching {
             runBlocking { session.controller.flushPendingSave() }
         }
@@ -162,108 +205,255 @@ private fun closeSessionCleanly(session: VaultAppSession) {
     }
 }
 
-fun main() = application {
-    val config = remember { resolveVaultLaunchConfig() }
-    val keyManager = remember(config) { VaultKeyManager(config.vaultDir, config.mode) }
-    var session by remember {
-        mutableStateOf<VaultAppSession>(
-            when (val initial = keyManager.unlockOrInitialize(pin = null)) {
-                is UnlockResult.Success -> openUnlockedSession(config, keyManager, initial)
+fun main(args: Array<String>) {
+    val launchArgs = args.toList()
+    val config = resolveVaultLaunchConfig()
+    val singleInstanceBridge = SingleInstanceBridge(config.vaultDir)
+    val incomingArgsChannel = Channel<List<String>>(Channel.UNLIMITED)
+
+    if (!singleInstanceBridge.tryAcquirePrimary { forwarded -> incomingArgsChannel.trySend(forwarded) }) {
+        singleInstanceBridge.forwardArgsToRunningInstance(launchArgs)
+        singleInstanceBridge.close()
+        return
+    }
+
+    val startMinimized = launchArgs.any { it.equals("--minimized", ignoreCase = true) }
+    val initialMoriPath = extractMoriPathFromArgs(launchArgs)
+
+    application {
+        val keyManager = remember(config) { VaultKeyManager(config.vaultDir, config.mode) }
+        val sessionRef = remember { AtomicReference<VaultAppSession?>(null) }
+        val shutdownStarted = remember { AtomicBoolean(false) }
+
+        val windowState = rememberWindowState(
+            width = 1360.dp,
+            height = 860.dp,
+            position = WindowPosition(Alignment.Center),
+        )
+
+        var isWindowVisible by remember { mutableStateOf(true) }
+        var showWindowSignal by remember { mutableStateOf(0L) }
+        var pendingMoriPath by remember { mutableStateOf(initialMoriPath) }
+        var session by remember { mutableStateOf<VaultAppSession>(VaultAppSession.Locked()) }
+
+        fun bringWindowToFront() {
+            isWindowVisible = true
+            windowState.isMinimized = false
+            showWindowSignal += 1L
+        }
+
+        lateinit var tray: WindowsTrayAndToast
+
+        fun releaseAllResourcesOnce() {
+            if (!shutdownStarted.compareAndSet(false, true)) return
+            closeSessionCleanly(sessionRef.getAndSet(null))
+            runCatching { incomingArgsChannel.close() }
+            runCatching { tray.close() }
+            runCatching { singleInstanceBridge.close() }
+        }
+
+        fun exitAppCleanly() {
+            releaseAllResourcesOnce()
+            exitApplication()
+        }
+
+        fun lockVaultIfPinEnabled() {
+            val active = sessionRef.get() as? VaultAppSession.Unlocked ?: return
+            val keyState = keyManager.inspectState()
+            if (keyState.pinRequired) {
+                closeSessionCleanly(active)
+                val locked = VaultAppSession.Locked()
+                sessionRef.set(locked)
+                session = locked
+            } else {
+                val msg = "فعّل رمز PIN من الإعدادات لتفعيل القفل الفوري"
+                active.controller.postStatusMessage(msg)
+                if (!isWindowVisible) {
+                    tray.showNotification("قفل الخزنة", msg)
+                }
+            }
+        }
+
+        tray = remember {
+            WindowsTrayAndToast(
+                onShowWindow = {
+                    SwingUtilities.invokeLater { bringWindowToFront() }
+                },
+                onQuickNote = {
+                    SwingUtilities.invokeLater {
+                        bringWindowToFront()
+                        val active = sessionRef.get() as? VaultAppSession.Unlocked
+                        if (active != null) {
+                            active.controller.tabs.openStudio(DesktopStudio.NOTES)
+                            active.scope.launch {
+                                active.controller.createNewNote(
+                                    kind = NoteKind.TEXT,
+                                    folderId = active.controller.filterState.value.folderId,
+                                )
+                            }
+                        }
+                    }
+                },
+                onLockNow = {
+                    SwingUtilities.invokeLater { lockVaultIfPinEnabled() }
+                },
+                onExitApp = {
+                    SwingUtilities.invokeLater { exitAppCleanly() }
+                },
+            )
+        }
+
+        val trayInstalled = remember(tray) {
+            val installed = tray.install()
+            if (startMinimized && installed) {
+                isWindowVisible = false
+            }
+            installed
+        }
+
+        // Open initial vault session once after tray is constructed
+        remember(tray) {
+            val initialSession = when (val initial = keyManager.unlockOrInitialize(pin = null)) {
+                is UnlockResult.Success -> openUnlockedSession(config, keyManager, initial, tray)
                 UnlockResult.PinRequired -> VaultAppSession.Locked()
                 UnlockResult.InvalidPin -> VaultAppSession.Locked("رمز PIN غير صالح")
                 is UnlockResult.CorruptedKeyFile -> VaultAppSession.FatalError(
                     "تعذّر قراءة ملف مفتاح الخزنة (لم يتم المساس بقاعدة البيانات): ${initial.reason}",
                 )
-            },
-        )
-    }
-
-    val windowState = rememberWindowState(
-        width = 1360.dp,
-        height = 860.dp,
-        position = WindowPosition(Alignment.Center),
-    )
-
-    fun exitAppCleanly() {
-        closeSessionCleanly(session)
-        exitApplication()
-    }
-
-    Window(
-        onCloseRequest = ::exitAppCleanly,
-        state = windowState,
-        title = MoriyumiReleaseInfo.DISPLAY_TAG_FULL,
-        undecorated = true,
-        resizable = true,
-    ) {
-        LaunchedEffect(window) {
-            window.minimumSize = Dimension(960, 620)
-            DwmWindowEffects.applyWindowsBackdrop(window, isDark = true)
+            }
+            sessionRef.set(initialSession)
+            session = initialSession
+            true
         }
 
         DisposableEffect(Unit) {
             onDispose {
-                closeSessionCleanly(session)
+                releaseAllResourcesOnce()
             }
         }
 
-        when (val active = session) {
-            is VaultAppSession.Unlocked -> {
-                VaelithDesktopApp(
-                    controller = active.controller,
-                    windowScope = this,
-                    isMaximized = windowState.placement == WindowPlacement.Maximized,
-                    onMinimize = { windowState.isMinimized = true },
-                    onToggleMaximize = {
-                        windowState.placement = if (windowState.placement == WindowPlacement.Maximized) {
-                            WindowPlacement.Floating
-                        } else {
-                            WindowPlacement.Maximized
-                        }
-                    },
-                    onCloseRequest = ::exitAppCleanly,
-                    onLockNow = {
-                        val keyState = keyManager.inspectState()
-                        if (keyState.pinRequired) {
-                            closeSessionCleanly(active)
-                            session = VaultAppSession.Locked()
-                        } else {
-                            active.controller.postStatusMessage("فعّل رمز PIN من الإعدادات لتفعيل القفل الفوري")
-                        }
-                    },
-                )
-            }
-            is VaultAppSession.Locked -> {
-                VaelithDesktopTheme(mode = MoriyumiThemeMode.MORI_GLASS) {
-                    LockOverlay(
-                        isPortableMode = config.mode == VaultStorageMode.PORTABLE,
-                        errorMessage = active.errorMessage,
-                        onUnlock = { enteredPin ->
-                            when (val res = keyManager.unlockOrInitialize(pin = enteredPin)) {
-                                is UnlockResult.Success -> {
-                                    session = openUnlockedSession(config, keyManager, res)
-                                }
-                                UnlockResult.InvalidPin -> {
-                                    session = VaultAppSession.Locked("رمز PIN غير صحيح — حاول مرة أخرى")
-                                }
-                                UnlockResult.PinRequired -> {
-                                    session = VaultAppSession.Locked("يرجى إدخال رمز PIN للخزنة")
-                                }
-                                is UnlockResult.CorruptedKeyFile -> {
-                                    session = VaultAppSession.FatalError(
-                                        "ملف مفتاح الخزنة تالف (لم يتم المساس ببياناتك): ${res.reason}",
-                                    )
-                                }
-                            }
-                        },
-                    )
+        // Listen for forwarded arguments from secondary instances (including Arabic Unicode .mori paths)
+        LaunchedEffect(Unit) {
+            for (forwardedArgs in incomingArgsChannel) {
+                bringWindowToFront()
+                val forwardedMori = extractMoriPathFromArgs(forwardedArgs)
+                if (forwardedMori != null) {
+                    pendingMoriPath = forwardedMori
                 }
             }
-            is VaultAppSession.FatalError -> {
-                VaultFatalErrorScreen(
-                    message = active.message,
-                    onExit = ::exitAppCleanly,
-                )
+        }
+
+        // Hand off pending .mori restore path as soon as the vault is unlocked
+        LaunchedEffect(session, pendingMoriPath) {
+            val active = session as? VaultAppSession.Unlocked ?: return@LaunchedEffect
+            val moriPath = pendingMoriPath ?: return@LaunchedEffect
+            pendingMoriPath = null
+            bringWindowToFront()
+            active.controller.enqueueMoriRestore(moriPath)
+        }
+
+        fun handleWindowCloseRequest() {
+            val active = sessionRef.get()
+            if (active is VaultAppSession.Unlocked) {
+                runCatching {
+                    runBlocking { active.controller.flushPendingSave() }
+                }
+                val shouldMinimizeToTray = trayInstalled && active.repo.settings.value.minimizeToTrayOnClose
+                if (shouldMinimizeToTray) {
+                    isWindowVisible = false
+                    return
+                }
+            }
+            exitAppCleanly()
+        }
+
+        Window(
+            visible = isWindowVisible,
+            onCloseRequest = ::handleWindowCloseRequest,
+            state = windowState,
+            title = MoriyumiReleaseInfo.DISPLAY_TAG_FULL,
+            undecorated = true,
+            resizable = true,
+        ) {
+            LaunchedEffect(window) {
+                window.minimumSize = Dimension(960, 620)
+                DwmWindowEffects.applyWindowsBackdrop(window, isDark = true)
+            }
+
+            LaunchedEffect(showWindowSignal, isWindowVisible) {
+                if (isWindowVisible && showWindowSignal > 0L) {
+                    runCatching {
+                        window.isVisible = true
+                        window.extendedState = window.extendedState and Frame.ICONIFIED.inv()
+                        window.toFront()
+                        window.requestFocus()
+                    }
+                }
+            }
+
+            when (val active = session) {
+                is VaultAppSession.Unlocked -> {
+                    val focusState by active.scheduler.focusState.collectAsState()
+                    val focusCountdownText = remember(focusState) {
+                        active.scheduler.formattedCountdown()
+                    }
+                    VaelithDesktopApp(
+                        controller = active.controller,
+                        windowScope = this,
+                        isMaximized = windowState.placement == WindowPlacement.Maximized,
+                        onMinimize = { windowState.isMinimized = true },
+                        onToggleMaximize = {
+                            windowState.placement = if (windowState.placement == WindowPlacement.Maximized) {
+                                WindowPlacement.Floating
+                            } else {
+                                WindowPlacement.Maximized
+                            }
+                        },
+                        onCloseRequest = ::handleWindowCloseRequest,
+                        onLockNow = ::lockVaultIfPinEnabled,
+                        focusCountdownText = focusCountdownText,
+                    )
+                }
+                is VaultAppSession.Locked -> {
+                    VaelithDesktopTheme(mode = MoriyumiThemeMode.MORI_GLASS) {
+                        LockOverlay(
+                            isPortableMode = config.mode == VaultStorageMode.PORTABLE,
+                            errorMessage = active.errorMessage,
+                            onUnlock = { enteredPin ->
+                                when (val res = keyManager.unlockOrInitialize(pin = enteredPin)) {
+                                    is UnlockResult.Success -> {
+                                        val unlocked = openUnlockedSession(config, keyManager, res, tray)
+                                        sessionRef.set(unlocked)
+                                        session = unlocked
+                                    }
+                                    UnlockResult.InvalidPin -> {
+                                        val locked = VaultAppSession.Locked("رمز PIN غير صحيح — حاول مرة أخرى")
+                                        sessionRef.set(locked)
+                                        session = locked
+                                    }
+                                    UnlockResult.PinRequired -> {
+                                        val locked = VaultAppSession.Locked("يرجى إدخال رمز PIN للخزنة")
+                                        sessionRef.set(locked)
+                                        session = locked
+                                    }
+                                    is UnlockResult.CorruptedKeyFile -> {
+                                        val fatal = VaultAppSession.FatalError(
+                                            "ملف مفتاح الخزنة تالف (لم يتم المساس ببياناتك): ${res.reason}",
+                                        )
+                                        sessionRef.set(fatal)
+                                        session = fatal
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+                is VaultAppSession.FatalError -> {
+                    VaultFatalErrorScreen(
+                        message = active.message,
+                        onExit = ::exitAppCleanly,
+                    )
+                }
             }
         }
     }
