@@ -7,16 +7,19 @@
 
 <p>
   <a href="https://moryjin.github.io/Vaelith/"><img src="https://img.shields.io/badge/Website-V%C3%86LITH_Showcase-A78BFA?style=for-the-badge&labelColor=101019" alt="Official Website" /></a>
+  <a href="https://groups.google.com/g/vlith-vlith"><img src="https://img.shields.io/badge/Google_Play-Closed_Beta-5AD9A8?style=for-the-badge&logo=googleplay&logoColor=white&labelColor=101019" alt="Google Play Closed Beta" /></a>
   <a href="https://github.com/Moryjin/Vaelith/releases/latest"><img src="https://img.shields.io/badge/Releases-Android_%26_Windows-E8E2D8?style=for-the-badge&labelColor=171B31" alt="GitHub Releases" /></a>
+  <a href="#12-global-languages-zero-leak-localization"><img src="https://img.shields.io/badge/Languages-12_Global_%C2%B7_RTL_%26_LTR-C084FC?style=for-the-badge&labelColor=101019" alt="12 Languages" /></a>
   <a href="https://github.com/Moryjin/Vaelith/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/Vaelith/ci.yml?branch=main&style=for-the-badge&label=CI&labelColor=101019&color=5AD9A8" alt="CI Status" /></a>
-  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Network-Zero_INTERNET_Permission-5AD9A8?style=for-the-badge&labelColor=101019" alt="Zero Internet Permission" /></a>
+  <a href="SECURITY.md"><img src="https://img.shields.io/badge/Network-Zero_INTERNET_Permission-38BDF8?style=for-the-badge&labelColor=101019" alt="Zero Internet Permission" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-D9D7E2?style=for-the-badge&labelColor=171B31" alt="MIT License" /></a>
 </p>
 
 <p>
   <a href="README.md"><strong>اقرأ بالعربية</strong></a> &nbsp;|&nbsp;
   <a href="https://moryjin.github.io/Vaelith/"><strong>Official Website</strong></a> &nbsp;|&nbsp;
-  <a href="https://github.com/Moryjin/Vaelith/releases"><strong>Releases</strong></a> &nbsp;|&nbsp;
+  <a href="https://github.com/Moryjin/Vaelith/releases/latest"><strong>Releases</strong></a> &nbsp;|&nbsp;
+  <a href="https://groups.google.com/g/vlith-vlith"><strong>Google Play Beta</strong></a> &nbsp;|&nbsp;
   <a href="https://moryjin.github.io/Vaelith/privacy.html"><strong>Privacy Policy</strong></a> &nbsp;|&nbsp;
   <a href="SECURITY.md"><strong>Security &amp; Verification</strong></a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md"><strong>Changelog</strong></a>
@@ -26,11 +29,53 @@
 
 <p align="center"><img src="docs/images/vaelith-divider.svg" alt="" width="100%" /></p>
 
-## About **`VÆLITH` (`فاليث` · `1.0.0 "Ren"`)**
+## About **`VÆLITH` (`فاليث` · `1.0.0 "Ren"` · `Build 80001`)**
 
-**VÆLITH — Beyond the Ordinary.** An offline-first knowledge studio, handwriting notebook, and encrypted personal vault for **Android** and **Windows** with **zero `INTERNET` permission**, zero analytics, zero ads, and first-class Arabic RTL craftsmanship.
+**VÆLITH — Beyond the Ordinary.** An offline-first knowledge studio, handwriting notebook, and encrypted personal vault for **Android** and **Windows** in **12 global languages**, with **zero `INTERNET` permission**, zero analytics, zero ads, and first-class RTL/LTR craftsmanship.
 
-> **Seamless Upgrade Compatibility:** `VÆLITH 1.0.0 "Ren"` (`versionCode = 80000`) is the official evolution of **`Moriyumi`** (`v1–v7`). It preserves the Android package ID (`com.moryjin.moriyumi`), Room database migration history, and signing identity so existing users upgrade in place without losing a single note.
+> **Official Downloads & Google Play Closed Beta:**
+> - **Android (Signed Direct APK) & Windows (Installer / Portable):** [Latest Release `v1.0.0 "Ren"` (`Build 80001`)](https://github.com/Moryjin/Vaelith/releases/latest)
+> - **Join Google Play Closed Testing:** Join the [VÆLITH Google Group](https://groups.google.com/g/vlith-vlith), then opt in on [Google Play Testing](https://play.google.com/apps/testing/com.moryjin.moriyumi)
+> - **Seamless Upgrade Compatibility:** Preserves package ID (`com.moryjin.moriyumi`), Room migration history, and release signing certificate so existing **`Moriyumi`** (`v1–v7`) users upgrade in place without losing a single note.
+
+---
+
+## Visual Showcase (`VÆLITH 1.0 "Ren"`)
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/showcase/en_01_vault.webp" alt="VÆLITH Private Vault" width="260" /><br /><sub><strong>Private Vault</strong> · Color Folders &amp; Checklists</sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/en_02_editor.webp" alt="Focused Markdown Studio" width="260" /><br /><sub><strong>Markdown Studio</strong> · Bidirectional <code>[[Wikilinks]]</code></sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/en_03_forest.webp" alt="Living Idea Forest" width="260" /><br /><sub><strong>Living Idea Forest</strong> · 5 Visual Styles</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/showcase/en_04_solar.webp" alt="3D Kepler Solar System" width="260" /><br /><sub><strong>3D Solar System</strong> · Kepler Orbital Dynamics</sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/en_05_graph.webp" alt="Interactive Knowledge Graph" width="260" /><br /><sub><strong>Knowledge Graph</strong> · Living Idea Constellation</sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/en_06_settings.webp" alt="12 Languages & Hardware Security" width="260" /><br /><sub><strong>12 Languages</strong> · Instant RTL/LTR &amp; Security</sub></td>
+  </tr>
+</table>
+</div>
+
+---
+
+## 12 Global Languages (Zero-Leak Localization)
+
+Fully localized across **1,339 strings × 12 languages = 16,068 dictionary-verified translations** covering every screen, planet/moon, sticker, widget, notification, and shortcut — with instant live language switching, automatic `RTL / LTR` layout direction, Android 13+ per-app `LocaleManager` sync, and automated zero-leak enforcement via `VaelithI18nContractTest`:
+
+| العربية (`ar`) | English (`en`) | Italiano (`it`) | Türkçe (`tr`) |
+| :---: | :---: | :---: | :---: |
+| **Français (`fr`)** | **Deutsch (`de`)** | **简体中文 (`zh-CN`)** | **日本語 (`ja`)** |
+| **Español (`es`)** | **Português (`pt-BR`)** | **Русский (`ru`)** | **한국어 (`ko`)** |
+
+---
+
+## What's New in `Build 80001`
+
+- **12-Language Full Localization:** 24 standard Android `strings.xml` files, `locales_config.xml`, and a dictionary-verified glossary in [`docs/i18n/GLOSSARY.md`](docs/i18n/GLOSSARY.md).
+- **Fluid Motion & Polish:** Spring sliding pill + active icon scale pop in `AtelierFloatingBottomBar`, refined depth-scale navigation transitions, `AnimatedContent` view morph (`List ↔ Grid ↔ Kanban`), and tactile language chips.
+- **Direct Zero-Network Google Drive Backup & Restore:** Added Android 11+ `<queries>` for `com.google.android.apps.docs` so **"Backup to Drive"** opens Google Drive's native Upload sheet directly with zero `INTERNET` permission, alongside `SAF` restore and `MYV3` (`AES-256-GCM`) encryption.
+- **Critical Stability & HUD Fixes:** Integrated Knowledge Graph action cleanly into the Solar System HUD (zero header overlap) and resolved the `NoteEditorScreen` ART `VerifyError` on R8 release builds.
 
 ---
 
@@ -38,10 +83,10 @@
 
 | Pillar | Capabilities |
 | :--- | :--- |
-| **Writing Studio & Organization** | Decoupled sectioned editor built for 200,000-character manuscripts, Markdown & tables, `[[WikiLinks]]`, checklists, sticky grid & Kanban board, RTL Calendar with 12-week activity heatmap, local reminders, and home-screen widgets. |
+| **Writing Studio & Organization** | Decoupled sectioned editor built for 200,000-character manuscripts, Markdown & tables, `[[WikiLinks]]`, checklists, sticky grid & Kanban board, Calendar with 12-week activity heatmap, local reminders, and localized home-screen widgets. |
 | **Ink Notebooks, PDF & Study** | Multi-page Ink Notebooks with 5 vector paper templates and palm rejection, built-in PDF viewer with live annotation & annotated PDF export, `SM-2` spaced-repetition flashcards, `PNG` quote cards, synced local voice notes, and procedural ambient focus audio. |
 | **Idea Forest & 3D Solar System** | Living multi-style idea & skill trees growing from your writing, interactive Knowledge Graph, and a 3D Solar System with Kepler's 3rd Law orbital dynamics, customizable planets & moons, and continent-mapped Earth. |
-| **Verifiable Offline Security** | Zero `INTERNET` permission (enforced by a CI merged-manifest gate), `AES-256-GCM` secret-note encryption backed by `AndroidKeyStore + PIN`, monotonic lockout & widget/notification redaction, `MYV3` AAD-bound backups (`600,000` PBKDF2), and hardened Windows `WPF/WebView2` (`DPAPI` + origin-locked host bridge). |
+| **Verifiable Offline Security** | Zero `INTERNET` permission (enforced by a CI merged-manifest gate), `AES-256-GCM` secret-note encryption backed by `AndroidKeyStore + PIN`, monotonic lockout & widget/notification redaction, `MYV3` AAD-bound backups (`600,000` PBKDF2) + direct `Google Drive` / `SAF` handoff, and hardened Windows `WPF/WebView2` (`DPAPI` + origin-locked host bridge). |
 
 ---
 
@@ -73,7 +118,7 @@ Every security property is backed by a runnable command rather than marketing cl
 Requires **`JDK 17`**, **`Android SDK (API 36)`**, and (for Windows Desktop) **`.NET 8 SDK`**:
 
 ```powershell
-# Android unit tests (all 5 modules including Stage 3P security & hostile fixtures)
+# Android unit tests (all 5 modules including 12-language i18n & Stage 3P security contracts)
 .\gradlew.bat :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
 
 # Full Stage 3P security verification suite (tests + Lint + aapt2 manifest diff + exported allowlist + secret scan)

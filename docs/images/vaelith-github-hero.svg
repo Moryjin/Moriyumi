@@ -58,9 +58,9 @@
   <rect x="434" y="196" width="520" height="1.5" fill="url(#accentRule)"/>
 
   <text x="434" y="234" fill="#A78BFA" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="18" font-weight="600" letter-spacing="5.5">BEYOND THE ORDINARY</text>
-  <text x="434" y="274" fill="#C9C6D6" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="17" font-weight="500">فاليث 1.0 «رين»  ·  Offline-First Knowledge, Ink &amp; Encrypted Vault  ·  Zero Internet</text>
+  <text x="434" y="274" fill="#C9C6D6" font-family="Segoe UI, Tahoma, Arial, sans-serif" font-size="16.5" font-weight="500">فاليث 1.0 «رين»  ·  12 Languages  ·  Offline-First Knowledge, Ink &amp; Encrypted Vault  ·  Zero Internet</text>
 
   <!-- Corner Version Monogram -->
-  <rect x="1084" y="56" width="132" height="32" rx="16" fill="#171B31" stroke="#3B4066" stroke-width="1"/>
-  <text x="1150" y="77" text-anchor="middle" fill="#E8E2D8" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1.5">V1.0 · REN</text>
+  <rect x="1064" y="56" width="152" height="32" rx="16" fill="#171B31" stroke="#3B4066" stroke-width="1"/>
+  <text x="1140" y="77" text-anchor="middle" fill="#E8E2D8" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="600" letter-spacing="1.4">V1.0 · 12 LANG</text>
 </svg>
