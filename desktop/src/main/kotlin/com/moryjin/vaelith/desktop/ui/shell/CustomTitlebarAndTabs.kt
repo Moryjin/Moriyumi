@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -122,47 +123,54 @@ fun CustomTitlebarAndTabs(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            // Multi-tab strip + new tab button
-            Row(
+            // Multi-tab strip + new tab button over full-width draggable background
+            Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight(),
-                verticalAlignment = Alignment.CenterVertically,
+                contentAlignment = Alignment.CenterStart,
             ) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f, fill = false)
-                        .horizontalScroll(tabScrollState),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    tabsState.tabs.forEach { tab ->
-                        WorkspaceTabChip(
-                            tab = tab,
-                            active = tab.id == tabsState.activeTabId,
-                            onSelect = { onSelectTab(tab.id) },
-                            onClose = { onCloseTab(tab.id) },
-                        )
+                with(windowScope) {
+                    WindowDraggableArea(
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        Spacer(modifier = Modifier.fillMaxSize())
                     }
                 }
 
-                Spacer(modifier = Modifier.width(4.dp))
-
-                TitlebarIconButton(
-                    icon = Icons.Rounded.Add,
-                    contentDescription = "ملاحظة جديدة",
-                    onClick = onNewNoteTab,
-                )
-
-                // Remaining titlebar space is draggable
-                with(windowScope) {
-                    WindowDraggableArea(
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
+                            .weight(1f, fill = false)
+                            .horizontalScroll(tabScrollState),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Spacer(modifier = Modifier.fillMaxHeight())
+                        tabsState.tabs.forEach { tab ->
+                            WorkspaceTabChip(
+                                tab = tab,
+                                active = tab.id == tabsState.activeTabId,
+                                onSelect = { onSelectTab(tab.id) },
+                                onClose = { onCloseTab(tab.id) },
+                            )
+                        }
                     }
+
+                    Spacer(modifier = Modifier.width(4.dp))
+
+                    TitlebarIconButton(
+                        icon = Icons.Rounded.Add,
+                        contentDescription = "ملاحظة جديدة",
+                        onClick = onNewNoteTab,
+                    )
+
+                    // Guaranteed minimum drag handle even when tabs overflow
+                    Spacer(modifier = Modifier.width(40.dp))
                 }
             }
 
