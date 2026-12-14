@@ -22,6 +22,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +57,7 @@ class DesktopVaultControllerTest {
     private fun createHarness(
         name: String,
         nowProvider: () -> Long = System::currentTimeMillis,
+        autoSaveDebounceMs: Long = 700L,
     ): Harness {
         val vaultDir = tempFolder.newFolder(name).toPath()
         val dbKeyHex = MoriyumiSecurityEngine.generateRandomKeyBytes(32).toHex()
@@ -76,6 +78,7 @@ class DesktopVaultControllerTest {
             scope = scope,
             nowProvider = nowProvider,
             searchDebounceMs = 50L,
+            autoSaveDebounceMs = autoSaveDebounceMs,
         )
         return Harness(vaultDir, db, repo, tabs, scope, controller)
     }
@@ -382,6 +385,162 @@ class DesktopVaultControllerTest {
             assertNotNull(h.repo.getNoteById(compiled.id))
             assertEquals(compiled.id, h.controller.activeEditor.value?.note?.id)
             assertTrue(ch1.id != compiled.id && ch2.id != compiled.id)
+        }
+    }
+
+    @Test
+    fun pendingAutoSaveNeverRevertsSecretLockedNoteToPlaintext() = runBlocking {
+        createHarness("autosave-secret-race", autoSaveDebounceMs = 30L).use { h ->
+            val note = h.controller.createNewNote(kind = NoteKind.TEXT)
+            // Trigger rapid edits that schedule auto-save, then immediately lock
+            repeat(5) { idx ->
+                h.controller.updateActiveNote {
+                    it.copy(
+                        title = "سرّ شديد الحساسية $idx",
+                        content = "بيانات سرّية يجب ألا تعود أبداً كنص صريح بعد القفل ($idx)",
+                    )
+                }
+            }
+            h.controller.toggleSecretLock()
+
+            // Wait well past auto-save debounce so any leaked auto-save coroutine would fire
+            delay(200L)
+
+            val lockedSession = h.controller.activeEditor.value!!
+            assertTrue(lockedSession.note.isSecretLocked)
+            assertTrue(lockedSession.note.isLockedContentUnavailable)
+            assertEquals("", lockedSession.note.title)
+            assertEquals("", lockedSession.note.content)
+
+            val lockedInDb = h.repo.getNoteById(note.id, unlockSecret = false)!!
+            assertTrue(lockedInDb.isSecretLocked)
+            assertTrue(lockedInDb.isLockedContentUnavailable)
+            assertEquals("", lockedInDb.title)
+            assertEquals("", lockedInDb.content)
+
+            // Unlocking must still decrypt the latest content intact
+            val unlockedInDb = h.repo.getNoteById(note.id, unlockSecret = true)!!
+            assertEquals("سرّ شديد الحساسية 4", unlockedInDb.title)
+            assertTrue(unlockedInDb.content.contains("بيانات سرّية"))
+        }
+    }
+
+    @Test
+    fun timeCapsuleBlocksExportAndSnapshotRestoreUntilUnlockPasses() = runBlocking {
+        var currentNow = 1_760_000_000_000L
+        createHarness("time-capsule-enforcement", nowProvider = { currentNow }).use { h ->
+            val note = h.controller.createNewNote(kind = NoteKind.TEXT)
+            h.controller.updateActiveNote {
+                it.copy(title = "النسخة الأولى", content = "محتوى النسخة الأولى")
+            }
+            h.controller.saveActiveNoteNow(createSnapshot = true)
+            val snap = h.controller.activeEditor.value!!.snapshots.first()
+
+            h.controller.updateActiveNote {
+                it.copy(title = "النسخة المقفلة", content = "رسالة داخل الكبسولة")
+            }
+            h.controller.saveActiveNoteNow(createSnapshot = false)
+
+            val unlockAt = currentNow + 3_600_000L
+            h.controller.setTimeCapsule(unlockAt)
+            assertTrue(h.controller.activeEditor.value!!.isTimeCapsuleLocked)
+
+            val mdTarget = tempFolder.root.toPath().resolve("blocked-capsule.md")
+            val docxTarget = tempFolder.root.toPath().resolve("blocked-capsule.docx")
+
+            // Markdown export, DOCX export, and snapshot restore MUST be blocked while locked
+            assertTrue(runCatching { h.controller.exportActiveNoteMarkdown(mdTarget) }.isFailure)
+            assertTrue(runCatching { h.controller.exportActiveNoteDocx(docxTarget) }.isFailure)
+            assertTrue(runCatching { h.controller.restoreSnapshot(snap) }.isFailure)
+            assertFalse("Blocked Markdown export must not create file", Files.exists(mdTarget))
+            assertFalse("Blocked DOCX export must not create file", Files.exists(docxTarget))
+            assertEquals("النسخة المقفلة", h.repo.getNoteById(note.id)!!.title)
+
+            // Advance clock past unlockAt and reopen -> export & restore now succeed
+            currentNow = unlockAt + 5_000L
+            h.controller.openNote(note.id)
+            assertFalse(h.controller.activeEditor.value!!.isTimeCapsuleLocked)
+
+            h.controller.exportActiveNoteMarkdown(mdTarget)
+            assertTrue(Files.isRegularFile(mdTarget))
+            h.controller.restoreSnapshot(snap)
+            assertEquals("النسخة الأولى", h.repo.getNoteById(note.id)!!.title)
+        }
+    }
+
+    @Test
+    fun relinkPdfAttachmentUpdatesSourcePdfUriAndResolvesRelativeVaultPaths() = runBlocking {
+        createHarness("pdf-relink-and-relative-paths").use { h ->
+            val oldPdfUri = "content://com.android.providers.downloads.documents/document/raw%3Abook.pdf"
+            val missingPdf = NoteAttachment(
+                id = "att-pdf-1",
+                type = AttachmentType.PDF,
+                name = "reference.pdf",
+                uri = oldPdfUri,
+                sizeBytes = 55_000L,
+            )
+            val note = h.controller.createNewNote(kind = NoteKind.TEXT)
+            h.controller.updateActiveNote {
+                it.copy(
+                    title = "ملاحظة مرتبطة بملف PDF",
+                    attachments = listOf(missingPdf),
+                    sourcePdfUri = oldPdfUri,
+                )
+            }
+            h.controller.saveActiveNoteNow()
+
+            assertNull(h.controller.resolveAttachmentPath(oldPdfUri))
+
+            val localPdf = tempFolder.newFile("local_reference.pdf").toPath()
+            Files.write(localPdf, "%PDF-1.4\n%%EOF\n".toByteArray(Charsets.US_ASCII))
+
+            h.controller.relinkAttachment(missingPdf.id, localPdf)
+
+            val updatedNote = h.controller.activeEditor.value!!.note
+            val relinked = updatedNote.attachments.first { it.id == missingPdf.id }
+            assertEquals(relinked.uri, updatedNote.sourcePdfUri)
+            assertEquals(relinked.uri, h.repo.getNoteById(note.id)!!.sourcePdfUri)
+            assertNotNull(h.controller.resolveAttachmentPath(relinked.uri))
+
+            // Relative vault path resolution (inside vaultDir/attachments/) + traversal guard
+            val attachmentsDir = h.vaultDir.resolve("attachments")
+            Files.createDirectories(attachmentsDir)
+            val relFile = attachmentsDir.resolve("sample_relative.png")
+            Files.write(relFile, byteArrayOf(1, 2, 3, 4))
+
+            assertTrue(h.controller.isAttachmentAvailable("attachments/sample_relative.png"))
+            assertEquals(relFile.toAbsolutePath().normalize(), h.controller.resolveAttachmentPath("attachments/sample_relative.png"))
+            assertEquals(relFile.toAbsolutePath().normalize(), h.controller.resolveAttachmentPath("sample_relative.png"))
+            assertNull(h.controller.resolveAttachmentPath("../outside.txt"))
+        }
+    }
+
+    @Test
+    fun importDroppedCorruptOrLockedFilesSurfacesStatusMessageWithoutThrowing() = runBlocking {
+        createHarness("drop-error-handling").use { h ->
+            // 1. Corrupt .docx file should not throw and should surface Arabic status error
+            val corruptDocx = tempFolder.newFile("corrupt.docx").toPath()
+            Files.writeString(corruptDocx, "NOT A VALID ZIP DOCX FILE", Charsets.UTF_8)
+
+            h.controller.importDroppedFiles(listOf(corruptDocx))
+            val docxError = h.controller.statusMessage.value
+            assertNotNull("Corrupt DOCX import must surface status message", docxError)
+            assertTrue(docxError!!.contains("Word"))
+
+            // 2. Dropping image onto a secret-locked note should fail cleanly with status message
+            val note = h.controller.createNewNote(kind = NoteKind.TEXT)
+            h.controller.updateActiveNote { it.copy(title = "سرّي", content = "محتوى") }
+            h.controller.saveActiveNoteNow()
+            h.controller.toggleSecretLock()
+            h.controller.clearStatusMessage()
+
+            val sampleImg = tempFolder.newFile("drop.png").toPath()
+            Files.write(sampleImg, byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47))
+
+            h.controller.importDroppedFiles(listOf(sampleImg))
+            val lockedErr = h.controller.statusMessage.value
+            assertNotNull("Locked-note drop must surface status message", lockedErr)
+            assertTrue(h.repo.getNoteById(note.id, unlockSecret = false)!!.isSecretLocked)
         }
     }
 }

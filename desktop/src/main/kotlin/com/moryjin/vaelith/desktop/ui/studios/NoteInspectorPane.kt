@@ -87,8 +87,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.awt.Desktop
-import java.io.File
-import java.net.URI
 import java.nio.file.Path
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -153,6 +151,7 @@ fun NoteInspectorPane(
     onExportMarkdown: (Path) -> Unit,
     onExportDocx: (Path) -> Unit,
     onCloseInspector: () -> Unit,
+    resolveAttachmentPath: (String) -> Path? = { null },
     onPlayAudio: (NoteAttachment) -> Unit = {},
     onRecordAudio: () -> Unit = {},
     onReadAloud: (String) -> Unit = {},
@@ -162,6 +161,7 @@ fun NoteInspectorPane(
     val note = session.note
     val uiScope = rememberCoroutineScope()
     val isLockedHidden = note.isLockedContentUnavailable
+    val isContentBlocked = isLockedHidden || session.isTimeCapsuleLocked
 
     Row(
         modifier = modifier
@@ -422,30 +422,29 @@ fun NoteInspectorPane(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
-                                val now = System.currentTimeMillis()
                                 InspectorChip(
                                     label = "ساعة",
                                     icon = Icons.Rounded.HourglassTop,
                                     selected = false,
-                                    onClick = { onSetTimeCapsule(now + 3_600_000L) },
+                                    onClick = { onSetTimeCapsule(System.currentTimeMillis() + 3_600_000L) },
                                 )
                                 InspectorChip(
                                     label = "غداً",
                                     icon = Icons.Rounded.HourglassTop,
                                     selected = false,
-                                    onClick = { onSetTimeCapsule(now + 86_400_000L) },
+                                    onClick = { onSetTimeCapsule(System.currentTimeMillis() + 86_400_000L) },
                                 )
                                 InspectorChip(
                                     label = "أسبوع",
                                     icon = Icons.Rounded.HourglassTop,
                                     selected = false,
-                                    onClick = { onSetTimeCapsule(now + 7L * 86_400_000L) },
+                                    onClick = { onSetTimeCapsule(System.currentTimeMillis() + 7L * 86_400_000L) },
                                 )
                                 InspectorChip(
                                     label = "شهر",
                                     icon = Icons.Rounded.HourglassTop,
                                     selected = false,
-                                    onClick = { onSetTimeCapsule(now + 30L * 86_400_000L) },
+                                    onClick = { onSetTimeCapsule(System.currentTimeMillis() + 30L * 86_400_000L) },
                                 )
                             }
                         }
@@ -454,9 +453,9 @@ fun NoteInspectorPane(
 
                 // 7. Attachments with Missing-URI Detection & Relink (Review Focus #3)
                 InspectorSection(
-                    title = "المرفقات (${note.attachments.size})",
+                    title = if (isContentBlocked) "المرفقات" else "المرفقات (${note.attachments.size})",
                     trailingAction = {
-                        if (!isLockedHidden && !session.isTimeCapsuleLocked) {
+                        if (!isContentBlocked) {
                             VaelithIconPill(
                                 icon = Icons.Rounded.AttachFile,
                                 label = "إرفاق",
@@ -480,6 +479,12 @@ fun NoteInspectorPane(
                             style = MaterialTheme.typography.bodySmall,
                             color = c.muted,
                         )
+                    } else if (session.isTimeCapsuleLocked) {
+                        Text(
+                            text = "المرفقات مخفية حتى انتهاء موعد كبسولة الزمن.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.muted,
+                        )
                     } else if (note.attachments.isEmpty()) {
                         Text(
                             text = "لا توجد مرفقات. اسحب ملفاً إلى النافذة أو اضغط إرفاق.",
@@ -497,7 +502,7 @@ fun NoteInspectorPane(
                                     onOpenExternal = {
                                         uiScope.launch(Dispatchers.IO) {
                                             runCatching {
-                                                val file = resolveAttachmentFile(att.uri)
+                                                val file = resolveAttachmentPath(att.uri)?.toFile()
                                                 if (file != null && file.isFile && Desktop.isDesktopSupported()) {
                                                     Desktop.getDesktop().open(file)
                                                 }
@@ -575,7 +580,7 @@ fun NoteInspectorPane(
 
                 // 9. Version Snapshots
                 InspectorSection(
-                    title = "سجل اللقطات (${session.snapshots.size})",
+                    title = if (isContentBlocked) "سجل اللقطات" else "سجل اللقطات (${session.snapshots.size})",
                     trailingAction = {
                         if (!note.isSecretLocked && !session.isTimeCapsuleLocked) {
                             VaelithIconPill(
@@ -589,6 +594,12 @@ fun NoteInspectorPane(
                     if (note.isSecretLocked) {
                         Text(
                             text = "اللقطات معطّلة تلقائياً للملاحظات السرّية حمايةً للخصوصية.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.muted,
+                        )
+                    } else if (session.isTimeCapsuleLocked) {
+                        Text(
+                            text = "سجل اللقطات مخفي حتى انتهاء موعد كبسولة الزمن.",
                             style = MaterialTheme.typography.bodySmall,
                             color = c.muted,
                         )
@@ -652,7 +663,7 @@ fun NoteInspectorPane(
                 }
 
                 // 10. Export Actions
-                if (!isLockedHidden) {
+                if (!isContentBlocked) {
                     InspectorSection(title = "تصدير الملاحظة") {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -882,16 +893,4 @@ private fun InspectorChip(
             )
         }
     }
-}
-
-private fun resolveAttachmentFile(uri: String): File? {
-    val trimmed = uri.trim()
-    if (trimmed.isEmpty()) return null
-    return runCatching {
-        if (trimmed.lowercase(Locale.ROOT).startsWith("file://")) {
-            Path.of(URI(trimmed)).toFile()
-        } else {
-            Path.of(trimmed).toFile()
-        }
-    }.getOrNull()
 }

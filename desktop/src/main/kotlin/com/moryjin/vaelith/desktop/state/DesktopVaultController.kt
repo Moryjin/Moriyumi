@@ -37,6 +37,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.BufferedOutputStream
+import java.net.URI
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
@@ -45,6 +46,8 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicReference
 
 data class NotesFilterState(
     val query: String = "",
@@ -89,6 +92,7 @@ class DesktopVaultController(
     val scope: CoroutineScope,
     private val nowProvider: () -> Long = System::currentTimeMillis,
     private val searchDebounceMs: Long = 160L,
+    private val autoSaveDebounceMs: Long = AUTO_SAVE_DEBOUNCE_MS,
 ) {
     private val _filterState = MutableStateFlow(NotesFilterState())
     val filterState: StateFlow<NotesFilterState> = _filterState.asStateFlow()
@@ -109,9 +113,9 @@ class DesktopVaultController(
     val pendingMoriImportPath: StateFlow<Path?> = _pendingMoriImportPath.asStateFlow()
 
     private val saveMutex = Mutex()
-    private var autoSaveJob: Job? = null
-    private var statusClearJob: Job? = null
-    private var lastSavedWordCountByNoteId = HashMap<String, Int>()
+    private val autoSaveJobRef = AtomicReference<Job?>(null)
+    private val statusClearJobRef = AtomicReference<Job?>(null)
+    private val lastSavedWordCountByNoteId = ConcurrentHashMap<String, Int>()
 
     init {
         scope.launch {
@@ -194,17 +198,17 @@ class DesktopVaultController(
 
     fun postStatusMessage(message: String) {
         _statusMessage.value = message
-        statusClearJob?.cancel()
-        statusClearJob = scope.launch {
+        val nextJob = scope.launch {
             delay(4_000L)
             if (_statusMessage.value == message) {
                 _statusMessage.value = null
             }
         }
+        statusClearJobRef.getAndSet(nextJob)?.cancel()
     }
 
     fun clearStatusMessage() {
-        statusClearJob?.cancel()
+        statusClearJobRef.getAndSet(null)?.cancel()
         _statusMessage.value = null
     }
 
@@ -213,7 +217,7 @@ class DesktopVaultController(
     }
 
     // -------------------------------------------------------------------------
-    // Note Lifecycle
+    // Note Lifecycle (Serialized under saveMutex)
     // -------------------------------------------------------------------------
 
     suspend fun createNewNote(
@@ -221,197 +225,83 @@ class DesktopVaultController(
         folderId: String? = null,
         templateContent: String? = null,
         initialTitle: String = "",
-    ): NoteItem {
-        flushPendingSave()
-        val now = nowProvider()
-        val note = NoteItem(
-            id = UUID.randomUUID().toString(),
-            title = initialTitle,
-            content = templateContent.orEmpty(),
+    ): NoteItem = saveMutex.withLock {
+        createNewNoteLocked(
+            kind = kind,
             folderId = folderId,
-            noteKind = kind,
-            createdAtMs = now,
-            updatedAtMs = now,
+            templateContent = templateContent,
+            initialTitle = initialTitle,
         )
-        repo.upsertNote(note)
-        lastSavedWordCountByNoteId[note.id] = note.wordCount
-        val prevSplit = _activeEditor.value?.splitPreview ?: false
-        val prevZen = _activeEditor.value?.zenMode ?: false
-        _activeEditor.value = NoteEditorSession(
-            note = note,
-            isDirty = false,
-            saveStatusText = "محفوظ تلقائياً",
-            splitPreview = prevSplit,
-            zenMode = prevZen,
-            isTimeCapsuleLocked = false,
-            snapshots = emptyList(),
-            backlinks = emptyList(),
-        )
-        tabs.openNote(note.id, deriveDisplayTitle(note.title, note.content))
-        return note
     }
 
-    suspend fun openNote(noteId: String, unlockSecret: Boolean = false) {
-        val current = _activeEditor.value
-        if (current != null && current.note.id != noteId && current.isDirty) {
-            saveActiveNoteNow(createSnapshot = false)
-        }
-        val loaded = repo.getNoteById(noteId, unlockSecret = unlockSecret) ?: return
-        val now = nowProvider()
-        val isTimeCapsuleLocked = loaded.timeCapsuleUnlockAtMs?.let { it > now } == true
-        val snapshots = if (loaded.isSecretLocked) emptyList() else repo.getSnapshotsForNote(noteId)
-        val backlinks = computeBacklinks(loaded)
-        if (!loaded.isLockedContentUnavailable) {
-            lastSavedWordCountByNoteId[loaded.id] = loaded.wordCount
-        }
-        val prevSplit = current?.splitPreview ?: false
-        val prevZen = current?.zenMode ?: false
-        _activeEditor.value = NoteEditorSession(
-            note = loaded,
-            isDirty = false,
-            saveStatusText = "محفوظ تلقائياً",
-            splitPreview = prevSplit,
-            zenMode = prevZen,
-            isTimeCapsuleLocked = isTimeCapsuleLocked,
-            snapshots = snapshots,
-            backlinks = backlinks,
-        )
-        val tabTitle = if (loaded.isSecretLocked) {
-            "ملاحظة سرّية"
-        } else {
-            deriveDisplayTitle(loaded.title, loaded.content)
-        }
-        tabs.openNote(loaded.id, tabTitle)
+    suspend fun openNote(noteId: String, unlockSecret: Boolean = false) = saveMutex.withLock {
+        openNoteLocked(noteId = noteId, unlockSecret = unlockSecret)
     }
 
     fun updateActiveNote(transform: (NoteItem) -> NoteItem) {
-        val session = _activeEditor.value ?: return
-        if (session.isTimeCapsuleLocked || session.note.isLockedContentUnavailable) {
-            return
+        var updatedNote: NoteItem? = null
+        _activeEditor.update { session ->
+            if (session == null ||
+                session.isTimeCapsuleLocked ||
+                isTimeCapsuleCurrentlyLocked(session.note) ||
+                session.note.isLockedContentUnavailable
+            ) {
+                return@update session
+            }
+            val transformed = transform(session.note).copy(updatedAtMs = nowProvider())
+            updatedNote = transformed
+            session.copy(
+                note = transformed,
+                isDirty = true,
+                saveStatusText = "جارٍ الحفظ...",
+                isTimeCapsuleLocked = isTimeCapsuleCurrentlyLocked(transformed),
+            )
         }
-        val transformed = transform(session.note).copy(updatedAtMs = nowProvider())
-        val isTimeCapsuleLocked = transformed.timeCapsuleUnlockAtMs?.let { it > nowProvider() } == true
-        _activeEditor.value = session.copy(
-            note = transformed,
-            isDirty = true,
-            saveStatusText = "جارٍ الحفظ...",
-            isTimeCapsuleLocked = isTimeCapsuleLocked,
-        )
-        val tabTitle = if (transformed.isSecretLocked) {
+        val changed = updatedNote ?: return
+        val tabTitle = if (changed.isSecretLocked) {
             "ملاحظة سرّية"
         } else {
-            deriveDisplayTitle(transformed.title, transformed.content)
+            deriveDisplayTitle(changed.title, changed.content)
         }
-        tabs.updateNoteTitle(transformed.id, tabTitle)
-        scheduleAutoSave()
+        tabs.updateNoteTitle(changed.id, tabTitle)
+        scheduleAutoSave(changed.id)
     }
 
-    suspend fun saveActiveNoteNow(createSnapshot: Boolean = false) {
-        autoSaveJob?.cancel()
-        autoSaveJob = null
-        saveMutex.withLock {
-            val session = _activeEditor.value ?: return
-            val noteToSave = session.note
-            repo.upsertNote(noteToSave)
-
-            if (!noteToSave.isSecretLocked && !noteToSave.isLockedContentUnavailable) {
-                recordWritingDelta(noteToSave)
-            }
-
-            if (createSnapshot && !noteToSave.isSecretLocked && !noteToSave.isLockedContentUnavailable) {
-                repo.createSnapshot(noteToSave)
-            }
-
-            maybeMirrorNote(noteToSave)
-
-            val refreshedSnapshots = if (noteToSave.isSecretLocked) {
-                emptyList()
-            } else {
-                repo.getSnapshotsForNote(noteToSave.id)
-            }
-            val refreshedBacklinks = computeBacklinks(noteToSave)
-            val isCapsuleLocked = noteToSave.timeCapsuleUnlockAtMs?.let { it > nowProvider() } == true
-
-            _activeEditor.update { current ->
-                if (current == null || current.note.id != noteToSave.id) {
-                    current
-                } else {
-                    val stillDirty = current.note != noteToSave
-                    current.copy(
-                        isDirty = stillDirty,
-                        saveStatusText = if (stillDirty) "جارٍ الحفظ..." else "محفوظ تلقائياً",
-                        isTimeCapsuleLocked = isCapsuleLocked,
-                        snapshots = refreshedSnapshots,
-                        backlinks = refreshedBacklinks,
-                    )
-                }
-            }
-            if (createSnapshot) {
-                postStatusMessage("تم حفظ لقطة جديدة من الملاحظة")
-            }
-        }
+    suspend fun saveActiveNoteNow(createSnapshot: Boolean = false) = saveMutex.withLock {
+        cancelAutoSave()
+        saveActiveNoteLocked(createSnapshot = createSnapshot, onlyIfDirty = false)
     }
 
-    suspend fun flushPendingSave() {
-        val current = _activeEditor.value
-        if (current != null && current.isDirty) {
-            saveActiveNoteNow(createSnapshot = false)
-        }
+    suspend fun flushPendingSave() = saveMutex.withLock {
+        cancelAutoSave()
+        saveActiveNoteLocked(createSnapshot = false, onlyIfDirty = true)
     }
 
     // -------------------------------------------------------------------------
-    // Checklists
+    // Checklists (Serialized under saveMutex)
     // -------------------------------------------------------------------------
 
-    suspend fun toggleChecklistItem(itemId: String) {
-        val session = _activeEditor.value ?: return
-        if (session.isTimeCapsuleLocked || session.note.isLockedContentUnavailable) return
-        val updatedItems = ChecklistEngine.toggleItem(session.note.checklistItems, itemId)
-        val updated = session.note.copy(
-            checklistItems = updatedItems,
-            updatedAtMs = nowProvider(),
-        )
-        _activeEditor.value = session.copy(note = updated, isDirty = true)
-        saveActiveNoteNow(createSnapshot = false)
+    suspend fun toggleChecklistItem(itemId: String) = mutateActiveContentLocked { note ->
+        note.copy(checklistItems = ChecklistEngine.toggleItem(note.checklistItems, itemId))
     }
 
     suspend fun addChecklistItem(text: String) {
-        val session = _activeEditor.value ?: return
-        if (session.isTimeCapsuleLocked || session.note.isLockedContentUnavailable) return
         val clean = text.trim()
         if (clean.isEmpty()) return
-        val updatedItems = ChecklistEngine.addItem(session.note.checklistItems, clean)
-        val updated = session.note.copy(
-            noteKind = NoteKind.CHECKLIST,
-            checklistItems = updatedItems,
-            updatedAtMs = nowProvider(),
-        )
-        _activeEditor.value = session.copy(note = updated, isDirty = true)
-        saveActiveNoteNow(createSnapshot = false)
+        mutateActiveContentLocked { note ->
+            note.copy(
+                noteKind = NoteKind.CHECKLIST,
+                checklistItems = ChecklistEngine.addItem(note.checklistItems, clean),
+            )
+        }
     }
 
-    suspend fun removeChecklistItem(itemId: String) {
-        val session = _activeEditor.value ?: return
-        if (session.isTimeCapsuleLocked || session.note.isLockedContentUnavailable) return
-        val updatedItems = ChecklistEngine.removeItem(session.note.checklistItems, itemId)
-        val updated = session.note.copy(
-            checklistItems = updatedItems,
-            updatedAtMs = nowProvider(),
-        )
-        _activeEditor.value = session.copy(note = updated, isDirty = true)
-        saveActiveNoteNow(createSnapshot = false)
+    suspend fun removeChecklistItem(itemId: String) = mutateActiveContentLocked { note ->
+        note.copy(checklistItems = ChecklistEngine.removeItem(note.checklistItems, itemId))
     }
 
-    suspend fun clearCompletedChecklistItems() {
-        val session = _activeEditor.value ?: return
-        if (session.isTimeCapsuleLocked || session.note.isLockedContentUnavailable) return
-        val updatedItems = ChecklistEngine.clearCompleted(session.note.checklistItems)
-        val updated = session.note.copy(
-            checklistItems = updatedItems,
-            updatedAtMs = nowProvider(),
-        )
-        _activeEditor.value = session.copy(note = updated, isDirty = true)
-        saveActiveNoteNow(createSnapshot = false)
+    suspend fun clearCompletedChecklistItems() = mutateActiveContentLocked { note ->
+        note.copy(checklistItems = ChecklistEngine.clearCompleted(note.checklistItems))
     }
 
     fun toggleMarkdownChecklistLine(lineIndex: Int) {
@@ -442,28 +332,52 @@ class DesktopVaultController(
         mutateNoteMetadata(noteId) { it.copy(isFavorite = !it.isFavorite) }
     }
 
-    suspend fun toggleSecretLock() {
-        val session = _activeEditor.value ?: return
+    suspend fun toggleSecretLock() = saveMutex.withLock {
+        cancelAutoSave()
+        val session = _activeEditor.value ?: return@withLock
         val note = session.note
         if (note.isSecretLocked) {
             if (note.isLockedContentUnavailable) {
                 postStatusMessage("افتح الملاحظة السرّية أولاً لإلغاء التشفير")
-                return
+                return@withLock
             }
+            val now = nowProvider()
             val unlockedPlain = note.copy(
                 isSecretLocked = false,
                 isLockedContentUnavailable = false,
-                updatedAtMs = nowProvider(),
+                updatedAtMs = now,
             )
             repo.upsertNote(unlockedPlain)
-            _activeEditor.value = session.copy(
-                note = unlockedPlain,
-                isDirty = false,
-                saveStatusText = "محفوظ تلقائياً",
-                snapshots = repo.getSnapshotsForNote(unlockedPlain.id),
-                backlinks = computeBacklinks(unlockedPlain),
-            )
+            val refreshedSnapshots = repo.getSnapshotsForNote(unlockedPlain.id)
+            val refreshedBacklinks = computeBacklinks(unlockedPlain)
+            var needsResave = false
+            _activeEditor.update { current ->
+                if (current == null || current.note.id != unlockedPlain.id) {
+                    current
+                } else {
+                    val diverged = current.note != note
+                    needsResave = diverged
+                    val mergedNote = if (diverged) {
+                        current.note.copy(
+                            isSecretLocked = false,
+                            isLockedContentUnavailable = false,
+                        )
+                    } else {
+                        unlockedPlain
+                    }
+                    current.copy(
+                        note = mergedNote,
+                        isDirty = diverged,
+                        saveStatusText = if (diverged) "جارٍ الحفظ..." else "محفوظ تلقائياً",
+                        snapshots = refreshedSnapshots,
+                        backlinks = refreshedBacklinks,
+                    )
+                }
+            }
             tabs.updateNoteTitle(unlockedPlain.id, deriveDisplayTitle(unlockedPlain.title, unlockedPlain.content))
+            if (needsResave) {
+                scheduleAutoSave(unlockedPlain.id)
+            }
             postStatusMessage("تم إلغاء القفل السرّي للملاحظة")
         } else {
             val encrypted = note.copy(
@@ -480,23 +394,34 @@ class DesktopVaultController(
                     attachments = emptyList(),
                     isLockedContentUnavailable = true,
                 )
-            _activeEditor.value = session.copy(
-                note = lockedStub,
-                isDirty = false,
-                saveStatusText = "مشفّرة ومقفلة",
-                snapshots = emptyList(),
-                backlinks = emptyList(),
-            )
+            // Cancel any auto-save scheduled right before lock transition
+            cancelAutoSave()
+            _activeEditor.update { current ->
+                if (current == null || current.note.id != lockedStub.id) {
+                    current
+                } else {
+                    current.copy(
+                        note = lockedStub,
+                        isDirty = false,
+                        saveStatusText = "مشفّرة ومقفلة",
+                        snapshots = emptyList(),
+                        backlinks = emptyList(),
+                    )
+                }
+            }
             tabs.updateNoteTitle(lockedStub.id, "ملاحظة سرّية")
             postStatusMessage("تم تشفير الملاحظة وحمايتها بقفل سرّي")
         }
     }
 
-    suspend fun lockActiveSecretNoteView() {
-        val session = _activeEditor.value ?: return
-        if (!session.note.isSecretLocked) return
-        flushPendingSave()
-        openNote(session.note.id, unlockSecret = false)
+    suspend fun lockActiveSecretNoteView() = saveMutex.withLock {
+        cancelAutoSave()
+        val session = _activeEditor.value ?: return@withLock
+        if (!session.note.isSecretLocked) return@withLock
+        if (session.isDirty && !session.note.isLockedContentUnavailable) {
+            saveActiveNoteLocked(createSnapshot = false, onlyIfDirty = true)
+        }
+        openNoteLocked(session.note.id, unlockSecret = false)
     }
 
     suspend fun setNoteColor(hex: String?, noteId: String? = null) {
@@ -519,34 +444,59 @@ class DesktopVaultController(
         mutateNoteMetadata(null) { it.copy(noteKind = kind) }
     }
 
-    suspend fun setTimeCapsule(unlockAtMs: Long?) {
-        val session = _activeEditor.value ?: return
-        if (session.note.isLockedContentUnavailable) return
+    suspend fun setTimeCapsule(unlockAtMs: Long?) = saveMutex.withLock {
+        cancelAutoSave()
+        val session = _activeEditor.value ?: return@withLock
+        if (session.note.isLockedContentUnavailable) return@withLock
+        val now = nowProvider()
         val updated = session.note.copy(
             timeCapsuleUnlockAtMs = unlockAtMs,
-            updatedAtMs = nowProvider(),
+            updatedAtMs = now,
         )
         repo.upsertNote(updated)
         val isLocked = unlockAtMs != null && unlockAtMs > nowProvider()
-        _activeEditor.value = session.copy(
-            note = updated,
-            isDirty = false,
-            saveStatusText = "محفوظ تلقائياً",
-            isTimeCapsuleLocked = isLocked,
-        )
+        var needsResave = false
+        _activeEditor.update { current ->
+            if (current == null || current.note.id != updated.id) {
+                current
+            } else {
+                val diverged = !isLocked && current.note != session.note
+                needsResave = diverged
+                val mergedNote = if (diverged) {
+                    current.note.copy(timeCapsuleUnlockAtMs = unlockAtMs)
+                } else {
+                    updated
+                }
+                current.copy(
+                    note = mergedNote,
+                    isDirty = diverged,
+                    saveStatusText = if (diverged) "جارٍ الحفظ..." else "محفوظ تلقائياً",
+                    isTimeCapsuleLocked = isLocked,
+                )
+            }
+        }
+        if (isLocked) {
+            cancelAutoSave()
+        } else if (needsResave) {
+            scheduleAutoSave(updated.id)
+        }
         postStatusMessage(
             if (isLocked) "تم إغلاق كبسولة الزمن حتى الموعد المحدد" else "تم إلغاء كبسولة الزمن",
         )
     }
 
-    suspend fun restoreSnapshot(snapshot: NoteSnapshot) {
+    suspend fun restoreSnapshot(snapshot: NoteSnapshot) = saveMutex.withLock {
+        cancelAutoSave()
         val session = _activeEditor.value
         val target = if (session != null && session.note.id == snapshot.noteId) {
             session.note
         } else {
-            repo.getNoteById(snapshot.noteId, unlockSecret = false) ?: return
+            repo.getNoteById(snapshot.noteId, unlockSecret = false) ?: return@withLock
         }
-        if (target.isSecretLocked) return
+        require(!target.isSecretLocked) { "لا يمكن استعادة لقطة لملاحظة سرّية" }
+        val capsuleLocked = (session != null && session.note.id == snapshot.noteId && session.isTimeCapsuleLocked) ||
+            isTimeCapsuleCurrentlyLocked(target)
+        require(!capsuleLocked) { "لا يمكن استعادة لقطة لملاحظة داخل كبسولة زمنية قبل موعد فتحها" }
 
         val restored = target.copy(
             title = snapshot.title,
@@ -554,15 +504,23 @@ class DesktopVaultController(
             updatedAtMs = nowProvider(),
         )
         repo.upsertNote(restored)
+        lastSavedWordCountByNoteId[restored.id] = restored.wordCount
         val refreshedSnapshots = repo.getSnapshotsForNote(restored.id)
         val refreshedBacklinks = computeBacklinks(restored)
-        _activeEditor.value = (session ?: NoteEditorSession(restored)).copy(
-            note = restored,
-            isDirty = false,
-            saveStatusText = "محفوظ تلقائياً",
-            snapshots = refreshedSnapshots,
-            backlinks = refreshedBacklinks,
-        )
+        _activeEditor.update { current ->
+            if (current == null || current.note.id == restored.id) {
+                (current ?: NoteEditorSession(restored)).copy(
+                    note = restored,
+                    isDirty = false,
+                    saveStatusText = "محفوظ تلقائياً",
+                    isTimeCapsuleLocked = false,
+                    snapshots = refreshedSnapshots,
+                    backlinks = refreshedBacklinks,
+                )
+            } else {
+                current
+            }
+        }
         tabs.updateNoteTitle(restored.id, deriveDisplayTitle(restored.title, restored.content))
         postStatusMessage("تمت استعادة النسخة السابقة بنجاح")
     }
@@ -574,77 +532,149 @@ class DesktopVaultController(
     fun isAttachmentAvailable(uri: String): Boolean =
         isLocalAttachmentAvailable(repo.vaultDir, uri)
 
-    suspend fun attachLocalFile(source: Path): NoteAttachment {
-        val session = _activeEditor.value
-            ?: run {
-                createNewNote(kind = NoteKind.TEXT, folderId = _filterState.value.folderId)
-                _activeEditor.value!!
-            }
-        require(!session.note.isLockedContentUnavailable && !session.isTimeCapsuleLocked) {
-            "Cannot attach file to a locked note"
+    /**
+     * Vault-aware attachment path resolver matching [isLocalAttachmentAvailable] semantics:
+     * supports `file://` URIs, absolute paths, and relative paths inside `vaultDir` or `vaultDir/attachments/`.
+     */
+    fun resolveAttachmentPath(uri: String): Path? {
+        val trimmed = uri.trim()
+        if (trimmed.isEmpty()) return null
+
+        val lower = trimmed.lowercase(Locale.ROOT)
+        if (lower.startsWith("content://") ||
+            lower.startsWith("android.resource://") ||
+            lower.startsWith("http://") ||
+            lower.startsWith("https://") ||
+            lower.startsWith("/data/user/") ||
+            lower.startsWith("/data/data/") ||
+            lower.startsWith("/storage/emulated/") ||
+            lower.startsWith("/sdcard/")
+        ) {
+            return null
+        }
+
+        if (lower.startsWith("file://")) {
+            val filePath = runCatching { Path.of(URI(trimmed)).toAbsolutePath().normalize() }.getOrNull() ?: return null
+            return filePath.takeIf { runCatching { Files.isRegularFile(it) }.getOrDefault(false) }
+        }
+
+        val candidate = runCatching { Path.of(trimmed) }.getOrNull() ?: return null
+        if (candidate.isAbsolute) {
+            val normalized = candidate.toAbsolutePath().normalize()
+            return normalized.takeIf { runCatching { Files.isRegularFile(it) }.getOrDefault(false) }
+        }
+
+        val normalizedVault = repo.vaultDir.toAbsolutePath().normalize()
+        val direct = normalizedVault.resolve(candidate).normalize()
+        if (direct.startsWith(normalizedVault) &&
+            runCatching { Files.isRegularFile(direct) }.getOrDefault(false)
+        ) {
+            return direct
+        }
+
+        val attachmentsDir = normalizedVault.resolve("attachments").normalize()
+        val inAttachments = attachmentsDir.resolve(candidate).normalize()
+        if (inAttachments.startsWith(attachmentsDir) &&
+            runCatching { Files.isRegularFile(inAttachments) }.getOrDefault(false)
+        ) {
+            return inAttachments
+        }
+        return null
+    }
+
+    suspend fun attachLocalFile(source: Path): NoteAttachment = saveMutex.withLock {
+        cancelAutoSave()
+        val session = _activeEditor.value ?: run {
+            createNewNoteLocked(kind = NoteKind.TEXT, folderId = _filterState.value.folderId)
+            _activeEditor.value!!
+        }
+        require(!session.note.isLockedContentUnavailable && !session.isTimeCapsuleLocked && !isTimeCapsuleCurrentlyLocked(session.note)) {
+            "لا يمكن إرفاق ملف بملاحظة مقفلة"
         }
         val type = detectAttachmentType(source)
         val saved = repo.saveAttachmentFromFile(source, type)
-        val updated = session.note.copy(
-            attachments = session.note.attachments + saved,
-            sourcePdfUri = if (type == AttachmentType.PDF && session.note.sourcePdfUri.isNullOrBlank()) {
-                saved.uri
-            } else {
-                session.note.sourcePdfUri
-            },
-            updatedAtMs = nowProvider(),
-        )
-        _activeEditor.value = session.copy(note = updated, isDirty = true)
-        saveActiveNoteNow(createSnapshot = false)
+        applyActiveNoteTransformLocked(session.note.id) { note ->
+            note.copy(
+                attachments = note.attachments + saved,
+                sourcePdfUri = if (type == AttachmentType.PDF && note.sourcePdfUri.isNullOrBlank()) {
+                    saved.uri
+                } else {
+                    note.sourcePdfUri
+                },
+            )
+        }
         postStatusMessage("تم إرفاق ${saved.name}")
-        return saved
+        saved
     }
 
-    suspend fun relinkAttachment(attachmentId: String, newLocalFile: Path) {
-        val session = _activeEditor.value ?: return
-        if (session.note.isLockedContentUnavailable || session.isTimeCapsuleLocked) return
-        val existing = session.note.attachments.firstOrNull { it.id == attachmentId } ?: return
+    suspend fun relinkAttachment(attachmentId: String, newLocalFile: Path) = saveMutex.withLock {
+        cancelAutoSave()
+        val session = _activeEditor.value ?: return@withLock
+        require(!session.note.isLockedContentUnavailable && !session.isTimeCapsuleLocked && !isTimeCapsuleCurrentlyLocked(session.note)) {
+            "لا يمكن إعادة ربط مرفق لملاحظة مقفلة"
+        }
+        val existing = session.note.attachments.firstOrNull { it.id == attachmentId } ?: return@withLock
         val copied = repo.saveAttachmentFromFile(newLocalFile, existing.type, existing.durationSec)
         val replaced = existing.copy(
             name = copied.name,
             uri = copied.uri,
             sizeBytes = copied.sizeBytes,
         )
-        val updated = session.note.copy(
-            attachments = session.note.attachments.map { if (it.id == attachmentId) replaced else it },
-            updatedAtMs = nowProvider(),
-        )
-        _activeEditor.value = session.copy(note = updated, isDirty = true)
-        saveActiveNoteNow(createSnapshot = false)
+        applyActiveNoteTransformLocked(session.note.id) { note ->
+            val updatedSourcePdfUri = if (existing.type == AttachmentType.PDF && note.sourcePdfUri == existing.uri) {
+                replaced.uri
+            } else {
+                note.sourcePdfUri
+            }
+            note.copy(
+                attachments = note.attachments.map { if (it.id == attachmentId) replaced else it },
+                sourcePdfUri = updatedSourcePdfUri,
+            )
+        }
         postStatusMessage("تمت إعادة ربط المرفق بنجاح")
     }
 
-    suspend fun removeAttachment(attachmentId: String) {
-        val session = _activeEditor.value ?: return
-        if (session.note.isLockedContentUnavailable || session.isTimeCapsuleLocked) return
-        val updated = session.note.copy(
-            attachments = session.note.attachments.filterNot { it.id == attachmentId },
-            updatedAtMs = nowProvider(),
-        )
-        _activeEditor.value = session.copy(note = updated, isDirty = true)
-        saveActiveNoteNow(createSnapshot = false)
+    suspend fun removeAttachment(attachmentId: String) = saveMutex.withLock {
+        cancelAutoSave()
+        val session = _activeEditor.value ?: return@withLock
+        if (session.note.isLockedContentUnavailable || session.isTimeCapsuleLocked || isTimeCapsuleCurrentlyLocked(session.note)) {
+            return@withLock
+        }
+        val removed = session.note.attachments.firstOrNull { it.id == attachmentId }
+        applyActiveNoteTransformLocked(session.note.id) { note ->
+            val nextSourcePdf = if (removed != null && note.sourcePdfUri == removed.uri) null else note.sourcePdfUri
+            note.copy(
+                attachments = note.attachments.filterNot { it.id == attachmentId },
+                sourcePdfUri = nextSourcePdf,
+            )
+        }
         postStatusMessage("تمت إزالة المرفق")
     }
 
     suspend fun importDroppedFiles(paths: List<Path>) {
         if (paths.isEmpty()) return
         var importedCount = 0
+        var lastError: String? = null
         for (path in paths) {
-            if (!runCatching { Files.isRegularFile(path) }.getOrDefault(false)) continue
+            if (!runCatching { Files.isRegularFile(path) }.getOrDefault(false)) {
+                lastError = "الملف غير موجود أو غير قابل للقراءة: ${path.fileName}"
+                continue
+            }
             val ext = path.fileName?.toString()?.substringAfterLast('.', "")?.lowercase(Locale.ROOT).orEmpty()
             when (ext) {
                 "png", "jpg", "jpeg", "webp", "gif", "bmp", "pdf" -> {
-                    runCatching { attachLocalFile(path) }.onSuccess { importedCount++ }
+                    runCatching { attachLocalFile(path) }
+                        .onSuccess { importedCount++ }
+                        .onFailure { err ->
+                            lastError = "تعذّر إرفاق ${path.fileName}: ${err.message ?: "تعذّر الوصول للملف"}"
+                        }
                 }
                 "docx" -> {
-                    val imported = withContext(Dispatchers.IO) {
-                        Files.newInputStream(path).use { input ->
-                            MoriyumiDocxEngine.importDocx(input, path.fileName.toString())
+                    val imported = runCatching {
+                        withContext(Dispatchers.IO) {
+                            Files.newInputStream(path).use { input ->
+                                MoriyumiDocxEngine.importDocx(input, path.fileName.toString()).getOrThrow()
+                            }
                         }
                     }
                     imported.onSuccess { doc ->
@@ -656,7 +686,7 @@ class DesktopVaultController(
                         )
                         importedCount++
                     }.onFailure { err ->
-                        postStatusMessage("تعذّر استيراد Word: ${err.message ?: "ملف غير صالح"}")
+                        lastError = "تعذّر استيراد Word: ${err.message ?: "ملف غير صالح"}"
                     }
                 }
                 "md", "markdown", "txt" -> {
@@ -673,7 +703,9 @@ class DesktopVaultController(
                             initialTitle = title,
                         )
                     }.onSuccess { importedCount++ }
-                        .onFailure { err -> postStatusMessage("تعذّر استيراد الملف: ${err.message}") }
+                        .onFailure { err ->
+                            lastError = "تعذّر استيراد الملف: ${err.message ?: "خطأ في القراءة"}"
+                        }
                 }
                 "mori" -> {
                     _pendingMoriImportPath.value = path
@@ -681,8 +713,10 @@ class DesktopVaultController(
                 }
             }
         }
-        if (importedCount > 0) {
-            postStatusMessage("تم استيراد $importedCount ملف بنجاح")
+        when {
+            importedCount > 0 && lastError != null -> postStatusMessage("تم استيراد $importedCount ملف مع تنبيه: $lastError")
+            importedCount > 0 -> postStatusMessage("تم استيراد $importedCount ملف بنجاح")
+            lastError != null -> postStatusMessage(lastError)
         }
     }
 
@@ -694,6 +728,9 @@ class DesktopVaultController(
         val session = _activeEditor.value ?: return
         val note = session.note
         require(!note.isLockedContentUnavailable) { "افتح الملاحظة السرّية أولاً قبل التصدير" }
+        require(!session.isTimeCapsuleLocked && !isTimeCapsuleCurrentlyLocked(note)) {
+            "لا يمكن تصدير ملاحظة داخل كبسولة زمنية قبل موعد فتحها"
+        }
         val title = deriveDisplayTitle(note.title, note.content)
         val body = buildString {
             append("# ").append(title).append("\n\n")
@@ -719,6 +756,9 @@ class DesktopVaultController(
         val session = _activeEditor.value ?: return
         val note = session.note
         require(!note.isLockedContentUnavailable) { "افتح الملاحظة السرّية أولاً قبل التصدير" }
+        require(!session.isTimeCapsuleLocked && !isTimeCapsuleCurrentlyLocked(note)) {
+            "لا يمكن تصدير ملاحظة داخل كبسولة زمنية قبل موعد فتحها"
+        }
         val title = deriveDisplayTitle(note.title, note.content)
         val contentForExport = if (note.noteKind == NoteKind.CHECKLIST && note.checklistItems.isNotEmpty()) {
             buildString {
@@ -752,8 +792,9 @@ class DesktopVaultController(
         folderId: String,
         bookTitle: String,
         authorName: String = "",
-    ): NoteItem {
-        flushPendingSave()
+    ): NoteItem = saveMutex.withLock {
+        cancelAutoSave()
+        saveActiveNoteLocked(createSnapshot = false, onlyIfDirty = true)
         val chapters = repo.getAllActiveNotesOnce(unlockSecrets = false)
             .filter { !it.isTrashed && !it.isSecretLocked && it.folderId == folderId }
             .sortedBy { it.createdAtMs }
@@ -765,14 +806,14 @@ class DesktopVaultController(
             authorName = authorName.trim(),
             chapters = chapters,
         )
-        val bookNote = createNewNote(
+        val bookNote = createNewNoteLocked(
             kind = NoteKind.TEXT,
             folderId = folderId,
             templateContent = compiledMarkdown,
             initialTitle = cleanTitle,
         )
         postStatusMessage("تم تجميع ${chapters.size} فصول في كتاب «$cleanTitle»")
-        return bookNote
+        bookNote
     }
 
     // -------------------------------------------------------------------------
@@ -791,22 +832,24 @@ class DesktopVaultController(
         return folder
     }
 
-    suspend fun moveNoteToTrash(noteId: String) {
+    suspend fun moveNoteToTrash(noteId: String) = saveMutex.withLock {
         val active = _activeEditor.value
         if (active != null && active.note.id == noteId) {
-            autoSaveJob?.cancel()
-            _activeEditor.value = null
+            cancelAutoSave()
+            _activeEditor.update { current ->
+                if (current?.note?.id == noteId) null else current
+            }
         }
         repo.moveToTrash(noteId)
         tabs.closeTab("note:$noteId")
         postStatusMessage("تم نقل الملاحظة إلى سلة المهملات")
     }
 
-    suspend fun duplicateNote(noteId: String): NoteItem? {
-        val existing = repo.getNoteById(noteId, unlockSecret = false) ?: return null
+    suspend fun duplicateNote(noteId: String): NoteItem? = saveMutex.withLock {
+        val existing = repo.getNoteById(noteId, unlockSecret = false) ?: return@withLock null
         if (existing.isSecretLocked) {
             postStatusMessage("لا يمكن نسخ ملاحظة سرّية وهي مقفلة")
-            return null
+            return@withLock null
         }
         val now = nowProvider()
         val copy = existing.copy(
@@ -817,9 +860,9 @@ class DesktopVaultController(
             updatedAtMs = now,
         )
         repo.upsertNote(copy)
-        openNote(copy.id)
+        openNoteLocked(copy.id, unlockSecret = false)
         postStatusMessage("تم إنشاء نسخة من الملاحظة")
-        return copy
+        copy
     }
 
     suspend fun openDailyNote(): NoteItem {
@@ -882,37 +925,237 @@ class DesktopVaultController(
     }
 
     // -------------------------------------------------------------------------
-    // Internal Helpers
+    // Internal Mutex-Guarded Helpers
     // -------------------------------------------------------------------------
 
-    private fun scheduleAutoSave() {
-        autoSaveJob?.cancel()
-        autoSaveJob = scope.launch {
-            delay(AUTO_SAVE_DEBOUNCE_MS)
-            runCatching { saveActiveNoteNow(createSnapshot = false) }
+    private fun cancelAutoSave() {
+        autoSaveJobRef.getAndSet(null)?.cancel()
+    }
+
+    private fun scheduleAutoSave(expectedNoteId: String) {
+        val nextJob = scope.launch {
+            if (autoSaveDebounceMs > 0L) {
+                delay(autoSaveDebounceMs)
+            }
+            runCatching {
+                saveMutex.withLock {
+                    val current = _activeEditor.value ?: return@withLock
+                    if (current.note.id != expectedNoteId) return@withLock
+                    if (!current.isDirty || current.note.isLockedContentUnavailable) return@withLock
+                    saveActiveNoteLocked(createSnapshot = false, onlyIfDirty = true)
+                }
+            }
+        }
+        autoSaveJobRef.getAndSet(nextJob)?.cancel()
+    }
+
+    private suspend fun createNewNoteLocked(
+        kind: NoteKind,
+        folderId: String?,
+        templateContent: String? = null,
+        initialTitle: String = "",
+    ): NoteItem {
+        cancelAutoSave()
+        saveActiveNoteLocked(createSnapshot = false, onlyIfDirty = true)
+        val now = nowProvider()
+        val note = NoteItem(
+            id = UUID.randomUUID().toString(),
+            title = initialTitle,
+            content = templateContent.orEmpty(),
+            folderId = folderId,
+            noteKind = kind,
+            createdAtMs = now,
+            updatedAtMs = now,
+        )
+        repo.upsertNote(note)
+        lastSavedWordCountByNoteId[note.id] = note.wordCount
+        _activeEditor.update { prev ->
+            NoteEditorSession(
+                note = note,
+                isDirty = false,
+                saveStatusText = "محفوظ تلقائياً",
+                splitPreview = prev?.splitPreview ?: false,
+                zenMode = prev?.zenMode ?: false,
+                isTimeCapsuleLocked = false,
+                snapshots = emptyList(),
+                backlinks = emptyList(),
+            )
+        }
+        tabs.openNote(note.id, deriveDisplayTitle(note.title, note.content))
+        return note
+    }
+
+    private suspend fun openNoteLocked(noteId: String, unlockSecret: Boolean) {
+        cancelAutoSave()
+        val current = _activeEditor.value
+        if (current != null && current.note.id != noteId && current.isDirty) {
+            saveActiveNoteLocked(createSnapshot = false, onlyIfDirty = true)
+        }
+        val loaded = repo.getNoteById(noteId, unlockSecret = unlockSecret) ?: return
+        val isTimeCapsuleLocked = isTimeCapsuleCurrentlyLocked(loaded)
+        val snapshots = if (loaded.isSecretLocked) emptyList() else repo.getSnapshotsForNote(noteId)
+        val backlinks = computeBacklinks(loaded)
+        if (!loaded.isLockedContentUnavailable) {
+            lastSavedWordCountByNoteId[loaded.id] = loaded.wordCount
+        }
+        _activeEditor.update { prev ->
+            NoteEditorSession(
+                note = loaded,
+                isDirty = false,
+                saveStatusText = "محفوظ تلقائياً",
+                splitPreview = prev?.splitPreview ?: false,
+                zenMode = prev?.zenMode ?: false,
+                isTimeCapsuleLocked = isTimeCapsuleLocked,
+                snapshots = snapshots,
+                backlinks = backlinks,
+            )
+        }
+        val tabTitle = if (loaded.isSecretLocked) {
+            "ملاحظة سرّية"
+        } else {
+            deriveDisplayTitle(loaded.title, loaded.content)
+        }
+        tabs.openNote(loaded.id, tabTitle)
+    }
+
+    private suspend fun saveActiveNoteLocked(
+        createSnapshot: Boolean,
+        onlyIfDirty: Boolean,
+    ) {
+        val session = _activeEditor.value ?: return
+        val noteToSave = session.note
+        if (onlyIfDirty && !session.isDirty) return
+        if (noteToSave.isLockedContentUnavailable && noteToSave.isSecretLocked && !session.isDirty) return
+
+        repo.upsertNote(noteToSave)
+
+        if (!noteToSave.isSecretLocked && !noteToSave.isLockedContentUnavailable) {
+            recordWritingDelta(noteToSave)
+        }
+
+        if (createSnapshot && !noteToSave.isSecretLocked && !noteToSave.isLockedContentUnavailable) {
+            repo.createSnapshot(noteToSave)
+        }
+
+        maybeMirrorNote(noteToSave)
+
+        val refreshedSnapshots = if (noteToSave.isSecretLocked) {
+            emptyList()
+        } else {
+            repo.getSnapshotsForNote(noteToSave.id)
+        }
+        val refreshedBacklinks = computeBacklinks(noteToSave)
+        val isCapsuleLocked = isTimeCapsuleCurrentlyLocked(noteToSave)
+
+        _activeEditor.update { current ->
+            if (current == null || current.note.id != noteToSave.id) {
+                current
+            } else {
+                val stillDirty = current.note != noteToSave
+                current.copy(
+                    isDirty = stillDirty,
+                    saveStatusText = if (stillDirty) "جارٍ الحفظ..." else "محفوظ تلقائياً",
+                    isTimeCapsuleLocked = isCapsuleLocked,
+                    snapshots = refreshedSnapshots,
+                    backlinks = refreshedBacklinks,
+                )
+            }
+        }
+        if (createSnapshot) {
+            postStatusMessage("تم حفظ لقطة جديدة من الملاحظة")
+        }
+    }
+
+    private suspend fun mutateActiveContentLocked(transform: (NoteItem) -> NoteItem) = saveMutex.withLock {
+        cancelAutoSave()
+        val session = _activeEditor.value ?: return@withLock
+        if (session.isTimeCapsuleLocked || isTimeCapsuleCurrentlyLocked(session.note) || session.note.isLockedContentUnavailable) {
+            return@withLock
+        }
+        applyActiveNoteTransformLocked(session.note.id, transform)
+    }
+
+    private suspend fun applyActiveNoteTransformLocked(
+        targetNoteId: String,
+        transform: (NoteItem) -> NoteItem,
+    ) {
+        val session = _activeEditor.value ?: return
+        if (session.note.id != targetNoteId) return
+        val before = session.note
+        val updated = transform(before).copy(updatedAtMs = nowProvider())
+        repo.upsertNote(updated)
+        maybeMirrorNote(updated)
+        val refreshedSnapshots = if (updated.isSecretLocked) emptyList() else repo.getSnapshotsForNote(updated.id)
+        val refreshedBacklinks = computeBacklinks(updated)
+        var needsResave = false
+        _activeEditor.update { current ->
+            if (current == null || current.note.id != targetNoteId) {
+                current
+            } else {
+                val diverged = current.note != before
+                needsResave = diverged
+                val merged = if (diverged) {
+                    transform(current.note).copy(updatedAtMs = updated.updatedAtMs)
+                } else {
+                    updated
+                }
+                current.copy(
+                    note = merged,
+                    isDirty = diverged,
+                    saveStatusText = if (diverged) "جارٍ الحفظ..." else "محفوظ تلقائياً",
+                    isTimeCapsuleLocked = isTimeCapsuleCurrentlyLocked(merged),
+                    snapshots = refreshedSnapshots,
+                    backlinks = refreshedBacklinks,
+                )
+            }
+        }
+        if (needsResave) {
+            scheduleAutoSave(targetNoteId)
         }
     }
 
     private suspend fun mutateNoteMetadata(
         noteId: String?,
         transform: (NoteItem) -> NoteItem,
-    ) {
+    ) = saveMutex.withLock {
         val session = _activeEditor.value
-        val targetId = noteId ?: session?.note?.id ?: return
+        val targetId = noteId ?: session?.note?.id ?: return@withLock
         if (session != null && session.note.id == targetId) {
-            val updated = transform(session.note).copy(updatedAtMs = nowProvider())
+            cancelAutoSave()
+            val before = session.note
+            val updated = transform(before).copy(updatedAtMs = nowProvider())
             repo.upsertNote(updated)
-            _activeEditor.value = session.copy(
-                note = updated,
-                isDirty = false,
-                saveStatusText = "محفوظ تلقائياً",
-            )
+            var needsResave = false
+            _activeEditor.update { current ->
+                if (current == null || current.note.id != targetId) {
+                    current
+                } else {
+                    val diverged = current.note != before
+                    needsResave = diverged
+                    val merged = if (diverged) {
+                        transform(current.note).copy(updatedAtMs = updated.updatedAtMs)
+                    } else {
+                        updated
+                    }
+                    current.copy(
+                        note = merged,
+                        isDirty = diverged,
+                        saveStatusText = if (diverged) "جارٍ الحفظ..." else "محفوظ تلقائياً",
+                    )
+                }
+            }
+            if (needsResave) {
+                scheduleAutoSave(targetId)
+            }
         } else {
-            val loaded = repo.getNoteById(targetId, unlockSecret = false) ?: return
+            val loaded = repo.getNoteById(targetId, unlockSecret = false) ?: return@withLock
             val updated = transform(loaded).copy(updatedAtMs = nowProvider())
             repo.upsertNote(updated)
         }
     }
+
+    private fun isTimeCapsuleCurrentlyLocked(note: NoteItem): Boolean =
+        note.timeCapsuleUnlockAtMs?.let { it > nowProvider() } == true
 
     private fun applyFilters(
         summaries: List<NoteSummary>,
@@ -938,8 +1181,7 @@ class DesktopVaultController(
 
     private suspend fun recordWritingDelta(note: NoteItem) {
         val currentWords = countWords("${note.title} ${note.content}")
-        val previousWords = lastSavedWordCountByNoteId[note.id] ?: currentWords
-        lastSavedWordCountByNoteId[note.id] = currentWords
+        val previousWords = lastSavedWordCountByNoteId.put(note.id, currentWords) ?: currentWords
         val addedWords = (currentWords - previousWords).coerceAtLeast(0)
         if (addedWords <= 0) return
 

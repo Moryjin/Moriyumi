@@ -223,14 +223,18 @@ fun NotesWorkspaceStudio(
                         onCreateFolderClick = { showNewFolderDialog = true },
                         onImportFileClick = {
                             uiScope.launch {
-                                val picked = withContext(Dispatchers.IO) {
-                                    WindowsFileDialogs.pickOpenFile(
-                                        title = "استيراد ملف أو مرفق",
-                                        allowedExtensions = listOf("md", "txt", "docx", "pdf", "png", "jpg", "jpeg", "webp", "mori"),
-                                    )
-                                }
-                                if (picked != null) {
-                                    controller.importDroppedFiles(listOf(picked))
+                                runCatching {
+                                    val picked = withContext(Dispatchers.IO) {
+                                        WindowsFileDialogs.pickOpenFile(
+                                            title = "استيراد ملف أو مرفق",
+                                            allowedExtensions = listOf("md", "txt", "docx", "pdf", "png", "jpg", "jpeg", "webp", "mori"),
+                                        )
+                                    }
+                                    if (picked != null) {
+                                        controller.importDroppedFiles(listOf(picked))
+                                    }
+                                }.onFailure { err ->
+                                    controller.postStatusMessage("تعذّر استيراد الملف: ${err.message ?: "خطأ غير متوقع"}")
                                 }
                             }
                         },
@@ -289,16 +293,50 @@ fun NotesWorkspaceStudio(
                                 onLockSecretView = { uiScope.launch { controller.lockActiveSecretNoteView() } },
                                 onSetTimeCapsule = { ts -> uiScope.launch { controller.setTimeCapsule(ts) } },
                                 onCreateSnapshot = { uiScope.launch { controller.saveActiveNoteNow(createSnapshot = true) } },
-                                onRestoreSnapshot = { snap -> uiScope.launch { controller.restoreSnapshot(snap) } },
+                                onRestoreSnapshot = { snap ->
+                                    uiScope.launch {
+                                        runCatching { controller.restoreSnapshot(snap) }
+                                            .onFailure { err ->
+                                                controller.postStatusMessage(err.message ?: "تعذّر استعادة النسخة السابقة")
+                                            }
+                                    }
+                                },
                                 onOpenBacklink = { id -> uiScope.launch { controller.openNote(id) } },
-                                onAttachLocalFile = { path -> uiScope.launch { controller.attachLocalFile(path) } },
+                                onAttachLocalFile = { path ->
+                                    uiScope.launch {
+                                        runCatching { controller.attachLocalFile(path) }
+                                            .onFailure { err ->
+                                                controller.postStatusMessage("تعذّر إرفاق الملف: ${err.message ?: "خطأ في القراءة"}")
+                                            }
+                                    }
+                                },
                                 onRelinkAttachment = { attId, path ->
-                                    uiScope.launch { controller.relinkAttachment(attId, path) }
+                                    uiScope.launch {
+                                        runCatching { controller.relinkAttachment(attId, path) }
+                                            .onFailure { err ->
+                                                controller.postStatusMessage("تعذّر إعادة ربط المرفق: ${err.message ?: "خطأ في القراءة"}")
+                                            }
+                                    }
                                 },
                                 onRemoveAttachment = { attId -> uiScope.launch { controller.removeAttachment(attId) } },
-                                onExportMarkdown = { path -> uiScope.launch { controller.exportActiveNoteMarkdown(path) } },
-                                onExportDocx = { path -> uiScope.launch { controller.exportActiveNoteDocx(path) } },
+                                onExportMarkdown = { path ->
+                                    uiScope.launch {
+                                        runCatching { controller.exportActiveNoteMarkdown(path) }
+                                            .onFailure { err ->
+                                                controller.postStatusMessage("تعذّر تصدير Markdown: ${err.message ?: "خطأ في الكتابة"}")
+                                            }
+                                    }
+                                },
+                                onExportDocx = { path ->
+                                    uiScope.launch {
+                                        runCatching { controller.exportActiveNoteDocx(path) }
+                                            .onFailure { err ->
+                                                controller.postStatusMessage("تعذّر تصدير Word: ${err.message ?: "خطأ في الكتابة"}")
+                                            }
+                                    }
+                                },
                                 onCloseInspector = { controller.setInspectorVisible(false) },
+                                resolveAttachmentPath = controller::resolveAttachmentPath,
                                 onPlayAudio = onPlayAudio,
                                 onRecordAudio = onRecordAudio,
                                 onReadAloud = onReadAloud,
