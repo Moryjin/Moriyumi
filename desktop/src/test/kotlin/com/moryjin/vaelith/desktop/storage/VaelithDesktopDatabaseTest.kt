@@ -18,6 +18,7 @@ import com.moryjin.moriyumi.core.model.InkPoint
 import com.moryjin.moriyumi.core.model.InkStroke
 import com.moryjin.moriyumi.core.model.InkToolType
 import com.moryjin.moriyumi.core.model.KanbanStatus
+import com.moryjin.moriyumi.core.model.MoriyumiBackupBundle
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteItem
@@ -29,6 +30,11 @@ import com.moryjin.moriyumi.core.model.StudyTapeStrip
 import com.moryjin.moriyumi.core.model.TagItem
 import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
 import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine.toHex
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -723,6 +729,268 @@ class VaelithDesktopDatabaseTest {
                 val restoredUnlocked = repo.getNoteById("nSecret", unlockSecret = true)!!
                 assertEquals("سري", restoredUnlocked.title)
                 assertEquals("محتوى سري", restoredUnlocked.content)
+            }
+        }
+    }
+
+    @Test
+    fun operationsAfterCloseFailCleanlyAndConcurrentCloseNeverWritesZeroKeyCiphertext() = runTest {
+        val vaultDir = tempFolder.newFolder("close-race-check").toPath()
+        val dbPath = vaultDir.resolve("vaelith.db")
+        val dbKeyHex = randomDbKeyHex()
+        val originalSecretKey = randomSecretKey()
+
+        // 1. Operations after close() must fail cleanly with IllegalStateException
+        val db1 = VaelithDesktopDatabase(dbPath, dbKeyHex)
+        val repo1 = DesktopVaultRepository(vaultDir, db1, originalSecretKey)
+        repo1.upsertNote(
+            NoteItem(
+                id = "sec-before-close",
+                title = "عنوان سري",
+                content = "محتوى قبل الإغلاق",
+                isSecretLocked = true,
+            ),
+        )
+        repo1.close()
+
+        fun assertClosedThrows(label: String, block: suspend () -> Unit) = kotlinx.coroutines.runBlocking {
+            try {
+                block()
+                fail("Expected $label after close() to throw IllegalStateException")
+            } catch (_: IllegalStateException) {
+                // expected
+            }
+        }
+
+        assertClosedThrows("upsertNote") {
+            repo1.upsertNote(NoteItem(id = "after-close", title = "T", content = "C", isSecretLocked = true))
+        }
+        assertClosedThrows("getNoteById") {
+            repo1.getNoteById("sec-before-close", unlockSecret = true)
+        }
+        assertClosedThrows("moveToTrash") {
+            repo1.moveToTrash("sec-before-close")
+        }
+        assertClosedThrows("exportBackupBundle") {
+            repo1.exportBackupBundle()
+        }
+        assertClosedThrows("replaceAllFromBackup") {
+            repo1.replaceAllFromBackup(MoriyumiBackupBundle(version = 7))
+        }
+
+        // 2. Concurrent secret writes racing with close() must NEVER produce all-zeroes-key ciphertext
+        val raceDir = tempFolder.newFolder("close-race-concurrent").toPath()
+        val raceDbPath = raceDir.resolve("vaelith.db")
+        val raceDb = VaelithDesktopDatabase(raceDbPath, dbKeyHex)
+        val raceRepo = DesktopVaultRepository(raceDir, raceDb, originalSecretKey)
+
+        coroutineScope {
+            val writers = (1..24).map { idx ->
+                launch(Dispatchers.Default) {
+                    runCatching {
+                        raceRepo.upsertNote(
+                            NoteItem(
+                                id = "race-sec-$idx",
+                                title = "سري $idx",
+                                content = "محتوى متزامن $idx",
+                                isSecretLocked = true,
+                            ),
+                        )
+                    }
+                }
+            }
+            launch(Dispatchers.Default) {
+                raceRepo.close()
+            }
+            writers.forEach { it.join() }
+        }
+
+        // Every persisted secret note must decrypt cleanly under originalSecretKey and NEVER under all-zeroes key
+        val zeroKey = ByteArray(32)
+        VaelithDesktopDatabase(raceDbPath, dbKeyHex).use { verifyDb ->
+            val persistedIds = verifyDb.queryAllNotes().map { it.id }
+            DesktopVaultRepository(raceDir, verifyDb, originalSecretKey).use { okRepo ->
+                for (id in persistedIds) {
+                    val decrypted = okRepo.getNoteById(id, unlockSecret = true)
+                    assertNotNull(decrypted)
+                    assertTrue(decrypted!!.title.startsWith("سري "))
+                    assertFalse(decrypted.isLockedContentUnavailable)
+                }
+            }
+        }
+        VaelithDesktopDatabase(raceDbPath, dbKeyHex).use { zeroDb ->
+            val persistedIds = zeroDb.queryAllNotes().map { it.id }
+            DesktopVaultRepository(raceDir, zeroDb, zeroKey).use { zeroRepo ->
+                for (id in persistedIds) {
+                    try {
+                        zeroRepo.getNoteById(id, unlockSecret = true)
+                        fail("Secret note $id MUST NEVER decrypt with an all-zeroes key!")
+                    } catch (_: Exception) {
+                        // expected AEADBadTagException
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun concurrentRepositoryMutationsKeepDatabaseAndStateFlowsConsistent() = runTest {
+        val vaultDir = tempFolder.newFolder("concurrent-mutations").toPath()
+        val dbPath = vaultDir.resolve("vaelith.db")
+        val dbKeyHex = randomDbKeyHex()
+        val secretKey = randomSecretKey()
+
+        VaelithDesktopDatabase(dbPath, dbKeyHex).use { db ->
+            DesktopVaultRepository(vaultDir, db, secretKey).use { repo ->
+                val noteCount = 30
+                val xpIncrements = 25
+
+                coroutineScope {
+                    val jobs = buildList {
+                        // Concurrent note upserts
+                        for (i in 1..noteCount) {
+                            add(
+                                async(Dispatchers.Default) {
+                                    repo.upsertNote(
+                                        NoteItem(
+                                            id = "conc-note-$i",
+                                            title = "ملاحظة متزامنة $i",
+                                            content = "محتوى $i",
+                                            updatedAtMs = 1_700_000_000_000L + i,
+                                        ),
+                                    )
+                                    if (i % 5 == 0) {
+                                        repo.moveToTrash("conc-note-$i")
+                                    }
+                                    if (i % 10 == 0) {
+                                        repo.restoreFromTrash("conc-note-$i")
+                                    }
+                                },
+                            )
+                        }
+                        // Concurrent folders & tags
+                        for (f in 1..10) {
+                            add(
+                                async(Dispatchers.Default) {
+                                    repo.upsertFolder(FolderItem("conc-folder-$f", "مجلد $f"))
+                                    repo.upsertTag(TagItem("conc-tag-$f", "وسم $f"))
+                                },
+                            )
+                        }
+                        // Concurrent gamification increments (read-modify-write under writeMutex)
+                        for (x in 1..xpIncrements) {
+                            add(
+                                async(Dispatchers.Default) {
+                                    repo.updateGamification { cur -> cur.copy(totalXp = cur.totalXp + 10) }
+                                },
+                            )
+                        }
+                    }
+                    jobs.awaitAll()
+                }
+
+                // StateFlows MUST match DB state 100% with zero lost updates or stale overwrites
+                val dbActiveIds = repo.getAllActiveNotesOnce().map { it.id }.toSet()
+                val flowActiveIds = repo.activeSummaries.value.map { it.id }.toSet()
+                assertEquals("activeSummaries StateFlow must match DB active notes", dbActiveIds, flowActiveIds)
+
+                val dbTrashedIds = db.queryTrashedNotes().map { it.id }.toSet()
+                val flowTrashedIds = repo.trashedNotes.value.map { it.id }.toSet()
+                assertEquals("trashedNotes StateFlow must match DB trashed notes", dbTrashedIds, flowTrashedIds)
+
+                // i % 5 == 0 trashed (5,10,15,20,25,30), i % 10 == 0 restored (10,20,30) => 3 trashed, 27 active
+                assertEquals(27, flowActiveIds.size)
+                assertEquals(3, flowTrashedIds.size)
+                assertEquals(10, repo.folders.value.size)
+                assertEquals(10, repo.tags.value.size)
+                assertEquals(xpIncrements * 10, repo.gamification.value.totalXp)
+            }
+        }
+    }
+
+    @Test
+    fun sec03EdgeCasesRejectSilentUnlockAndEncryptLockedPlaceholdersInBackup() = runTest {
+        val vaultDir = tempFolder.newFolder("sec03-edge-cases").toPath()
+        val dbPath = vaultDir.resolve("vaelith.db")
+        val dbKeyHex = randomDbKeyHex()
+        val secretKey = randomSecretKey()
+
+        VaelithDesktopDatabase(dbPath, dbKeyHex).use { db ->
+            DesktopVaultRepository(vaultDir, db, secretKey).use { repo ->
+                // 1. prepareNoteRecordForWrite must reject isLockedContentUnavailable && !isSecretLocked
+                val originalSecret = NoteItem(
+                    id = "sec-guard-1",
+                    title = "سر محفوظ",
+                    content = "لا يجوز مسح النص المشفر دون فك القفل أولاً",
+                    isSecretLocked = true,
+                )
+                repo.upsertNote(originalSecret)
+
+                val lockedCopy = repo.getNoteById(originalSecret.id, unlockSecret = false)!!
+                assertTrue(lockedCopy.isSecretLocked)
+                assertTrue(lockedCopy.isLockedContentUnavailable)
+
+                try {
+                    repo.upsertNote(lockedCopy.copy(isSecretLocked = false))
+                    fail("Clearing isSecretLocked while isLockedContentUnavailable=true must throw IllegalStateException")
+                } catch (_: IllegalStateException) {
+                    // expected guard
+                }
+
+                // Verify original encrypted payload is completely preserved and still decrypts losslessly
+                val stillIntact = repo.getNoteById(originalSecret.id, unlockSecret = true)!!
+                assertTrue(stillIntact.isSecretLocked)
+                assertFalse(stillIntact.isLockedContentUnavailable)
+                assertEquals(originalSecret.title, stillIntact.title)
+                assertEquals(originalSecret.content, stillIntact.content)
+
+                // 2. replaceAllFromBackup with isSecretLocked=true && isLockedContentUnavailable=true
+                //    must encrypt a cleared SEC-03 v1 record (never falling back to encryptionVersion=0 plaintext)
+                val lockedPlaceholderInBackup = NoteItem(
+                    id = "backup-locked-placeholder",
+                    title = "ACCIDENTAL_PLAINTEXT_TITLE_LEAK",
+                    content = "ACCIDENTAL_PLAINTEXT_BODY_LEAK",
+                    checklistItems = listOf(ChecklistItem("c1", "ACCIDENTAL_TASK", isDone = true)),
+                    isSecretLocked = true,
+                    isLockedContentUnavailable = true,
+                )
+                repo.replaceAllFromBackup(
+                    MoriyumiBackupBundle(
+                        version = 7,
+                        notes = listOf(lockedPlaceholderInBackup),
+                    ),
+                )
+
+                val rawCols = db.queryRaw(
+                    "SELECT title, content, checklistJson, attachmentsJson, cachedExcerpt, encryptionVersion, encryptedPayload FROM notes WHERE id = '${lockedPlaceholderInBackup.id}'",
+                ) { rs ->
+                    assertTrue(rs.next())
+                    listOf(
+                        rs.getString(1),
+                        rs.getString(2),
+                        rs.getString(3),
+                        rs.getString(4),
+                        rs.getString(5),
+                        rs.getInt(6).toString(),
+                        rs.getString(7),
+                    )
+                }
+                assertEquals("", rawCols[0])
+                assertEquals("", rawCols[1])
+                assertEquals("[]", rawCols[2])
+                assertEquals("[]", rawCols[3])
+                assertEquals("", rawCols[4])
+                assertEquals("1", rawCols[5])
+                assertTrue(rawCols[6].startsWith("VAELITH-SEC03-V1:"))
+
+                val loadedLocked = repo.getNoteById(lockedPlaceholderInBackup.id, unlockSecret = false)!!
+                assertTrue(loadedLocked.isSecretLocked)
+                assertTrue(loadedLocked.isLockedContentUnavailable)
+
+                val loadedUnlocked = repo.getNoteById(lockedPlaceholderInBackup.id, unlockSecret = true)!!
+                assertEquals("", loadedUnlocked.title)
+                assertEquals("", loadedUnlocked.content)
+                assertTrue(loadedUnlocked.checklistItems.isEmpty())
             }
         }
     }

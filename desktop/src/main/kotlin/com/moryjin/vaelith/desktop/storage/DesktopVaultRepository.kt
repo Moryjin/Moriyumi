@@ -44,7 +44,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.SecretKeySpec
@@ -86,8 +85,9 @@ class DesktopVaultRepository(
 ) : AutoCloseable {
 
     private val secretNoteKey: ByteArray = secretNoteKey.copyOf()
-    private val closed = AtomicBoolean(false)
-    private val metaMutex = Mutex()
+    private val keyLock = Any()
+    private var closed: Boolean = false
+    private val writeMutex = Mutex()
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -144,162 +144,207 @@ class DesktopVaultRepository(
     // -------------------------------------------------------------------------
 
     suspend fun getNoteById(id: String, unlockSecret: Boolean = false): NoteItem? = withContext(Dispatchers.IO) {
+        ensureOpen()
         val record = db.getNoteById(id) ?: return@withContext null
         recordToNote(record, unlockSecret)
     }
 
     suspend fun getAllActiveNotesOnce(unlockSecrets: Boolean = false): List<NoteItem> = withContext(Dispatchers.IO) {
+        ensureOpen()
         db.queryActiveNotes().map { recordToNote(it, unlockSecrets) }
     }
 
     suspend fun getAllNotesOnce(unlockSecrets: Boolean = false): List<NoteItem> = withContext(Dispatchers.IO) {
+        ensureOpen()
         db.queryAllNotes().map { recordToNote(it, unlockSecrets) }
     }
 
     suspend fun searchActiveNoteIds(query: String): List<String> = withContext(Dispatchers.IO) {
+        ensureOpen()
         db.searchActiveNoteIds(query)
     }
 
-    suspend fun upsertNote(note: NoteItem) = withContext(Dispatchers.IO) {
-        val record = prepareNoteRecordForWrite(note)
-        db.withTransaction {
-            db.upsertNote(record)
-            if (note.isSecretLocked) {
-                // SEC-03: Never retain plaintext version history for secret-locked notes
-                db.deleteSnapshotsForNote(note.id)
+    suspend fun upsertNote(note: NoteItem) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.withTransaction {
+                val record = prepareNoteRecordForWrite(note)
+                db.upsertNote(record)
+                if (note.isSecretLocked) {
+                    // SEC-03: Never retain plaintext version history for secret-locked notes
+                    db.deleteSnapshotsForNote(note.id)
+                }
+            }
+            refreshNotesSync()
+        }
+    }
+
+    suspend fun moveToTrash(noteId: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            val changed = db.withTransaction {
+                val existing = db.getNoteById(noteId) ?: return@withTransaction false
+                val updated = existing.copy(
+                    isTrashed = true,
+                    trashedAtMs = System.currentTimeMillis(),
+                    isPinned = false,
+                )
+                db.upsertNote(updated)
+                true
+            }
+            if (changed) {
+                refreshNotesSync()
             }
         }
-        refreshNotesSync()
     }
 
-    suspend fun moveToTrash(noteId: String) = withContext(Dispatchers.IO) {
-        val existing = db.getNoteById(noteId) ?: return@withContext
-        val updated = existing.copy(
-            isTrashed = true,
-            trashedAtMs = System.currentTimeMillis(),
-            isPinned = false,
-        )
-        db.upsertNote(updated)
-        refreshNotesSync()
-    }
-
-    suspend fun restoreFromTrash(noteId: String) = withContext(Dispatchers.IO) {
-        val existing = db.getNoteById(noteId) ?: return@withContext
-        val updated = existing.copy(
-            isTrashed = false,
-            trashedAtMs = null,
-        )
-        db.upsertNote(updated)
-        refreshNotesSync()
-    }
-
-    suspend fun deleteNoteForever(noteId: String) = withContext(Dispatchers.IO) {
-        db.withTransaction {
-            db.deleteSnapshotsForNote(noteId)
-            db.deleteFlashcardsForNote(noteId)
-            db.detachChildrenOfNote(noteId)
-            db.clearLinkedNote(noteId)
-            db.deleteNoteForever(noteId)
+    suspend fun restoreFromTrash(noteId: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            val changed = db.withTransaction {
+                val existing = db.getNoteById(noteId) ?: return@withTransaction false
+                val updated = existing.copy(
+                    isTrashed = false,
+                    trashedAtMs = null,
+                )
+                db.upsertNote(updated)
+                true
+            }
+            if (changed) {
+                refreshNotesSync()
+            }
         }
-        refreshNotesSync()
-        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
-        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
     }
 
-    suspend fun emptyTrash() = withContext(Dispatchers.IO) {
-        db.withTransaction {
-            db.deleteSnapshotsForTrashedNotes()
-            db.deleteFlashcardsForTrashedNotes()
-            db.detachChildrenOfTrashedNotes()
-            db.clearLinkedNotesForTrashedNotes()
-            db.emptyTrash()
+    suspend fun deleteNoteForever(noteId: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.withTransaction {
+                db.deleteSnapshotsForNote(noteId)
+                db.deleteFlashcardsForNote(noteId)
+                db.detachChildrenOfNote(noteId)
+                db.clearLinkedNote(noteId)
+                db.deleteNoteForever(noteId)
+            }
+            refreshNotesSync()
+            _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+            _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
         }
-        refreshNotesSync()
-        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
-        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+    }
+
+    suspend fun emptyTrash() = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.withTransaction {
+                db.deleteSnapshotsForTrashedNotes()
+                db.deleteFlashcardsForTrashedNotes()
+                db.detachChildrenOfTrashedNotes()
+                db.clearLinkedNotesForTrashedNotes()
+                db.emptyTrash()
+            }
+            refreshNotesSync()
+            _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+            _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+        }
     }
 
     // -------------------------------------------------------------------------
     // Folders & Tags
     // -------------------------------------------------------------------------
 
-    suspend fun upsertFolder(folder: FolderItem) = withContext(Dispatchers.IO) {
-        db.upsertFolder(FolderRecord(folder.id, folder.name, folder.colorHex, folder.createdAtMs))
-        _folders.value = db.queryAllFolders().map { it.toModel() }
-    }
-
-    suspend fun deleteFolder(folderId: String) = withContext(Dispatchers.IO) {
-        db.withTransaction {
-            db.clearFolderFromNotes(folderId)
-            db.deleteFolder(folderId)
+    suspend fun upsertFolder(folder: FolderItem) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.upsertFolder(FolderRecord(folder.id, folder.name, folder.colorHex, folder.createdAtMs))
+            _folders.value = db.queryAllFolders().map { it.toModel() }
         }
-        _folders.value = db.queryAllFolders().map { it.toModel() }
-        refreshNotesSync()
     }
 
-    suspend fun upsertTag(tag: TagItem) = withContext(Dispatchers.IO) {
-        db.upsertTag(TagRecord(tag.id, tag.name, tag.colorHex))
-        _tags.value = db.queryAllTags().map { it.toModel() }
-    }
-
-    suspend fun deleteTag(tagId: String) = withContext(Dispatchers.IO) {
-        db.withTransaction {
-            val allNotes = db.queryAllNotes()
-            val updated = allNotes.mapNotNull { row ->
-                val tags = runCatching { json.decodeFromString<List<String>>(row.tagIdsJson) }
-                    .getOrDefault(emptyList())
-                if (tagId in tags) {
-                    row.copy(tagIdsJson = json.encodeToString(tags.filterNot { it == tagId }))
-                } else {
-                    null
-                }
+    suspend fun deleteFolder(folderId: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.withTransaction {
+                db.clearFolderFromNotes(folderId)
+                db.deleteFolder(folderId)
             }
-            if (updated.isNotEmpty()) db.upsertNotes(updated)
-            db.deleteTag(tagId)
+            _folders.value = db.queryAllFolders().map { it.toModel() }
+            refreshNotesSync()
         }
-        _tags.value = db.queryAllTags().map { it.toModel() }
-        refreshNotesSync()
+    }
+
+    suspend fun upsertTag(tag: TagItem) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.upsertTag(TagRecord(tag.id, tag.name, tag.colorHex))
+            _tags.value = db.queryAllTags().map { it.toModel() }
+        }
+    }
+
+    suspend fun deleteTag(tagId: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.withTransaction {
+                val allNotes = db.queryAllNotes()
+                val updated = allNotes.mapNotNull { row ->
+                    val tags = runCatching { json.decodeFromString<List<String>>(row.tagIdsJson) }
+                        .getOrDefault(emptyList())
+                    if (tagId in tags) {
+                        row.copy(tagIdsJson = json.encodeToString(tags.filterNot { it == tagId }))
+                    } else {
+                        null
+                    }
+                }
+                if (updated.isNotEmpty()) db.upsertNotes(updated)
+                db.deleteTag(tagId)
+            }
+            _tags.value = db.queryAllTags().map { it.toModel() }
+            refreshNotesSync()
+        }
     }
 
     // -------------------------------------------------------------------------
     // Snapshots
     // -------------------------------------------------------------------------
 
-    suspend fun createSnapshot(note: NoteItem): NoteSnapshot = withContext(Dispatchers.IO) {
-        val now = System.currentTimeMillis()
-        // SEC-03: Never persist plaintext snapshots for secret-locked notes
-        if (note.isSecretLocked || db.getNoteById(note.id)?.isSecretLocked == true) {
-            return@withContext NoteSnapshot(
-                id = UUID.randomUUID().toString(),
-                noteId = note.id,
-                title = "",
-                content = "",
-                savedAtMs = now,
-            )
-        }
-        val safeContent = if (note.content.length > MAX_SNAPSHOT_CHARS) {
-            note.content.take(MAX_SNAPSHOT_CHARS)
-        } else {
-            note.content
-        }
-        val record = NoteSnapshotRecord(
-            id = UUID.randomUUID().toString(),
-            noteId = note.id,
-            title = note.title,
-            content = safeContent,
-            savedAtMs = now,
-        )
-        db.withTransaction {
-            db.insertSnapshot(record)
-            val allForNote = db.querySnapshotsForNote(note.id)
-            if (allForNote.size > MAX_SNAPSHOTS_PER_NOTE) {
-                db.deleteSnapshotsByIds(allForNote.drop(MAX_SNAPSHOTS_PER_NOTE).map { it.id })
+    suspend fun createSnapshot(note: NoteItem): NoteSnapshot = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            val now = System.currentTimeMillis()
+            val safeContent = if (note.content.length > MAX_SNAPSHOT_CHARS) {
+                note.content.take(MAX_SNAPSHOT_CHARS)
+            } else {
+                note.content
+            }
+            db.withTransaction {
+                // SEC-03: Never persist plaintext snapshots for secret-locked notes
+                if (note.isSecretLocked || db.getNoteById(note.id)?.isSecretLocked == true) {
+                    return@withTransaction NoteSnapshot(
+                        id = UUID.randomUUID().toString(),
+                        noteId = note.id,
+                        title = "",
+                        content = "",
+                        savedAtMs = now,
+                    )
+                }
+                val record = NoteSnapshotRecord(
+                    id = UUID.randomUUID().toString(),
+                    noteId = note.id,
+                    title = note.title,
+                    content = safeContent,
+                    savedAtMs = now,
+                )
+                db.insertSnapshot(record)
+                val allForNote = db.querySnapshotsForNote(note.id)
+                if (allForNote.size > MAX_SNAPSHOTS_PER_NOTE) {
+                    db.deleteSnapshotsByIds(allForNote.drop(MAX_SNAPSHOTS_PER_NOTE).map { it.id })
+                }
+                record.toModel()
             }
         }
-        record.toModel()
     }
 
     suspend fun getSnapshotsForNote(noteId: String): List<NoteSnapshot> = withContext(Dispatchers.IO) {
+        ensureOpen()
         db.querySnapshotsForNote(noteId).map { it.toModel() }
     }
 
@@ -307,64 +352,96 @@ class DesktopVaultRepository(
     // Diagrams, Ink Notebooks, Flashcards, Custom Planets
     // -------------------------------------------------------------------------
 
-    suspend fun upsertDiagram(doc: DiagramDocument) = withContext(Dispatchers.IO) {
-        db.upsertDiagram(doc.toRecord())
-        _diagrams.value = db.queryAllDiagrams().map { it.toModel() }
+    suspend fun upsertDiagram(doc: DiagramDocument) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.upsertDiagram(doc.toRecord())
+            _diagrams.value = db.queryAllDiagrams().map { it.toModel() }
+        }
     }
 
-    suspend fun deleteDiagram(id: String) = withContext(Dispatchers.IO) {
-        db.deleteDiagram(id)
-        _diagrams.value = db.queryAllDiagrams().map { it.toModel() }
+    suspend fun deleteDiagram(id: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.deleteDiagram(id)
+            _diagrams.value = db.queryAllDiagrams().map { it.toModel() }
+        }
     }
 
-    suspend fun upsertInkNotebook(nb: InkNotebook) = withContext(Dispatchers.IO) {
-        db.upsertInkNotebook(nb.toRecord())
-        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+    suspend fun upsertInkNotebook(nb: InkNotebook) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.upsertInkNotebook(nb.toRecord())
+            _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+        }
     }
 
-    suspend fun deleteInkNotebook(id: String) = withContext(Dispatchers.IO) {
-        db.deleteInkNotebook(id)
-        _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+    suspend fun deleteInkNotebook(id: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.deleteInkNotebook(id)
+            _inkNotebooks.value = db.queryAllInkNotebooks().map { it.toModel() }
+        }
     }
 
-    suspend fun upsertFlashcard(card: FlashcardItem) = withContext(Dispatchers.IO) {
-        db.upsertFlashcard(card.toRecord())
-        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+    suspend fun upsertFlashcard(card: FlashcardItem) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.upsertFlashcard(card.toRecord())
+            _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+        }
     }
 
-    suspend fun deleteFlashcard(id: String) = withContext(Dispatchers.IO) {
-        db.deleteFlashcard(id)
-        _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+    suspend fun deleteFlashcard(id: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.deleteFlashcard(id)
+            _flashcards.value = db.queryAllFlashcards().map { it.toModel() }
+        }
     }
 
-    suspend fun upsertCustomPlanet(planet: CustomPlanetRecord) = withContext(Dispatchers.IO) {
-        db.upsertCustomPlanet(planet.toRecord())
-        _customPlanets.value = db.queryAllCustomPlanets().map { it.toModel() }
+    suspend fun upsertCustomPlanet(planet: CustomPlanetRecord) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.upsertCustomPlanet(planet.toRecord())
+            _customPlanets.value = db.queryAllCustomPlanets().map { it.toModel() }
+        }
     }
 
-    suspend fun deleteCustomPlanet(id: String) = withContext(Dispatchers.IO) {
-        db.deleteCustomPlanet(id)
-        _customPlanets.value = db.queryAllCustomPlanets().map { it.toModel() }
+    suspend fun deleteCustomPlanet(id: String) = writeMutex.withLock {
+        withContext(Dispatchers.IO) {
+            ensureOpen()
+            db.deleteCustomPlanet(id)
+            _customPlanets.value = db.queryAllCustomPlanets().map { it.toModel() }
+        }
     }
 
     // -------------------------------------------------------------------------
     // Gamification & Desktop Settings (kv_meta)
     // -------------------------------------------------------------------------
 
-    suspend fun updateGamification(transform: (GamificationState) -> GamificationState) = metaMutex.withLock {
+    suspend fun updateGamification(transform: (GamificationState) -> GamificationState) = writeMutex.withLock {
         withContext(Dispatchers.IO) {
-            val current = loadGamificationSync()
-            val next = sanitizeGamification(transform(current))
-            db.putMeta(META_GAMIFICATION, json.encodeToString(next))
+            ensureOpen()
+            val next = db.withTransaction {
+                val current = loadGamificationSync()
+                val updated = sanitizeGamification(transform(current))
+                db.putMeta(META_GAMIFICATION, json.encodeToString(updated))
+                updated
+            }
             _gamification.value = next
         }
     }
 
-    suspend fun updateSettings(transform: (DesktopAppSettings) -> DesktopAppSettings) = metaMutex.withLock {
+    suspend fun updateSettings(transform: (DesktopAppSettings) -> DesktopAppSettings) = writeMutex.withLock {
         withContext(Dispatchers.IO) {
-            val current = loadSettingsSync()
-            val next = sanitizeSettings(transform(current))
-            db.putMeta(META_SETTINGS, json.encodeToString(next))
+            ensureOpen()
+            val next = db.withTransaction {
+                val current = loadSettingsSync()
+                val updated = sanitizeSettings(transform(current))
+                db.putMeta(META_SETTINGS, json.encodeToString(updated))
+                updated
+            }
             _settings.value = next
         }
     }
@@ -403,12 +480,23 @@ class DesktopVaultRepository(
     // Backup Bundle Export & Atomic Replace (for Task 4)
     // -------------------------------------------------------------------------
 
-    suspend fun replaceAllFromBackup(bundle: MoriyumiBackupBundle) = metaMutex.withLock {
+    suspend fun replaceAllFromBackup(bundle: MoriyumiBackupBundle) = writeMutex.withLock {
         withContext(Dispatchers.IO) {
+            ensureOpen()
             val sanitizedGamification = sanitizeGamification(bundle.gamification)
             val noteRecords = bundle.notes.map { note ->
-                if (note.isSecretLocked && !note.isLockedContentUnavailable) {
-                    encryptNoteToRecord(note)
+                if (note.isSecretLocked) {
+                    val normalized = if (note.isLockedContentUnavailable) {
+                        note.copy(
+                            title = "",
+                            content = "",
+                            checklistItems = emptyList(),
+                            attachments = emptyList(),
+                        )
+                    } else {
+                        note
+                    }
+                    encryptNoteToRecord(normalized)
                 } else {
                     note.toPlainRecord()
                 }
@@ -444,6 +532,7 @@ class DesktopVaultRepository(
     }
 
     suspend fun exportBackupBundle(): MoriyumiBackupBundle = withContext(Dispatchers.IO) {
+        ensureOpen()
         db.withTransaction {
             val allNotes = db.queryAllNotes().map { recordToNote(it, unlockSecret = true) }
             val allFolders = db.queryAllFolders().map { it.toModel() }
@@ -470,9 +559,20 @@ class DesktopVaultRepository(
     }
 
     override fun close() {
-        if (closed.compareAndSet(false, true)) {
+        val shouldCloseDb = synchronized(keyLock) {
+            if (closed) return
+            closed = true
             MoriyumiSecurityEngine.wipe(secretNoteKey)
+            true
+        }
+        if (shouldCloseDb) {
             db.close()
+        }
+    }
+
+    private fun ensureOpen() {
+        synchronized(keyLock) {
+            check(!closed) { "Repository is closed" }
         }
     }
 
@@ -481,6 +581,11 @@ class DesktopVaultRepository(
     // -------------------------------------------------------------------------
 
     private fun prepareNoteRecordForWrite(note: NoteItem): NoteRecord {
+        if (note.isLockedContentUnavailable && !note.isSecretLocked) {
+            throw IllegalStateException(
+                "Cannot clear secret lock on note '${note.id}' while content is locked/unavailable; unlock secret note first",
+            )
+        }
         if (!note.isSecretLocked) {
             return note.toPlainRecord()
         }
@@ -502,12 +607,19 @@ class DesktopVaultRepository(
                     encryptionVersion = existing.encryptionVersion,
                 )
             }
+            return encryptNoteToRecord(
+                note.copy(
+                    title = "",
+                    content = "",
+                    checklistItems = emptyList(),
+                    attachments = emptyList(),
+                ),
+            )
         }
         return encryptNoteToRecord(note)
     }
 
     private fun encryptNoteToRecord(note: NoteItem): NoteRecord {
-        check(!closed.get()) { "Repository is closed" }
         val payload = SecretNotePayload(
             title = note.title,
             content = note.content,
@@ -535,16 +647,19 @@ class DesktopVaultRepository(
     private fun encryptSec03Payload(noteId: String, payloadJson: String): String {
         require(noteId.isNotBlank()) { "noteId must not be blank" }
         val iv = MoriyumiSecurityEngine.generateRandomKeyBytes(GCM_IV_BYTES)
-        val aad = "$SEC03_PREFIX:$noteId"
-        val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
-        cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(secretNoteKey, "AES"), GCMParameterSpec(GCM_TAG_BITS, iv))
-        cipher.updateAAD(aad.toByteArray(Charsets.UTF_8))
-        val ciphertext = cipher.doFinal(payloadJson.toByteArray(Charsets.UTF_8))
+        val aadBytes = "$SEC03_PREFIX:$noteId".toByteArray(Charsets.UTF_8)
+        val plaintextBytes = payloadJson.toByteArray(Charsets.UTF_8)
+        val ciphertext = synchronized(keyLock) {
+            check(!closed) { "Repository is closed" }
+            val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
+            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(secretNoteKey, "AES"), GCMParameterSpec(GCM_TAG_BITS, iv))
+            cipher.updateAAD(aadBytes)
+            cipher.doFinal(plaintextBytes)
+        }
         return "$SEC03_PREFIX:${iv.toHex()}:${ciphertext.toHex()}"
     }
 
     private fun decryptSec03Payload(noteId: String, envelope: String): SecretNotePayload {
-        check(!closed.get()) { "Repository is closed" }
         val parts = envelope.trim().split(":")
         require(parts.size == 3 && parts[0] == SEC03_PREFIX) { "Invalid SEC-03 payload envelope" }
         val iv = parts[1].hexToBytes()
@@ -552,12 +667,15 @@ class DesktopVaultRepository(
         val ciphertext = parts[2].hexToBytes()
         require(ciphertext.size >= GCM_MIN_CIPHERTEXT_BYTES) { "Corrupted SEC-03 ciphertext" }
 
-        val aad = "$SEC03_PREFIX:$noteId"
-        val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
-        cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(secretNoteKey, "AES"), GCMParameterSpec(GCM_TAG_BITS, iv))
-        cipher.updateAAD(aad.toByteArray(Charsets.UTF_8))
-        val plaintext = String(cipher.doFinal(ciphertext), Charsets.UTF_8)
-        return json.decodeFromString<SecretNotePayload>(plaintext)
+        val aadBytes = "$SEC03_PREFIX:$noteId".toByteArray(Charsets.UTF_8)
+        val plaintextBytes = synchronized(keyLock) {
+            check(!closed) { "Repository is closed" }
+            val cipher = Cipher.getInstance(AES_GCM_TRANSFORMATION)
+            cipher.init(Cipher.DECRYPT_MODE, SecretKeySpec(secretNoteKey, "AES"), GCMParameterSpec(GCM_TAG_BITS, iv))
+            cipher.updateAAD(aadBytes)
+            cipher.doFinal(ciphertext)
+        }
+        return json.decodeFromString<SecretNotePayload>(String(plaintextBytes, Charsets.UTF_8))
     }
 
     private fun recordToNote(record: NoteRecord, unlockSecret: Boolean): NoteItem {
