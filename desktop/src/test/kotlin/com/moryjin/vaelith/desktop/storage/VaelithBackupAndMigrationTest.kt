@@ -770,4 +770,162 @@ class VaelithBackupAndMigrationTest {
             }
         }
     }
+
+    @Test
+    fun portableReExportCleansStaleWalShmAndKeyFilesAndRejectsParentVaultTarget() = runTest {
+        val parentRoot = tempFolder.newFolder("portable-parent-guard").toPath()
+        val activeVaultDir = parentRoot.resolve("VaelithData")
+        Files.createDirectories(activeVaultDir)
+        val dpapi = FakeSecretProtector()
+        val keyManager = VaultKeyManager(activeVaultDir, VaultStorageMode.STANDARD, dpapi)
+        val keys = keyManager.unlockOrInitialize() as UnlockResult.Success
+
+        val reExportTarget = tempFolder.newFolder("existing-portable-usb").toPath()
+        val reExportDataDir = reExportTarget.resolve("VaelithData")
+        Files.createDirectories(reExportDataDir)
+
+        // Plant stale SQLite sidecars and conflicting non-portable keyfiles in existing portable folder
+        val staleFiles = listOf(
+            "vaelith.db-wal",
+            "vaelith.db-shm",
+            "vaelith.db-journal",
+            VaultKeyManager.PIN_KEY_FILE,
+            VaultKeyManager.DPAPI_KEY_FILE,
+        )
+        staleFiles.forEach { name ->
+            Files.writeString(reExportDataDir.resolve(name), "STALE-CORRUPT-$name", Charsets.UTF_8)
+        }
+
+        VaelithDesktopDatabase(activeVaultDir.resolve("vaelith.db"), keys.dbKeyHex).use { db ->
+            DesktopVaultRepository(activeVaultDir, db, keys.secretNoteKey).use { repo ->
+                repo.upsertNote(
+                    NoteItem(
+                        id = "n-live-1",
+                        title = "ملاحظة حية محمية",
+                        content = "محتوى يجب أن ينجو من إعادة التصدير",
+                    ),
+                )
+                val backupService = VaelithBackupService(repo, keyManager)
+
+                // 1) Reverse containment: targetDir == vaultDir.parent (so targetDataDir == activeVaultDir) MUST be rejected
+                assertTrue(
+                    "Exporting to parent of active vaultDir must be rejected",
+                    runCatching {
+                        backupService.exportPortableBundle(
+                            appImageDir = null,
+                            targetDir = parentRoot,
+                            dbKeyHex = keys.dbKeyHex,
+                            secretNoteKey = keys.secretNoteKey,
+                            portablePin = "987654",
+                        )
+                    }.isFailure,
+                )
+                assertTrue(
+                    "Exporting to active vaultDir itself must be rejected",
+                    runCatching {
+                        backupService.exportPortableBundle(
+                            appImageDir = null,
+                            targetDir = activeVaultDir,
+                            dbKeyHex = keys.dbKeyHex,
+                            secretNoteKey = keys.secretNoteKey,
+                            portablePin = "987654",
+                        )
+                    }.isFailure,
+                )
+                assertEquals("ملاحظة حية محمية", repo.getNoteById("n-live-1")?.title)
+
+                // 2) Re-exporting to existing portable folder MUST remove stale WAL/SHM/journal & conflicting keyfiles
+                backupService.exportPortableBundle(
+                    appImageDir = null,
+                    targetDir = reExportTarget,
+                    dbKeyHex = keys.dbKeyHex,
+                    secretNoteKey = keys.secretNoteKey,
+                    portablePin = "987654",
+                )
+            }
+        }
+
+        staleFiles.forEach { name ->
+            assertFalse(
+                "Stale file $name must be deleted on portable re-export",
+                Files.exists(reExportDataDir.resolve(name)),
+            )
+        }
+        assertTrue(Files.isRegularFile(reExportTarget.resolve("portable.flag")))
+        assertTrue(Files.isRegularFile(reExportDataDir.resolve("vaelith.db")))
+        assertTrue(Files.isRegularFile(reExportDataDir.resolve(VaultKeyManager.PORTABLE_KEY_FILE)))
+
+        // Re-exported portable bundle opens cleanly without mode mismatch or WAL corruption
+        val portableKm = VaultKeyManager(reExportDataDir, VaultStorageMode.PORTABLE, FailingSecretProtector())
+        val unlocked = portableKm.unlockOrInitialize(pin = "987654") as UnlockResult.Success
+        VaelithDesktopDatabase(reExportDataDir.resolve("vaelith.db"), unlocked.dbKeyHex).use { portableDb ->
+            DesktopVaultRepository(reExportDataDir, portableDb, unlocked.secretNoteKey).use { portableRepo ->
+                assertEquals("ملاحظة حية محمية", portableRepo.getNoteById("n-live-1")?.title)
+            }
+        }
+    }
+
+    @Test
+    fun unrelatedVersionOnlyJsonIsRejectedWithoutWipingVaultAndEmptyVaultRoundTripsCleanly() = runTest {
+        val dpapi = FakeSecretProtector()
+        val vaultDir = tempFolder.newFolder("version-guard-vault").toPath()
+        val keyManager = VaultKeyManager(vaultDir, VaultStorageMode.STANDARD, dpapi)
+        val keys = keyManager.unlockOrInitialize() as UnlockResult.Success
+
+        val unrelatedVersionFile = tempFolder.root.toPath().resolve("other-app-tasks.json")
+        val unrelatedBytes = """{"version": 2, "tasks": []}""".toByteArray(Charsets.UTF_8)
+        Files.write(unrelatedVersionFile, unrelatedBytes)
+
+        // 1) Unrelated JSON with a lone "version" key must NOT wipe an existing vault
+        VaelithDesktopDatabase(vaultDir.resolve("vaelith.db"), keys.dbKeyHex).use { db ->
+            DesktopVaultRepository(vaultDir, db, keys.secretNoteKey).use { repo ->
+                repo.upsertNote(
+                    NoteItem(
+                        id = "n-keep",
+                        title = "ملاحظة يجب ألا تُمسح",
+                        content = "محتوى محفوظ بأمان",
+                    ),
+                )
+                val backupService = VaelithBackupService(repo, keyManager)
+                val result = runCatching { backupService.importMoriOrJson(unrelatedVersionFile) }
+                assertTrue("Unrelated JSON with only 'version' key must be rejected", result.isFailure)
+                assertEquals(1, repo.activeSummaries.value.size)
+                assertEquals("ملاحظة يجب ألا تُمسح", repo.getNoteById("n-keep")?.title)
+            }
+        }
+
+        // 2) LegacyV6VaultMigrator must also reject {"version": 2, "tasks": []} cleanly without altering file
+        val emptyVaultDir = tempFolder.newFolder("empty-roundtrip-vault").toPath()
+        val emptyKm = VaultKeyManager(emptyVaultDir, VaultStorageMode.STANDARD, dpapi)
+        val emptyKeys = emptyKm.unlockOrInitialize() as UnlockResult.Success
+
+        val emptyPlainFile = tempFolder.root.toPath().resolve("empty-vault.json")
+        val emptyMoriFile = tempFolder.root.toPath().resolve("empty-vault.mori")
+
+        VaelithDesktopDatabase(emptyVaultDir.resolve("vaelith.db"), emptyKeys.dbKeyHex).use { db ->
+            DesktopVaultRepository(emptyVaultDir, db, emptyKeys.secretNoteKey).use { repo ->
+                val migrator = LegacyV6VaultMigrator(dpapi = dpapi)
+                val migReport = migrator.migrateIfNeeded(unrelatedVersionFile, repo)
+                assertEquals(MigrationStatus.CORRUPT_OR_UNREADABLE, migReport.status)
+                assertArrayEquals(unrelatedBytes, Files.readAllBytes(unrelatedVersionFile))
+
+                // 3) Empty vault exports explicitly encode defaults ("version": 7, "notes": [], ...) and round-trip cleanly
+                val backupService = VaelithBackupService(repo, emptyKm)
+                backupService.exportPlainJson(emptyPlainFile)
+                backupService.exportMoriV3(emptyMoriFile, "empty-vault-pass-2026")
+
+                val plainJsonText = Files.readString(emptyPlainFile, Charsets.UTF_8)
+                assertTrue("Empty vault JSON must explicitly include version", plainJsonText.contains("\"version\""))
+                assertTrue("Empty vault JSON must explicitly include notes array", plainJsonText.contains("\"notes\""))
+
+                val plainReport = backupService.importMoriOrJson(emptyPlainFile)
+                assertEquals(7, plainReport.version)
+                assertEquals(0, plainReport.notesCount)
+
+                val moriReport = backupService.importMoriOrJson(emptyMoriFile, "empty-vault-pass-2026")
+                assertEquals(7, moriReport.version)
+                assertEquals(0, moriReport.notesCount)
+            }
+        }
+    }
 }

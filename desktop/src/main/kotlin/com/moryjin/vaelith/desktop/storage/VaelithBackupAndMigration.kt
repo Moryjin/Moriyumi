@@ -1,6 +1,5 @@
 package com.moryjin.vaelith.desktop.storage
 
-import com.moryjin.moriyumi.core.data.MoriyumiBackupEngine
 import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
 import com.moryjin.moriyumi.core.data.MoriyumiMarkdownVaultEngine
 import com.moryjin.moriyumi.core.model.MoriyumiBackupBundle
@@ -11,6 +10,7 @@ import com.moryjin.vaelith.desktop.win32.SecretProtector
 import com.moryjin.vaelith.desktop.win32.WindowsDpapiBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import org.sqlite.mc.SQLiteMCSqlCipherConfig
@@ -105,7 +105,7 @@ class VaelithBackupService(
     suspend fun exportMoriV3(targetFile: Path, passphrase: String) = withContext(Dispatchers.IO) {
         require(passphrase.isNotBlank()) { "Passphrase must not be blank for MYV3 encrypted backup" }
         val bundle = repo.exportBackupBundle()
-        val rawJson = MoriyumiBackupEngine.encode(bundle)
+        val rawJson = EXPORT_BACKUP_JSON.encodeToString(bundle)
         val encryptedEnvelope = MoriyumiSecurityEngine.encryptAesGcmHex(rawJson, passphrase)
         atomicWriteBytes(targetFile, encryptedEnvelope.toByteArray(Charsets.UTF_8))
     }
@@ -114,7 +114,7 @@ class VaelithBackupService(
         val bundle = repo.exportBackupBundle()
         // SEC-06: never write secret-locked notes into plaintext JSON backups
         val safeBundle = bundle.copy(notes = bundle.notes.filterNot { it.isSecretLocked })
-        val rawJson = MoriyumiBackupEngine.encode(safeBundle)
+        val rawJson = EXPORT_BACKUP_JSON.encodeToString(safeBundle)
         atomicWriteBytes(targetFile, rawJson.toByteArray(Charsets.UTF_8))
     }
 
@@ -203,13 +203,22 @@ class VaelithBackupService(
 
         val normalizedTarget = targetDir.toAbsolutePath().normalize()
         val normalizedVault = repo.vaultDir.toAbsolutePath().normalize()
-        require(!normalizedTarget.startsWith(normalizedVault)) {
-            "Portable target directory must not be inside the active vault directory"
+        val targetDataDir = normalizedTarget.resolve(PORTABLE_DATA_DIR_NAME).normalize()
+        require(
+            !normalizedTarget.startsWith(normalizedVault) &&
+                !normalizedVault.startsWith(normalizedTarget) &&
+                !targetDataDir.startsWith(normalizedVault) &&
+                !normalizedVault.startsWith(targetDataDir),
+        ) {
+            "Portable target directory must not overlap with or contain the active vault directory"
         }
         if (appImageDir != null) {
             val normalizedAppImage = appImageDir.toAbsolutePath().normalize()
-            require(!normalizedTarget.startsWith(normalizedAppImage)) {
-                "Portable target directory must not be inside appImageDir"
+            require(
+                !normalizedTarget.startsWith(normalizedAppImage) &&
+                    !normalizedAppImage.startsWith(normalizedTarget),
+            ) {
+                "Portable target directory must not overlap with appImageDir"
             }
         }
 
@@ -219,7 +228,6 @@ class VaelithBackupService(
         }
 
         Files.createDirectories(normalizedTarget)
-        val targetDataDir = normalizedTarget.resolve(PORTABLE_DATA_DIR_NAME)
         Files.createDirectories(targetDataDir)
 
         // 1. Copy desktop app runtime binaries if provided (skip VaelithData and portable.flag)
@@ -231,12 +239,23 @@ class VaelithBackupService(
             )
         }
 
-        // 2. Checkpoint live SQLCipher WAL so vaelith.db holds all committed transactions, then copy atomically
+        // 2. Remove stale SQLite WAL/SHM/journal sidecars and non-portable keyfiles before writing fresh artifacts
+        listOf(
+            "$DB_FILE_NAME-wal",
+            "$DB_FILE_NAME-shm",
+            "$DB_FILE_NAME-journal",
+            VaultKeyManager.PIN_KEY_FILE,
+            VaultKeyManager.DPAPI_KEY_FILE,
+        ).forEach { staleFileName ->
+            Files.deleteIfExists(targetDataDir.resolve(staleFileName))
+        }
+
+        // 3. Checkpoint live SQLCipher WAL so vaelith.db holds all committed transactions, then copy atomically
         checkpointSqliteWal(sourceDb, normalizedHex)
         val targetDb = targetDataDir.resolve(DB_FILE_NAME)
         copyFileAtomically(sourceDb, targetDb)
 
-        // 3. Copy attachments/ if present
+        // 4. Copy attachments/ if present
         val sourceAttachments = normalizedVault.resolve(ATTACHMENTS_DIR_NAME)
         if (Files.isDirectory(sourceAttachments)) {
             copyDirectoryRecursively(
@@ -245,7 +264,7 @@ class VaelithBackupService(
             )
         }
 
-        // 4. Write VaelithData/vault.key.portable re-wrapped with PBKDF2-PIN (cross-PC portable)
+        // 5. Write VaelithData/vault.key.portable re-wrapped with PBKDF2-PIN (cross-PC portable)
         keyManager.exportPortableKeyBundle(
             targetDir = targetDataDir,
             currentDbKeyHex = normalizedHex,
@@ -253,7 +272,7 @@ class VaelithBackupService(
             portablePin = portablePin,
         )
 
-        // 5. Write portable.flag LAST once all portable bundle artifacts are durably in place
+        // 6. Write portable.flag LAST once all portable bundle artifacts are durably in place
         atomicWriteBytes(
             target = normalizedTarget.resolve(PORTABLE_FLAG_FILE_NAME),
             content = "VAELITH-PORTABLE-V1\n".toByteArray(Charsets.UTF_8),
@@ -597,15 +616,18 @@ class DesktopMarkdownMirrorService(
 // Shared Internal Helpers (Bundle Validation, Media Audit, Atomic I/O, Paths)
 // -----------------------------------------------------------------------------
 
+private val EXPORT_BACKUP_JSON = Json {
+    prettyPrint = true
+    encodeDefaults = true
+}
+
 private val LENIENT_BACKUP_JSON = Json {
     ignoreUnknownKeys = true
     isLenient = true
     coerceInputValues = true
 }
 
-private val RECOGNIZED_BUNDLE_KEYS = setOf(
-    "version",
-    "exportedAtMs",
+private val VAULT_DOMAIN_BUNDLE_KEYS = setOf(
     "notes",
     "folders",
     "tags",
@@ -631,7 +653,7 @@ private fun decodeBundleStrictly(plainJson: String): Result<MoriyumiBackupBundle
     }
     val element = Json.parseToJsonElement(trimmed)
     val obj = element as? JsonObject ?: error("Backup root element must be a JSON object")
-    require(obj.keys.any { it in RECOGNIZED_BUNDLE_KEYS }) {
+    require(obj.keys.any { it in VAULT_DOMAIN_BUNDLE_KEYS }) {
         "JSON object is not a recognized Moriyumi/Vaelith backup bundle"
     }
     LENIENT_BACKUP_JSON.decodeFromString<MoriyumiBackupBundle>(trimmed)
