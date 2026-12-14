@@ -62,4 +62,14 @@
   1. تفكيك أي دالة `@Composable` كبيرة إلى دوال فرعية متماسكة (`NoteEditorPropertiesSection`, `NoteEditorFormattingRibbon`, إلخ) لإبقاء عدد السجلات المحلية منخفضاً وتسريع إعادة التركيب.
   2. اختبار فتح الشاشات الرئيسية فعلياً على المحاكي + إجراء فحص بصري للّقطات (`Visual QA`) قبل أي إصدار لمتجر `Google Play`.
 
+---
+
+## 7. حجب اكتشاف `Google Drive` على أندرويد 11+ بسبب غياب `<queries>` في `AndroidManifest.xml`
+
+- **الخطأ / الملاحظة (`Mistake`)**: كان زر **«نسخ إلى Drive»** يستدعي `baseIntent.resolveActivity(packageManager)` للتحقق من وجود `com.google.android.apps.docs`، لكنه كان يرجع `null` دائماً على أندرويد `11+` (`API 30–36`) مما يجبره على فتح قائمة المشاركة العامة بدلاً من فتح نافذة **«تحميل إلى Drive»** مباشرة.
+- **السبب الجذري (`Root Cause`)**: منذ أندرويد `11`، يفرض النظام فلترة رؤية الحزم (`Package Visibility`) على `resolveActivity` ما لم يُعلن التطبيق صراحةً عن الحزمة المستهدفة داخل `<queries>` في `AndroidManifest.xml`.
+- **بروتوكول الوقاية (`Future Prevention Protocol`)**:
+  1. التصريح الصريح بـ `<queries><package android:name="com.google.android.apps.docs" /></queries>` داخل `AndroidManifest.xml` (صفر صلاحيات إضافية وصفر إذن إنترنت) مع حماية `runCatching` للرجوع إلى `Intent.createChooser` عند تعذّر التشغيل.
+  2. التحقق الحي من استدعاء `UploadMenuActivity` على جهاز أندرويد حقيقي عند أي تعديل على مسار النسخ الاحتياطي.
+
 </div>
