@@ -358,4 +358,126 @@ class VaultKeyManagerTest {
         assertTrue("Expected CorruptedKeyFile on cross-mode keyfile swap, got $swapRes", swapRes is UnlockResult.CorruptedKeyFile)
         assertArrayEquals(sentinel, Files.readAllBytes(swappedDb))
     }
+
+    @Test
+    fun openingPortableVaultInStandardModeReturnsModeMismatchWithoutModifyingFiles() {
+        val vaultDir = tempFolder.newFolder("portable-opened-as-standard").toPath()
+        val portableManager = VaultKeyManager(vaultDir, VaultStorageMode.PORTABLE, FailingSecretProtector())
+        portableManager.unlockOrInitialize(pin = "654321") as UnlockResult.Success
+
+        val dbFile = vaultDir.resolve("vaelith.db")
+        val dbSentinel = "PORTABLE-DB-SENTINEL-MUST-NOT-REINIT".toByteArray(Charsets.UTF_8)
+        Files.write(dbFile, dbSentinel)
+        val portableKeyFile = vaultDir.resolve("vault.key.portable")
+        val portableKeySnapshot = Files.readAllBytes(portableKeyFile)
+
+        val standardManager = VaultKeyManager(vaultDir, VaultStorageMode.STANDARD, FakeSecretProtector())
+        val state = standardManager.inspectState()
+        assertEquals(VaultStorageMode.STANDARD, state.mode)
+        assertTrue(state.initialized)
+        assertTrue(state.pinRequired)
+        assertTrue(state.keyFileExists)
+
+        val unlockNull = standardManager.unlockOrInitialize(pin = null)
+        assertTrue("Expected CorruptedKeyFile on mode mismatch, got $unlockNull", unlockNull is UnlockResult.CorruptedKeyFile)
+        assertTrue((unlockNull as UnlockResult.CorruptedKeyFile).reason.contains("Mode mismatch"))
+        assertTrue(unlockNull.reason.contains("vault.key.portable"))
+
+        val unlockWithPin = standardManager.unlockOrInitialize(pin = "654321")
+        assertTrue("Expected CorruptedKeyFile on mode mismatch with PIN, got $unlockWithPin", unlockWithPin is UnlockResult.CorruptedKeyFile)
+
+        val changePinRes = standardManager.enableOrChangePin(currentPin = "654321", newPin = "987654")
+        assertTrue("Expected CorruptedKeyFile on enableOrChangePin mode mismatch, got $changePinRes", changePinRes is UnlockResult.CorruptedKeyFile)
+
+        val disablePinRes = standardManager.disablePin(currentPin = "654321")
+        assertTrue("Expected CorruptedKeyFile on disablePin mode mismatch, got $disablePinRes", disablePinRes is UnlockResult.CorruptedKeyFile)
+
+        assertArrayEquals(dbSentinel, Files.readAllBytes(dbFile))
+        assertArrayEquals(portableKeySnapshot, Files.readAllBytes(portableKeyFile))
+        assertFalse(Files.exists(vaultDir.resolve("vault.key.dpapi")))
+        assertFalse(Files.exists(vaultDir.resolve("vault.key.pin")))
+    }
+
+    @Test
+    fun openingPinStandardVaultInPortableModeReturnsModeMismatchWithoutModifyingFiles() {
+        val vaultDir = tempFolder.newFolder("standard-pin-opened-as-portable").toPath()
+        val standardManager = VaultKeyManager(vaultDir, VaultStorageMode.STANDARD, FakeSecretProtector())
+        standardManager.unlockOrInitialize(pin = "246810") as UnlockResult.Success
+
+        val dbFile = vaultDir.resolve("vaelith.db")
+        val dbSentinel = "STANDARD-PIN-DB-SENTINEL-MUST-NOT-REINIT".toByteArray(Charsets.UTF_8)
+        Files.write(dbFile, dbSentinel)
+        val pinKeyFile = vaultDir.resolve("vault.key.pin")
+        val pinKeySnapshot = Files.readAllBytes(pinKeyFile)
+
+        val portableManager = VaultKeyManager(vaultDir, VaultStorageMode.PORTABLE, FailingSecretProtector())
+        val state = portableManager.inspectState()
+        assertEquals(VaultStorageMode.PORTABLE, state.mode)
+        assertTrue(state.initialized)
+        assertTrue(state.pinRequired)
+        assertTrue(state.keyFileExists)
+
+        val unlockNull = portableManager.unlockOrInitialize(pin = null)
+        assertTrue("Expected CorruptedKeyFile on mode mismatch, got $unlockNull", unlockNull is UnlockResult.CorruptedKeyFile)
+        assertTrue((unlockNull as UnlockResult.CorruptedKeyFile).reason.contains("Mode mismatch"))
+        assertTrue(unlockNull.reason.contains("vault.key.pin"))
+
+        val unlockWithPin = portableManager.unlockOrInitialize(pin = "246810")
+        assertTrue("Expected CorruptedKeyFile on mode mismatch with PIN, got $unlockWithPin", unlockWithPin is UnlockResult.CorruptedKeyFile)
+
+        val changePinRes = portableManager.enableOrChangePin(currentPin = "246810", newPin = "987654")
+        assertTrue("Expected CorruptedKeyFile on enableOrChangePin mode mismatch, got $changePinRes", changePinRes is UnlockResult.CorruptedKeyFile)
+
+        val disablePinRes = portableManager.disablePin(currentPin = "246810", allowTemporaryDpapiFallback = true)
+        assertTrue("Expected CorruptedKeyFile on disablePin mode mismatch, got $disablePinRes", disablePinRes is UnlockResult.CorruptedKeyFile)
+
+        assertArrayEquals(dbSentinel, Files.readAllBytes(dbFile))
+        assertArrayEquals(pinKeySnapshot, Files.readAllBytes(pinKeyFile))
+        assertFalse(Files.exists(vaultDir.resolve("vault.key.portable")))
+        assertFalse(Files.exists(vaultDir.resolve("vault.key.dpapi")))
+    }
+
+    @Test
+    fun successfulPinUnlockSelfHealsStaleResidualDpapiKeyFile() {
+        // 1) Standard Mode: stale vault.key.dpapi lingering beside vault.key.pin
+        val stdDir = tempFolder.newFolder("stale-dpapi-standard").toPath()
+        val protector = FakeSecretProtector()
+        val stdManager = VaultKeyManager(stdDir, VaultStorageMode.STANDARD, protector)
+        val initial = stdManager.unlockOrInitialize() as UnlockResult.Success
+        val staleDpapiBytes = Files.readAllBytes(stdDir.resolve("vault.key.dpapi"))
+        stdManager.enableOrChangePin(currentPin = null, newPin = "314159") as UnlockResult.Success
+
+        // Simulate crash/failed deletion leaving vault.key.dpapi behind
+        val stdStaleDpapi = stdDir.resolve("vault.key.dpapi")
+        Files.write(stdStaleDpapi, staleDpapiBytes)
+        assertTrue(Files.exists(stdStaleDpapi))
+
+        // Failed PIN unlock must NOT delete residual files
+        assertEquals(UnlockResult.InvalidPin, stdManager.unlockOrInitialize(pin = "000000"))
+        assertTrue(Files.exists(stdStaleDpapi))
+
+        // Successful PIN unlock self-heals by removing stale vault.key.dpapi
+        val unlockedStd = stdManager.unlockOrInitialize(pin = "314159") as UnlockResult.Success
+        assertEquals(initial.dbKeyHex, unlockedStd.dbKeyHex)
+        assertArrayEquals(initial.secretNoteKey, unlockedStd.secretNoteKey)
+        assertFalse("Stale vault.key.dpapi should be self-healed on successful PIN unlock", Files.exists(stdStaleDpapi))
+        assertTrue(Files.exists(stdDir.resolve("vault.key.pin")))
+
+        // 2) Portable Mode: stale vault.key.dpapi lingering beside vault.key.portable
+        val portDir = tempFolder.newFolder("stale-dpapi-portable").toPath()
+        val portManager = VaultKeyManager(portDir, VaultStorageMode.PORTABLE, FailingSecretProtector())
+        val portInitial = portManager.unlockOrInitialize(pin = "271828") as UnlockResult.Success
+        val portStaleDpapi = portDir.resolve("vault.key.dpapi")
+        Files.write(portStaleDpapi, staleDpapiBytes)
+        assertTrue(Files.exists(portStaleDpapi))
+
+        assertEquals(UnlockResult.InvalidPin, portManager.unlockOrInitialize(pin = "999999"))
+        assertTrue(Files.exists(portStaleDpapi))
+
+        val unlockedPort = portManager.unlockOrInitialize(pin = "271828") as UnlockResult.Success
+        assertEquals(portInitial.dbKeyHex, unlockedPort.dbKeyHex)
+        assertArrayEquals(portInitial.secretNoteKey, unlockedPort.secretNoteKey)
+        assertFalse("Stale vault.key.dpapi should be self-healed on successful portable PIN unlock", Files.exists(portStaleDpapi))
+        assertTrue(Files.exists(portDir.resolve("vault.key.portable")))
+    }
 }

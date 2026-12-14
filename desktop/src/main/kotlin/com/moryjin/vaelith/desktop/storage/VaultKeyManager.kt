@@ -83,7 +83,7 @@ class VaultKeyManager(
         val hasPortable = Files.exists(portableKeyFile)
         return when (mode) {
             VaultStorageMode.STANDARD -> when {
-                hasPin -> VaultKeyState(
+                hasPin || hasPortable -> VaultKeyState(
                     mode = mode,
                     initialized = true,
                     pinRequired = true,
@@ -103,7 +103,7 @@ class VaultKeyManager(
                 )
             }
             VaultStorageMode.PORTABLE -> when {
-                hasPortable -> VaultKeyState(
+                hasPortable || hasPin -> VaultKeyState(
                     mode = mode,
                     initialized = true,
                     pinRequired = true,
@@ -129,14 +129,15 @@ class VaultKeyManager(
         pin: String? = null,
         allowTemporaryDpapiFallback: Boolean = false,
     ): UnlockResult {
+        detectModeMismatch()?.let { return it }
         return when (mode) {
             VaultStorageMode.STANDARD -> when {
-                Files.exists(pinKeyFile) -> unlockWrappedFile(pinKeyFile, VaultStorageMode.STANDARD, pin)
+                Files.exists(pinKeyFile) -> unlockWrappedAndHealDpapi(pinKeyFile, VaultStorageMode.STANDARD, pin)
                 Files.exists(dpapiKeyFile) -> unlockDpapiFile(dpapiKeyFile)
                 else -> initializeStandard(pin)
             }
             VaultStorageMode.PORTABLE -> when {
-                Files.exists(portableKeyFile) -> unlockWrappedFile(portableKeyFile, VaultStorageMode.PORTABLE, pin)
+                Files.exists(portableKeyFile) -> unlockWrappedAndHealDpapi(portableKeyFile, VaultStorageMode.PORTABLE, pin)
                 Files.exists(dpapiKeyFile) -> unlockDpapiFile(dpapiKeyFile)
                 else -> initializePortable(pin, allowTemporaryDpapiFallback)
             }
@@ -182,7 +183,8 @@ class VaultKeyManager(
             )
             atomicWriteBytes(targetKeyFile, envelope.toByteArray(Charsets.UTF_8))
             // Remove DPAPI keyfile only AFTER the PIN-wrapped keyfile is durably moved into place.
-            Files.deleteIfExists(dpapiKeyFile)
+            // If deletion transiently fails (e.g., AV file lock), the next successful PIN unlock self-heals it.
+            runCatching { Files.deleteIfExists(dpapiKeyFile) }
             succeeded = true
             return unlocked
         } finally {
@@ -197,6 +199,8 @@ class VaultKeyManager(
         currentPin: String,
         allowTemporaryDpapiFallback: Boolean = false,
     ): UnlockResult {
+        detectModeMismatch()?.let { return it }
+
         if (mode == VaultStorageMode.PORTABLE && !allowTemporaryDpapiFallback) {
             return UnlockResult.PinRequired
         }
@@ -270,16 +274,43 @@ class VaultKeyManager(
         }
     }
 
-    private fun unlockExisting(pin: String?): UnlockResult = when (mode) {
-        VaultStorageMode.STANDARD -> when {
-            Files.exists(pinKeyFile) -> unlockWrappedFile(pinKeyFile, VaultStorageMode.STANDARD, pin)
-            Files.exists(dpapiKeyFile) -> unlockDpapiFile(dpapiKeyFile)
-            else -> UnlockResult.CorruptedKeyFile("Vault keyfile does not exist")
+    private fun detectModeMismatch(): UnlockResult.CorruptedKeyFile? {
+        val otherKeyFile = when (mode) {
+            VaultStorageMode.STANDARD -> portableKeyFile
+            VaultStorageMode.PORTABLE -> pinKeyFile
         }
-        VaultStorageMode.PORTABLE -> when {
-            Files.exists(portableKeyFile) -> unlockWrappedFile(portableKeyFile, VaultStorageMode.PORTABLE, pin)
-            Files.exists(dpapiKeyFile) -> unlockDpapiFile(dpapiKeyFile)
-            else -> UnlockResult.CorruptedKeyFile("Portable vault keyfile does not exist")
+        return if (Files.exists(otherKeyFile)) {
+            UnlockResult.CorruptedKeyFile("Mode mismatch: found ${otherKeyFile.fileName} in $mode mode")
+        } else {
+            null
+        }
+    }
+
+    private fun unlockWrappedAndHealDpapi(
+        file: Path,
+        expectedMode: VaultStorageMode,
+        pin: String?,
+    ): UnlockResult {
+        val result = unlockWrappedFile(file, expectedMode, pin)
+        if (result is UnlockResult.Success) {
+            runCatching { Files.deleteIfExists(dpapiKeyFile) }
+        }
+        return result
+    }
+
+    private fun unlockExisting(pin: String?): UnlockResult {
+        detectModeMismatch()?.let { return it }
+        return when (mode) {
+            VaultStorageMode.STANDARD -> when {
+                Files.exists(pinKeyFile) -> unlockWrappedFile(pinKeyFile, VaultStorageMode.STANDARD, pin)
+                Files.exists(dpapiKeyFile) -> unlockDpapiFile(dpapiKeyFile)
+                else -> UnlockResult.CorruptedKeyFile("Vault keyfile does not exist")
+            }
+            VaultStorageMode.PORTABLE -> when {
+                Files.exists(portableKeyFile) -> unlockWrappedFile(portableKeyFile, VaultStorageMode.PORTABLE, pin)
+                Files.exists(dpapiKeyFile) -> unlockDpapiFile(dpapiKeyFile)
+                else -> UnlockResult.CorruptedKeyFile("Portable vault keyfile does not exist")
+            }
         }
     }
 
