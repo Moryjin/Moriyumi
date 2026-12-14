@@ -138,7 +138,11 @@ object MoriyumiNoteTools {
         val canDirectTarget = !targetPackage.isNullOrBlank() &&
             baseIntent.resolveActivity(context.packageManager) != null
         if (canDirectTarget) {
-            context.startActivity(baseIntent)
+            runCatching { context.startActivity(baseIntent) }
+                .onFailure {
+                    baseIntent.setPackage(null)
+                    context.startActivity(Intent.createChooser(baseIntent, chooserTitle))
+                }
         } else {
             baseIntent.setPackage(null)
             context.startActivity(Intent.createChooser(baseIntent, chooserTitle))
