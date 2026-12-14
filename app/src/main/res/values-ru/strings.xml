@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · Быстрая заметка</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · Лес идей и древо навыков</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · 3D Солнечная система</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · Цветной стикер</string>
+    <string name="shortcut_new_note_short" formatted="false">Заметка</string>
+    <string name="shortcut_new_note_long" formatted="false">Создать новую текстовую заметку</string>
+    <string name="shortcut_checklist_short" formatted="false">Список</string>
+    <string name="shortcut_checklist_long" formatted="false">Создать интерактивный список задач</string>
+    <string name="shortcut_ink_short" formatted="false">Чернила</string>
+    <string name="shortcut_ink_long" formatted="false">Открыть блокнот для рукописных заметок</string>
+    <string name="shortcut_calendar_short" formatted="false">Календарь</string>
+    <string name="shortcut_calendar_long" formatted="false">Открыть календарь заметок и задач</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH</string>
+    <string name="widget_planet_title_default" formatted="false">3D Космос знаний</string>
+    <string name="widget_planet_preview_desc" formatted="false">Предпросмотр космоса знаний</string>
+    <string name="widget_planet_subtitle_default" formatted="false">0 узлов · 0 связей</string>
+    <string name="widget_quick_stats_default" formatted="false">Хранилище готово к записям</string>
+    <string name="widget_quick_new_btn" formatted="false">+ Новая заметка</string>
+    <string name="widget_sticky_title_default" formatted="false">Стикер</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 Стикер</string>
+    <string name="widget_sticky_body_default" formatted="false">Закрепите цветную заметку или список</string>
+    <string name="widget_tree_title_default" formatted="false">Древо идей</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 Семя</string>
+    <string name="widget_tree_preview_desc" formatted="false">Предпросмотр древа идей</string>
+    <string name="widget_tree_subtitle_default" formatted="false">Нажмите, чтобы открыть Лес идей</string>
+</resources>

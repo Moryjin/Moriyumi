@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -451,7 +454,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val today = dateKeyOffset(0)
         val time = currentTimeLabel()
         val dayAr = currentArabicDayName()
-        val title = MoriyumiKnowledgeEngine.expandTemplate(template.defaultTitle, template.nameAr, today, time, dayAr)
+        val title = MoriyumiKnowledgeEngine.expandTemplate(template.defaultTitle, tr(template.nameAr), today, time, dayAr)
         val body = MoriyumiKnowledgeEngine.expandTemplate(template.bodyTemplate, title, today, time, dayAr)
         return createNewNote(folderId = folderId, initialTitle = title, initialContent = body)
     }
@@ -463,7 +466,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
             openTab(existing.id)
             return existing.id
         }
-        val journalFolder = folders.value.firstOrNull { it.name.contains("يوميات") }?.id
+        val journalFolder = folders.value.firstOrNull { it.name.contains(tr("يوميات")) }?.id
         return createNewNote(folderId = journalFolder, initialTitle = title, initialContent = "")
     }
 
@@ -544,8 +547,8 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
                 }
                 if (!isQuiet) {
                     newlyMetGoal?.let { (streakDays, metGoal) ->
-                        val escNote = escalatedGoalTo?.let { " · تم ترقية هدفك القادم تلقائياً إلى $it كلمة!" }.orEmpty()
-                        focusCoordinator.setDailyGoalBanner("أنجزت هدف اليوم ($metGoal كلمة)! ستريك: $streakDays يوم (+120 XP)$escNote")
+                        val escNote = escalatedGoalTo?.let { trf(" · تم ترقية هدفك القادم تلقائياً إلى %1\$s كلمة!", it) }.orEmpty()
+                        focusCoordinator.setDailyGoalBanner(trf("أنجزت هدف اليوم (%1\$s كلمة)! ستريك: %2\$s يوم (+120 XP)%3\$s", metGoal, streakDays, escNote))
                     }
                 }
             }
@@ -904,7 +907,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     }
 
     suspend fun createInkNotebook(
-        title: String = "دفتر حبر جديد",
+        title: String = tr("دفتر حبر جديد"),
         template: PaperTemplate = PaperTemplate.RULED,
         coverColorHex: String = "#38BDF8",
         linkedNoteId: String? = null,
@@ -914,7 +917,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val now = System.currentTimeMillis()
         val nb = InkNotebook(
             id = id,
-            title = title.trim().ifBlank { "دفتر حبر جديد" },
+            title = title.trim().ifBlank { tr("دفتر حبر جديد") },
             linkedNoteId = linkedNoteId,
             sourcePdfUri = sourcePdfUri,
             paperTemplate = template,
@@ -930,7 +933,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val existing = storage.getInkNotebookByPdfUri(pdfUri)
         if (existing != null) return existing
         val id = createInkNotebook(
-            title = title.ifBlank { "تعليقات PDF" },
+            title = title.ifBlank { tr("تعليقات PDF") },
             template = PaperTemplate.BLANK,
             sourcePdfUri = pdfUri,
         )
@@ -950,7 +953,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val now = System.currentTimeMillis()
         val note = NoteItem(
             id = id,
-            title = "ملخص $pdfTitle — ص ${pageIndex + 1}",
+            title = trf("ملخص %1\$s — ص %2\$s", pdfTitle, pageIndex + 1),
             content = excerpt.trim(),
             sourcePdfUri = pdfUri,
             sourcePdfPage = pageIndex,
@@ -994,6 +997,16 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun setAppLanguage(tag: String) {
+        val normalized = com.moryjin.moriyumi.core.model.VaelithLanguage.fromTag(tag).tag
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.persistLanguageTagSync(appContext, normalized)
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(appContext, normalized)
+        viewModelScope.launch {
+            storage.updateSettings { it.copy(appLanguage = normalized) }
+            refreshStickyWidgetAsync()
+        }
+    }
+
     fun todayDateKey(): String = dateKeyOffset(0)
 
     fun lastDaysKeys(days: Int = 84): List<String> =
@@ -1009,13 +1022,13 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
 
     private fun currentArabicDayName(): String {
         return when (Calendar.getInstance().get(Calendar.DAY_OF_WEEK)) {
-            Calendar.SATURDAY -> "السبت"
-            Calendar.SUNDAY -> "الأحد"
-            Calendar.MONDAY -> "الاثنين"
-            Calendar.TUESDAY -> "الثلاثاء"
-            Calendar.WEDNESDAY -> "الأربعاء"
-            Calendar.THURSDAY -> "الخميس"
-            else -> "الجمعة"
+            Calendar.SATURDAY -> tr("السبت")
+            Calendar.SUNDAY -> tr("الأحد")
+            Calendar.MONDAY -> tr("الاثنين")
+            Calendar.TUESDAY -> tr("الثلاثاء")
+            Calendar.WEDNESDAY -> tr("الأربعاء")
+            Calendar.THURSDAY -> tr("الخميس")
+            else -> tr("الجمعة")
         }
     }
 

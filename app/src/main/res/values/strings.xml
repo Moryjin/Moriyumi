@@ -1,16 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">VÆLITH</string>
-    <string name="widget_quick_label">VÆLITH · ملاحظة سريعة</string>
-    <string name="widget_tree_label">VÆLITH · شجرة المهارات والأفكار</string>
-    <string name="widget_planet_label">VÆLITH · المجموعة الشمسية والأرض 3D</string>
-    <string name="widget_sticky_label">VÆLITH · ملاحظة لاصقة ملونة</string>
-    <string name="shortcut_new_note_short">ملاحظة سريعة</string>
-    <string name="shortcut_new_note_long">إنشاء ملاحظة نصية جديدة</string>
-    <string name="shortcut_checklist_short">قائمة مهام</string>
-    <string name="shortcut_checklist_long">إنشاء قائمة مهام تفاعلية</string>
-    <string name="shortcut_ink_short">دفتر حبر</string>
-    <string name="shortcut_ink_long">فتح دفتر الكتابة اليدوية والورق</string>
-    <string name="shortcut_calendar_short">التقويم</string>
-    <string name="shortcut_calendar_long">فتح تقويم الملاحظات والمهام</string>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · Quick Note</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · Idea Forest &amp; Skill Tree</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · 3D Solar System &amp; Earth</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · Color Sticky Note</string>
+    <string name="shortcut_new_note_short" formatted="false">Quick Note</string>
+    <string name="shortcut_new_note_long" formatted="false">Create a new text note</string>
+    <string name="shortcut_checklist_short" formatted="false">Checklist</string>
+    <string name="shortcut_checklist_long" formatted="false">Create an interactive checklist</string>
+    <string name="shortcut_ink_short" formatted="false">Ink Notebook</string>
+    <string name="shortcut_ink_long" formatted="false">Open handwriting &amp; paper notebook</string>
+    <string name="shortcut_calendar_short" formatted="false">Calendar</string>
+    <string name="shortcut_calendar_long" formatted="false">Open notes &amp; tasks calendar</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH</string>
+    <string name="widget_planet_title_default" formatted="false">3D Knowledge Cosmos</string>
+    <string name="widget_planet_preview_desc" formatted="false">Knowledge cosmos preview</string>
+    <string name="widget_planet_subtitle_default" formatted="false">0 nodes · 0 knowledge links</string>
+    <string name="widget_quick_stats_default" formatted="false">Your vault is ready to write</string>
+    <string name="widget_quick_new_btn" formatted="false">+ New Note</string>
+    <string name="widget_sticky_title_default" formatted="false">Sticky Note</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 Sticky</string>
+    <string name="widget_sticky_body_default" formatted="false">Pin any colored note or checklist</string>
+    <string name="widget_tree_title_default" formatted="false">Idea Tree</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 Seed</string>
+    <string name="widget_tree_preview_desc" formatted="false">Idea tree preview</string>
+    <string name="widget_tree_subtitle_default" formatted="false">Tap to open Idea Forest in VÆLITH</string>
 </resources>

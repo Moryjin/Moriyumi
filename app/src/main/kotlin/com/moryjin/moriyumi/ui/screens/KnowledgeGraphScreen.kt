@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.graphics.Paint
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -157,30 +160,12 @@ fun KnowledgeGraphScreen(
     var nodeCap by remember { mutableIntStateOf(DEFAULT_GRAPH_NODE_CAP) }
 
     if (viewMode == MindMapViewMode.SOLAR_SYSTEM) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            SolarSystemAndEarthScreen(
-                vm = vm,
-                onOpenDrawer = onOpenDrawer,
-                onOpenNote = onOpenNote,
-            )
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = Color(0xBB071326),
-                border = BorderStroke(1.dp, Color(0x557BE3FF)),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 8.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .clickable { viewMode = MindMapViewMode.GLOBE_3D },
-            ) {
-                Text(
-                    text = "🕸️ شبكة الروابط",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Color(0xFF9CEBFF),
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
-        }
+        SolarSystemAndEarthScreen(
+            vm = vm,
+            onOpenDrawer = onOpenDrawer,
+            onOpenNote = onOpenNote,
+            onOpenKnowledgeGraph = { viewMode = MindMapViewMode.GLOBE_3D },
+        )
         return
     }
 
@@ -207,8 +192,13 @@ fun KnowledgeGraphScreen(
 
         Column(modifier = Modifier.fillMaxSize()) {
             AtelierTopBar(
-                title = if (viewMode == MindMapViewMode.GLOBE_3D) "كوكب المعرفة 3D" else "شبكة المعرفة",
-                subtitle = "${graphData.nodes.size} عقدة · ${graphData.edges.size} رابط · ${if (viewMode == MindMapViewMode.GLOBE_3D) "حرّك الكوكب واختر أي نقطة!" else "اسحب أي عقدة!"}",
+                title = if (viewMode == MindMapViewMode.GLOBE_3D) tr("كوكب المعرفة 3D") else tr("شبكة المعرفة"),
+                subtitle = trf(
+                    "%1\$s عقدة · %2\$s رابط · %3\$s",
+                    graphData.nodes.size,
+                    graphData.edges.size,
+                    if (viewMode == MindMapViewMode.GLOBE_3D) tr("حرّك الكوكب واختر أي نقطة!") else tr("اسحب أي عقدة!"),
+                ),
                 leading = {
                     Surface(
                         shape = CircleShape,
@@ -217,7 +207,7 @@ fun KnowledgeGraphScreen(
                         modifier = Modifier.size(42.dp),
                     ) {
                         IconButton(onClick = onOpenDrawer) {
-                            Icon(Icons.Rounded.Menu, contentDescription = "مستكشف الخزنة", tint = c.foreground)
+                            Icon(Icons.Rounded.Menu, contentDescription = tr("مستكشف الخزنة"), tint = c.foreground)
                         }
                     }
                 },
@@ -247,14 +237,14 @@ fun KnowledgeGraphScreen(
                                 tint = c.primary,
                                 modifier = Modifier.size(15.dp),
                             )
-                            Text(viewMode.labelAr, style = MaterialTheme.typography.labelSmall, color = c.primary)
+                            Text(tr(viewMode.labelAr), style = MaterialTheme.typography.labelSmall, color = c.primary)
                         }
                     }
                     IconButton(onClick = { resetCounter += 1; selectedNodeId = null }) {
-                        Icon(Icons.Rounded.CenterFocusStrong, contentDescription = "إعادة التوسيط", tint = c.foreground)
+                        Icon(Icons.Rounded.CenterFocusStrong, contentDescription = tr("إعادة التوسيط"), tint = c.foreground)
                     }
                     IconButton(onClick = onOpenQuickSwitcher) {
-                        Icon(Icons.Rounded.Search, contentDescription = "انتقال سريع", tint = c.foreground)
+                        Icon(Icons.Rounded.Search, contentDescription = tr("انتقال سريع"), tint = c.foreground)
                     }
                 },
             )
@@ -269,7 +259,7 @@ fun KnowledgeGraphScreen(
                 AtelierSearchBar(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = "ابحث عن عقدة للتحليق إليها على الكوكب...",
+                    placeholder = tr("ابحث عن عقدة للتحليق إليها على الكوكب..."),
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (hasMoreNodes) {
@@ -284,7 +274,7 @@ fun KnowledgeGraphScreen(
                                     .clickable { nodeCap = (nodeCap + GRAPH_NODE_CAP_STEP).coerceAtMost(MAX_GRAPH_NODE_CAP) },
                             ) {
                                 Text(
-                                    text = "عرض المزيد (+$step · ${cappedNotes.size}/${eligibleNotes.size})",
+                                    text = trf("عرض المزيد (+%1\$s · %2\$s/%3\$s)", step, cappedNotes.size, eligibleNotes.size),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = c.secondary,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
@@ -306,7 +296,7 @@ fun KnowledgeGraphScreen(
                                 },
                         ) {
                             Text(
-                                text = f.labelAr,
+                                text = tr(f.labelAr),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (active) c.onPrimary else c.foreground,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
@@ -321,8 +311,8 @@ fun KnowledgeGraphScreen(
             if (graphData.nodes.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
                     AtelierEmptyState(
-                        title = "لا توجد عقد في هذا العرض",
-                        subtitle = "اربط ملاحظاتك باستخدام [[اسم الملاحظة]] أو الوسوم #وسم لتنمو خريطتك المعرفية هنا.",
+                        title = tr("لا توجد عقد في هذا العرض"),
+                        subtitle = tr("اربط ملاحظاتك باستخدام [[اسم الملاحظة]] أو الوسوم #وسم لتنمو خريطتك المعرفية هنا."),
                     )
                 }
             } else {
@@ -417,7 +407,7 @@ fun KnowledgeGraphScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = note.title.ifBlank { "بدون عنوان" },
+                                            text = note.title.ifBlank { tr("بدون عنوان") },
                                             style = MaterialTheme.typography.titleMedium,
                                             color = c.foreground,
                                             maxLines = 1,
@@ -425,9 +415,9 @@ fun KnowledgeGraphScreen(
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            AtelierChip(label = "${meta.connectionCount} اتصال")
+                                            AtelierChip(label = trf("%1\$s اتصال", meta.connectionCount))
                                             AtelierChip(
-                                                label = "$outgoingCount صادر · $backlinksCount خلفي",
+                                                label = trf("%1\$s صادر · %2\$s خلفي", outgoingCount, backlinksCount),
                                                 containerColor = c.secondarySoft,
                                                 contentColor = c.secondary,
                                             )
@@ -441,7 +431,7 @@ fun KnowledgeGraphScreen(
                                     ) {
                                         Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(5.dp))
-                                        Text("فتح")
+                                        Text(tr("فتح"))
                                     }
                                 }
                             }

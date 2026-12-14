@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -11,6 +14,10 @@ import android.widget.RemoteViews
 class MoriyumiQuickNoteWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(
+            context,
+            com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.readSavedLanguageTag(context),
+        )
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val isLocked = prefs.getBoolean(KEY_APP_LOCKED, false)
         val noteCount = if (isLocked) 0 else prefs.getInt(KEY_NOTE_COUNT, 0)
@@ -20,9 +27,9 @@ class MoriyumiQuickNoteWidget : AppWidgetProvider() {
             views.setTextViewText(
                 R.id.widget_moriyumi_stats,
                 when {
-                    isLocked -> WidgetRedactor.LOCKED_WIDGET_STATS
-                    noteCount > 0 -> "$noteCount ملاحظة · التزام $streak يوم"
-                    else -> "مرسم فاليث جاهز"
+                    isLocked -> tr(WidgetRedactor.LOCKED_WIDGET_STATS)
+                    noteCount > 0 -> trf("%1\$s ملاحظة · التزام %2\$s يوم", noteCount, streak)
+                    else -> tr("مرسم فاليث جاهز")
                 },
             )
             val openAppIntent = Intent(context, MainActivity::class.java).apply {

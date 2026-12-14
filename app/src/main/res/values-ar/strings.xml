@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · ملاحظة سريعة</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · شجرة المهارات والأفكار</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · المجموعة الشمسية والأرض 3D</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · ملاحظة لاصقة ملونة</string>
+    <string name="shortcut_new_note_short" formatted="false">ملاحظة سريعة</string>
+    <string name="shortcut_new_note_long" formatted="false">إنشاء ملاحظة نصية جديدة</string>
+    <string name="shortcut_checklist_short" formatted="false">قائمة مهام</string>
+    <string name="shortcut_checklist_long" formatted="false">إنشاء قائمة مهام تفاعلية</string>
+    <string name="shortcut_ink_short" formatted="false">دفتر حبر</string>
+    <string name="shortcut_ink_long" formatted="false">فتح دفتر الكتابة اليدوية والورق</string>
+    <string name="shortcut_calendar_short" formatted="false">التقويم</string>
+    <string name="shortcut_calendar_long" formatted="false">فتح تقويم الملاحظات والمهام</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH · فاليث</string>
+    <string name="widget_planet_title_default" formatted="false">كوكب المعرفة 3D</string>
+    <string name="widget_planet_preview_desc" formatted="false">معاينة كوكب المعرفة</string>
+    <string name="widget_planet_subtitle_default" formatted="false">0 عقدة · 0 رابط معرفي</string>
+    <string name="widget_quick_stats_default" formatted="false">خزنتك جاهزة للكتابة</string>
+    <string name="widget_quick_new_btn" formatted="false">+ ملاحظة جديدة</string>
+    <string name="widget_sticky_title_default" formatted="false">ملاحظة لاصقة</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 لاصقة</string>
+    <string name="widget_sticky_body_default" formatted="false">ثبّت أي ملاحظة ملونة أو قائمة مهام</string>
+    <string name="widget_tree_title_default" formatted="false">شجرة الأفكار</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 بذرة</string>
+    <string name="widget_tree_preview_desc" formatted="false">معاينة شجرة الأفكار</string>
+    <string name="widget_tree_subtitle_default" formatted="false">اضغط لفتح غابة الأفكار في فاليث</string>
+</resources>

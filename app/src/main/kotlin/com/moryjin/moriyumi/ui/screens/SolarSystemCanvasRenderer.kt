@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.graphics.Paint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -139,10 +142,10 @@ internal fun CreateCustomPlanetDialog(
     Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(24.dp), color = c.surface, border = BorderStroke(1.dp, c.primary.copy(alpha = 0.5f))) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("🪐 إنشاء كوكب جديد في منظومتك", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("اسم الكوكب (مثلاً: روايتي)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = subtitle, onValueChange = { subtitle = it }, label = { Text("وصف مختصر") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(value = moonName, onValueChange = { moonName = it }, label = { Text("اسم قمر تابع (اختياري)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Text(tr("🪐 إنشاء كوكب جديد في منظومتك"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(tr("اسم الكوكب (مثلاً: روايتي)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = subtitle, onValueChange = { subtitle = it }, label = { Text(tr("وصف مختصر")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = moonName, onValueChange = { moonName = it }, label = { Text(tr("اسم قمر تابع (اختياري)")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     palette.forEach { hex ->
                         val col = parseHexColor(hex, c.primary)
@@ -152,22 +155,22 @@ internal fun CreateCustomPlanetDialog(
                         ) { if (colorHex == hex) Text("✓", color = Color.Black, fontWeight = FontWeight.Bold) }
                     }
                 }
-                Text("حجم الكوكب: ${"%.1f".format(radiusScale)}x", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                Text(trf("حجم الكوكب: %1\$sx", "%.1f".format(radiusScale)), style = MaterialTheme.typography.labelSmall, color = c.muted)
                 Slider(value = radiusScale, onValueChange = { radiusScale = it }, valueRange = 0.6f..2.0f)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Text("حلقات فلكية حول الكوكب", color = c.foreground)
+                    Text(tr("حلقات فلكية حول الكوكب"), color = c.foreground)
                     Switch(checked = hasRings, onCheckedChange = { hasRings = it })
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("إلغاء", color = c.muted) }
+                    TextButton(onClick = onDismiss) { Text(tr("إلغاء"), color = c.muted) }
                     Button(
                         onClick = {
-                            val moons = if (moonName.isNotBlank()) listOf(SolarMoonDef("m_${UUID.randomUUID().toString().take(6)}", moonName.trim(), "قمر مخصّص")) else emptyList()
+                            val moons = if (moonName.isNotBlank()) listOf(SolarMoonDef("m_${UUID.randomUUID().toString().take(6)}", moonName.trim(), tr("قمر مخصّص"))) else emptyList()
                             onCreate(
                                 CustomPlanetRecord(
                                     id = "planet_${UUID.randomUUID().toString().take(8)}",
-                                    nameAr = name.trim().ifBlank { "كوكب جديد" },
-                                    subtitleAr = subtitle.trim().ifBlank { "عالم خاص بملاحظاتك" },
+                                    nameAr = name.trim().ifBlank { tr("كوكب جديد") },
+                                    subtitleAr = subtitle.trim().ifBlank { tr("عالم خاص بملاحظاتك") },
                                     primaryColorHex = colorHex,
                                     accentColorHex = colorHex,
                                     atmosphereHex = colorHex,
@@ -179,7 +182,7 @@ internal fun CreateCustomPlanetDialog(
                             )
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                    ) { Text("إنشاء الكوكب", fontWeight = FontWeight.Bold) }
+                    ) { Text(tr("إنشاء الكوكب"), fontWeight = FontWeight.Bold) }
                 }
             }
         }
@@ -522,7 +525,7 @@ internal fun DrawScope.drawCinematicEarthWithContinents(
         }
         if (isFocused || !collides) {
             placedLabels += labelPt
-            val noteLabel = if (note.isSecretLocked) "ملاحظة سرّية" else deriveDisplayTitle(note.title, note.content).take(20)
+            val noteLabel = if (note.isSecretLocked) tr("ملاحظة سرّية") else deriveDisplayTitle(note.title, note.content).take(20)
             drawArabicLabel(
                 text = noteLabel,
                 x = labelPt.x,

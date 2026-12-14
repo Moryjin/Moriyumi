@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -142,8 +145,8 @@ fun DiagramStudioScreen(
     Column(modifier = Modifier.fillMaxSize().background(c.background)) {
         val cur = workingDoc
         AtelierTopBar(
-            title = cur?.title ?: "استوديو الخطاطات",
-            subtitle = if (cur != null) "${cur.nodes.size} عقدة · ${cur.edges.size} سهم" else "خطاطات ومخططات انسيابية دون إنترنت",
+            title = cur?.title ?: tr("استوديو الخطاطات"),
+            subtitle = if (cur != null) trf("%1\$s عقدة · %2\$s سهم", cur.nodes.size, cur.edges.size) else tr("خطاطات ومخططات انسيابية دون إنترنت"),
             onBack = if (cur != null) {
                 { workingDoc = null; activeDiagramId = null }
             } else {
@@ -154,11 +157,11 @@ fun DiagramStudioScreen(
                     IconButton(onClick = {
                         MoriyumiNoteTools.exportDiagramToPngFile(context, cur)
                             .onSuccess { file ->
-                                MoriyumiNoteTools.shareCacheFile(context, file, "image/png", "تصدير ومشاركة الخطاطة كصورة PNG")
+                                MoriyumiNoteTools.shareCacheFile(context, file, "image/png", tr("تصدير ومشاركة الخطاطة كصورة PNG"))
                             }
-                            .onFailure { Toast.makeText(context, "تعذر تصدير الصورة", Toast.LENGTH_SHORT).show() }
+                            .onFailure { Toast.makeText(context, tr("تعذر تصدير الصورة"), Toast.LENGTH_SHORT).show() }
                     }) {
-                        Icon(Icons.Rounded.Share, contentDescription = "تصدير PNG", tint = c.primary)
+                        Icon(Icons.Rounded.Share, contentDescription = tr("تصدير PNG"), tint = c.primary)
                     }
                 } else {
                     Button(
@@ -169,7 +172,7 @@ fun DiagramStudioScreen(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("خطاطة جديدة", style = MaterialTheme.typography.labelLarge)
+                        Text(tr("خطاطة جديدة"), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             },
@@ -185,9 +188,9 @@ fun DiagramStudioScreen(
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Icon(Icons.Rounded.AccountTree, contentDescription = null, tint = c.secondary, modifier = Modifier.size(44.dp))
-                            Text("صانع الخطاطات والمخططات الانسيابية", style = MaterialTheme.typography.headlineSmall, color = c.foreground, textAlign = TextAlign.Center)
+                            Text(tr("صانع الخطاطات والمخططات الانسيابية"), style = MaterialTheme.typography.headlineSmall, color = c.foreground, textAlign = TextAlign.Center)
                             Text(
-                                "أضف عُقداً بأشكال متعددة (فكرة، قرار، بداية/نهاية، ملاحظة)، اسحبها بحرية على اللوحة، اربطها بأسهم مُعنونة، وصدّرها كصورة PNG عالية الدقة.",
+                                tr("أضف عُقداً بأشكال متعددة (فكرة، قرار، بداية/نهاية، ملاحظة)، اسحبها بحرية على اللوحة، اربطها بأسهم مُعنونة، وصدّرها كصورة PNG عالية الدقة."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.muted,
                                 textAlign = TextAlign.Center,
@@ -197,7 +200,7 @@ fun DiagramStudioScreen(
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                                 shape = RoundedCornerShape(16.dp),
                             ) {
-                                Text("إنشاء أول خطاطة الآن")
+                                Text(tr("إنشاء أول خطاطة الآن"))
                             }
                         }
                     }
@@ -220,10 +223,10 @@ fun DiagramStudioScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(d.title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                                    Text("${d.nodes.size} عقدة · ${d.edges.size} رابط سهمي", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                    Text(trf("%1\$s عقدة · %2\$s رابط سهمي", d.nodes.size, d.edges.size), style = MaterialTheme.typography.bodySmall, color = c.muted)
                                 }
                                 IconButton(onClick = { vm.deleteDiagram(d.id) }) {
-                                    Icon(Icons.Rounded.Delete, contentDescription = "حذف الخطاطة", tint = c.error)
+                                    Icon(Icons.Rounded.Delete, contentDescription = tr("حذف الخطاطة"), tint = c.error)
                                 }
                             }
                         }
@@ -249,7 +252,7 @@ fun DiagramStudioScreen(
                     ) {
                         Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("عقدة")
+                        Text(tr("عقدة"))
                     }
                 }
                 item {
@@ -259,10 +262,10 @@ fun DiagramStudioScreen(
                             if (selectedNodeId != null) {
                                 connectSourceId = if (isLinking) null else selectedNodeId
                                 if (!isLinking) {
-                                    Toast.makeText(context, "اضغط على العقدة الهدف لرسم السهم", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tr("اضغط على العقدة الهدف لرسم السهم"), Toast.LENGTH_SHORT).show()
                                 }
                             } else {
-                                Toast.makeText(context, "حدّد عقدة بالضغط عليها أولاً ثم اضغط ربط", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, tr("حدّد عقدة بالضغط عليها أولاً ثم اضغط ربط"), Toast.LENGTH_SHORT).show()
                             }
                         },
                         border = BorderStroke(1.dp, if (isLinking) c.secondary else c.border),
@@ -270,7 +273,7 @@ fun DiagramStudioScreen(
                     ) {
                         Icon(Icons.Rounded.Link, contentDescription = null, tint = if (isLinking) c.secondary else c.foreground, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(if (isLinking) "اختر الهدف..." else "ربط بسهم", color = if (isLinking) c.secondary else c.foreground)
+                        Text(if (isLinking) tr("اختر الهدف...") else tr("ربط بسهم"), color = if (isLinking) c.secondary else c.foreground)
                     }
                 }
                 if (selectedNodeId != null) {
@@ -289,7 +292,7 @@ fun DiagramStudioScreen(
                         ) {
                             Icon(Icons.Rounded.Edit, contentDescription = null, tint = c.foreground, modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("تعديل", color = c.foreground)
+                            Text(tr("تعديل"), color = c.foreground)
                         }
                     }
                     item {
@@ -305,23 +308,23 @@ fun DiagramStudioScreen(
                         ) {
                             Icon(Icons.Rounded.Delete, contentDescription = null, tint = c.error, modifier = Modifier.size(15.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("حذف", color = c.error)
+                            Text(tr("حذف"), color = c.error)
                         }
                     }
                 }
                 item {
                     IconButton(onClick = { zoom = (zoom * 1.18f).coerceAtMost(2.2f) }) {
-                        Icon(Icons.Rounded.ZoomIn, contentDescription = "تكبير", tint = c.foreground)
+                        Icon(Icons.Rounded.ZoomIn, contentDescription = tr("تكبير"), tint = c.foreground)
                     }
                 }
                 item {
                     IconButton(onClick = { zoom = (zoom / 1.18f).coerceAtLeast(0.5f) }) {
-                        Icon(Icons.Rounded.ZoomOut, contentDescription = "تصغير", tint = c.foreground)
+                        Icon(Icons.Rounded.ZoomOut, contentDescription = tr("تصغير"), tint = c.foreground)
                     }
                 }
                 item {
                     IconButton(onClick = { panX = 0f; panY = 0f; zoom = 1f }) {
-                        Icon(Icons.Rounded.CenterFocusStrong, contentDescription = "توسيط", tint = c.secondary)
+                        Icon(Icons.Rounded.CenterFocusStrong, contentDescription = tr("توسيط"), tint = c.secondary)
                     }
                 }
             }
@@ -542,12 +545,12 @@ fun DiagramStudioScreen(
         AlertDialog(
             onDismissRequest = { showNewDiagramDialog = false },
             containerColor = c.surface,
-            title = { Text("إنشاء خطاطة جديدة", color = c.foreground) },
+            title = { Text(tr("إنشاء خطاطة جديدة"), color = c.foreground) },
             text = {
                 OutlinedTextField(
                     value = newDiagramTitle,
                     onValueChange = { newDiagramTitle = it },
-                    label = { Text("اسم الخطاطة") },
+                    label = { Text(tr("اسم الخطاطة")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -555,7 +558,7 @@ fun DiagramStudioScreen(
             confirmButton = {
                 Button(
                     onClick = {
-                        val t = newDiagramTitle.trim().ifBlank { "خطاطة أفكار" }
+                        val t = newDiagramTitle.trim().ifBlank { tr("خطاطة أفكار") }
                         showNewDiagramDialog = false
                         newDiagramTitle = ""
                         scope.launch {
@@ -564,10 +567,10 @@ fun DiagramStudioScreen(
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                ) { Text("إنشاء") }
+                ) { Text(tr("إنشاء")) }
             },
             dismissButton = {
-                TextButton(onClick = { showNewDiagramDialog = false }) { Text("إلغاء", color = c.muted) }
+                TextButton(onClick = { showNewDiagramDialog = false }) { Text(tr("إلغاء"), color = c.muted) }
             },
         )
     }
@@ -576,13 +579,13 @@ fun DiagramStudioScreen(
         AlertDialog(
             onDismissRequest = { showAddNodeDialog = false },
             containerColor = c.surface,
-            title = { Text(if (editingNodeId != null) "تعديل العقدة" else "إضافة عقدة للخطاطة", color = c.foreground) },
+            title = { Text(if (editingNodeId != null) tr("تعديل العقدة") else tr("إضافة عقدة للخطاطة"), color = c.foreground) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = nodeLabelInput,
                         onValueChange = { nodeLabelInput = it },
-                        label = { Text("نص العقدة") },
+                        label = { Text(tr("نص العقدة")) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -595,7 +598,7 @@ fun DiagramStudioScreen(
                                 color = if (active) c.primary else c.surfaceElevated,
                             ) {
                                 Text(
-                                    sh.labelAr,
+                                    tr(sh.labelAr),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (active) c.onPrimary else c.foreground,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -642,10 +645,10 @@ fun DiagramStudioScreen(
                         showAddNodeDialog = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                ) { Text("حفظ") }
+                ) { Text(tr("حفظ")) }
             },
             dismissButton = {
-                TextButton(onClick = { showAddNodeDialog = false }) { Text("إلغاء", color = c.muted) }
+                TextButton(onClick = { showAddNodeDialog = false }) { Text(tr("إلغاء"), color = c.muted) }
             },
         )
     }
@@ -654,12 +657,12 @@ fun DiagramStudioScreen(
         AlertDialog(
             onDismissRequest = { pendingEdgeToId = null; connectSourceId = null },
             containerColor = c.surface,
-            title = { Text("ربط بسهم", color = c.foreground) },
+            title = { Text(tr("ربط بسهم"), color = c.foreground) },
             text = {
                 OutlinedTextField(
                     value = edgeLabelInput,
                     onValueChange = { edgeLabelInput = it },
-                    label = { Text("تسمية السهم (اختياري: نعم / لا / يؤدي إلى)") },
+                    label = { Text(tr("تسمية السهم (اختياري: نعم / لا / يؤدي إلى)")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -675,10 +678,10 @@ fun DiagramStudioScreen(
                         connectSourceId = null
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = c.background),
-                ) { Text("رسم السهم") }
+                ) { Text(tr("رسم السهم")) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingEdgeToId = null; connectSourceId = null }) { Text("إلغاء", color = c.muted) }
+                TextButton(onClick = { pendingEdgeToId = null; connectSourceId = null }) { Text(tr("إلغاء"), color = c.muted) }
             },
         )
     }

@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -11,7 +14,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import java.io.File
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.ui.res.painterResource
@@ -52,6 +58,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -92,6 +99,7 @@ import com.moryjin.moriyumi.core.ui.components.AtelierDotBackdrop
 import com.moryjin.moriyumi.core.ui.components.AtelierEmptyState
 import com.moryjin.moriyumi.core.ui.components.AtelierTopBar
 import com.moryjin.moriyumi.core.ui.components.StaggeredReveal
+import com.moryjin.moriyumi.core.ui.components.tactilePressScale
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
@@ -110,7 +118,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val settings by vm.settings.collectAsState()
 
-    var vaultNameInput by remember(settings.vaultName) { mutableStateOf(settings.vaultName) }
+    var vaultNameInput by remember(settings.vaultName, settings.appLanguage) { mutableStateOf(tr(settings.vaultName)) }
     var currentPinInput by remember { mutableStateOf("") }
     var pinInput by remember { mutableStateOf("") }
     var pinBusy by remember { mutableStateOf(false) }
@@ -130,10 +138,10 @@ fun SettingsScreen(
             runCatching {
                 val payload = vm.exportBackupJson(backupPass.ifBlank { null })
                 context.contentResolver.openOutputStream(uri)?.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
-                    ?: error("تعذر فتح الملف للحفظ")
-                backupFeedback = if (backupPass.isNotBlank()) "تم حفظ النسخة الاحتياطية المشفّرة بنجاح." else "تم حفظ ملف النسخة الاحتياطية بنجاح."
+                    ?: error(tr("تعذر فتح الملف للحفظ"))
+                backupFeedback = if (backupPass.isNotBlank()) tr("تم حفظ النسخة الاحتياطية المشفّرة بنجاح.") else tr("تم حفظ ملف النسخة الاحتياطية بنجاح.")
             }.onFailure {
-                backupFeedback = "تعذر حفظ النسخة: ${it.message ?: "خطأ غير متوقع"}"
+                backupFeedback = trf("تعذر حفظ النسخة: %1\$s", it.message ?: tr("خطأ غير متوقع"))
             }
         }
     }
@@ -145,13 +153,13 @@ fun SettingsScreen(
         scope.launch {
             runCatching {
                 val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                    ?: error("الملف فارغ")
+                    ?: error(tr("الملف فارغ"))
                 vm.importBackupJson(raw, backupPass.ifBlank { null }).getOrThrow()
             }.onSuccess { restoredCount ->
-                backupFeedback = "تمت استعادة النسخة الاحتياطية بنجاح ($restoredCount ملاحظة)."
-                Toast.makeText(context, "تمت الاستعادة بنجاح ($restoredCount ملاحظة)", Toast.LENGTH_SHORT).show()
+                backupFeedback = trf("تمت استعادة النسخة الاحتياطية بنجاح (%1\$s ملاحظة).", restoredCount)
+                Toast.makeText(context, trf("تمت الاستعادة بنجاح (%1\$s ملاحظة)", restoredCount), Toast.LENGTH_SHORT).show()
             }.onFailure { err ->
-                backupFeedback = err.message ?: "تعذرت استعادة الملف — تأكد من كلمة المرور."
+                backupFeedback = err.message ?: tr("تعذرت استعادة الملف — تأكد من كلمة المرور.")
             }
         }
     }
@@ -164,18 +172,18 @@ fun SettingsScreen(
             runCatching {
                 context.contentResolver.openOutputStream(uri)?.use { out ->
                     vm.exportVaultAsObsidianZip(out)
-                } ?: error("تعذر إنشاء ملف ZIP")
-                backupFeedback = "تم تصدير كامل الخزنة كملفات Markdown (.zip) متوافقة مع Obsidian!"
+                } ?: error(tr("تعذر إنشاء ملف ZIP"))
+                backupFeedback = tr("تم تصدير كامل الخزنة كملفات Markdown (.zip) متوافقة مع Obsidian!")
             }.onFailure {
-                backupFeedback = "تعذر تصدير ZIP: ${it.message ?: "خطأ غير متوقع"}"
+                backupFeedback = trf("تعذر تصدير ZIP: %1\$s", it.message ?: tr("خطأ غير متوقع"))
             }
         }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
         AtelierTopBar(
-            title = "الإعدادات والخزنة",
-            subtitle = "خزنة محلية 100% بلا إنترنت · خصوصية كاملة",
+            title = tr("الإعدادات والخزنة"),
+            subtitle = tr("خزنة محلية 100% بلا إنترنت · خصوصية كاملة"),
             leading = {
                 Surface(
                     shape = CircleShape,
@@ -184,7 +192,7 @@ fun SettingsScreen(
                     modifier = Modifier.size(42.dp),
                 ) {
                     IconButton(onClick = onOpenDrawer) {
-                        Icon(Icons.Rounded.Menu, contentDescription = "مستكشف الخزنة", tint = c.foreground)
+                        Icon(Icons.Rounded.Menu, contentDescription = tr("مستكشف الخزنة"), tint = c.foreground)
                     }
                 }
             },
@@ -204,12 +212,74 @@ fun SettingsScreen(
                         ) {
                             Icon(Icons.Rounded.Shield, contentDescription = null, tint = c.secondary, modifier = Modifier.size(24.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text("خزنة محلية نقية بدون إنترنت", style = MaterialTheme.typography.titleSmall, color = c.secondary)
+                                Text(tr("خزنة محلية نقية بدون إنترنت"), style = MaterialTheme.typography.titleSmall, color = c.secondary)
                                 Text(
-                                    text = "لا يطلب فاليث (VÆLITH) أي إذن للاتصال بالإنترنت. جميع ملاحظاتك وروابطك ورسومك المعرفية تبقى على جهازك وحدك.",
+                                    text = tr("لا يطلب فاليث (VÆLITH) أي إذن للاتصال بالإنترنت. جميع ملاحظاتك وروابطك ورسومك المعرفية تبقى على جهازك وحدك."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = c.foreground,
                                 )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // App Language Selector (12 Languages + System Default)
+            item {
+                StaggeredReveal(index = 1) {
+                    AtelierCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.Translate, contentDescription = null, tint = c.primary)
+                            Text(tr("لغة التطبيق"), style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = tr("اختر لغة الواجهة المفضلة لديك (يتغيّر الاتجاه والنصوص فوراً)"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.muted,
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            com.moryjin.moriyumi.core.model.VaelithLanguage.selectableLanguages.forEach { lang ->
+                                val selected = settings.appLanguage.equals(lang.tag, ignoreCase = true)
+                                val interaction = remember { MutableInteractionSource() }
+                                val chipBg by animateColorAsState(
+                                    targetValue = if (selected) c.primary.copy(alpha = 0.18f) else c.background.copy(alpha = 0.55f),
+                                    animationSpec = tween(180),
+                                    label = "langBg",
+                                )
+                                val chipBorder by animateColorAsState(
+                                    targetValue = if (selected) c.primary else c.border,
+                                    animationSpec = tween(180),
+                                    label = "langBorder",
+                                )
+                                val chipText by animateColorAsState(
+                                    targetValue = if (selected) c.primary else c.foreground,
+                                    animationSpec = tween(180),
+                                    label = "langText",
+                                )
+                                Surface(
+                                    onClick = { vm.setAppLanguage(lang.tag) },
+                                    interactionSource = interaction,
+                                    modifier = Modifier.tactilePressScale(interaction, pressedScale = 0.94f),
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = chipBg,
+                                    border = BorderStroke(
+                                        width = if (selected) 1.5.dp else 1.dp,
+                                        color = chipBorder,
+                                    ),
+                                ) {
+                                    Text(
+                                        text = if (lang == com.moryjin.moriyumi.core.model.VaelithLanguage.SYSTEM) tr("تلقائي (لغة النظام)") else lang.nativeLabel,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = chipText,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                    )
+                                }
                             }
                         }
                     }
@@ -222,28 +292,28 @@ fun SettingsScreen(
                     AtelierCard {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Palette, contentDescription = null, tint = c.primary)
-                            Text("هوية الخزنة والمظاهر", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            Text(tr("هوية الخزنة والمظاهر"), style = MaterialTheme.typography.titleMedium, color = c.foreground)
                         }
                         Spacer(modifier = Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
                                 value = vaultNameInput,
                                 onValueChange = { vaultNameInput = it },
-                                label = { Text("اسم الخزنة") },
+                                label = { Text(tr("اسم الخزنة")) },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
                             )
                             Button(
                                 onClick = {
                                     vm.setVaultName(vaultNameInput)
-                                    Toast.makeText(context, "تم تحديث اسم الخزنة", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tr("تم تحديث اسم الخزنة"), Toast.LENGTH_SHORT).show()
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                            ) { Text("حفظ") }
+                            ) { Text(tr("حفظ")) }
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
-                        Text("اختر المظهر (مع انتقال لوني سلس)", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        Text(tr("اختر المظهر (مع انتقال لوني سلس)"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                         Spacer(modifier = Modifier.height(8.dp))
 
                         val classicSwatches = listOf(
@@ -277,13 +347,13 @@ fun SettingsScreen(
                                     }
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = MoriyumiThemeMode.MORI_GLASS.labelAr,
+                                            text = tr(MoriyumiThemeMode.MORI_GLASS.labelAr),
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = if (glassActive) c.primary else c.foreground,
                                         )
                                         Text(
-                                            text = MoriyumiThemeMode.MORI_GLASS.subtitleAr,
+                                            text = tr(MoriyumiThemeMode.MORI_GLASS.subtitleAr),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = c.muted,
                                         )
@@ -327,7 +397,7 @@ fun SettingsScreen(
                                                 }
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(
-                                                        text = mode.labelAr,
+                                                        text = tr(mode.labelAr),
                                                         style = MaterialTheme.typography.labelMedium,
                                                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                                         color = if (active) c.primary else c.foreground,
@@ -345,7 +415,7 @@ fun SettingsScreen(
                         }
 
                         Spacer(modifier = Modifier.height(14.dp))
-                        Text("حجم خط المحرّر: ${settings.fontSizeSp.toInt()}", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        Text(trf("حجم خط المحرّر: %1\$s", settings.fontSizeSp.toInt()), style = MaterialTheme.typography.labelMedium, color = c.muted)
                         Slider(
                             value = settings.fontSizeSp,
                             onValueChange = { vm.setFontSize(it) },
@@ -366,8 +436,8 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.Rounded.MotionPhotosAuto, contentDescription = null, tint = c.secondary, modifier = Modifier.size(20.dp))
                                 Column {
-                                    Text("وضع الحركة الهادئة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
-                                    Text("يقلل الرسوم المتحركة والفيزياء لتوفير البطارية", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                    Text(tr("وضع الحركة الهادئة"), style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                                    Text(tr("يقلل الرسوم المتحركة والفيزياء لتوفير البطارية"), style = MaterialTheme.typography.bodySmall, color = c.muted)
                                 }
                             }
                             Switch(
@@ -390,8 +460,8 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
                                 Column {
-                                    Text("إنجازات هادئة بلا مقاطعة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
-                                    Text("تفتح الإنجازات بصمت في صالة الإنجازات دون تنبيهات أثناء الكتابة", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                    Text(tr("إنجازات هادئة بلا مقاطعة"), style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                                    Text(tr("تفتح الإنجازات بصمت في صالة الإنجازات دون تنبيهات أثناء الكتابة"), style = MaterialTheme.typography.bodySmall, color = c.muted)
                                 }
                             }
                             Switch(
@@ -410,11 +480,11 @@ fun SettingsScreen(
                     AtelierCard(borderColor = if (settings.securityEnabled) c.primary.copy(alpha = 0.5f) else c.border) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Security, contentDescription = null, tint = c.primary)
-                            Text("خزنة الأمان والقفل", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            Text(tr("خزنة الأمان والقفل"), style = MaterialTheme.typography.titleMedium, color = c.foreground)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = if (settings.securityEnabled) "القفل مفعّل — رمزك محمي بـ PBKDF2 600k ومفتاح Keystore، والقفل التلقائي بعد $autoLockMin دقيقة." else "احمِ ملاحظاتك الخاصة برمز سري (6 أرقام على الأقل) وبصمة جهازك.",
+                            text = if (settings.securityEnabled) trf("القفل مفعّل — رمزك محمي بـ PBKDF2 600k ومفتاح Keystore، والقفل التلقائي بعد %1\$s دقيقة.", autoLockMin) else tr("احمِ ملاحظاتك الخاصة برمز سري (6 أرقام على الأقل) وبصمة جهازك."),
                             style = MaterialTheme.typography.bodySmall,
                             color = c.muted,
                         )
@@ -427,7 +497,7 @@ fun SettingsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    text = "توصية أمنية: رمزك الحالي أقصر من 6 أرقام — يُنصح بتحديثه إلى 6 أرقام على الأقل لحماية أقوى.",
+                                    text = tr("توصية أمنية: رمزك الحالي أقصر من 6 أرقام — يُنصح بتحديثه إلى 6 أرقام على الأقل لحماية أقوى."),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = c.primary,
                                     modifier = Modifier.padding(10.dp),
@@ -439,7 +509,7 @@ fun SettingsScreen(
                             OutlinedTextField(
                                 value = currentPinInput,
                                 onValueChange = { currentPinInput = it.filter { ch -> ch.isDigit() }.take(12) },
-                                label = { Text("الرمز السري الحالي (مطلوب للتعديل أو الإيقاف)") },
+                                label = { Text(tr("الرمز السري الحالي (مطلوب للتعديل أو الإيقاف)")) },
                                 singleLine = true,
                                 visualTransformation = PasswordVisualTransformation(),
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -450,7 +520,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = pinInput,
                             onValueChange = { pinInput = it.filter { ch -> ch.isDigit() }.take(12) },
-                            label = { Text("رمز سري جديد (6 إلى 12 رقم)") },
+                            label = { Text(tr("رمز سري جديد (6 إلى 12 رقم)")) },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -462,7 +532,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("السماح بفتح القفل بالبصمة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                            Text(tr("السماح بفتح القفل بالبصمة"), style = MaterialTheme.typography.bodyMedium, color = c.foreground)
                             Switch(
                                 checked = bioToggle,
                                 onCheckedChange = { bioToggle = it },
@@ -470,15 +540,15 @@ fun SettingsScreen(
                             )
                         }
                         Column(modifier = Modifier.fillMaxWidth()) {
-                            Text("حماية معاينة التطبيقات الأخيرة", style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                            Text(tr("حماية معاينة التطبيقات الأخيرة"), style = MaterialTheme.typography.bodyMedium, color = c.foreground)
                             Text(
-                                "عند تفعيل القفل تُخفى معاينة التطبيق في قائمة التطبيقات الأخيرة على أندرويد 13+ مع إبقاء لقطات الشاشة مسموحة.",
+                                tr("عند تفعيل القفل تُخفى معاينة التطبيق في قائمة التطبيقات الأخيرة على أندرويد 13+ مع إبقاء لقطات الشاشة مسموحة."),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.muted,
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            listOf(0 to "فوري", 1 to "١ د", 5 to "٥ د", 15 to "١٥ د").forEach { (m, lbl) ->
+                            listOf(0 to tr("فوري"), 1 to tr("١ د"), 5 to tr("٥ د"), 15 to tr("١٥ د")).forEach { (m, lbl) ->
                                 val sel = autoLockMin == m
                                 OutlinedButton(
                                     onClick = { autoLockMin = m },
@@ -496,7 +566,7 @@ fun SettingsScreen(
                                 enabled = !pinBusy,
                                 onClick = {
                                     if (pinInput.length < 6) {
-                                        Toast.makeText(context, "أدخل 6 أرقام على الأقل للرمز الجديد", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, tr("أدخل 6 أرقام على الأقل للرمز الجديد"), Toast.LENGTH_SHORT).show()
                                     } else {
                                         pinBusy = true
                                         scope.launch {
@@ -510,16 +580,16 @@ fun SettingsScreen(
                                             res.onSuccess {
                                                 pinInput = ""
                                                 currentPinInput = ""
-                                                Toast.makeText(context, "تم تفعيل/تحديث خزنة الأمان بنجاح", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, tr("تم تفعيل/تحديث خزنة الأمان بنجاح"), Toast.LENGTH_SHORT).show()
                                             }.onFailure { err ->
-                                                Toast.makeText(context, err.message ?: "تعذر تحديث الرمز", Toast.LENGTH_LONG).show()
+                                                Toast.makeText(context, err.message ?: tr("تعذر تحديث الرمز"), Toast.LENGTH_LONG).show()
                                             }
                                         }
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                                 modifier = Modifier.weight(1f),
-                            ) { Text(if (pinBusy) "جارٍ التشفير..." else if (settings.securityEnabled) "تحديث الرمز" else "تفعيل القفل") }
+                            ) { Text(if (pinBusy) tr("جارٍ التشفير...") else if (settings.securityEnabled) tr("تحديث الرمز") else tr("تفعيل القفل")) }
                             if (settings.securityEnabled) {
                                 OutlinedButton(
                                     enabled = !pinBusy,
@@ -531,14 +601,14 @@ fun SettingsScreen(
                                             res.onSuccess {
                                                 currentPinInput = ""
                                                 pinInput = ""
-                                                Toast.makeText(context, "تم إيقاف القفل بنجاح", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(context, tr("تم إيقاف القفل بنجاح"), Toast.LENGTH_SHORT).show()
                                             }.onFailure { err ->
-                                                Toast.makeText(context, err.message ?: "الرمز الحالي مطلوب للإيقاف", Toast.LENGTH_LONG).show()
+                                                Toast.makeText(context, err.message ?: tr("الرمز الحالي مطلوب للإيقاف"), Toast.LENGTH_LONG).show()
                                             }
                                         }
                                     },
                                     border = BorderStroke(1.dp, c.error),
-                                ) { Text("إيقاف", color = c.error) }
+                                ) { Text(tr("إيقاف"), color = c.error) }
                             }
                         }
                         if (settings.securityEnabled) {
@@ -550,7 +620,7 @@ fun SettingsScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Text(
-                                    text = if (settings.recoveryKeyEnabled) "إعادة توليد مفتاح الاسترداد الاختياري" else "تفعيل مفتاح استرداد اختياري للطوارئ",
+                                    text = if (settings.recoveryKeyEnabled) tr("إعادة توليد مفتاح الاسترداد الاختياري") else tr("تفعيل مفتاح استرداد اختياري للطوارئ"),
                                     color = c.secondary,
                                 )
                             }
@@ -565,13 +635,13 @@ fun SettingsScreen(
                     AtelierCard {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Backup, contentDescription = null, tint = c.primary)
-                            Text("النسخ الاحتياطي المشفّر", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            Text(tr("النسخ الاحتياطي المشفّر"), style = MaterialTheme.typography.titleMedium, color = c.foreground)
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedTextField(
                             value = backupPass,
                             onValueChange = { backupPass = it },
-                            label = { Text("كلمة مرور حماية النسخة (اختياري)") },
+                            label = { Text(tr("كلمة مرور حماية النسخة (اختياري)")) },
                             singleLine = true,
                             visualTransformation = PasswordVisualTransformation(),
                             modifier = Modifier.fillMaxWidth(),
@@ -593,12 +663,12 @@ fun SettingsScreen(
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                                 modifier = Modifier.weight(1f),
-                            ) { Text("حفظ نسخة احتياطية") }
+                            ) { Text(tr("حفظ نسخة احتياطية")) }
                             OutlinedButton(
                                 onClick = { importFileLauncher.launch(arrayOf("application/json", "text/*", "*/*")) },
                                 border = BorderStroke(1.dp, c.primary),
                                 modifier = Modifier.weight(1f),
-                            ) { Text("استعادة نسخة", color = c.primary) }
+                            ) { Text(tr("استعادة نسخة"), color = c.primary) }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         // Dedicated Google Drive Cloud Backup & Restore (Zero Network Permissions — Native Drive / SAF!)
@@ -612,12 +682,12 @@ fun SettingsScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Icon(Icons.Rounded.CloudUpload, contentDescription = null, tint = c.secondary, modifier = Modifier.size(20.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text("النسخ الاحتياطي عبر Google Drive", style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                                        Text(tr("النسخ الاحتياطي عبر Google Drive"), style = MaterialTheme.typography.titleSmall, color = c.foreground)
                                         val lastDriveLabel = if (settings.lastDriveBackupAtMs > 0L) {
-                                            "آخر نسخة لـ Drive: " + java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.US)
+                                            tr("آخر نسخة لـ Drive: ") + java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.US)
                                                 .format(java.util.Date(settings.lastDriveBackupAtMs))
                                         } else {
-                                            "يحفظ خزنتك (ملاحظات + أشجار + خطاطات) مباشرة في Google Drive دون أي صلاحية إنترنت داخل التطبيق"
+                                            tr("يحفظ خزنتك (ملاحظات + أشجار + خطاطات) مباشرة في Google Drive دون أي صلاحية إنترنت داخل التطبيق")
                                         }
                                         Text(lastDriveLabel, style = MaterialTheme.typography.labelSmall, color = c.muted)
                                     }
@@ -631,10 +701,10 @@ fun SettingsScreen(
                                                 MoriyumiNoteTools.shareBackupToGoogleDrive(context, exported, stamp)
                                                     .onSuccess {
                                                         vm.recordDriveBackupSuccess()
-                                                        backupFeedback = "تم إرسال النسخة إلى Google Drive بنجاح"
+                                                        backupFeedback = tr("تم إرسال النسخة إلى Google Drive بنجاح")
                                                     }
                                                     .onFailure {
-                                                        Toast.makeText(context, "اختر Google Drive من قائمة الحفظ", Toast.LENGTH_SHORT).show()
+                                                        Toast.makeText(context, tr("اختر Google Drive من قائمة الحفظ"), Toast.LENGTH_SHORT).show()
                                                         exportFileLauncher.launch("Vaelith_Drive_Backup_$stamp.json")
                                                     }
                                             }
@@ -643,7 +713,7 @@ fun SettingsScreen(
                                         shape = RoundedCornerShape(12.dp),
                                         modifier = Modifier.weight(1f),
                                     ) {
-                                        Text("نسخ إلى Drive", style = MaterialTheme.typography.labelMedium)
+                                        Text(tr("نسخ إلى Drive"), style = MaterialTheme.typography.labelMedium)
                                     }
                                     OutlinedButton(
                                         onClick = {
@@ -653,7 +723,7 @@ fun SettingsScreen(
                                         shape = RoundedCornerShape(12.dp),
                                         modifier = Modifier.weight(1f),
                                     ) {
-                                        Text("استعادة من Drive", style = MaterialTheme.typography.labelMedium, color = c.secondary)
+                                        Text(tr("استعادة من Drive"), style = MaterialTheme.typography.labelMedium, color = c.secondary)
                                     }
                                 }
                             }
@@ -666,7 +736,7 @@ fun SettingsScreen(
                             },
                             border = BorderStroke(1.dp, c.secondary),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("تصدير الخزنة كملف مضغوط (.zip)", color = c.secondary) }
+                        ) { Text(tr("تصدير الخزنة كملف مضغوط (.zip)"), color = c.secondary) }
                         Spacer(modifier = Modifier.height(6.dp))
                         val safMirrorLauncher = rememberLauncherForActivityResult(
                             contract = ActivityResultContracts.OpenDocumentTree(),
@@ -675,10 +745,10 @@ fun SettingsScreen(
                             scope.launch {
                                 vm.mirrorVaultMarkdownToSafFolder(treeUri)
                                     .onSuccess { cnt ->
-                                        backupFeedback = "تمت مزامنة $cnt ملاحظة داخل المجلد المحلي بنجاح"
+                                        backupFeedback = trf("تمت مزامنة %1\$s ملاحظة داخل المجلد المحلي بنجاح", cnt)
                                     }
                                     .onFailure { err ->
-                                        backupFeedback = "تعذرت المزامنة المحلية: ${err.message}"
+                                        backupFeedback = trf("تعذرت المزامنة المحلية: %1\$s", err.message)
                                     }
                             }
                         }
@@ -686,7 +756,7 @@ fun SettingsScreen(
                             onClick = { safMirrorLauncher.launch(null) },
                             border = BorderStroke(1.dp, c.primary),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("مزامنة مع مجلد محلي على الجهاز", color = c.primary) }
+                        ) { Text(tr("مزامنة مع مجلد محلي على الجهاز"), color = c.primary) }
                         Spacer(modifier = Modifier.height(6.dp))
                         OutlinedButton(
                             onClick = {
@@ -700,16 +770,16 @@ fun SettingsScreen(
                                             context = context,
                                             file = outFile,
                                             mimeType = "application/json",
-                                            chooserTitle = "مشاركة ملف النسخة الاحتياطية",
+                                            chooserTitle = tr("مشاركة ملف النسخة الاحتياطية"),
                                         ).getOrThrow()
                                     }.onFailure { err ->
-                                        backupFeedback = "تعذرت مشاركة النسخة: ${err.message}"
+                                        backupFeedback = trf("تعذرت مشاركة النسخة: %1\$s", err.message)
                                     }
                                 }
                             },
                             border = BorderStroke(1.dp, c.border),
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("مشاركة ملف النسخة الاحتياطية", color = c.foreground) }
+                        ) { Text(tr("مشاركة ملف النسخة الاحتياطية"), color = c.foreground) }
                     }
                 }
             }
@@ -720,10 +790,10 @@ fun SettingsScreen(
                     AlertDialog(
                         onDismissRequest = { showRecoveryConfirmDialog = false },
                         containerColor = c.surface,
-                        title = { Text("تحذير هام — مفتاح الاسترداد", color = c.foreground) },
+                        title = { Text(tr("تحذير هام — مفتاح الاسترداد"), color = c.foreground) },
                         text = {
                             Text(
-                                text = "يسمح لك مفتاح الاسترداد باسترجاع ملاحظاتك السرية المحمية إذا نسيت الرمز السري.\n\nتنبيه مهم: احفظه في مكان آمن خارج الجهاز؛ نسيان الرمز السري وفقدان مفتاح الاسترداد معاً يعني تعذر استرجاع الملاحظات السرية نهائياً.",
+                                text = tr("يسمح لك مفتاح الاسترداد باسترجاع ملاحظاتك السرية المحمية إذا نسيت الرمز السري.\n\nتنبيه مهم: احفظه في مكان آمن خارج الجهاز؛ نسيان الرمز السري وفقدان مفتاح الاسترداد معاً يعني تعذر استرجاع الملاحظات السرية نهائياً."),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = c.muted,
                             )
@@ -736,15 +806,15 @@ fun SettingsScreen(
                                         vm.enableRecoveryKey()
                                             .onSuccess { key -> generatedRecoveryKey = key }
                                             .onFailure { err ->
-                                                Toast.makeText(context, err.message ?: "افتح الخزنة بالرمز السري أولاً", Toast.LENGTH_LONG).show()
+                                                Toast.makeText(context, err.message ?: tr("افتح الخزنة بالرمز السري أولاً"), Toast.LENGTH_LONG).show()
                                             }
                                     }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                            ) { Text("أفهم — ولّد المفتاح") }
+                            ) { Text(tr("أفهم — ولّد المفتاح")) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showRecoveryConfirmDialog = false }) { Text("إلغاء", color = c.muted) }
+                            TextButton(onClick = { showRecoveryConfirmDialog = false }) { Text(tr("إلغاء"), color = c.muted) }
                         },
                     )
                 }
@@ -753,11 +823,11 @@ fun SettingsScreen(
                     AlertDialog(
                         onDismissRequest = { generatedRecoveryKey = null },
                         containerColor = c.surface,
-                        title = { Text("مفتاح الاسترداد الخاص بك (يُعرض مرة واحدة)", color = c.primary) },
+                        title = { Text(tr("مفتاح الاسترداد الخاص بك (يُعرض مرة واحدة)"), color = c.primary) },
                         text = {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(
-                                    text = "احتفظ بهذا المفتاح في مكان آمن الآن ولن يُعرض مجدداً:",
+                                    text = tr("احتفظ بهذا المفتاح في مكان آمن الآن ولن يُعرض مجدداً:"),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = c.muted,
                                 )
@@ -790,14 +860,14 @@ fun SettingsScreen(
                                         }
                                     }
                                     cm?.setPrimaryClip(clip)
-                                    Toast.makeText(context, "تم نسخ مفتاح الاسترداد كعنصر حساس", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, tr("تم نسخ مفتاح الاسترداد كعنصر حساس"), Toast.LENGTH_SHORT).show()
                                     generatedRecoveryKey = null
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
-                            ) { Text("نسخ وإغلاق") }
+                            ) { Text(tr("نسخ وإغلاق")) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { generatedRecoveryKey = null }) { Text("إغلاق", color = c.muted) }
+                            TextButton(onClick = { generatedRecoveryKey = null }) { Text(tr("إغلاق"), color = c.muted) }
                         },
                     )
                 }
@@ -805,12 +875,12 @@ fun SettingsScreen(
                     OutlinedButton(onClick = onOpenFolders, border = BorderStroke(1.dp, c.border), modifier = Modifier.weight(1f)) {
                         Icon(Icons.Rounded.Folder, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("المجلدات والوسوم", color = c.foreground)
+                        Text(tr("المجلدات والوسوم"), color = c.foreground)
                     }
                     OutlinedButton(onClick = onOpenTrash, border = BorderStroke(1.dp, c.border), modifier = Modifier.weight(1f)) {
                         Icon(Icons.Rounded.Delete, contentDescription = null, tint = c.error, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("سلة المحذوفات", color = c.foreground)
+                        Text(tr("سلة المحذوفات"), color = c.foreground)
                     }
                 }
             }
@@ -820,11 +890,11 @@ fun SettingsScreen(
                 AtelierCard(borderColor = c.primary.copy(alpha = 0.35f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
-                        Text("مؤقت الكتابة الصارم، الهدف اليومي، ومساعد الجولة", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                        Text(tr("مؤقت الكتابة الصارم، الهدف اليومي، ومساعد الجولة"), style = MaterialTheme.typography.titleSmall, color = c.primary)
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "اضبط هدفك اليومي للكلمات والتصعيد التلقائي والستريك، وخصّص رسالة العودة للكتابة في المؤقت، أو أعد تشغيل جولة المساعد التعريفية.",
+                        text = tr("اضبط هدفك اليومي للكلمات والتصعيد التلقائي والستريك، وخصّص رسالة العودة للكتابة في المؤقت، أو أعد تشغيل جولة المساعد التعريفية."),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.muted,
                     )
@@ -835,14 +905,14 @@ fun SettingsScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text("المؤقت والهدف اليومي", style = MaterialTheme.typography.labelMedium)
+                            Text(tr("المؤقت والهدف اليومي"), style = MaterialTheme.typography.labelMedium)
                         }
                         OutlinedButton(
                             onClick = { vm.replayOnboardingTour() },
                             border = BorderStroke(1.dp, c.secondary),
                             modifier = Modifier.weight(1f),
                         ) {
-                            Text("إعادة جولة المساعد", style = MaterialTheme.typography.labelMedium, color = c.secondary)
+                            Text(tr("إعادة جولة المساعد"), style = MaterialTheme.typography.labelMedium, color = c.secondary)
                         }
                     }
                 }
@@ -857,10 +927,10 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("التحقق من التحديثات", style = MaterialTheme.typography.titleSmall, color = c.secondary)
+                            Text(tr("التحقق من التحديثات"), style = MaterialTheme.typography.titleSmall, color = c.secondary)
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "الإصدار المثبّت: ${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR} — يفتح صفحة التحميل الرسمية في متصفحك دون أي اتصال داخل التطبيق.",
+                                text = trf("الإصدار المثبّت: %1\$s — يفتح صفحة التحميل الرسمية في متصفحك دون أي اتصال داخل التطبيق.", com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = c.muted,
                             )
@@ -873,14 +943,14 @@ fun SettingsScreen(
                             runCatching {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(checkUrl)))
                             }.onFailure {
-                                Toast.makeText(context, "تعذر فتح المتصفح للتحقق من التحديثات", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, tr("تعذر فتح المتصفح للتحقق من التحديثات"), Toast.LENGTH_SHORT).show()
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = c.secondary, contentColor = c.background),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("التحقق من وجود تحديث جديد الآن", fontWeight = FontWeight.Bold)
+                        Text(tr("التحقق من وجود تحديث جديد الآن"), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -895,7 +965,7 @@ fun SettingsScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.Favorite, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
-                            Text("عن فاليث (VÆLITH) والمطوّر والمساهمين", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                            Text(tr("عن فاليث (VÆLITH) والمطوّر والمساهمين"), style = MaterialTheme.typography.titleSmall, color = c.primary)
                         }
                         AtelierChip(
                             label = com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DISPLAY_TAG_AR,
@@ -911,7 +981,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text("المطوّر ومؤسس المشروع", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            Text(tr("المطوّر ومؤسس المشروع"), style = MaterialTheme.typography.labelSmall, color = c.muted)
                             Text(
                                 text = "${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_AR} (${com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo.DEVELOPER_EN})",
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
@@ -921,32 +991,32 @@ fun SettingsScreen(
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "فاليث (VÆLITH) — مساحتك الخاصة والهادئة للكتابة والتفكير ودفاتر الحبر وبناء المعرفة. يعمل محلياً بالكامل على جهازك بخصوصية تامة.",
+                        text = tr("فاليث (VÆLITH) — مساحتك الخاصة والهادئة للكتابة والتفكير ودفاتر الحبر وبناء المعرفة. يعمل محلياً بالكامل على جهازك بخصوصية تامة."),
                         style = MaterialTheme.typography.bodySmall,
                         color = c.foreground,
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text("المساهمون في الميزات والأفكار:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Text(tr("المساهمون في الميزات والأفكار:"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        AtelierChip(label = "مروان ابلول (v7 رين)", containerColor = c.primary.copy(alpha = 0.24f), contentColor = c.primary)
-                        AtelierChip(label = "morax21hp (v6 ريماي)", containerColor = c.secondary.copy(alpha = 0.24f), contentColor = c.secondary)
-                        AtelierChip(label = "رانيا طلحان", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
-                        AtelierChip(label = "زياد مفرح", containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
-                        AtelierChip(label = "ريان فلكي", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
+                        AtelierChip(label = tr("مروان ابلول (v7 رين)"), containerColor = c.primary.copy(alpha = 0.24f), contentColor = c.primary)
+                        AtelierChip(label = tr("morax21hp (v6 ريماي)"), containerColor = c.secondary.copy(alpha = 0.24f), contentColor = c.secondary)
+                        AtelierChip(label = tr("رانيا طلحان"), containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
+                        AtelierChip(label = tr("زياد مفرح"), containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
+                        AtelierChip(label = tr("ريان فلكي"), containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text("مكتشفو الأخطاء وتحسين الجودة:", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                    Text(tr("مكتشفو الأخطاء وتحسين الجودة:"), style = MaterialTheme.typography.labelMedium, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        AtelierChip(label = "محمد أمين", containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
-                        AtelierChip(label = "موسى علي", containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
+                        AtelierChip(label = tr("محمد أمين"), containerColor = c.secondary.copy(alpha = 0.18f), contentColor = c.secondary)
+                        AtelierChip(label = tr("موسى علي"), containerColor = c.primary.copy(alpha = 0.18f), contentColor = c.primary)
                     }
                 }
             }

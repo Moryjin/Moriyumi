@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -105,13 +108,13 @@ fun ChecklistEditorPanel(
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
-                        text = if (ChecklistEngine.isFullyCompleted(items)) "✅ جميع المهام مكتملة!" else "☑️ قائمة المهام ($doneCount / $totalCount)",
+                        text = if (ChecklistEngine.isFullyCompleted(items)) tr("✅ جميع المهام مكتملة!") else trf("☑️ قائمة المهام (%1\$s / %2\$s)", doneCount, totalCount),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                         color = if (ChecklistEngine.isFullyCompleted(items)) c.secondary else c.foreground,
                     )
                     if (doneCount > 0) {
                         Text(
-                            text = "مسح المنجز",
+                            text = tr("مسح المنجز"),
                             style = MaterialTheme.typography.labelSmall,
                             color = c.primary,
                             modifier = Modifier.clickable { onItemsChanged(ChecklistEngine.clearCompleted(items)) },
@@ -136,7 +139,7 @@ fun ChecklistEditorPanel(
             OutlinedTextField(
                 value = draftText,
                 onValueChange = { draftText = it },
-                placeholder = { Text("أضف مهمة جديدة...") },
+                placeholder = { Text(tr("أضف مهمة جديدة...")) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(
@@ -163,7 +166,7 @@ fun ChecklistEditorPanel(
                     },
             ) {
                 Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Add, contentDescription = "إضافة", tint = c.onPrimary)
+                    Icon(Icons.Rounded.Add, contentDescription = tr("إضافة"), tint = c.onPrimary)
                 }
             }
         }
@@ -202,7 +205,7 @@ fun ChecklistEditorPanel(
                             onClick = { onItemsChanged(ChecklistEngine.moveItem(items, item.id, -1)) },
                             modifier = Modifier.size(28.dp),
                         ) {
-                            Icon(Icons.Rounded.ArrowUpward, contentDescription = "أعلى", tint = c.muted, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ArrowUpward, contentDescription = tr("أعلى"), tint = c.muted, modifier = Modifier.size(16.dp))
                         }
                     }
                     if (idx < items.lastIndex) {
@@ -210,14 +213,14 @@ fun ChecklistEditorPanel(
                             onClick = { onItemsChanged(ChecklistEngine.moveItem(items, item.id, 1)) },
                             modifier = Modifier.size(28.dp),
                         ) {
-                            Icon(Icons.Rounded.ArrowDownward, contentDescription = "أسفل", tint = c.muted, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ArrowDownward, contentDescription = tr("أسفل"), tint = c.muted, modifier = Modifier.size(16.dp))
                         }
                     }
                     IconButton(
                         onClick = { onItemsChanged(ChecklistEngine.removeItem(items, item.id)) },
                         modifier = Modifier.size(28.dp),
                     ) {
-                        Icon(Icons.Rounded.Close, contentDescription = "حذف", tint = c.muted, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Close, contentDescription = tr("حذف"), tint = c.muted, modifier = Modifier.size(16.dp))
                     }
                 }
             }
@@ -236,7 +239,7 @@ fun VisualTableBuilderDialog(
     val c = MoriyumiTheme.colors
     var cols by remember { mutableIntStateOf(3) }
     var rows by remember { mutableIntStateOf(2) }
-    val headers = remember { mutableStateListOf("العنصر", "التفاصيل", "الحالة", "ملاحظة") }
+    val headers = remember { mutableStateListOf(tr("العنصر"), tr("التفاصيل"), tr("الحالة"), tr("ملاحظة")) }
     val cells = remember { mutableStateListOf("", "", "", "", "", "", "", "", "", "", "", "") }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -247,21 +250,21 @@ fun VisualTableBuilderDialog(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("📊 صانع الجداول المرئي", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                Text(tr("📊 صانع الجداول المرئي"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("الأعمدة: $cols", color = c.muted, modifier = Modifier.align(Alignment.CenterVertically))
-                    TextButton(onClick = { if (cols < 4) cols++ }) { Text("+ عمود") }
-                    TextButton(onClick = { if (cols > 2) cols-- }) { Text("- عمود") }
+                    Text(trf("الأعمدة: %1\$s", cols), color = c.muted, modifier = Modifier.align(Alignment.CenterVertically))
+                    TextButton(onClick = { if (cols < 4) cols++ }) { Text(tr("+ عمود")) }
+                    TextButton(onClick = { if (cols > 2) cols-- }) { Text(tr("- عمود")) }
                     Spacer(modifier = Modifier.weight(1f))
-                    Text("الصفوف: $rows", color = c.muted, modifier = Modifier.align(Alignment.CenterVertically))
-                    TextButton(onClick = { if (rows < 3) rows++ }) { Text("+ صف") }
+                    Text(trf("الصفوف: %1\$s", rows), color = c.muted, modifier = Modifier.align(Alignment.CenterVertically))
+                    TextButton(onClick = { if (rows < 3) rows++ }) { Text(tr("+ صف")) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (ci in 0 until cols) {
                         OutlinedTextField(
                             value = headers[ci],
                             onValueChange = { headers[ci] = it },
-                            label = { Text("رأس ${ci + 1}", fontSize = 10.sp) },
+                            label = { Text(trf("رأس %1\$s", ci + 1), fontSize = 10.sp) },
                             singleLine = true,
                             modifier = Modifier.weight(1f),
                         )
@@ -282,7 +285,7 @@ fun VisualTableBuilderDialog(
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("إلغاء", color = c.muted) }
+                    TextButton(onClick = onDismiss) { Text(tr("إلغاء"), color = c.muted) }
                     Button(
                         onClick = {
                             val hdr = (0 until cols).map { headers[it] }
@@ -293,7 +296,7 @@ fun VisualTableBuilderDialog(
                         colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                         shape = RoundedCornerShape(12.dp),
                     ) {
-                        Text("إدراج الجدول", fontWeight = FontWeight.Bold)
+                        Text(tr("إدراج الجدول"), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -319,9 +322,9 @@ fun AutoTocDialog(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("📑 فهرس العناوين التلقائي", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                Text(tr("📑 فهرس العناوين التلقائي"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                 if (headings.isEmpty()) {
-                    Text("أضف عناوين بصيغة # أو ## داخل الملاحظة لتظهر هنا تلقائياً.", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    Text(tr("أضف عناوين بصيغة # أو ## داخل الملاحظة لتظهر هنا تلقائياً."), style = MaterialTheme.typography.bodySmall, color = c.muted)
                 } else {
                     LazyColumn(modifier = Modifier.height(260.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(headings) { h ->
@@ -350,7 +353,7 @@ fun AutoTocDialog(
                     }
                 }
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("إغلاق", color = c.primary) }
+                    TextButton(onClick = onDismiss) { Text(tr("إغلاق"), color = c.primary) }
                 }
             }
         }
@@ -467,12 +470,12 @@ fun NotePowerPropertiesDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {
-                    Text("✨ خصائص الملاحظة والتنظيم", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                    Text(tr("✨ خصائص الملاحظة والتنظيم"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                 }
 
                 // 1. ColorNote 9-Color Mori Glass Picker
                 item {
-                    Text("🎨 لون الملاحظة", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("🎨 لون الملاحظة"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(NoteColorPalette.ALL) { opt ->
@@ -495,7 +498,7 @@ fun NotePowerPropertiesDialog(
 
                 // 2. Daily Mood + Kanban Status
                 item {
-                    Text("😌 مزاج اليوم", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("😌 مزاج اليوم"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(NoteColorPalette.MOODS) { (emoji, label) ->
@@ -513,7 +516,7 @@ fun NotePowerPropertiesDialog(
                         }
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-                    Text("📋 عمود لوحة كانبان", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("📋 عمود لوحة كانبان"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         KanbanStatus.entries.forEach { st ->
@@ -524,7 +527,7 @@ fun NotePowerPropertiesDialog(
                                 border = BorderStroke(1.dp, if (active) c.primary else c.border),
                                 modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { onKanbanChange(st) },
                             ) {
-                                Text("${st.badgeEmoji} ${st.labelAr}", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp))
+                                Text("${st.badgeEmoji} ${tr(st.labelAr)}", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp))
                             }
                         }
                     }
@@ -532,15 +535,15 @@ fun NotePowerPropertiesDialog(
 
                 // 3. Offline Reminders + Status Bar Pin
                 item {
-                    Text("🔔 التذكيرات والتثبيت في شريط الإشعارات", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("🔔 التذكيرات والتثبيت في شريط الإشعارات"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val now = System.currentTimeMillis()
                         val presets = listOf(
-                            "بعد 30د" to (now + 30L * 60_000L to ReminderRepeat.NONE),
-                            "بعد 2س" to (now + 120L * 60_000L to ReminderRepeat.NONE),
-                            "يومي" to (now + 86_400_000L to ReminderRepeat.DAILY),
-                            "إلغاء" to (null to ReminderRepeat.NONE),
+                            tr("بعد 30د") to (now + 30L * 60_000L to ReminderRepeat.NONE),
+                            tr("بعد 2س") to (now + 120L * 60_000L to ReminderRepeat.NONE),
+                            tr("يومي") to (now + 86_400_000L to ReminderRepeat.DAILY),
+                            tr("إلغاء") to (null to ReminderRepeat.NONE),
                         )
                         presets.forEach { (label, pair) ->
                             Surface(
@@ -565,7 +568,7 @@ fun NotePowerPropertiesDialog(
                         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Icon(Icons.Rounded.PushPin, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
                             Text(
-                                text = if (note.isStatusBarPinned) "مثبّتة في شريط الإشعارات (اضغط للإلغاء)" else "تثبيت الملاحظة في شريط الإشعارات",
+                                text = if (note.isStatusBarPinned) tr("مثبّتة في شريط الإشعارات (اضغط للإلغاء)") else tr("تثبيت الملاحظة في شريط الإشعارات"),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = c.foreground,
                             )
@@ -575,7 +578,7 @@ fun NotePowerPropertiesDialog(
 
                 // 4. Secret Lock + Time Capsule
                 item {
-                    Text("🔒 الخصوصية وكبسولة الزمن", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("🔒 الخصوصية وكبسولة الزمن"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
@@ -586,7 +589,7 @@ fun NotePowerPropertiesDialog(
                         ) {
                             Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Icon(if (note.isSecretLocked) Icons.Rounded.Lock else Icons.Rounded.LockOpen, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
-                                Text(if (note.isSecretLocked) "إلغاء القفل السري" else "قفل سري للملاحظة", style = MaterialTheme.typography.labelSmall, color = c.foreground)
+                                Text(if (note.isSecretLocked) tr("إلغاء القفل السري") else tr("قفل سري للملاحظة"), style = MaterialTheme.typography.labelSmall, color = c.foreground)
                             }
                         }
                         Surface(
@@ -599,7 +602,7 @@ fun NotePowerPropertiesDialog(
                             },
                         ) {
                             Text(
-                                text = if ((note.timeCapsuleUnlockAtMs ?: 0L) > System.currentTimeMillis()) "⏳ فتح كبسولة الزمن" else "⏳ كبسولة زمن (+30 يوم)",
+                                text = if ((note.timeCapsuleUnlockAtMs ?: 0L) > System.currentTimeMillis()) tr("⏳ فتح كبسولة الزمن") else tr("⏳ كبسولة زمن (+30 يوم)"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = c.foreground,
                                 modifier = Modifier.padding(10.dp),
@@ -610,7 +613,7 @@ fun NotePowerPropertiesDialog(
 
                 // 5. Offline Ambient Focus Sounds
                 item {
-                    Text("🎧 أصوات التركيز المحيطية (محلية بلا إنترنت)", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("🎧 أصوات التركيز المحيطية (محلية بلا إنترنت)"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(AmbientSoundPreset.entries) { preset ->
@@ -621,7 +624,7 @@ fun NotePowerPropertiesDialog(
                                 border = BorderStroke(1.dp, if (active) c.primary else c.border),
                                 modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { onSelectAmbientSound(preset) },
                             ) {
-                                Text("${preset.emoji} ${preset.labelAr}", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                                Text("${preset.emoji} ${tr(preset.labelAr)}", style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
                             }
                         }
                     }
@@ -629,7 +632,7 @@ fun NotePowerPropertiesDialog(
 
                 // 6. Planet / Moon Pinning & Transfer
                 item {
-                    Text("الكوكب والقمر (نقل فوري)", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("الكوكب والقمر (نقل فوري)"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(planets) { p ->
@@ -644,14 +647,14 @@ fun NotePowerPropertiesDialog(
                                     onMoveToCelestial(p.id, null, if (p.isEarth) note.countryCode else null, if (p.isEarth) note.geoLat else null, if (p.isEarth) note.geoLon else null)
                                 },
                             ) {
-                                Text(p.nameAr, style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
+                                Text(tr(p.nameAr), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp))
                             }
                         }
                     }
 
                     if (selectedPlanet.moons.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("أقمار ${selectedPlanet.nameAr}:", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        Text(trf("أقمار %1\$s:", tr(selectedPlanet.nameAr)), style = MaterialTheme.typography.labelSmall, color = c.muted)
                         Spacer(modifier = Modifier.height(4.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(selectedPlanet.moons) { m ->
@@ -665,7 +668,7 @@ fun NotePowerPropertiesDialog(
                                         onMoveToCelestial(selectedPlanet.id, selectedMoonId, null, null, null)
                                     },
                                 ) {
-                                    Text(m.nameAr, style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                                    Text(tr(m.nameAr), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                                 }
                             }
                         }
@@ -679,7 +682,7 @@ fun NotePowerPropertiesDialog(
                             colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                             shape = RoundedCornerShape(14.dp),
                         ) {
-                            Text("تم", fontWeight = FontWeight.Bold)
+                            Text(tr("تم"), fontWeight = FontWeight.Bold)
                         }
                     }
                 }

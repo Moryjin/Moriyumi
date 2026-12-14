@@ -1,0 +1,1317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vx_0001" formatted="false">\n&gt; [!tip] Nota\n&gt; </string>
+    <string name="vx_0002"> + figurinha %1$s</string>
+    <string name="vx_0003"> · Sua próxima meta subiu automaticamente para %1$s palavras!</string>
+    <string name="vx_0004" formatted="false"> · 🖼️ Imagem</string>
+    <string name="vx_0005">## Capítulo %1$s: %2$s</string>
+    <string name="vx_0006" formatted="false">## Página </string>
+    <string name="vx_0007" formatted="false">## Sumário de capítulos</string>
+    <string name="vx_0008" formatted="false">${h}h ${m}min</string>
+    <string name="vx_0009" formatted="false">${m}min ${s}s</string>
+    <string name="vx_0010" formatted="false">${s}s</string>
+    <string name="vx_0011">%1$s\nSeu progresso hoje: %2$s / %3$s palavras</string>
+    <string name="vx_0012">%1$s (+ Criar)</string>
+    <string name="vx_0013">%1$s / %2$s palavras · %3$s nós · %4$s</string>
+    <string name="vx_0014">%1$s / %2$s palavras · %3$s nós · %4$s árvores</string>
+    <string name="vx_0015">%1$s / %2$s tarefas concluídas</string>
+    <string name="vx_0016">%1$s · %2$s páginas · Última pág. %3$s</string>
+    <string name="vx_0017">%1$s · %2$s notas · %3$s palavras</string>
+    <string name="vx_0018">%1$s conexões</string>
+    <string name="vx_0019">%1$s cadernos digitais · 5 tipos de papel</string>
+    <string name="vx_0020">%1$s minutos</string>
+    <string name="vx_0021">%1$s links</string>
+    <string name="vx_0022">%1$s árvores · Múltiplas formas, imagens e posicionamento livre</string>
+    <string name="vx_0023">%1$s de saída · %2$s de retorno</string>
+    <string name="vx_0024">%1$s nós · %2$s links · %3$s</string>
+    <string name="vx_0025">%1$s nós · %2$s conexões com seta</string>
+    <string name="vx_0026">%1$s nós · %2$s setas</string>
+    <string name="vx_0027">%1$s nós conectados · Toque duas vezes em qualquer nó para abrir</string>
+    <string name="vx_0028">%1$s nós de conhecimento · %2$s conexões</string>
+    <string name="vx_0029">%1$s capítulos/notas</string>
+    <string name="vx_0030">%1$s palavras</string>
+    <string name="vx_0031">%1$s palavras reais · Profundidade %2$s%3$s</string>
+    <string name="vx_0032">%1$s pastas · %2$s tags</string>
+    <string name="vx_0033">%1$s para hoje · %2$s no total</string>
+    <string name="vx_0034">%1$s notas · Ofensiva de %2$s dias</string>
+    <string name="vx_0035">%1$s notas excluídas</string>
+    <string name="vx_0036">%1$s notas salvas</string>
+    <string name="vx_0037">%1$s. %2$s (%3$s palavras)</string>
+    <string name="vx_0038">%1$s: %2$s palavras</string>
+    <string name="vx_0039" formatted="false">**texto**</string>
+    <string name="vx_0040" formatted="false">+ Linha</string>
+    <string name="vx_0041" formatted="false">+ Coluna</string>
+    <string name="vx_0042">+%1$s palavras</string>
+    <string name="vx_0043" formatted="false">- Coluna</string>
+    <string name="vx_0044" formatted="false">/importar</string>
+    <string name="vx_0045" formatted="false">/modelo</string>
+    <string name="vx_0046" formatted="false">/planeta</string>
+    <string name="vx_0047" formatted="false">/tema</string>
+    <string name="vx_0048" formatted="false">/diário</string>
+    <string name="vx_0049" formatted="false">1 · Organização e Tempo</string>
+    <string name="vx_0050" formatted="false">1.000 palavras (Ouro)</string>
+    <string name="vx_0051" formatted="false">2 · Estúdios Criativos</string>
+    <string name="vx_0052" formatted="false">3 · Cofre e Sistema</string>
+    <string name="vx_0053" formatted="false">5 minutos escrevendo agora valem mais que uma hora rolando o feed!</string>
+    <string name="vx_0054" formatted="false">500 palavras (Prata)</string>
+    <string name="vx_0055">&gt; Autor: %1$s</string>
+    <string name="vx_0056" formatted="false">PDF formatado</string>
+    <string name="vx_0057" formatted="false">VÆLITH 1.0 «Ren»</string>
+    <string name="vx_0058" formatted="false">VÆLITH 1.0.0 — Ren</string>
+    <string name="vx_0059" formatted="false">VÆLITH v1.0.0 «Ren»</string>
+    <string name="vx_0060" formatted="false">VÆLITH «Ren»</string>
+    <string name="vx_0061" formatted="false">[#*_`&gt;\\[\\]()!.,;:?</string>
+    <string name="vx_0062" formatted="false">[[link]]</string>
+    <string name="vx_0063" formatted="false">morax21hp (v6 Rimai)</string>
+    <string name="vx_0064" formatted="false">v6 «Rimai»</string>
+    <string name="vx_0065">· ~%1$s min</string>
+    <string name="vx_0066" formatted="false">· Salvando…</string>
+    <string name="vx_0067" formatted="false">· Salvamento automático</string>
+    <string name="vx_0068" formatted="false">· ✓ Salvo automaticamente</string>
+    <string name="vx_0069" formatted="false">Último backup no Drive: </string>
+    <string name="vx_0070" formatted="false">Ásia</string>
+    <string name="vx_0071" formatted="false">Islândia</string>
+    <string name="vx_0072" formatted="false">Io</string>
+    <string name="vx_0073" formatted="false">Abril</string>
+    <string name="vx_0074">As dimensões da imagem excedem o limite seguro (%1$s×%2$s)</string>
+    <string name="vx_0075" formatted="false">Dimensões de imagem inválidas ou arquivo corrompido</string>
+    <string name="vx_0076" formatted="false">Digite pelo menos 6 dígitos para o novo PIN</string>
+    <string name="vx_0077" formatted="false">Digite seu PIN ou use a biometria para continuar</string>
+    <string name="vx_0078" formatted="false">Digite o PIN atual para desativar o bloqueio</string>
+    <string name="vx_0079" formatted="false">Digite a chave de recuperação e um novo PIN (mín. 6 dígitos)</string>
+    <string name="vx_0080" formatted="false">O arquivo Word contém um número inseguro de entradas</string>
+    <string name="vx_0081" formatted="false">Azul Meia-noite</string>
+    <string name="vx_0082" formatted="false">Semana de constância</string>
+    <string name="vx_0083" formatted="false">Semanalmente</string>
+    <string name="vx_0084" formatted="false">Austrália</string>
+    <string name="vx_0085" formatted="false">Lenda das Palavras</string>
+    <string name="vx_0086" formatted="false">Lenda do VÆLITH</string>
+    <string name="vx_0087" formatted="false">Lendário</string>
+    <string name="vx_0088" formatted="false">Abaixo</string>
+    <string name="vx_0089" formatted="false">Final da nota</string>
+    <string name="vx_0090" formatted="false">Método Zettelkasten para conectar ideias permanentes</string>
+    <string name="vx_0091" formatted="false">Preto profundo que economiza bateria em telas OLED</string>
+    <string name="vx_0092" formatted="false">Esta nota virou uma semente na Floresta de ideias!</string>
+    <string name="vx_0093" formatted="false">Adicione títulos usando #, ## ou ### para exibir aqui um sumário de acesso rápido.</string>
+    <string name="vx_0094" formatted="false">Adicione títulos com # ou ## na nota para que apareçam aqui automaticamente.</string>
+    <string name="vx_0095" formatted="false">Adicione nós com várias formas (ideia, decisão, início/fim, nota), arraste livremente pela tela, conecte com setas rotuladas e exporte em PNG de alta resolução.</string>
+    <string name="vx_0096">Adicione um galho secundário (ou um 3º ramo principal com %1$s+ palavras) para estruturar a árvore</string>
+    <string name="vx_0097" formatted="false">Adicionar nova tarefa...</string>
+    <string name="vx_0098">Maior ofensiva: %1$s dias</string>
+    <string name="vx_0099" formatted="false">Repetir</string>
+    <string name="vx_0100" formatted="false">Acima</string>
+    <string name="vx_0101" formatted="false">Topo da nota</string>
+    <string name="vx_0102" formatted="false">Profundezas dos sonhos e segredos serenos</string>
+    <string name="vx_0103" formatted="false">Agosto</string>
+    <string name="vx_0104" formatted="false">África</string>
+    <string name="vx_0105" formatted="false">Afeganistão</string>
+    <string name="vx_0106" formatted="false">Ideias</string>
+    <string name="vx_0107" formatted="false">Ideias rápidas e anotações breves</string>
+    <string name="vx_0108" formatted="false">Ideias cristalinas sob o gelo</string>
+    <string name="vx_0109" formatted="false">Suas ideias ainda estão vivas — volte agora e escreva algumas linhas antes que esfriem!</string>
+    <string name="vx_0110" formatted="false">Entendi — Gerar chave</string>
+    <string name="vx_0111" formatted="false">Seções inteligentes</string>
+    <string name="vx_0112">Luas de %1$s:</string>
+    <string name="vx_0113" formatted="false">A maior lua para pesquisas profundas</string>
+    <string name="vx_0114" formatted="false">Outubro</string>
+    <string name="vx_0115" formatted="false">Complete 500 palavras consistentes para conquistar o Florescer Prata (+300 XP)</string>
+    <string name="vx_0116" formatted="false">Álbum de 100 Figurinhas</string>
+    <string name="vx_0117" formatted="false">Alemanha</string>
+    <string name="vx_0118" formatted="false">Cores, propriedades e planeta da nota</string>
+    <string name="vx_0119" formatted="false">América</string>
+    <string name="vx_0120" formatted="false">América do Sul</string>
+    <string name="vx_0121" formatted="false">América do Norte</string>
+    <string name="vx_0122" formatted="false">Sou seu guia no VÆLITH — faremos um tour rápido para você começar com tudo.</string>
+    <string name="vx_0123">Meta do dia concluída (%1$s palavras)! Ofensiva: %2$s dias (+120 XP)%3$s</string>
+    <string name="vx_0124" formatted="false">Crie árvores ilimitadas, escolha o formato (árvore, pizza, pirâmide invertida ou esfera 3D), posicione suas notas onde quiser e fixe imagens direto nos galhos!</string>
+    <string name="vx_0125" formatted="false">Crie uma nota de texto, lista de tarefas ou caderno de tinta, ou importe arquivos Word, PDF ou Markdown totalmente offline.</string>
+    <string name="vx_0126" formatted="false">Você concluiu todas as revisões de hoje! 🎉</string>
+    <string name="vx_0127" formatted="false">Boas-vindas ao seu cofre pessoal de conhecimento!</string>
+    <string name="vx_0128" formatted="false">Ou 1.000+ palavras para a lendária Árvore Dourada (+650 XP + figurinha rara)</string>
+    <string name="vx_0129" formatted="false">Ou transforme uma nota existente em árvore independente:</string>
+    <string name="vx_0130" formatted="false">Comandos rápidos</string>
+    <string name="vx_0131" formatted="false">Obsidiana VÆLITH</string>
+    <string name="vx_0132" formatted="false">Obsidiana translúcida com bordas platina e brilho violeta real</string>
+    <string name="vx_0133" formatted="false">Urano</string>
+    <string name="vx_0134" formatted="false">Orquestra do Silêncio</string>
+    <string name="vx_0135" formatted="false">Europa</string>
+    <string name="vx_0136" formatted="false">Uzbequistão</string>
+    <string name="vx_0137" formatted="false">Oceania</string>
+    <string name="vx_0138" formatted="false">Ucrânia</string>
+    <string name="vx_0139" formatted="false">Prioridades do dia, ideias e revisão noturna</string>
+    <string name="vx_0140" formatted="false">Irlanda</string>
+    <string name="vx_0141" formatted="false">Etiópia</string>
+    <string name="vx_0142">Total de dias concluídos: %1$s</string>
+    <string name="vx_0143" formatted="false">Gerenciar</string>
+    <string name="vx_0144" formatted="false">Inserir tabela</string>
+    <string name="vx_0145">Inserir novo link [[%1$s]]</string>
+    <string name="vx_0146" formatted="false">Se sair do app durante a sessão, você receberá lembretes repetidos com sua mensagem pessoal</string>
+    <string name="vx_0147" formatted="false">Permissão de microfone para gravação local</string>
+    <string name="vx_0148" formatted="false">Remover imagem</string>
+    <string name="vx_0149" formatted="false">Florescer Prata da Floresta</string>
+    <string name="vx_0150" formatted="false">Espanha</string>
+    <string name="vx_0151" formatted="false">Marcador</string>
+    <string name="vx_0152" formatted="false">Adicionar</string>
+    <string name="vx_0153" formatted="false">Adicionar imagem</string>
+    <string name="vx_0154" formatted="false">Adicionar nó ao diagrama</string>
+    <string name="vx_0155" formatted="false">Adicionar novo planeta</string>
+    <string name="vx_0156" formatted="false">Adicionar nova pasta</string>
+    <string name="vx_0157" formatted="false">Adicionar nota / galho</string>
+    <string name="vx_0158" formatted="false">Adicionar nova tag</string>
+    <string name="vx_0159" formatted="false">Refazer</string>
+    <string name="vx_0160" formatted="false">Recentralizar</string>
+    <string name="vx_0161" formatted="false">Gerar nova chave de recuperação opcional</string>
+    <string name="vx_0162" formatted="false">Refazer o tour guiado</string>
+    <string name="vx_0163" formatted="false">Fechar</string>
+    <string name="vx_0164" formatted="false">Fechar aba</string>
+    <string name="vx_0165" formatted="false">Sair da tela cheia</string>
+    <string name="vx_0166" formatted="false">Esvaziar lixeira</string>
+    <string name="vx_0167" formatted="false">Cancelar</string>
+    <string name="vx_0168" formatted="false">Desafixar</string>
+    <string name="vx_0169" formatted="false">Desativar bloqueio secreto</string>
+    <string name="vx_0170" formatted="false">Inspiração diária</string>
+    <string name="vx_0171" formatted="false">Imperador dos Manuscritos</string>
+    <string name="vx_0172">Progresso hoje: %1$s / %2$s palavras</string>
+    <string name="vx_0173" formatted="false">Ótima conquista</string>
+    <string name="vx_0174" formatted="false">Conquistas da semana e ajustes para a próxima</string>
+    <string name="vx_0175" formatted="false">Conquistas silenciosas, sem interrupções</string>
+    <string name="vx_0176" formatted="false">Indonésia</string>
+    <string name="vx_0177" formatted="false">Encélado</string>
+    <string name="vx_0178" formatted="false">Criar</string>
+    <string name="vx_0179" formatted="false">Criar primeiro diagrama agora</string>
+    <string name="vx_0180" formatted="false">Criar planeta</string>
+    <string name="vx_0181" formatted="false">Criar novo</string>
+    <string name="vx_0182" formatted="false">Criar novo diagrama</string>
+    <string name="vx_0183" formatted="false">Criar nova árvore 🌱</string>
+    <string name="vx_0184" formatted="false">Criar no seu cofre</string>
+    <string name="vx_0185" formatted="false">Criar nova pasta</string>
+    <string name="vx_0186" formatted="false">Criar nova nota</string>
+    <string name="vx_0187">Criar nova nota «%1$s»</string>
+    <string name="vx_0188" formatted="false">Criar nota a partir de um modelo</string>
+    <string name="vx_0189" formatted="false">Irã</string>
+    <string name="vx_0190" formatted="false">Itália</string>
+    <string name="vx_0191" formatted="false">Ritmo calmo</string>
+    <string name="vx_0192" formatted="false">Parar</string>
+    <string name="vx_0193" formatted="false">Parar cronômetro</string>
+    <string name="vx_0194" formatted="false">Encerrar sessão de escrita</string>
+    <string name="vx_0195" formatted="false">Buscar na nota...</string>
+    <string name="vx_0196" formatted="false">Buscar nó para voar até ele no planeta...</string>
+    <string name="vx_0197" formatted="false">Buscar nota ou digite / para comandos...</string>
+    <string name="vx_0198" formatted="false">Buscar em notas e #tags...</string>
+    <string name="vx_0199" formatted="false">Comece a escrever para iluminar seu mapa de conhecimento</string>
+    <string name="vx_0200" formatted="false">Começar a escrever agora</string>
+    <string name="vx_0201" formatted="false">Comece a plantar as raízes desta ideia aqui, pouco a pouco...</string>
+    <string name="vx_0202" formatted="false">Reunião — {{date}}</string>
+    <string name="vx_0203" formatted="false">Guarde esta chave em um local seguro agora — ela não será exibida novamente:</string>
+    <string name="vx_0204" formatted="false">Proteja suas notas privadas com um PIN (mín. 6 dígitos) e a biometria do aparelho.</string>
+    <string name="vx_0205" formatted="false">Escolha o Google Drive no menu de salvamento</string>
+    <string name="vx_0206" formatted="false">Escolha o visual da árvore:</string>
+    <string name="vx_0207" formatted="false">Escolha o formato para salvar direto no aparelho ou no Google Drive:</string>
+    <string name="vx_0208" formatted="false">Escolha o tema (com transição suave de cores)</string>
+    <string name="vx_0209" formatted="false">Escolha o destino...</string>
+    <string name="vx_0210" formatted="false">Defina quantas palavras quer escrever por dia para manter sua ofensiva e escreva um recado pessoal para o cronômetro rígido lembrar você caso saia do app:</string>
+    <string name="vx_0211" formatted="false">Escolha um modelo de papel acima para escrever à mão, usar a fita de estudo e o ponteiro laser — grátis e sem limite de cadernos!</string>
+    <string name="vx_0212" formatted="false">Escolha o idioma da interface (os textos e o layout mudam na hora)</string>
+    <string name="vx_0213" formatted="false">Escolher pasta da nota</string>
+    <string name="vx_0214" formatted="false">Escolher pasta</string>
+    <string name="vx_0215" formatted="false">Selecione uma nota na lista ou crie uma nova</string>
+    <string name="vx_0216" formatted="false">Escolha sua meta diária (palavras/dia):</string>
+    <string name="vx_0217" formatted="false">Conecte ideias com [[links internos]] e #tags instantâneas</string>
+    <string name="vx_0218" formatted="false">Conecte suas notas usando [[nome da nota]] ou #tags para ver seu grafo de conhecimento crescer aqui.</string>
+    <string name="vx_0219" formatted="false">Volte a escrever! O cronômetro do VÆLITH está ativo</string>
+    <string name="vx_0220" formatted="false">Desenhe diagramas e explore seu planeta de ideias!</string>
+    <string name="vx_0221" formatted="false">Aumenta sua meta automaticamente ao completar sequências</string>
+    <string name="vx_0222" formatted="false">Plante sua primeira árvore de ideias agora 🌱</string>
+    <string name="vx_0223" formatted="false">Plante sua primeira árvore de ideias no VÆLITH</string>
+    <string name="vx_0224" formatted="false">Plante uma semente de ideia e veja-a florescer!</string>
+    <string name="vx_0225" formatted="false">Substituir</string>
+    <string name="vx_0226" formatted="false">Substituir por...</string>
+    <string name="vx_0227" formatted="false">Usar PIN</string>
+    <string name="vx_0228" formatted="false">Use sua digital ou reconhecimento facial para acessar suas notas</string>
+    <string name="vx_0229" formatted="false">Exportar PDF / Word / TXT</string>
+    <string name="vx_0230" formatted="false">Extrair texto</string>
+    <string name="vx_0231" formatted="false">Extrair e exportar nota</string>
+    <string name="vx_0232" formatted="false">Exporte qualquer nota em um toque para PDF, Word, TXT ou MD</string>
+    <string name="vx_0233" formatted="false">Recuperar Cofre VÆLITH</string>
+    <string name="vx_0234" formatted="false">Recuperar e desbloquear cofre</string>
+    <string name="vx_0235" formatted="false">Restaurar</string>
+    <string name="vx_0236" formatted="false">Restaurar do Drive</string>
+    <string name="vx_0237" formatted="false">Restaurar versão</string>
+    <string name="vx_0238">Resgatar %1$s (+%2$s XP)</string>
+    <string name="vx_0239" formatted="false">Estúdio de diagramas</string>
+    <string name="vx_0240" formatted="false">Estúdio de diagramas com 5 formas, setas rotuladas e exportação PNG</string>
+    <string name="vx_0241" formatted="false">Estúdio de criação de diagramas</string>
+    <string name="vx_0242" formatted="false">Importar</string>
+    <string name="vx_0243" formatted="false">Importar arquivo (MD · PDF · Word)</string>
+    <string name="vx_0244" formatted="false">Importar arquivo MD, PDF ou Word</string>
+    <string name="vx_0245" formatted="false">Arraste qualquer nó!</string>
+    <string name="vx_0246" formatted="false">Nome do cofre</string>
+    <string name="vx_0247" formatted="false">Nome do diagrama</string>
+    <string name="vx_0248" formatted="false">Nome do planeta (ex.: Meu Romance)</string>
+    <string name="vx_0249" formatted="false">Nome da pasta</string>
+    <string name="vx_0250" formatted="false">Nome da nota (não aparece no texto)</string>
+    <string name="vx_0251" formatted="false">Nome de arquivo inseguro ou caminho inválido (Path Traversal)</string>
+    <string name="vx_0252" formatted="false">Nome da tag</string>
+    <string name="vx_0253" formatted="false">Nome de entrada inseguro no arquivo Word</string>
+    <string name="vx_0254" formatted="false">Nome de uma lua satélite (opcional)</string>
+    <string name="vx_0255" formatted="false">Configure sua meta diária de palavras, progressão automática e ofensiva, personalize a mensagem de retorno do cronômetro ou refaça o tour inicial.</string>
+    <string name="vx_0256" formatted="false">Defina sua meta diária e a mensagem de retorno</string>
+    <string name="vx_0257" formatted="false">Toque em qualquer quadrado</string>
+    <string name="vx_0258" formatted="false">Toque em Iniciar escrita para ativar o guardião contra distrações</string>
+    <string name="vx_0259" formatted="false">Toque em qualquer figurinha desbloqueada para defini-la como emblema do seu cofre no menu lateral.</string>
+    <string name="vx_0260" formatted="false">Toque no nó de destino para traçar a seta</string>
+    <string name="vx_0261" formatted="false">Toque para abrir a nota após autenticação</string>
+    <string name="vx_0262" formatted="false">Toque para escrever...</string>
+    <string name="vx_0263" formatted="false">Desbloqueie o cofre com o PIN primeiro</string>
+    <string name="vx_0264" formatted="false">Abrir nota no VÆLITH</string>
+    <string name="vx_0265" formatted="false">Abrir Hoje</string>
+    <string name="vx_0266" formatted="false">Abra o VÆLITH para autenticar e ver a nota</string>
+    <string name="vx_0267" formatted="false">Abra o VÆLITH para acessar suas notas</string>
+    <string name="vx_0268" formatted="false">Abrir nota diária desta data →</string>
+    <string name="vx_0269" formatted="false">Padrão</string>
+    <string name="vx_0270" formatted="false">Citação</string>
+    <string name="vx_0271">Escreva mais %1$s palavras na semente principal para ela brotar e virar muda 🌿</string>
+    <string name="vx_0272" formatted="false">Escreva 1.000 palavras no total</string>
+    <string name="vx_0273" formatted="false">Escreva 10.000 palavras no total</string>
+    <string name="vx_0274" formatted="false">Escreva 100 palavras no seu cofre</string>
+    <string name="vx_0275" formatted="false">Escreva 100.000 palavras no total</string>
+    <string name="vx_0276" formatted="false">Escreva 2.500 palavras no total</string>
+    <string name="vx_0277" formatted="false">Escreva 25.000 palavras no total</string>
+    <string name="vx_0278" formatted="false">Escreva 5.000 palavras no total</string>
+    <string name="vx_0279" formatted="false">Escreva 50.000 palavras no total</string>
+    <string name="vx_0280" formatted="false">Escreva 500 palavras no total</string>
+    <string name="vx_0281">Escreva mais ou importe um documento para desbloquear esta figurinha (%1$s)</string>
+    <string name="vx_0282" formatted="false">Escreva ou importe um documento para desbloquear uma nova figurinha!</string>
+    <string name="vx_0283" formatted="false">Escreva sua citação aqui...</string>
+    <string name="vx_0284" formatted="false">Escreva livremente aqui... (suporta [[links]] e #tags)</string>
+    <string name="vx_0285" formatted="false">Escreva os detalhes deste galho aqui...</string>
+    <string name="vx_0286" formatted="false">Escreva em qualquer nota uma linha no formato:\nPergunta :: Resposta\nEx.: Capital da Palestina :: Jerusalém\nO VÆLITH a transformará automaticamente em cartões de estudo SM-2!</string>
+    <string name="vx_0287" formatted="false">Mostrar resposta</string>
+    <string name="vx_0288" formatted="false">Domingo</string>
+    <string name="vx_0289" formatted="false">Quarta-feira</string>
+    <string name="vx_0290" formatted="false">Argentina</string>
+    <string name="vx_0291" formatted="false">Jordânia</string>
+    <string name="vx_0292" formatted="false">Terra</string>
+    <string name="vx_0293" formatted="false">Lendas</string>
+    <string name="vx_0294" formatted="false">Preto obsidiana clássico com prata e marfim</string>
+    <string name="vx_0295">Colunas: %1$s</string>
+    <string name="vx_0296">Versão instalada: %1$s — abre a página oficial de download no navegador, sem conexões dentro do app.</string>
+    <string name="vx_0297" formatted="false">Configurações</string>
+    <string name="vx_0298" formatted="false">Configurações e Cofre</string>
+    <string name="vx_0299" formatted="false">Emirados Árabes Unidos</string>
+    <string name="vx_0300" formatted="false">Conquistas</string>
+    <string name="vx_0301" formatted="false">Inovação e pensamento fora da caixa</string>
+    <string name="vx_0302" formatted="false">Segunda-feira</string>
+    <string name="vx_0303" formatted="false">Citações, ideias centrais e conexões de conhecimento</string>
+    <string name="vx_0304" formatted="false">Constância diária · 4 / 5</string>
+    <string name="vx_0305">Ir para %1$s</string>
+    <string name="vx_0306" formatted="false">Acesso rápido e comandos</string>
+    <string name="vx_0307" formatted="false">Bahrein</string>
+    <string name="vx_0308" formatted="false">Início</string>
+    <string name="vx_0309" formatted="false">Brasil</string>
+    <string name="vx_0310" formatted="false">Portugal</string>
+    <string name="vx_0311" formatted="false">Próximo</string>
+    <string name="vx_0312" formatted="false">Próxima</string>
+    <string name="vx_0313" formatted="false">Alternar para edição contínua do texto completo</string>
+    <string name="vx_0314" formatted="false">Verificar atualizações</string>
+    <string name="vx_0315" formatted="false">Verificar se há uma nova atualização agora</string>
+    <string name="vx_0316" formatted="false">Análise e primeiro passo</string>
+    <string name="vx_0317" formatted="false">Distrações passam, mas o que você escreve fica! Volte ao VÆLITH e conclua sua sessão.</string>
+    <string name="vx_0318" formatted="false">Tchéquia</string>
+    <string name="vx_0319" formatted="false">Progressão automática gradual da meta</string>
+    <string name="vx_0320" formatted="false">Detalhes</string>
+    <string name="vx_0321" formatted="false">Calendário e memórias do dia</string>
+    <string name="vx_0322" formatted="false">Terça-feira</string>
+    <string name="vx_0323" formatted="false">Argélia</string>
+    <string name="vx_0324">Sessão ativa · +%1$s palavras escritas até agora</string>
+    <string name="vx_0325" formatted="false">Beleza, arte e inspiração literária</string>
+    <string name="vx_0326" formatted="false">Sexta-feira</string>
+    <string name="vx_0327" formatted="false">Status</string>
+    <string name="vx_0328">Tamanho atual: %1$sx</string>
+    <string name="vx_0329" formatted="false">Participantes, decisões e próximos passos</string>
+    <string name="vx_0330" formatted="false">Sabedoria</string>
+    <string name="vx_0331" formatted="false">Proteção e backups · 5 / 5</string>
+    <string name="vx_0332" formatted="false">Selo Mítico Completo</string>
+    <string name="vx_0333" formatted="false">Cofre secreto bloqueado — valide o PIN antes de salvar a nota secreta</string>
+    <string name="vx_0334" formatted="false">Diagramas</string>
+    <string name="vx_0335" formatted="false">Diagramas e Planeta 3D · 3 / 5</string>
+    <string name="vx_0336" formatted="false">Próximo passo para a árvore crescer</string>
+    <string name="vx_0337" formatted="false">Quinta-feira</string>
+    <string name="vx_0338" formatted="false">Imaginação</string>
+    <string name="vx_0339" formatted="false">Dinamarca</string>
+    <string name="vx_0340" formatted="false">Visão, etapas e riscos potenciais</string>
+    <string name="vx_0341" formatted="false">A Jornada</string>
+    <string name="vx_0342" formatted="false">O novo PIN deve ter pelo menos 6 dígitos</string>
+    <string name="vx_0343" formatted="false">O PIN atual é necessário para desativar</string>
+    <string name="vx_0344" formatted="false">PIN</string>
+    <string name="vx_0345" formatted="false">Novo PIN (mínimo de 6 dígitos)</string>
+    <string name="vx_0346">O novo PIN deve ter pelo menos %1$s dígitos</string>
+    <string name="vx_0347" formatted="false">PIN atual (necessário para alterar ou desativar)</string>
+    <string name="vx_0348" formatted="false">PIN atual incorreto</string>
+    <string name="vx_0349" formatted="false">PIN incorreto</string>
+    <string name="vx_0350" formatted="false">PIN para abrir a nota</string>
+    <string name="vx_0351">PIN incorreto — bloqueio temporário por %1$s s</string>
+    <string name="vx_0352">Links de retorno (%1$s) · Sem vínculo (%2$s)</string>
+    <string name="vx_0353">Links de saída (%1$s)</string>
+    <string name="vx_0354" formatted="false">Vênus</string>
+    <string name="vx_0355" formatted="false">Anterior</string>
+    <string name="vx_0356" formatted="false">Anterior</string>
+    <string name="vx_0357" formatted="false">Sábado</string>
+    <string name="vx_0358" formatted="false">Arábia Saudita</string>
+    <string name="vx_0359" formatted="false">Lixeira</string>
+    <string name="vx_0360">Ofensiva: %1$s dias · Palavras: %2$s · %3$s</string>
+    <string name="vx_0361" formatted="false">Permitir desbloqueio por biometria</string>
+    <string name="vx_0362" formatted="false">Senegal</string>
+    <string name="vx_0363" formatted="false">Sudão</string>
+    <string name="vx_0364" formatted="false">Suécia</string>
+    <string name="vx_0365" formatted="false">Grafo local</string>
+    <string name="vx_0366" formatted="false">Grafo local desta nota</string>
+    <string name="vx_0367" formatted="false">A muda aguarda você criar pelo menos dois galhos a partir dela</string>
+    <string name="vx_0368" formatted="false">Árvore</string>
+    <string name="vx_0369" formatted="false">A Primeira Faísca</string>
+    <string name="vx_0370" formatted="false">Sol</string>
+    <string name="vx_0371" formatted="false">Próximo mês</string>
+    <string name="vx_0372" formatted="false">Mês anterior</string>
+    <string name="vx_0373">Linhas: %1$s</string>
+    <string name="vx_0374" formatted="false">Somália</string>
+    <string name="vx_0375" formatted="false">China</string>
+    <string name="vx_0376" formatted="false">Natureza</string>
+    <string name="vx_0377" formatted="false">Ambição, projetos e desafios</string>
+    <string name="vx_0378" formatted="false">Iraque</string>
+    <string name="vx_0379">Nó selecionado: %1$s</string>
+    <string name="vx_0380" formatted="false">Segundo Cérebro</string>
+    <string name="vx_0381" formatted="false">Item</string>
+    <string name="vx_0382" formatted="false">Voltar</string>
+    <string name="vx_0383" formatted="false">Voltar para o PIN</string>
+    <string name="vx_0384">Voltar à fonte PDF · Página %1$s</string>
+    <string name="vx_0385" formatted="false">Voltar a escrever</string>
+    <string name="vx_0386">Capítulo %1$s</string>
+    <string name="vx_0387" formatted="false">Ideia central</string>
+    <string name="vx_0388" formatted="false">Filipinas</string>
+    <string name="vx_0389" formatted="false">Arte</string>
+    <string name="vx_0390" formatted="false">Menu lateral</string>
+    <string name="vx_0391">Seção %1$s</string>
+    <string name="vx_0392">Bloqueio ativo — seu PIN é protegido pela chave segura do dispositivo, com bloqueio automático após %1$s min.</string>
+    <string name="vx_0393" formatted="false">Lua</string>
+    <string name="vx_0394" formatted="false">Todas</string>
+    <string name="vx_0395" formatted="false">Todas (100)</string>
+    <string name="vx_0396" formatted="false">Planeta</string>
+    <string name="vx_0397" formatted="false">Planeta e Lua (teleporte)</string>
+    <string name="vx_0398" formatted="false">Congo</string>
+    <string name="vx_0399" formatted="false">Kuwait</string>
+    <string name="vx_0400" formatted="false">Cronômetro e Meta Diária</string>
+    <string name="vx_0401" formatted="false">Conectadas</string>
+    <string name="vx_0402" formatted="false">Fixadas</string>
+    <string name="vx_0403" formatted="false">Pastas e Tags</string>
+    <string name="vx_0404" formatted="false">Sistema Solar</string>
+    <string name="vx_0405" formatted="false">Sistema Solar e planeta Terra</string>
+    <string name="vx_0406">Revisões: %1$s · Próximo intervalo: %2$s dias</string>
+    <string name="vx_0407" formatted="false">Ateliê</string>
+    <string name="vx_0408" formatted="false">Marte</string>
+    <string name="vx_0409" formatted="false">Contribuidores de recursos e ideias:</string>
+    <string name="vx_0410" formatted="false">Documento completo</string>
+    <string name="vx_0411" formatted="false">Nível</string>
+    <string name="vx_0412">Nível %1$s · %2$s/%3$s conquistas · %4$s figurinhas</string>
+    <string name="vx_0413" formatted="false">Júpiter</string>
+    <string name="vx_0414" formatted="false">Fonte ou assinatura</string>
+    <string name="vx_0415" formatted="false">Desenvolvedor e criador do projeto</string>
+    <string name="vx_0416" formatted="false">Marrocos</string>
+    <string name="vx_0417" formatted="false">Bloqueadas</string>
+    <string name="vx_0418" formatted="false">Desbloqueadas</string>
+    <string name="vx_0419" formatted="false">Favoritas</string>
+    <string name="vx_0420" formatted="false">Introdução</string>
+    <string name="vx_0421" formatted="false">México</string>
+    <string name="vx_0422" formatted="false">Notas</string>
+    <string name="vx_0423" formatted="false">As notas excluídas aparecem aqui para você restaurar quando quiser.</string>
+    <string name="vx_0424" formatted="false">Notas fixadas na barra de notificações</string>
+    <string name="vx_0425" formatted="false">Nota não encontrada</string>
+    <string name="vx_0426" formatted="false">O arquivo está vazio</string>
+    <string name="vx_0427" formatted="false">O arquivo não é um documento PDF válido (cabeçalho %PDF- ausente)</string>
+    <string name="vx_0428" formatted="false">O arquivo não é um documento Word (.docx) válido ou está protegido por senha</string>
+    <string name="vx_0429" formatted="false">O arquivo contém dados binários e não pode ser importado como Markdown</string>
+    <string name="vx_0430" formatted="false">Enciclopédias, livros e grande conhecimento</string>
+    <string name="vx_0431" formatted="false">Resultado final</string>
+    <string name="vx_0432" formatted="false">Estrelas</string>
+    <string name="vx_0433" formatted="false">Noruega</string>
+    <string name="vx_0434" formatted="false">Backup criptografado</string>
+    <string name="vx_0435" formatted="false">Backup via Google Drive</string>
+    <string name="vx_0436" formatted="false">O texto extraído do documento Word excede o limite permitido</string>
+    <string name="vx_0437">O texto extraído do PDF excede o limite seguro (%1$s caracteres)</string>
+    <string name="vx_0438" formatted="false">O texto compartilhado está vazio</string>
+    <string name="vx_0439">O texto compartilhado excede o limite seguro (%1$s caracteres)</string>
+    <string name="vx_0440" formatted="false">Dados criptografados corrompidos ou incompletos</string>
+    <string name="vx_0441" formatted="false">Áustria</string>
+    <string name="vx_0442" formatted="false">Meta diária de palavras e ofensiva</string>
+    <string name="vx_0443" formatted="false">Calma</string>
+    <string name="vx_0444" formatted="false">Índia</string>
+    <string name="vx_0445" formatted="false">Tags de conhecimento (#)</string>
+    <string name="vx_0446" formatted="false">Japão</string>
+    <string name="vx_0447" formatted="false">Iêmen</string>
+    <string name="vx_0448" formatted="false">Hoje</string>
+    <string name="vx_0449">Hoje: %1$s / %2$s palavras</string>
+    <string name="vx_0450" formatted="false">Diária</string>
+    <string name="vx_0451" formatted="false">Grécia</string>
+    <string name="vx_0452" formatted="false">Acesso rápido</string>
+    <string name="vx_0453" formatted="false">Copie uma imagem do navegador ou compartilhe com o VÆLITH para salvá-la na hora, offline</string>
+    <string name="vx_0454" formatted="false">Decolagem</string>
+    <string name="vx_0455" formatted="false">Paquistão</string>
+    <string name="vx_0456" formatted="false">Buscar</string>
+    <string name="vx_0457" formatted="false">Localizar e substituir</string>
+    <string name="vx_0458" formatted="false">Mar de Pérolas</string>
+    <string name="vx_0459" formatted="false">Iniciar sessão de escrita agora</string>
+    <string name="vx_0460" formatted="false">Cronômetro iniciado, mas ative as notificações para receber alertas se sair do app!</string>
+    <string name="vx_0461" formatted="false">Cronômetro rígido ativado — foco total!</string>
+    <string name="vx_0462" formatted="false">Cronômetro rígido iniciado! Se sair, vamos avisar para você voltar.</string>
+    <string name="vx_0463" formatted="false">Início / Fim</string>
+    <string name="vx_0464" formatted="false">Início de Escritor</string>
+    <string name="vx_0465" formatted="false">Começo Brilhante</string>
+    <string name="vx_0466" formatted="false">Sem título</string>
+    <string name="vx_0467" formatted="false">Sem pasta</string>
+    <string name="vx_0468" formatted="false">Sem pasta (Todas)</string>
+    <string name="vx_0469" formatted="false">Primeira Semente de Inspiração</string>
+    <string name="vx_0470" formatted="false">Semente de ideia</string>
+    <string name="vx_0471" formatted="false">Nova semente de ideia</string>
+    <string name="vx_0472" formatted="false">Reino Unido</string>
+    <string name="vx_0473" formatted="false">Cartões de estudo (SM-2)</string>
+    <string name="vx_0474" formatted="false">Cartão de citação PNG</string>
+    <string name="vx_0475" formatted="false">Cartão de ideia conectada</string>
+    <string name="vx_0476" formatted="false">Em 2h</string>
+    <string name="vx_0477" formatted="false">Em 30 min</string>
+    <string name="vx_0478" formatted="false">Bélgica</string>
+    <string name="vx_0479" formatted="false">Bangladesh</string>
+    <string name="vx_0480" formatted="false">Roxo suave</string>
+    <string name="vx_0481" formatted="false">Panamá</string>
+    <string name="vx_0482" formatted="false">Bússola dos Mares</string>
+    <string name="vx_0483" formatted="false">Bússola do Saber</string>
+    <string name="vx_0484" formatted="false">Polônia</string>
+    <string name="vx_0485" formatted="false">Dados da chave de recuperação incompletos</string>
+    <string name="vx_0486" formatted="false">Seus dados estão protegidos e prontos para decolar!</string>
+    <string name="vx_0487" formatted="false">Peru</string>
+    <string name="vx_0488" formatted="false">Confirmar exclusão da nota</string>
+    <string name="vx_0489" formatted="false">Reflexão profunda</string>
+    <string name="vx_0490" formatted="false">Reflexões noturnas e pensamentos serenos</string>
+    <string name="vx_0491" formatted="false">Coroa de Obsidiana</string>
+    <string name="vx_0492" formatted="false">Coroa do Foco</string>
+    <string name="vx_0493" formatted="false">Tailândia</string>
+    <string name="vx_0494" formatted="false">Alternar visualização (Grade)</string>
+    <string name="vx_0495" formatted="false">Alternar visualização (Lista)</string>
+    <string name="vx_0496" formatted="false">Alternar visualização (Kanban)</string>
+    <string name="vx_0497" formatted="false">Alternar tema</string>
+    <string name="vx_0498" formatted="false">Alterar o tema do estúdio na hora</string>
+    <string name="vx_0499" formatted="false">Alternar modo Lista de tarefas</string>
+    <string name="vx_0500">Faltam %1$s palavras reais pelos galhos da árvore para florescer por completo e liberar sua recompensa (%2$s palavras) 🌸</string>
+    <string name="vx_0501" formatted="false">Fixar</string>
+    <string name="vx_0502" formatted="false">Fixar nota na barra de notificações</string>
+    <string name="vx_0503">Fixar nota em «%1$s»</string>
+    <string name="vx_0504" formatted="false">Compilar como livro</string>
+    <string name="vx_0505" formatted="false">Atualizar PIN</string>
+    <string name="vx_0506" formatted="false">Posicionar nós arrastando</string>
+    <string name="vx_0507" formatted="false">Aviso importante — Chave de recuperação</string>
+    <string name="vx_0508" formatted="false">Editar</string>
+    <string name="vx_0509" formatted="false">Converter em semente na Floresta de ideias</string>
+    <string name="vx_0510" formatted="false">Pular</string>
+    <string name="vx_0511">Lembrete #%1$s — sua página espera por você no VÆLITH!</string>
+    <string name="vx_0512" formatted="false">Lembretes de notas do VÆLITH</string>
+    <string name="vx_0513" formatted="false">Desfazer</string>
+    <string name="vx_0514" formatted="false">Tritão</string>
+    <string name="vx_0515" formatted="false">Turquesa profundo</string>
+    <string name="vx_0516" formatted="false">Turquia</string>
+    <string name="vx_0517" formatted="false">Rótulo da seta (opcional: Sim / Não / leva a)</string>
+    <string name="vx_0518" formatted="false">Nomear nota</string>
+    <string name="vx_0519" formatted="false">Nome da nota no cofre</string>
+    <string name="vx_0520" formatted="false">Reproduzir</string>
+    <string name="vx_0521" formatted="false">Iniciar/pausar órbita</string>
+    <string name="vx_0522" formatted="false">Chile</string>
+    <string name="vx_0523" formatted="false">Exportar PDF anotado</string>
+    <string name="vx_0524" formatted="false">Exportar PDF anotado</string>
+    <string name="vx_0525" formatted="false">Exportar PNG</string>
+    <string name="vx_0526" formatted="false">Exportar cofre como arquivo compactado (.zip)</string>
+    <string name="vx_0527" formatted="false">Exportar e compartilhar PNG</string>
+    <string name="vx_0528" formatted="false">Exportar e compartilhar diagrama como imagem PNG</string>
+    <string name="vx_0529" formatted="false">Afastar zoom</string>
+    <string name="vx_0530" formatted="false">Filtro de cor</string>
+    <string name="vx_0531" formatted="false">Filtros e cores</string>
+    <string name="vx_0532" formatted="false">Organizar em pasta</string>
+    <string name="vx_0533" formatted="false">Editar</string>
+    <string name="vx_0534" formatted="false">Editar nó</string>
+    <string name="vx_0535">Não foi possível criar o cartão: %1$s</string>
+    <string name="vx_0536" formatted="false">Não foi possível criar o arquivo Markdown</string>
+    <string name="vx_0537" formatted="false">Não foi possível criar o arquivo PDF</string>
+    <string name="vx_0538" formatted="false">Não foi possível criar o arquivo TXT</string>
+    <string name="vx_0539" formatted="false">Não foi possível criar o arquivo Word</string>
+    <string name="vx_0540" formatted="false">Não foi possível criar o arquivo ZIP</string>
+    <string name="vx_0541" formatted="false">Não foi possível importar o arquivo</string>
+    <string name="vx_0542">Não foi possível exportar: %1$s</string>
+    <string name="vx_0543" formatted="false">Não foi possível atualizar o PIN</string>
+    <string name="vx_0544" formatted="false">Não foi possível exportar o PDF anotado</string>
+    <string name="vx_0545">Não foi possível exportar o ZIP: %1$s</string>
+    <string name="vx_0546" formatted="false">Não foi possível exportar a imagem</string>
+    <string name="vx_0547">Não foi possível salvar o backup: %1$s</string>
+    <string name="vx_0548" formatted="false">Não foi possível abrir o navegador para verificar atualizações</string>
+    <string name="vx_0549" formatted="false">Não foi possível abrir o arquivo para salvamento</string>
+    <string name="vx_0550" formatted="false">Não foi possível abrir o armazenamento seguro do aparelho</string>
+    <string name="vx_0551" formatted="false">Não foi possível acessar a chave de criptografia</string>
+    <string name="vx_0552" formatted="false">Não foi possível abrir o arquivo PDF</string>
+    <string name="vx_0553" formatted="false">Não foi possível receber a imagem compartilhada</string>
+    <string name="vx_0554" formatted="false">Não foi possível receber o texto compartilhado</string>
+    <string name="vx_0555" formatted="false">Não foi possível ler o arquivo de texto</string>
+    <string name="vx_0556" formatted="false">Não foi possível ler o arquivo PDF</string>
+    <string name="vx_0557" formatted="false">Não foi possível ler o arquivo Word</string>
+    <string name="vx_0558" formatted="false">Não foi possível restaurar o arquivo — verifique a senha.</string>
+    <string name="vx_0559">Falha na sincronização local: %1$s</string>
+    <string name="vx_0560">Não foi possível compartilhar o backup: %1$s</string>
+    <string name="vx_0561" formatted="false">Anotações em PDF</string>
+    <string name="vx_0562" formatted="false">Trocar imagem</string>
+    <string name="vx_0563" formatted="false">Redimensionar planeta</string>
+    <string name="vx_0564" formatted="false">As conquistas desbloqueiam em silêncio na galeria, sem alertas enquanto você escreve</string>
+    <string name="vx_0565" formatted="false">Ramificar galho</string>
+    <string name="vx_0566" formatted="false">Criar novo galho de ideia a partir desta nota</string>
+    <string name="vx_0567" formatted="false">Ramificar e escrever</string>
+    <string name="vx_0568" formatted="false">Ativar edição inteligente por seções (mais rápida em textos longos)</string>
+    <string name="vx_0569" formatted="false">Ativar bloqueio</string>
+    <string name="vx_0570" formatted="false">Ativar chave de recuperação opcional de emergência</string>
+    <string name="vx_0571" formatted="false">Calendário de notas e memórias</string>
+    <string name="vx_0572" formatted="false">Aproximar zoom</string>
+    <string name="vx_0573" formatted="false">Repetir avisos se você não voltar:</string>
+    <string name="vx_0574" formatted="false">Leitura em voz alta</string>
+    <string name="vx_0575" formatted="false">Automático</string>
+    <string name="vx_0576" formatted="false">Concluído</string>
+    <string name="vx_0577" formatted="false">Nota movida para «Todas»</string>
+    <string name="vx_0578" formatted="false">Backup enviado para o Google Drive com sucesso</string>
+    <string name="vx_0579">%1$s anexado</string>
+    <string name="vx_0580" formatted="false">Lembrete cancelado</string>
+    <string name="vx_0581" formatted="false">Bloqueio secreto desativado</string>
+    <string name="vx_0582" formatted="false">Pasta criada</string>
+    <string name="vx_0583">Nota vinculada à página %1$s criada</string>
+    <string name="vx_0584" formatted="false">Bloqueio desativado com sucesso</string>
+    <string name="vx_0585" formatted="false">Cronômetro de escrita encerrado</string>
+    <string name="vx_0586">%1$s ocorrências substituídas</string>
+    <string name="vx_0587" formatted="false">Nota exportada como TXT com sucesso!</string>
+    <string name="vx_0588" formatted="false">Texto extraído como nota</string>
+    <string name="vx_0589">«%1$s» importado com sucesso!</string>
+    <string name="vx_0590" formatted="false">Texto compartilhado salvo no VÆLITH</string>
+    <string name="vx_0591">Movida para «%1$s»</string>
+    <string name="vx_0592" formatted="false">Imagem fixada no nó com sucesso</string>
+    <string name="vx_0593" formatted="false">Nota fixada na barra de notificações 📌</string>
+    <string name="vx_0594">«%1$s» compilado como livro formatado nas suas notas!</string>
+    <string name="vx_0595" formatted="false">Nome do cofre atualizado</string>
+    <string name="vx_0596" formatted="false">Menção convertida em link de conhecimento!</string>
+    <string name="vx_0597" formatted="false">Nota convertida em árvore independente!</string>
+    <string name="vx_0598" formatted="false">Nota exportada em PDF com sucesso</string>
+    <string name="vx_0599" formatted="false">Cofre inteiro exportado como arquivos Markdown (.zip) compatíveis com Obsidian!</string>
+    <string name="vx_0600" formatted="false">Documento Word (.docx) exportado com sucesso!</string>
+    <string name="vx_0601">«%1$s» definido como emblema do seu cofre!</string>
+    <string name="vx_0602" formatted="false">Novo galho de ideia criado!</string>
+    <string name="vx_0603" formatted="false">Bloqueio secreto ativado para esta nota 🔒</string>
+    <string name="vx_0604" formatted="false">Cofre de segurança ativado/atualizado com sucesso</string>
+    <string name="vx_0605">Tentativas bloqueadas temporariamente — aguarde %1$s s</string>
+    <string name="vx_0606" formatted="false">Lembrete local agendado com sucesso 🔔</string>
+    <string name="vx_0607" formatted="false">Configurações do cronômetro e mensagem salvas!</string>
+    <string name="vx_0608" formatted="false">Gravação de áudio salva</string>
+    <string name="vx_0609" formatted="false">Imagem salva dentro da nota</string>
+    <string name="vx_0610" formatted="false">Imagem salva localmente em uma nova nota</string>
+    <string name="vx_0611" formatted="false">Backup criptografado salvo com sucesso.</string>
+    <string name="vx_0612" formatted="false">Instantâneo salvo agora</string>
+    <string name="vx_0613" formatted="false">Arquivo Markdown (.md) salvo com sucesso!</string>
+    <string name="vx_0614" formatted="false">Arquivo de backup salvo com sucesso.</string>
+    <string name="vx_0615" formatted="false">Versão local salva no histórico</string>
+    <string name="vx_0616">Sua meta diária (%1$s palavras) foi salva!</string>
+    <string name="vx_0617" formatted="false">Cápsula do tempo selada ⏳</string>
+    <string name="vx_0618" formatted="false">Documento Word rejeitado por conter definição DOCTYPE/ENTITY insegura</string>
+    <string name="vx_0619" formatted="false">Cápsula do tempo aberta</string>
+    <string name="vx_0620" formatted="false">Nota desafixada da barra</string>
+    <string name="vx_0621" formatted="false">Chave de recuperação copiada como dado sensível</string>
+    <string name="vx_0622" formatted="false">Nota movida para a Lixeira</string>
+    <string name="vx_0623" formatted="false">Nota movida para seu destino cósmico com sucesso 🪐</string>
+    <string name="vx_0624" formatted="false">Nota posicionada na árvore!</string>
+    <string name="vx_0625" formatted="false">Emblema do cofre removido</string>
+    <string name="vx_0626">Backup restaurado com sucesso (%1$s notas).</string>
+    <string name="vx_0627" formatted="false">Esta versão foi restaurada</string>
+    <string name="vx_0628">Restauração concluída (%1$s notas)</string>
+    <string name="vx_0629">%1$s notas sincronizadas na pasta local com sucesso</string>
+    <string name="vx_0630" formatted="false">Preenche data, dia e links automaticamente</string>
+    <string name="vx_0631" formatted="false">Aviso</string>
+    <string name="vx_0632" formatted="false">Aviso imediato</string>
+    <string name="vx_0633" formatted="false">Alertas persistentes para trazer você de volta à escrita ao sair do app no modo foco</string>
+    <string name="vx_0634" formatted="false">Tanzânia</string>
+    <string name="vx_0635" formatted="false">Formato de backup criptografado inválido</string>
+    <string name="vx_0636" formatted="false">Dragão da Imaginação</string>
+    <string name="vx_0637" formatted="false">Centralizar</string>
+    <string name="vx_0638" formatted="false">Recomendação de segurança: seu PIN atual tem menos de 6 dígitos — atualize para 6 dígitos ou mais para maior proteção.</string>
+    <string name="vx_0639">A muda atingiu o limite! Crie %1$s ramos principais (%2$s+ palavras cada) para virar árvore 🌳</string>
+    <string name="vx_0640" formatted="false">Assinatura oficial permanente que protege seu cofre a cada atualização</string>
+    <string name="vx_0641" formatted="false">Tunísia</string>
+    <string name="vx_0642" formatted="false">Titã</string>
+    <string name="vx_0643" formatted="false">Titânia</string>
+    <string name="vx_0644" formatted="false">As versões são salvas automaticamente ao sair da nota ou ao tocar em «Instantâneo».</string>
+    <string name="vx_0645" formatted="false">Aumento aplicado a cada:</string>
+    <string name="vx_0646" formatted="false">T</string>
+    <string name="vx_0647" formatted="false">Fixe qualquer nota colorida ou lista de tarefas para vê-la aqui na hora</string>
+    <string name="vx_0648" formatted="false">S</string>
+    <string name="vx_0649" formatted="false">Importando documento...</string>
+    <string name="vx_0650">Viajando para %1$s...</string>
+    <string name="vx_0651">Viajando para a lua %1$s...</string>
+    <string name="vx_0652" formatted="false">Verificando...</string>
+    <string name="vx_0653" formatted="false">Criptografando...</string>
+    <string name="vx_0654" formatted="false">Descriptografando...</string>
+    <string name="vx_0655" formatted="false">Tabela</string>
+    <string name="vx_0656" formatted="false">Comores</string>
+    <string name="vx_0657" formatted="false">África do Sul</string>
+    <string name="vx_0658" formatted="false">Joia da Eternidade</string>
+    <string name="vx_0659" formatted="false">Joia da Ideia</string>
+    <string name="vx_0660" formatted="false">Djibuti</string>
+    <string name="vx_0661" formatted="false">Bom</string>
+    <string name="vx_0662" formatted="false">D</string>
+    <string name="vx_0663" formatted="false">Guardião do Grande Cofre</string>
+    <string name="vx_0664" formatted="false">Mantenha sua ofensiva diária e não quebre a sequência!</string>
+    <string name="vx_0665" formatted="false">Mantenha uma ofensiva de escrita de 100 dias</string>
+    <string name="vx_0666" formatted="false">Mantenha uma ofensiva de escrita de 14 dias</string>
+    <string name="vx_0667" formatted="false">Mantenha uma ofensiva de escrita de 3 dias</string>
+    <string name="vx_0668" formatted="false">Mantenha uma ofensiva de escrita de 30 dias</string>
+    <string name="vx_0669" formatted="false">Mantenha uma ofensiva de escrita de 7 dias</string>
+    <string name="vx_0670" formatted="false">Tinta preta</string>
+    <string name="vx_0671" formatted="false">Tinta âmbar</string>
+    <string name="vx_0672" formatted="false">Tinta escura</string>
+    <string name="vx_0673" formatted="false">Tinta celeste</string>
+    <string name="vx_0674" formatted="false">Tinta Fluida</string>
+    <string name="vx_0675" formatted="false">Pedra Obsidiana</string>
+    <string name="vx_0676" formatted="false">O tamanho da imagem excede o limite permitido (25 MB)</string>
+    <string name="vx_0677">Tamanho do planeta: %1$sx</string>
+    <string name="vx_0678" formatted="false">O tamanho do arquivo de texto excede o limite seguro</string>
+    <string name="vx_0679" formatted="false">O tamanho do arquivo de texto excede o limite seguro (15 MB)</string>
+    <string name="vx_0680" formatted="false">O tamanho do backup criptografado excede o limite seguro</string>
+    <string name="vx_0681">Tamanho da fonte do editor: %1$s</string>
+    <string name="vx_0682" formatted="false">O tamanho descompactado do Word excede o limite seguro (20 MB)</string>
+    <string name="vx_0683" formatted="false">O tamanho do arquivo PDF excede o limite seguro (50 MB)</string>
+    <string name="vx_0684" formatted="false">O tamanho compactado do Word excede o limite seguro (25 MB)</string>
+    <string name="vx_0685" formatted="false">Selecione um nó tocando nele primeiro e depois toque em Conectar</string>
+    <string name="vx_0686" formatted="false">Defina sua meta diária e faça-a evoluir no seu ritmo</string>
+    <string name="vx_0687" formatted="false">Excluir</string>
+    <string name="vx_0688" formatted="false">Excluir diagrama</string>
+    <string name="vx_0689" formatted="false">Excluir planeta</string>
+    <string name="vx_0690" formatted="false">Excluir nota</string>
+    <string name="vx_0691" formatted="false">Excluir tag</string>
+    <string name="vx_0692" formatted="false">Excluir definitivamente</string>
+    <string name="vx_0693" formatted="false">Mova os nós com a mão</string>
+    <string name="vx_0694" formatted="false">Gire o planeta e escolha qualquer ponto!</string>
+    <string name="vx_0695" formatted="false">Salvar</string>
+    <string name="vx_0696" formatted="false">Salvar configurações do cronômetro e mensagem</string>
+    <string name="vx_0697" formatted="false">Salvar tamanho</string>
+    <string name="vx_0698" formatted="false">Salvar backup no Google Drive</string>
+    <string name="vx_0699" formatted="false">Salvar meta diária e configurações</string>
+    <string name="vx_0700" formatted="false">Salvar instantâneo</string>
+    <string name="vx_0701" formatted="false">Salvar backup</string>
+    <string name="vx_0702" formatted="false">Mala de Viajante</string>
+    <string name="vx_0703" formatted="false">Sábio das Palavras</string>
+    <string name="vx_0704" formatted="false">Anéis de disciplina e gestão do tempo</string>
+    <string name="vx_0705" formatted="false">Anéis planetários ao redor do planeta</string>
+    <string name="vx_0706" formatted="false">Ocultar prévia nos apps recentes</string>
+    <string name="vx_0707" formatted="false">Transforme suas ideias em diagramas interativos e explore as conexões do cofre em um planeta 3D.</string>
+    <string name="vx_0708" formatted="false">Q</string>
+    <string name="vx_0709" formatted="false">Anel dos Sábios</string>
+    <string name="vx_0710" formatted="false">Mítico</string>
+    <string name="vx_0711" formatted="false">Mapa de constância (12 semanas)</string>
+    <string name="vx_0712" formatted="false">Roteiro</string>
+    <string name="vx_0713" formatted="false">Cofre VÆLITH bloqueado</string>
+    <string name="vx_0714" formatted="false">Cofre de segurança e bloqueio</string>
+    <string name="vx_0715" formatted="false">Cofre VÆLITH</string>
+    <string name="vx_0716" formatted="false">Cofre blindado</string>
+    <string name="vx_0717" formatted="false">Cofre 100% local e offline · Privacidade total</string>
+    <string name="vx_0718" formatted="false">Cofre puramente local, sem internet</string>
+    <string name="vx_0719" formatted="false">Seu cofre está pronto para a primeira ideia</string>
+    <string name="vx_0720" formatted="false">Propriedades e exportação</string>
+    <string name="vx_0721" formatted="false">Erro inesperado</string>
+    <string name="vx_0722" formatted="false">Diagramas e fluxogramas offline</string>
+    <string name="vx_0723" formatted="false">Diagrama de ideias</string>
+    <string name="vx_0724" formatted="false">Novo diagrama</string>
+    <string name="vx_0725" formatted="false">Plano de projeto</string>
+    <string name="vx_0726" formatted="false">Plano de projeto — {{date}}</string>
+    <string name="vx_0727" formatted="false">Planos de longo prazo</string>
+    <string name="vx_0728" formatted="false">Primeiro Passo</string>
+    <string name="vx_0729" formatted="false">Um pequeno passo agora constrói um capítulo inteiro — volte para sua página já.</string>
+    <string name="vx_0730" formatted="false">Cadernos de tinta e papel</string>
+    <string name="vx_0731" formatted="false">Cadernos de tinta e papel</string>
+    <string name="vx_0732">Caderno %1$s</string>
+    <string name="vx_0733" formatted="false">Caderno do Saber</string>
+    <string name="vx_0734" formatted="false">Caderno de tinta</string>
+    <string name="vx_0735" formatted="false">Novo caderno de tinta</string>
+    <string name="vx_0736" formatted="false">Caderno de tinta e caneta multipáginas</string>
+    <string name="vx_0737" formatted="false">A resolução da imagem excede o limite seguro de memória (16 MP)</string>
+    <string name="vx_0738" formatted="false">1 minuto</string>
+    <string name="vx_0739" formatted="false">Registre seu dia e suas ideias livremente aqui...</string>
+    <string name="vx_0740" formatted="false">Dezembro</string>
+    <string name="vx_0741" formatted="false">Deimos</string>
+    <string name="vx_0742" formatted="false">Q</string>
+    <string name="vx_0743">Cabeçalho %1$s</string>
+    <string name="vx_0744" formatted="false">Pioneiro da Criatividade</string>
+    <string name="vx_0745" formatted="false">Excelente</string>
+    <string name="vx_0746" formatted="false">Link</string>
+    <string name="vx_0747" formatted="false">Link direto para a página</string>
+    <string name="vx_0748" formatted="false">Elo Dourado</string>
+    <string name="vx_0749" formatted="false">Link de nota</string>
+    <string name="vx_0750" formatted="false">Rania Talhan</string>
+    <string name="vx_0751" formatted="false">Conectar com seta</string>
+    <string name="vx_0752" formatted="false">Vínculo automático</string>
+    <string name="vx_0753" formatted="false">Link rápido de conhecimento [[...]]</string>
+    <string name="vx_0754" formatted="false">Voltar</string>
+    <string name="vx_0755" formatted="false">Voltar / Menu</string>
+    <string name="vx_0756" formatted="false">Carta de Afeto</string>
+    <string name="vx_0757" formatted="false">Sua mensagem pessoal para trazer você de volta à escrita</string>
+    <string name="vx_0758" formatted="false">Recado para você ao sair do app (opcional)</string>
+    <string name="vx_0759" formatted="false">Traçar seta</string>
+    <string name="vx_0760" formatted="false">Novo PIN (6 a 12 dígitos)</string>
+    <string name="vx_0761" formatted="false">Romancista VÆLITH</string>
+    <string name="vx_0762" formatted="false">Espírito VÆLITH</string>
+    <string name="vx_0763" formatted="false">Rússia</string>
+    <string name="vx_0764" formatted="false">Romênia</string>
+    <string name="vx_0765" formatted="false">Ventos Calmos</string>
+    <string name="vx_0766" formatted="false">Rayan Falaki</string>
+    <string name="vx_0767" formatted="false">Pena Dourada</string>
+    <string name="vx_0768" formatted="false">Ren</string>
+    <string name="vx_0769" formatted="false">Vidro VÆLITH</string>
+    <string name="vx_0770" formatted="false">Vidro Celeste</string>
+    <string name="vx_0771" formatted="false">Saturno</string>
+    <string name="vx_0772" formatted="false">Plantar primeira árvore de ideias</string>
+    <string name="vx_0773" formatted="false">Plantar e escrever</string>
+    <string name="vx_0774" formatted="false">Esmeralda serena</string>
+    <string name="vx_0775" formatted="false">Flor de Jasmim</string>
+    <string name="vx_0776" formatted="false">Ziad Mufrih</string>
+    <string name="vx_0777" formatted="false">S</string>
+    <string name="vx_0778" formatted="false">Ampulheta</string>
+    <string name="vx_0779" formatted="false">Setembro</string>
+    <string name="vx_0780">Ofensiva %1$s</string>
+    <string name="vx_0781">Ofensiva de %1$s dias</string>
+    <string name="vx_0782">Ofensiva: %1$s dias</string>
+    <string name="vx_0783" formatted="false">Histórico de versões</string>
+    <string name="vx_0784">Histórico local (%1$s)</string>
+    <string name="vx_0785" formatted="false">Nuvem Serena</string>
+    <string name="vx_0786" formatted="false">Nebulosa Violeta</string>
+    <string name="vx_0787">Velocidade orbital: %1$sx</string>
+    <string name="vx_0788" formatted="false">Sri Lanka</string>
+    <string name="vx_0789" formatted="false">Primeira Linha</string>
+    <string name="vx_0790" formatted="false">Embaixador da Imaginação</string>
+    <string name="vx_0791" formatted="false">Silêncio da Floresta</string>
+    <string name="vx_0792" formatted="false">Lixeira</string>
+    <string name="vx_0793" formatted="false">A Lixeira está vazia</string>
+    <string name="vx_0794" formatted="false">Singapura</string>
+    <string name="vx_0795" formatted="false">Fácil</string>
+    <string name="vx_0796" formatted="false">Síria</string>
+    <string name="vx_0797" formatted="false">Suíça</string>
+    <string name="vx_0798" formatted="false">Mestre das Palavras</string>
+    <string name="vx_0799" formatted="false">Mestre das Epopeias</string>
+    <string name="vx_0800" formatted="false">Comum</string>
+    <string name="vx_0801" formatted="false">Grade</string>
+    <string name="vx_0802" formatted="false">Grafo 2D</string>
+    <string name="vx_0803" formatted="false">Rede de Ideias</string>
+    <string name="vx_0804" formatted="false">Grafo de conhecimento</string>
+    <string name="vx_0805" formatted="false">Grafo de conhecimento</string>
+    <string name="vx_0806" formatted="false">Muda do Pensamento Vivo</string>
+    <string name="vx_0807" formatted="false">Muda aguardando ramificações</string>
+    <string name="vx_0808" formatted="false">Árvore Lendária Florida</string>
+    <string name="vx_0809" formatted="false">Árvore da Sabedoria</string>
+    <string name="vx_0810" formatted="false">Árvore Frondosa do Saber</string>
+    <string name="vx_0811" formatted="false">Árvore de habilidades e ideias</string>
+    <string name="vx_0812" formatted="false">Nova árvore</string>
+    <string name="vx_0813">Árvore Dourada concluída (%1$s palavras) — pronta para a recompensa lendária! 🏆</string>
+    <string name="vx_0814" formatted="false">Árvore orgânica</string>
+    <string name="vx_0815" formatted="false">Lendária Árvore Dourada VÆLITH</string>
+    <string name="vx_0816" formatted="false">Árvore florida concluída</string>
+    <string name="vx_0817">Árvore florida concluída (%1$s palavras) — resgate sua recompensa ou chegue a 1.000 palavras para o Florescer Dourado 🌸</string>
+    <string name="vx_0818" formatted="false">Árvore concluída e recompensa guardada na sua floresta 🏆</string>
+    <string name="vx_0819" formatted="false">Árvore de habilidades</string>
+    <string name="vx_0820" formatted="false">Árvore em crescimento</string>
+    <string name="vx_0821" formatted="false">Sua árvore está pronta para florescer!</string>
+    <string name="vx_0822" formatted="false">Centelha de criatividade e recomeços</string>
+    <string name="vx_0823" formatted="false">Faísca de Entusiasmo</string>
+    <string name="vx_0824" formatted="false">Fita de estudo</string>
+    <string name="vx_0825" formatted="false">Emblema do cofre</string>
+    <string name="vx_0826" formatted="false">Raio de Manhã</string>
+    <string name="vx_0827" formatted="false">Chama do Ateliê</string>
+    <string name="vx_0828" formatted="false">Aurora Polar</string>
+    <string name="vx_0829" formatted="false">Cascata de Ideias</string>
+    <string name="vx_0830" formatted="false">Sol Âmbar</string>
+    <string name="vx_0831" formatted="false">Vela Acolhedora</string>
+    <string name="vx_0832" formatted="false">Um Mês de Criação</string>
+    <string name="vx_0833" formatted="false">Galeria de Conquistas</string>
+    <string name="vx_0834" formatted="false">Galeria de Conquistas e Álbum</string>
+    <string name="vx_0835" formatted="false">Silencioso</string>
+    <string name="vx_0836" formatted="false">Criador de diagramas e fluxogramas</string>
+    <string name="vx_0837" formatted="false">Criador de Mundos</string>
+    <string name="vx_0838" formatted="false">Difícil</string>
+    <string name="vx_0839">Página %1$s / %2$s</string>
+    <string name="vx_0840">Página %1$s / %2$s · %3$s</string>
+    <string name="vx_0841">Página %1$s de %2$s</string>
+    <string name="vx_0842" formatted="false">Página PDF</string>
+    <string name="vx_0843" formatted="false">Nova página</string>
+    <string name="vx_0844" formatted="false">Página em branco — toque em «Editar» acima para começar.</string>
+    <string name="vx_0845" formatted="false">Áudio</string>
+    <string name="vx_0846" formatted="false">Imagem do nó</string>
+    <string name="vx_0847" formatted="false">Imagem anexada</string>
+    <string name="vx_0848" formatted="false">O formato do arquivo não é uma imagem suportada</string>
+    <string name="vx_0849" formatted="false">Formato de imagem não suportado (PNG / JPEG / WebP / GIF)</string>
+    <string name="vx_0850" formatted="false">Ruído marrom para foco</string>
+    <string name="vx_0851" formatted="false">Avião de Papel</string>
+    <string name="vx_0852" formatted="false">Tamanho de IV inválido</string>
+    <string name="vx_0853" formatted="false">Tamanho de salt inválido</string>
+    <string name="vx_0854" formatted="false">Marfim VÆLITH</string>
+    <string name="vx_0855" formatted="false">Marfim quente de alto contraste para leitura e escrita diurna</string>
+    <string name="vx_0856" formatted="false">Hábito Consolidado</string>
+    <string name="vx_0857" formatted="false">Leitor de PDF</string>
+    <string name="vx_0858" formatted="false">Leitor local</string>
+    <string name="vx_0859" formatted="false">Um mundo dedicado às suas notas</string>
+    <string name="vx_0860" formatted="false">Seu mundo diário e os continentes</string>
+    <string name="vx_0861" formatted="false">Abdulazim Al-Shuraqi / Mori</string>
+    <string name="vx_0862" formatted="false">Gênio das Notas</string>
+    <string name="vx_0863" formatted="false">Meta diária personalizada (50 – 20.000)</string>
+    <string name="vx_0864" formatted="false">Número de iterações KDF fora do limite seguro</string>
+    <string name="vx_0865">Mostrar mais (+%1$s · %2$s/%3$s)</string>
+    <string name="vx_0866" formatted="false">Negrito</string>
+    <string name="vx_0867" formatted="false">Dez Mil Palavras</string>
+    <string name="vx_0868" formatted="false">Mercúrio</string>
+    <string name="vx_0869">Nós e galhos da árvore (%1$s)</string>
+    <string name="vx_0870" formatted="false">Nó</string>
+    <string name="vx_0871" formatted="false">Marcador</string>
+    <string name="vx_0872" formatted="false">Marcação de tempo</string>
+    <string name="vx_0873" formatted="false">Azul noturno sereno para longas sessões de escrita e foco</string>
+    <string name="vx_0874" formatted="false">Trabalho</string>
+    <string name="vx_0875" formatted="false">Coluna</string>
+    <string name="vx_0876" formatted="false">Decano dos Autores</string>
+    <string name="vx_0877" formatted="false">Sobre o VÆLITH, o criador e contribuidores</string>
+    <string name="vx_0878" formatted="false">Âmbar dourado</string>
+    <string name="vx_0879" formatted="false">Com o bloqueio ativo, a prévia do app é ocultada nos apps recentes no Android 13+, mantendo capturas de tela permitidas.</string>
+    <string name="vx_0880" formatted="false">Fênix da Inspiração</string>
+    <string name="vx_0881" formatted="false">Título</string>
+    <string name="vx_0882" formatted="false">Título do galho...</string>
+    <string name="vx_0883" formatted="false">Título da ideia central...</string>
+    <string name="vx_0884" formatted="false">Mundos repletos de histórias</string>
+    <string name="vx_0885" formatted="false">Omã</string>
+    <string name="vx_0886" formatted="false">Floresta de ideias</string>
+    <string name="vx_0887" formatted="false">Floresta de ideias · 2 / 5</string>
+    <string name="vx_0888" formatted="false">Gana</string>
+    <string name="vx_0889" formatted="false">Ganimedes</string>
+    <string name="vx_0890" formatted="false">Novo galho</string>
+    <string name="vx_0891" formatted="false">Ramo de Oliveira</string>
+    <string name="vx_0892" formatted="false">Novo galho de ideia</string>
+    <string name="vx_0893" formatted="false">Cavaleiro da Pena</string>
+    <string name="vx_0894" formatted="false">Divisor</string>
+    <string name="vx_0895" formatted="false">VÆLITH</string>
+    <string name="vx_0896" formatted="false">VÆLITH — seu espaço privado e tranquilo para escrever, pensar, desenhar em cadernos de tinta e construir conhecimento. Funciona 100% offline no seu aparelho, com privacidade total.</string>
+    <string name="vx_0897" formatted="false">Fevereiro</string>
+    <string name="vx_0898" formatted="false">Abrir</string>
+    <string name="vx_0899" formatted="false">Abrir PDF</string>
+    <string name="vx_0900" formatted="false">Abrir ou criar a nota de hoje</string>
+    <string name="vx_0901" formatted="false">Abrir raiz</string>
+    <string name="vx_0902" formatted="false">Desbloquear cofre</string>
+    <string name="vx_0903" formatted="false">Abrir nota</string>
+    <string name="vx_0904" formatted="false">Desbloquear com biometria</string>
+    <string name="vx_0905" formatted="false">Desbloquear Cofre VÆLITH</string>
+    <string name="vx_0906" formatted="false">Abrir Planeta Mental 3D</string>
+    <string name="vx_0907" formatted="false">Abrir antes do prazo</string>
+    <string name="vx_0908">Nova medalha desbloqueada: %1$s (+%2$s XP)</string>
+    <string name="vx_0909" formatted="false">Borboleta da Inspiração</string>
+    <string name="vx_0910" formatted="false">Preto OLED</string>
+    <string name="vx_0911" formatted="false">Pincel</string>
+    <string name="vx_0912" formatted="false">França</string>
+    <string name="vx_0913" formatted="false">Falha ao descriptografar a nota secreta</string>
+    <string name="vx_0914" formatted="false">Gráfico de pizza</string>
+    <string name="vx_0915" formatted="false">Ideia</string>
+    <string name="vx_0916" formatted="false">Ideia / Etapa</string>
+    <string name="vx_0917" formatted="false">Ideia — {{date}}</string>
+    <string name="vx_0918" formatted="false">Palestina</string>
+    <string name="vx_0919" formatted="false">Xícara de Café</string>
+    <string name="vx_0920" formatted="false">Venezuela</string>
+    <string name="vx_0921" formatted="false">Finlândia</string>
+    <string name="vx_0922" formatted="false">Índice de navegação</string>
+    <string name="vx_0923" formatted="false">Sumário</string>
+    <string name="vx_0924">Sumário (%1$s)</string>
+    <string name="vx_0925" formatted="false">Fobos</string>
+    <string name="vx_0926" formatted="false">Imediato</string>
+    <string name="vx_0927" formatted="false">Na aba «Árvore», cada ideia começa como uma semente, brota em muda e se ramifica em galhos e notas conectadas.</string>
+    <string name="vx_0928" formatted="false">Vietnã</string>
+    <string name="vx_0929" formatted="false">Fiji</string>
+    <string name="vx_0930" formatted="false">Lista</string>
+    <string name="vx_0931" formatted="false">Lista de tarefas</string>
+    <string name="vx_0932" formatted="false">Lista de tarefas ($done/${note.checklistItems.size}): $previewItems</string>
+    <string name="vx_0933">Lista de tarefas (%1$s/%2$s)</string>
+    <string name="vx_0934" formatted="false">Lista de tarefas interativa</string>
+    <string name="vx_0935">Lista de tarefas interativa (%1$s / %2$s concluídas)</string>
+    <string name="vx_0936" formatted="false">Modelo</string>
+    <string name="vx_0937" formatted="false">Leitura</string>
+    <string name="vx_0938" formatted="false">Decisão / Condição</string>
+    <string name="vx_0939" formatted="false">Decisão-chave?</string>
+    <string name="vx_0940" formatted="false">Palácio da Memória</string>
+    <string name="vx_0941" formatted="false">Catar</string>
+    <string name="vx_0942" formatted="false">Gota de Chuva</string>
+    <string name="vx_0943" formatted="false">Bloqueio secreto da nota</string>
+    <string name="vx_0944" formatted="false">Coração do sistema e fonte de luz</string>
+    <string name="vx_0945" formatted="false">Coração Acolhedor</string>
+    <string name="vx_0946" formatted="false">Caneta vermelha</string>
+    <string name="vx_0947" formatted="false">Caneta esferográfica</string>
+    <string name="vx_0948" formatted="false">Caneta-tinteiro</string>
+    <string name="vx_0949" formatted="false">Caneta Dourada</string>
+    <string name="vx_0950" formatted="false">Topo da Montanha</string>
+    <string name="vx_0951" formatted="false">Topo da árvore</string>
+    <string name="vx_0952">Lua %1$s</string>
+    <string name="vx_0953">Lua %1$s (%2$s)</string>
+    <string name="vx_0954" formatted="false">Lua personalizada</string>
+    <string name="vx_0955" formatted="false">Arco-íris</string>
+    <string name="vx_0956" formatted="false">Em andamento</string>
+    <string name="vx_0957" formatted="false">Em crescimento</string>
+    <string name="vx_0958" formatted="false">Troféu da Perseverança</string>
+    <string name="vx_0959" formatted="false">Cazaquistão</string>
+    <string name="vx_0960" formatted="false">Kanban</string>
+    <string name="vx_0961" formatted="false">Cápsula do tempo selada</string>
+    <string name="vx_0962" formatted="false">Cápsula do tempo selada — abrirá na data marcada</string>
+    <string name="vx_0963" formatted="false">Escrita livre com links [[...]], cartões e tabelas</string>
+    <string name="vx_0964" formatted="false">Esfera 3D</string>
+    <string name="vx_0965" formatted="false">A cada</string>
+    <string name="vx_0966">A cada %1$s minutos</string>
+    <string name="vx_0967">A cada %1$s dias concluídos</string>
+    <string name="vx_0968" formatted="false">A cada 1 minuto</string>
+    <string name="vx_0969" formatted="false">A cada 2 minutos</string>
+    <string name="vx_0970" formatted="false">Todas as notas do cofre</string>
+    <string name="vx_0971" formatted="false">palavra</string>
+    <string name="vx_0972" formatted="false">Senha para proteger o backup (opcional)</string>
+    <string name="vx_0973" formatted="false">Canadá</string>
+    <string name="vx_0974" formatted="false">Xícara de Chá</string>
+    <string name="vx_0975" formatted="false">Cuba</string>
+    <string name="vx_0976" formatted="false">Código</string>
+    <string name="vx_0977" formatted="false">Cornell (estudo)</string>
+    <string name="vx_0978" formatted="false">Coreia do Sul</string>
+    <string name="vx_0979" formatted="false">Costa Rica</string>
+    <string name="vx_0980">Planeta %1$s</string>
+    <string name="vx_0981" formatted="false">Planeta Terra · Continentes</string>
+    <string name="vx_0982" formatted="false">Planeta de Links</string>
+    <string name="vx_0983" formatted="false">Planeta do Conhecimento 3D</string>
+    <string name="vx_0984" formatted="false">Novo planeta</string>
+    <string name="vx_0985" formatted="false">Planeta personalizado</string>
+    <string name="vx_0986" formatted="false">Planeta personalizado na sua galáxia</string>
+    <string name="vx_0987" formatted="false">Planeta interativo 3D para navegar rapidamente entre suas notas</string>
+    <string name="vx_0988" formatted="false">Colômbia</string>
+    <string name="vx_0989" formatted="false">Cosmos Infinito de Ideias</string>
+    <string name="vx_0990" formatted="false">Alquimista da Tinta</string>
+    <string name="vx_0991" formatted="false">Quênia</string>
+    <string name="vx_0992" formatted="false">Não ceda às distrações — volte para sua página agora!</string>
+    <string name="vx_0993" formatted="false">Ainda não há cartões de estudo</string>
+    <string name="vx_0994" formatted="false">Nenhum nó nesta visualização</string>
+    <string name="vx_0995" formatted="false">Não há notas soltas fora desta árvore no momento.</string>
+    <string name="vx_0996" formatted="false">Ainda não há notas nesta data — adicione uma nota ou lista de tarefas com um toque!</string>
+    <string name="vx_0997" formatted="false">Nenhum resultado encontrado</string>
+    <string name="vx_0998" formatted="false">O VÆLITH não pede nenhuma permissão de internet. Todas as suas notas, links e diagramas ficam exclusivamente no seu aparelho.</string>
+    <string name="vx_0999" formatted="false">Não é possível migrar notas secretas antes de desbloquear o cofre</string>
+    <string name="vx_1000" formatted="false">Nenhuma gravação ativa</string>
+    <string name="vx_1001" formatted="false">Não é permitido recompartilhar arquivos internos do app</string>
+    <string name="vx_1002" formatted="false">Não é permitido importar links simbólicos (Symlinks)</string>
+    <string name="vx_1003" formatted="false">Líbano</string>
+    <string name="vx_1004" formatted="false">Colar imagem</string>
+    <string name="vx_1005" formatted="false">Idioma do app</string>
+    <string name="vx_1006" formatted="false">Instantâneo</string>
+    <string name="vx_1007" formatted="false">Nenhuma chave de recuperação foi ativada anteriormente</string>
+    <string name="vx_1008" formatted="false">Líbia</string>
+    <string name="vx_1009" formatted="false">Agora não</string>
+    <string name="vx_1010" formatted="false">Noite Esmeralda</string>
+    <string name="vx_1011" formatted="false">Ponteiro laser</string>
+    <string name="vx_1012" formatted="false">Cronômetro de Foco e Meta Diária</string>
+    <string name="vx_1013" formatted="false">Cronômetro</string>
+    <string name="vx_1014" formatted="false">Cronômetro rígido de escrita</string>
+    <string name="vx_1015" formatted="false">Cronômetro rígido e Meta Diária</string>
+    <string name="vx_1016" formatted="false">O cronômetro rígido está chamando — mantenha sua ofensiva diária!</string>
+    <string name="vx_1017" formatted="false">Cronômetro rígido, meta diária e tour guiado</string>
+    <string name="vx_1018" formatted="false">Autor Confiante</string>
+    <string name="vx_1019" formatted="false">Além do Comum</string>
+    <string name="vx_1020" formatted="false">Cem Dias de Luz</string>
+    <string name="vx_1021" formatted="false">Março</string>
+    <string name="vx_1022" formatted="false">Diamante do Pensamento</string>
+    <string name="vx_1023" formatted="false">Malásia</string>
+    <string name="vx_1024" formatted="false">Maio</string>
+    <string name="vx_1025" formatted="false">Continuar e permitir</string>
+    <string name="vx_1026" formatted="false">Animado</string>
+    <string name="vx_1027" formatted="false">Conectadas</string>
+    <string name="vx_1028" formatted="false">Cansado</string>
+    <string name="vx_1029">Ramificado de: %1$s</string>
+    <string name="vx_1030" formatted="false">Ex.: Volte a escrever agora e mantenha sua ofensiva!</string>
+    <string name="vx_1031" formatted="false">Ex.: Lembre do seu sonho! Volte agora e escreva só 50 palavras…</string>
+    <string name="vx_1032" formatted="false">Fixada</string>
+    <string name="vx_1033" formatted="false">Fixada na barra de notificações (toque para desafixar)</string>
+    <string name="vx_1034" formatted="false">Ex.: Estudos, Romance, Trabalho...</string>
+    <string name="vx_1035" formatted="false">Galáxia do Segundo Cérebro</string>
+    <string name="vx_1036" formatted="false">Pasta</string>
+    <string name="vx_1037" formatted="false">Nova pasta</string>
+    <string name="vx_1038" formatted="false">Pastas do cofre</string>
+    <string name="vx_1039" formatted="false">O conteúdo desta nota é protegido pela chave de segurança do aparelho. Você pode adicionar um PIN nas Configurações para proteção extra.</string>
+    <string name="vx_1040" formatted="false">O conteúdo desta nota é criptografado no seu aparelho. Digite seu PIN para abri-la.</string>
+    <string name="vx_1041">Marcos de conquistas (%1$s / %2$s)</string>
+    <string name="vx_1042" formatted="false">100% local, sem internet e sem rastreamento — suas notas são só suas</string>
+    <string name="vx_1043" formatted="false">Mohamed Amin</string>
+    <string name="vx_1044" formatted="false">Protegida</string>
+    <string name="vx_1045" formatted="false">Manuscrito VÆLITH</string>
+    <string name="vx_1046" formatted="false">Pergaminho Antigo</string>
+    <string name="vx_1047" formatted="false">Manuscrito Completo</string>
+    <string name="vx_1048" formatted="false">Órbita retrógrada para ideias raras</string>
+    <string name="vx_1049" formatted="false">Órbitas de Kepler · Toque em qualquer planeta para viajar</string>
+    <string name="vx_1050" formatted="false">Madagascar</string>
+    <string name="vx_1051">Nota de voz (%1$ss)</string>
+    <string name="vx_1052" formatted="false">Revisão</string>
+    <string name="vx_1053" formatted="false">Revisão semanal</string>
+    <string name="vx_1054" formatted="false">Revisão semanal — {{date}}</string>
+    <string name="vx_1055" formatted="false">Resenha de livro</string>
+    <string name="vx_1056" formatted="false">Quadriculado</string>
+    <string name="vx_1057" formatted="false">Caixas de seleção com ordenação automática das tarefas concluídas</string>
+    <string name="vx_1058" formatted="false">Uma vez</string>
+    <string name="vx_1059" formatted="false">Coral quente</string>
+    <string name="vx_1060" formatted="false">Ateliê VÆLITH pronto</string>
+    <string name="vx_1061" formatted="false">Observatório do Saber</string>
+    <string name="vx_1062" formatted="false">Anexo</string>
+    <string name="vx_1063" formatted="false">Barquinho de Papel</string>
+    <string name="vx_1064" formatted="false">Focado</string>
+    <string name="vx_1065" formatted="false">Marwan Abloul (v7 Ren)</string>
+    <string name="vx_1066" formatted="false">Sincronizar com pasta local do aparelho</string>
+    <string name="vx_1067" formatted="false">Caminho A</string>
+    <string name="vx_1068" formatted="false">O caminho do arquivo sai da pasta autorizada</string>
+    <string name="vx_1069" formatted="false">Caminho B</string>
+    <string name="vx_1070" formatted="false">Guia VÆLITH · 1 / 5</string>
+    <string name="vx_1071" formatted="false">Explorador do cofre</string>
+    <string name="vx_1072" formatted="false">O documento Word está vazio ou sem texto legível</string>
+    <string name="vx_1073" formatted="false">Documento Word importado</string>
+    <string name="vx_1074" formatted="false">documento_importado.md</string>
+    <string name="vx_1075" formatted="false">Limpar</string>
+    <string name="vx_1076" formatted="false">Limpar filtro</string>
+    <string name="vx_1077" formatted="false">Limpar concluídas</string>
+    <string name="vx_1078" formatted="false">Pautado</string>
+    <string name="vx_1079" formatted="false">Compartilhar</string>
+    <string name="vx_1080" formatted="false">Compartilhar nota</string>
+    <string name="vx_1081" formatted="false">Compartilhar cartão de citação</string>
+    <string name="vx_1082" formatted="false">Compartilhar arquivo de backup</string>
+    <string name="vx_1083" formatted="false">Clipe de Papel</string>
+    <string name="vx_1084" formatted="false">Projeto</string>
+    <string name="vx_1085" formatted="false">Luminária do Ateliê</string>
+    <string name="vx_1086" formatted="false">Fonte PDF</string>
+    <string name="vx_1087" formatted="false">URI de origem incompleta</string>
+    <string name="vx_1088" formatted="false">Origem da imagem não permitida (deve ser content://)</string>
+    <string name="vx_1089" formatted="false">Egito</string>
+    <string name="vx_1090" formatted="false">Chuva suave</string>
+    <string name="vx_1091" formatted="false">Parâmetro de derivação de chave inválido</string>
+    <string name="vx_1092" formatted="false">Bloqueada</string>
+    <string name="vx_1093" formatted="false">Chave de recuperação</string>
+    <string name="vx_1094" formatted="false">Sua chave de recuperação (exibida uma única vez)</string>
+    <string name="vx_1095" formatted="false">Chave de recuperação inválida</string>
+    <string name="vx_1096" formatted="false">Chave de recuperação incorreta</string>
+    <string name="vx_1097" formatted="false">Chavinha</string>
+    <string name="vx_1098" formatted="false">Favorita</string>
+    <string name="vx_1099" formatted="false">Aumento a cada evolução:</string>
+    <string name="vx_1100" formatted="false">Recompensa da Árvore Dourada Lendária (1.000+ palavras)</string>
+    <string name="vx_1101" formatted="false">Recompensa da Árvore Prata (500+ palavras)</string>
+    <string name="vx_1102" formatted="false">Biblioteca de Alexandria</string>
+    <string name="vx_1103" formatted="false">Biblioteca de modelos inteligentes</string>
+    <string name="vx_1104" formatted="false">Caçadores de bugs e melhoria de qualidade:</string>
+    <string name="vx_1105" formatted="false">Concluído</string>
+    <string name="vx_1106" formatted="false">Cubo de Ideia</string>
+    <string name="vx_1107" formatted="false">Tela cheia</string>
+    <string name="vx_1108">Notas de %1$s (%2$s)</string>
+    <string name="vx_1109" formatted="false">Notas de fantasia e filosofia</string>
+    <string name="vx_1110">Notas da lua %1$s (%2$s)</string>
+    <string name="vx_1111">Notas de %1$s</string>
+    <string name="vx_1112" formatted="false">Nota</string>
+    <string name="vx_1113" formatted="false">Nota Moriyumi</string>
+    <string name="vx_1114" formatted="false">Nota de hoje</string>
+    <string name="vx_1115" formatted="false">Nota sem título</string>
+    <string name="vx_1116" formatted="false">Nova nota</string>
+    <string name="vx_1117" formatted="false">Nota privada bloqueada</string>
+    <string name="vx_1118">Nota de estudo vinculada à página %1$s de «%2$s».</string>
+    <string name="vx_1119" formatted="false">Nota secreta</string>
+    <string name="vx_1120" formatted="false">Nota secreta protegida</string>
+    <string name="vx_1121" formatted="false">Nota secreta protegida — toque para desbloquear o cofre</string>
+    <string name="vx_1122" formatted="false">Nota vazia</string>
+    <string name="vx_1123" formatted="false">Nota adesiva</string>
+    <string name="vx_1124" formatted="false">Nota adesiva — VÆLITH</string>
+    <string name="vx_1125" formatted="false">Nota fixada na barra de notificações</string>
+    <string name="vx_1126" formatted="false">Nota existente</string>
+    <string name="vx_1127" formatted="false">Nota de texto</string>
+    <string name="vx_1128" formatted="false">Nota aqui</string>
+    <string name="vx_1129" formatted="false">Nota diária</string>
+    <string name="vx_1130" formatted="false">Épico</string>
+    <string name="vx_1131" formatted="false">Observação</string>
+    <string name="vx_1132">Resumo de %1$s — pág. %2$s</string>
+    <string name="vx_1133" formatted="false">Ata de reunião</string>
+    <string name="vx_1134" formatted="false">Resumo de livro — {{date}}</string>
+    <string name="vx_1135" formatted="false">Arquivo PDF</string>
+    <string name="vx_1136" formatted="false">Arquivo PDF corrompido ou vazio</string>
+    <string name="vx_1137" formatted="false">O arquivo PDF não contém páginas</string>
+    <string name="vx_1138" formatted="false">O PDF é protegido por senha e não permite extração direta de texto</string>
+    <string name="vx_1139" formatted="false">Este PDF contém apenas imagens digitalizadas, sem texto extraível (você pode abri-lo no leitor de PDF integrado)</string>
+    <string name="vx_1140" formatted="false">Arquivo de gravação ausente</string>
+    <string name="vx_1141" formatted="false">O arquivo de imagem está vazio</string>
+    <string name="vx_1142" formatted="false">Arquivo de texto (.txt)</string>
+    <string name="vx_1143" formatted="false">Rei da Escrita</string>
+    <string name="vx_1144" formatted="false">Ótimo</string>
+    <string name="vx_1145" formatted="false">Grato</string>
+    <string name="vx_1146" formatted="false">Borracha</string>
+    <string name="vx_1147" formatted="false">Escultura de Mármore</string>
+    <string name="vx_1148" formatted="false">Balão dos Sonhos</string>
+    <string name="vx_1149" formatted="false">Telescópio Estelar</string>
+    <string name="vx_1150" formatted="false">Mongólia</string>
+    <string name="vx_1151" formatted="false">Avulsas</string>
+    <string name="vx_1152" formatted="false">Tarefas</string>
+    <string name="vx_1153" formatted="false">Tarefas rápidas e urgentes</string>
+    <string name="vx_1154" formatted="false">Atraso do aviso ao sair do app:</string>
+    <string name="vx_1155" formatted="false">Importante</string>
+    <string name="vx_1156" formatted="false">Tarefa</string>
+    <string name="vx_1157" formatted="false">Tarefa sem título</string>
+    <string name="vx_1158" formatted="false">Arquiteto de Conexões</string>
+    <string name="vx_1159" formatted="false">Onda de Inspiração</string>
+    <string name="vx_1160" formatted="false">Mori Glass</string>
+    <string name="vx_1161" formatted="false">Mauritânia</string>
+    <string name="vx_1162" formatted="false">Mousa Ali</string>
+    <string name="vx_1163" formatted="false">Prisma de Luz</string>
+    <string name="vx_1164" formatted="false">Posição da nota na árvore:</string>
+    <string name="vx_1165" formatted="false">Posição automática</string>
+    <string name="vx_1166" formatted="false">Inspirado</string>
+    <string name="vx_1167" formatted="false">S</string>
+    <string name="vx_1168" formatted="false">Raro</string>
+    <string name="vx_1169" formatted="false">Clube das Mil Palavras</string>
+    <string name="vx_1170" formatted="false">Tecelão de Histórias</string>
+    <string name="vx_1171" formatted="false">Janela de Esperança</string>
+    <string name="vx_1172" formatted="false">Netuno</string>
+    <string name="vx_1173" formatted="false">Estrela do Norte</string>
+    <string name="vx_1174" formatted="false">Estrela da Ideia</string>
+    <string name="vx_1175" formatted="false">Backup no Drive</string>
+    <string name="vx_1176" formatted="false">Backup criptografado e restauração simples via Google Drive ou no seu aparelho</string>
+    <string name="vx_1177" formatted="false">Copiar e fechar</string>
+    <string name="vx_1178" formatted="false">Brisa da Aurora</string>
+    <string name="vx_1179" formatted="false">Esqueceu o PIN? Usar chave de recuperação</string>
+    <string name="vx_1180" formatted="false">Texto da citação</string>
+    <string name="vx_1181" formatted="false">Texto do nó</string>
+    <string name="vx_1182" formatted="false">Texto longo</string>
+    <string name="vx_1183" formatted="false">Dica</string>
+    <string name="vx_1184" formatted="false">Sim</string>
+    <string name="vx_1185" formatted="false">Melodia Suave</string>
+    <string name="vx_1186" formatted="false">XP</string>
+    <string name="vx_1187" formatted="false">Pontilhado</string>
+    <string name="vx_1188" formatted="false">Mover para pasta</string>
+    <string name="vx_1189" formatted="false">Mover nota para pasta</string>
+    <string name="vx_1190" formatted="false">Mover para planeta/lua</string>
+    <string name="vx_1191" formatted="false">Mover para Lixeira</string>
+    <string name="vx_1192" formatted="false">O tipo MIME real do arquivo não é uma imagem</string>
+    <string name="vx_1193" formatted="false">Tipo de imagem inválido</string>
+    <string name="vx_1194" formatted="false">Tipo de conteúdo compartilhado não suportado</string>
+    <string name="vx_1195" formatted="false">Novembro</string>
+    <string name="vx_1196" formatted="false">Nepal</string>
+    <string name="vx_1197" formatted="false">Nigéria</string>
+    <string name="vx_1198" formatted="false">Meteoro da Genialidade</string>
+    <string name="vx_1199" formatted="false">Índigo noturno</string>
+    <string name="vx_1200" formatted="false">Nova Zelândia</string>
+    <string name="vx_1201" formatted="false">Tranquilo</string>
+    <string name="vx_1202" formatted="false">Tranquilo, sem distrações</string>
+    <string name="vx_1203" formatted="false">Marca-texto</string>
+    <string name="vx_1204" formatted="false">Marca-texto dourado</string>
+    <string name="vx_1205" formatted="false">Marca-texto menta</string>
+    <string name="vx_1206" formatted="false">Sua meta diária inicial (palavras/dia):</string>
+    <string name="vx_1207" formatted="false">Serenidade Mental</string>
+    <string name="vx_1208">Esta nota é uma carta para o seu futuro e será aberta em:\n%1$s</string>
+    <string name="vx_1209" formatted="false">Este backup é criptografado e requer uma senha</string>
+    <string name="vx_1210" formatted="false">Pirâmide invertida</string>
+    <string name="vx_1211">Mover «%1$s» para a Lixeira? Você poderá restaurá-la depois.</string>
+    <string name="vx_1212">Mover «%1$s» para a Lixeira? Você pode restaurá-la quando quiser.</string>
+    <string name="vx_1213" formatted="false">Lua da Serenidade</string>
+    <string name="vx_1214" formatted="false">Sussurro da Noite</string>
+    <string name="vx_1215" formatted="false">Países Baixos</string>
+    <string name="vx_1216" formatted="false">Identidade do cofre e temas</string>
+    <string name="vx_1217" formatted="false">Layout inteligente em painel duplo para tablets e telas grandes</string>
+    <string name="vx_1218" formatted="false">Rosa Crepúsculo</string>
+    <string name="vx_1219" formatted="false">Papel do Estúdio</string>
+    <string name="vx_1220" formatted="false">Em branco</string>
+    <string name="vx_1221" formatted="false">Papel pautado, quadriculado ou Cornell com fita de estudo</string>
+    <string name="vx_1222" formatted="false">Folha em branco</string>
+    <string name="vx_1223" formatted="false">Tag organizada</string>
+    <string name="vx_1224" formatted="false">Descrição curta</string>
+    <string name="vx_1225" formatted="false">Modo livre ativado: arraste qualquer nó com o dedo para fixá-lo onde quiser!</string>
+    <string name="vx_1226" formatted="false">Modo foco</string>
+    <string name="vx_1227" formatted="false">Modo anotação</string>
+    <string name="vx_1228" formatted="false">Movimento reduzido</string>
+    <string name="vx_1229" formatted="false">Modo mover nós ativo</string>
+    <string name="vx_1230" formatted="false">Posicionar nota aqui</string>
+    <string name="vx_1231" formatted="false">Faíscas claras e organizadas</string>
+    <string name="vx_1232" formatted="false">Valide seu PIN ou biometria primeiro</string>
+    <string name="vx_1233" formatted="false">Desbloqueie o cofre primeiro para gerar a chave de recuperação</string>
+    <string name="vx_1234" formatted="false">Salva seu cofre (notas, árvores e diagramas) direto no Google Drive sem exigir permissão de internet no app</string>
+    <string name="vx_1235" formatted="false">Digite seu PIN atual primeiro</string>
+    <string name="vx_1236" formatted="false">Ative a permissão de notificações para que o VÆLITH exiba seus lembretes</string>
+    <string name="vx_1237" formatted="false">Conceda permissão de microfone para gravar notas de voz</string>
+    <string name="vx_1238" formatted="false">Esquerda da árvore</string>
+    <string name="vx_1239" formatted="false">O VÆLITH usa o microfone apenas quando você toca em gravar para salvar notas de voz no armazenamento privado do aparelho. O app não tem acesso à internet nem envia áudio a servidores.</string>
+    <string name="vx_1240" formatted="false">A chave de recuperação permite resgatar suas notas secretas se você esquecer o PIN.\n\nAviso importante: guarde-a fora deste aparelho; perder o PIN e a chave juntos impossibilita recuperar as notas secretas definitivamente.</string>
+    <string name="vx_1241" formatted="false">Reduz animações e física para economizar bateria</string>
+    <string name="vx_1242" formatted="false">Você pode refazer este tour quando quiser nas Configurações</string>
+    <string name="vx_1243" formatted="false">Você pode salvar um backup criptografado no Google Drive pelas Configurações a qualquer momento, sem permissões de internet.</string>
+    <string name="vx_1244" formatted="false">Direita da árvore</string>
+    <string name="vx_1245" formatted="false">Janeiro</string>
+    <string name="vx_1246" formatted="false">Julho</string>
+    <string name="vx_1247" formatted="false">Diário</string>
+    <string name="vx_1248" formatted="false">Diário</string>
+    <string name="vx_1249" formatted="false">Diário </string>
+    <string name="vx_1250">Diário %1$s</string>
+    <string name="vx_1251">Diário %1$s · Registre metas e ideias em segundos</string>
+    <string name="vx_1252" formatted="false">Diário {{date}}</string>
+    <string name="vx_1253" formatted="false">Diariamente</string>
+    <string name="vx_1254" formatted="false">Junho</string>
+    <string name="vx_1255" formatted="false">1 min</string>
+    <string name="vx_1256" formatted="false">15 min</string>
+    <string name="vx_1257" formatted="false">5 min</string>
+    <string name="vx_1258" formatted="false">⏳ Abrir Cápsula do tempo</string>
+    <string name="vx_1259" formatted="false">⏳ Cápsula do tempo (+30 dias)</string>
+    <string name="vx_1260" formatted="false">⏳ Cápsula do tempo selada</string>
+    <string name="vx_1261" formatted="false">☀️ Claro</string>
+    <string name="vx_1262">☑️ Lista de tarefas (%1$s / %2$s)</string>
+    <string name="vx_1263">☑️ Lista de tarefas: %1$s / %2$s concluídas</string>
+    <string name="vx_1264" formatted="false">⚔️ Habilidades</string>
+    <string name="vx_1265" formatted="false">⚡ Leitura biônica + recolher seções</string>
+    <string name="vx_1266" formatted="false">⚡ Leitura biônica + recolher: ativo</string>
+    <string name="vx_1267" formatted="false">✅ Todas as tarefas concluídas!</string>
+    <string name="vx_1268" formatted="false">✒️ Crie um novo caderno com seu papel favorito</string>
+    <string name="vx_1269" formatted="false">✨ Resposta</string>
+    <string name="vx_1270" formatted="false">✨ Cartão de citação artístico (PNG)</string>
+    <string name="vx_1271" formatted="false">✨ Propriedades e organização da nota</string>
+    <string name="vx_1272">🌅 Neste dia (%1$s)</string>
+    <string name="vx_1273" formatted="false">🌐 Esfera</string>
+    <string name="vx_1274" formatted="false">🌙 Noturno</string>
+    <string name="vx_1275" formatted="false">🌱 Semente</string>
+    <string name="vx_1276" formatted="false">🌳 Árvore</string>
+    <string name="vx_1277" formatted="false">🌸 Florescer Prata</string>
+    <string name="vx_1278">🌸 Parabéns! Recompensa da árvore resgatada (+%1$s XP%2$s)</string>
+    <string name="vx_1279" formatted="false">🌿 Muda</string>
+    <string name="vx_1280" formatted="false">🎧 Sons ambientes de foco (locais, offline)</string>
+    <string name="vx_1281" formatted="false">🎨 Cor da nota</string>
+    <string name="vx_1282" formatted="false">🏆 Florescer Dourado</string>
+    <string name="vx_1283" formatted="false">📊 Criador visual de tabelas</string>
+    <string name="vx_1284" formatted="false">📋 Coluna do quadro Kanban</string>
+    <string name="vx_1285" formatted="false">📌 Adesiva</string>
+    <string name="vx_1286" formatted="false">📑 Sumário automático</string>
+    <string name="vx_1287" formatted="false">📑 Sumário auto</string>
+    <string name="vx_1288" formatted="false">📜 Sépia</string>
+    <string name="vx_1289" formatted="false">🔒 Cofre bloqueado</string>
+    <string name="vx_1290" formatted="false">🔒 Privacidade e Cápsula do tempo</string>
+    <string name="vx_1291" formatted="false">🔒 Lembrete de nota protegida</string>
+    <string name="vx_1292" formatted="false">🔒 Cofre VÆLITH bloqueado</string>
+    <string name="vx_1293" formatted="false">🔒 Nota secreta</string>
+    <string name="vx_1294" formatted="false">🔒 Nota protegida</string>
+    <string name="vx_1295" formatted="false">🔓 Descriptografar e abrir</string>
+    <string name="vx_1296" formatted="false">🔔 Lembretes e fixação na barra de notificações</string>
+    <string name="vx_1297">🔖 Pág. %1$s</string>
+    <string name="vx_1298" formatted="false">🔥 Mapa de calor de escrita (12 semanas)</string>
+    <string name="vx_1299" formatted="false">🔴 Laser</string>
+    <string name="vx_1300" formatted="false">🔻 Pirâmide invertida</string>
+    <string name="vx_1301" formatted="false">🖐️ Só caneta</string>
+    <string name="vx_1302" formatted="false">🖐️ Só caneta: ON</string>
+    <string name="vx_1303" formatted="false">🖐️ Só caneta</string>
+    <string name="vx_1304" formatted="false">🖐️ Toque+caneta</string>
+    <string name="vx_1305" formatted="false">😌 Humor do dia</string>
+    <string name="vx_1306">🚀 Mover «%1$s»</string>
+    <string name="vx_1307" formatted="false">🥧 Pizza</string>
+    <string name="vx_1308" formatted="false">🧠 Pergunta (toque para revelar)</string>
+    <string name="vx_1309" formatted="false">🧹 Borracha</string>
+    <string name="vx_1310" formatted="false">🩹 Fita</string>
+    <string name="vx_1311" formatted="false">🩹 Fita de estudo</string>
+    <string name="vx_1312" formatted="false">🪐 Criar novo planeta no seu sistema</string>
+    <string name="vx_1313">🪐 Tamanho do planeta %1$s</string>
+    <string name="vx_1314" formatted="false">Padrão do sistema</string>
+</resources>

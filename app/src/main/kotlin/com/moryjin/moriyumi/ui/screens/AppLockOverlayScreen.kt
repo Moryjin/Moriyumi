@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.ui.screens
 
+import com.moryjin.moriyumi.core.model.tr
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -140,16 +142,16 @@ fun LockScreenOverlay(
                     }
                 }
                 Text(
-                    text = if (recoveryMode) "استرداد خزنة VÆLITH" else "خزنة VÆLITH مقفلة",
+                    text = if (recoveryMode) tr("استرداد خزنة VÆLITH") else tr("خزنة VÆLITH مقفلة"),
                     style = MaterialTheme.typography.headlineSmall,
                     color = c.foreground,
                 )
                 if (!recoveryMode) {
-                    Text("أدخل الرمز السري أو استخدم البصمة للمتابعة", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    Text(tr("أدخل الرمز السري أو استخدم البصمة للمتابعة"), style = MaterialTheme.typography.bodySmall, color = c.muted)
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); errorMsg = null },
-                        label = { Text("الرمز السري") },
+                        label = { Text(tr("الرمز السري")) },
                         singleLine = true,
                         enabled = !verifying,
                         visualTransformation = PasswordVisualTransformation(),
@@ -169,7 +171,7 @@ fun LockScreenOverlay(
                                 val res = onVerifyPin(candidate)
                                 verifying = false
                                 if (!res.success) {
-                                    errorMsg = res.errorMessage ?: "الرمز السري غير صحيح"
+                                    errorMsg = res.errorMessage ?: tr("الرمز السري غير صحيح")
                                     pin = ""
                                 }
                             }
@@ -180,7 +182,7 @@ fun LockScreenOverlay(
                         if (verifying) {
                             CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = c.onPrimary)
                         } else {
-                            Text("فتح الخزنة")
+                            Text(tr("فتح الخزنة"))
                         }
                     }
                     if (biometricEnabled) {
@@ -192,20 +194,20 @@ fun LockScreenOverlay(
                         ) {
                             Icon(Icons.Rounded.Fingerprint, contentDescription = null, tint = c.secondary)
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("فتح بالبصمة", color = c.secondary)
+                            Text(tr("فتح بالبصمة"), color = c.secondary)
                         }
                     }
                     if (recoveryKeyEnabled && onRecoverWithKey != null) {
                         TextButton(onClick = { recoveryMode = true; errorMsg = null }) {
-                            Text("نسيت الرمز السري؟ استخدام مفتاح الاسترداد", color = c.muted)
+                            Text(tr("نسيت الرمز السري؟ استخدام مفتاح الاسترداد"), color = c.muted)
                         }
                     }
                 } else {
-                    Text("أدخل مفتاح الاسترداد ورمزاً سرياً جديداً (6 أرقام على الأقل)", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    Text(tr("أدخل مفتاح الاسترداد ورمزاً سرياً جديداً (6 أرقام على الأقل)"), style = MaterialTheme.typography.bodySmall, color = c.muted)
                     OutlinedTextField(
                         value = recoveryKeyInput,
                         onValueChange = { recoveryKeyInput = it; errorMsg = null },
-                        label = { Text("مفتاح الاسترداد") },
+                        label = { Text(tr("مفتاح الاسترداد")) },
                         singleLine = true,
                         enabled = !verifying,
                         modifier = Modifier.fillMaxWidth(),
@@ -213,7 +215,7 @@ fun LockScreenOverlay(
                     OutlinedTextField(
                         value = recoveryNewPin,
                         onValueChange = { recoveryNewPin = it.filter { ch -> ch.isDigit() }.take(12); errorMsg = null },
-                        label = { Text("الرمز السري الجديد (6 أرقام على الأقل)") },
+                        label = { Text(tr("الرمز السري الجديد (6 أرقام على الأقل)")) },
                         singleLine = true,
                         enabled = !verifying,
                         visualTransformation = PasswordVisualTransformation(),
@@ -233,15 +235,15 @@ fun LockScreenOverlay(
                                 val res = recoverFn(recoveryKeyInput.trim(), recoveryNewPin)
                                 verifying = false
                                 res.onFailure { err ->
-                                    errorMsg = err.message ?: "مفتاح الاسترداد غير صحيح"
+                                    errorMsg = err.message ?: tr("مفتاح الاسترداد غير صحيح")
                                 }
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text(if (verifying) "جارٍ التحقق..." else "استرداد وفتح الخزنة") }
+                    ) { Text(if (verifying) tr("جارٍ التحقق...") else tr("استرداد وفتح الخزنة")) }
                     TextButton(onClick = { recoveryMode = false; errorMsg = null }) {
-                        Text("العودة إلى الرمز السري", color = c.muted)
+                        Text(tr("العودة إلى الرمز السري"), color = c.muted)
                     }
                 }
             }

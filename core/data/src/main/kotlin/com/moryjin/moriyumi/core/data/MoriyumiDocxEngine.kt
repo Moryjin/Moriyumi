@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.core.data
 
+import com.moryjin.moriyumi.core.model.tr
+
 import org.xml.sax.Attributes
 import org.xml.sax.InputSource
 import org.xml.sax.SAXException
@@ -63,7 +65,7 @@ object MoriyumiDocxEngine {
         source: InputStream,
         private val maxBytes: Long,
         private val closeUnderlying: Boolean = false,
-        private val limitMessage: String = "حجم مستند Word المفكوك يتجاوز الحد الآمن (20 MB)",
+        private val limitMessage: String = tr("حجم مستند Word المفكوك يتجاوز الحد الآمن (20 MB)"),
     ) : FilterInputStream(source) {
         private var bytesRead = 0L
 
@@ -152,7 +154,7 @@ object MoriyumiDocxEngine {
             override fun characters(ch: CharArray, start: Int, length: Int) {
                 if (inText && inParagraph) {
                     if (output.length + paragraphBuf.length + length > MAX_OUTPUT_CHARS) {
-                        throw IllegalArgumentException("النص المستخرج من مستند Word يتجاوز الحد الأقصى المسموح")
+                        throw IllegalArgumentException(tr("النص المستخرج من مستند Word يتجاوز الحد الأقصى المسموح"))
                     }
                     paragraphBuf.append(ch, start, length)
                 }
@@ -205,13 +207,13 @@ object MoriyumiDocxEngine {
             source = input,
             maxBytes = MAX_COMPRESSED_DOCX_BYTES,
             closeUnderlying = true,
-            limitMessage = "حجم ملف Word المضغوط يتجاوز الحد الآمن (25 MB)",
+            limitMessage = tr("حجم ملف Word المضغوط يتجاوز الحد الآمن (25 MB)"),
         )
         ZipInputStream(boundedCompressed).use { zis ->
             var entry = zis.nextEntry
             while (entry != null) {
                 entryCount++
-                require(entryCount <= MAX_ZIP_ENTRIES) { "أرشيف Word يحتوي عدداً غير آمن من العناصر" }
+                require(entryCount <= MAX_ZIP_ENTRIES) { tr("أرشيف Word يحتوي عدداً غير آمن من العناصر") }
                 val name = entry.name.orEmpty()
                 require(
                     name.isNotBlank() &&
@@ -221,7 +223,7 @@ object MoriyumiDocxEngine {
                         !name.startsWith("/") &&
                         !name.startsWith("\\"),
                 ) {
-                    "اسم عنصر غير آمن داخل ملف Word"
+                    tr("اسم عنصر غير آمن داخل ملف Word")
                 }
                 if (name.equals("word/document.xml", ignoreCase = true)) {
                     foundDocumentXml = true
@@ -233,7 +235,7 @@ object MoriyumiDocxEngine {
                     if (headerRead > 0) {
                         val headerText = String(headerBuf, 0, headerRead, Charsets.UTF_8).uppercase()
                         require(!headerText.contains("<!DOCTYPE") && !headerText.contains("<!ENTITY")) {
-                            "تم رفض مستند Word لاحتوائه على تعريف DOCTYPE/ENTITY غير آمن"
+                            tr("تم رفض مستند Word لاحتوائه على تعريف DOCTYPE/ENTITY غير آمن")
                         }
                         pushback.unread(headerBuf, 0, headerRead)
                     }
@@ -244,15 +246,15 @@ object MoriyumiDocxEngine {
                 entry = zis.nextEntry
             }
         }
-        require(foundDocumentXml) { "الملف ليس مستند Word (.docx) صالحاً أو أنه محمي بكلمة مرور" }
+        require(foundDocumentXml) { tr("الملف ليس مستند Word (.docx) صالحاً أو أنه محمي بكلمة مرور") }
 
         val cleanBody = output.toString().trim()
-        require(cleanBody.isNotEmpty()) { "مستند Word فارغ ولا يحتوي على نص مقروء" }
+        require(cleanBody.isNotEmpty()) { tr("مستند Word فارغ ولا يحتوي على نص مقروء") }
         val cleanTitle = fallbackTitle
             .removeSuffix(".docx")
             .removeSuffix(".DOCX")
             .trim()
-            .ifBlank { "مستند Word مستورد" }
+            .ifBlank { tr("مستند Word مستورد") }
 
         ImportedDocument(
             title = cleanTitle,

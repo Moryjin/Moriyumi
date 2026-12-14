@@ -1,0 +1,1317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vx_0001" formatted="false">\n&gt; [!tip] 提示\n&gt; </string>
+    <string name="vx_0002"> + 贴纸 %1$s</string>
+    <string name="vx_0003"> · 您的下一个目标已自动升级为 %1$s 字！</string>
+    <string name="vx_0004" formatted="false"> · 🖼️ 图片</string>
+    <string name="vx_0005">## 第 %1$s 章：%2$s</string>
+    <string name="vx_0006" formatted="false">## 页面 </string>
+    <string name="vx_0007" formatted="false">## 章节目录</string>
+    <string name="vx_0008" formatted="false">${h}时 ${m}分</string>
+    <string name="vx_0009" formatted="false">${m}分 ${s}秒</string>
+    <string name="vx_0010" formatted="false">${s}秒</string>
+    <string name="vx_0011">%1$s\n今日进度：%2$s / %3$s 字</string>
+    <string name="vx_0012">%1$s（+ 新建）</string>
+    <string name="vx_0013">%1$s / %2$s 字 · %3$s 个节点 · %4$s</string>
+    <string name="vx_0014">%1$s / %2$s 字 · %3$s 个节点 · %4$s 棵树</string>
+    <string name="vx_0015">已完成 %1$s / %2$s 项任务</string>
+    <string name="vx_0016">%1$s · %2$s 页 · 上次读至第 %3$s 页</string>
+    <string name="vx_0017">%1$s · %2$s 篇笔记 · %3$s 字</string>
+    <string name="vx_0018">%1$s 个连接</string>
+    <string name="vx_0019">%1$s 本数字笔记本 · 5 种纸张模板</string>
+    <string name="vx_0020">%1$s 分钟</string>
+    <string name="vx_0021">%1$s 条链接</string>
+    <string name="vx_0022">%1$s 棵树 · 多种形态、图片与自由布局</string>
+    <string name="vx_0023">%1$s 条出链 · %2$s 条反向链接</string>
+    <string name="vx_0024">%1$s 个节点 · %2$s 条链接 · %3$s</string>
+    <string name="vx_0025">%1$s 个节点 · %2$s 条箭头连线</string>
+    <string name="vx_0026">%1$s 个节点 · %2$s 条箭头</string>
+    <string name="vx_0027">%1$s 个已连接节点 · 双击任意节点即可打开</string>
+    <string name="vx_0028">%1$s 个知识节点 · %2$s 条关联链接</string>
+    <string name="vx_0029">%1$s 篇章节/笔记</string>
+    <string name="vx_0030">%1$s 字</string>
+    <string name="vx_0031">%1$s 有效字数 · 深度 %2$s%3$s</string>
+    <string name="vx_0032">%1$s 个文件夹 · %2$s 个标签</string>
+    <string name="vx_0033">今日待复习 %1$s 张 · 共 %2$s 张</string>
+    <string name="vx_0034">%1$s 篇笔记 · 连续打卡 %2$s 天</string>
+    <string name="vx_0035">%1$s 篇已删除笔记</string>
+    <string name="vx_0036">%1$s 篇已记录笔记</string>
+    <string name="vx_0037">%1$s. %2$s（%3$s 字）</string>
+    <string name="vx_0038">%1$s：%2$s 字</string>
+    <string name="vx_0039" formatted="false">**文本**</string>
+    <string name="vx_0040" formatted="false">+ 行</string>
+    <string name="vx_0041" formatted="false">+ 列</string>
+    <string name="vx_0042">+%1$s 字</string>
+    <string name="vx_0043" formatted="false">- 列</string>
+    <string name="vx_0044" formatted="false">/导入</string>
+    <string name="vx_0045" formatted="false">/模板</string>
+    <string name="vx_0046" formatted="false">/星球</string>
+    <string name="vx_0047" formatted="false">/主题</string>
+    <string name="vx_0048" formatted="false">/日记</string>
+    <string name="vx_0049" formatted="false">1 · 日程与规划</string>
+    <string name="vx_0050" formatted="false">1,000 字（黄金）</string>
+    <string name="vx_0051" formatted="false">2 · 创意工作室</string>
+    <string name="vx_0052" formatted="false">3 · 知识库与系统</string>
+    <string name="vx_0053" formatted="false">现在写 5 分钟，胜过刷手机一小时！</string>
+    <string name="vx_0054" formatted="false">500 字（白银）</string>
+    <string name="vx_0055">&gt; 作者：%1$s</string>
+    <string name="vx_0056" formatted="false">PDF 文档</string>
+    <string name="vx_0057" formatted="false">VÆLITH 1.0「Ren」</string>
+    <string name="vx_0058" formatted="false">VÆLITH 1.0.0 — Ren</string>
+    <string name="vx_0059" formatted="false">VÆLITH v1.0.0「Ren」</string>
+    <string name="vx_0060" formatted="false">VÆLITH ·「Ren」</string>
+    <string name="vx_0061" formatted="false">[#*_`&gt;\\[\\]()!.,，；：？！。</string>
+    <string name="vx_0062" formatted="false">[[链接]]</string>
+    <string name="vx_0063" formatted="false">morax21hp (v6 Rimai)</string>
+    <string name="vx_0064" formatted="false">v6「Rimai」</string>
+    <string name="vx_0065">· 约 %1$s 分钟</string>
+    <string name="vx_0066" formatted="false">· 正在保存…</string>
+    <string name="vx_0067" formatted="false">· 自动保存</string>
+    <string name="vx_0068" formatted="false">· ✓ 已自动保存</string>
+    <string name="vx_0069" formatted="false">上次 Drive 备份：</string>
+    <string name="vx_0070" formatted="false">亚洲</string>
+    <string name="vx_0071" formatted="false">冰岛</string>
+    <string name="vx_0072" formatted="false">木卫一</string>
+    <string name="vx_0073" formatted="false">四月</string>
+    <string name="vx_0074">图片尺寸超出安全限制（%1$s×%2$s）</string>
+    <string name="vx_0075" formatted="false">图片尺寸无效或文件已损坏</string>
+    <string name="vx_0076" formatted="false">请输入至少 6 位数字作为新 PIN 码</string>
+    <string name="vx_0077" formatted="false">请输入 PIN 码或使用生物识别继续</string>
+    <string name="vx_0078" formatted="false">请输入当前 PIN 码以关闭锁屏保护</string>
+    <string name="vx_0079" formatted="false">请输入恢复密钥和新的 PIN 码（至少 6 位数字）</string>
+    <string name="vx_0080" formatted="false">Word 压缩包包含不安全数量的条目</string>
+    <string name="vx_0081" formatted="false">午夜深蓝</string>
+    <string name="vx_0082" formatted="false">坚持一周</string>
+    <string name="vx_0083" formatted="false">每周</string>
+    <string name="vx_0084" formatted="false">澳大利亚</string>
+    <string name="vx_0085" formatted="false">文字传奇</string>
+    <string name="vx_0086" formatted="false">VÆLITH 传奇</string>
+    <string name="vx_0087" formatted="false">传说</string>
+    <string name="vx_0088" formatted="false">底部</string>
+    <string name="vx_0089" formatted="false">笔记底部</string>
+    <string name="vx_0090" formatted="false">以 Zettelkasten 卡片盒方法串联永久笔记</string>
+    <string name="vx_0091" formatted="false">为 OLED 屏幕打造的深邃纯黑省电主题</string>
+    <string name="vx_0092" formatted="false">这篇笔记已成为灵感森林中的一颗种子！</string>
+    <string name="vx_0093" formatted="false">使用 #、## 或 ### 添加标题，此处将自动生成快速跳转目录。</string>
+    <string name="vx_0094" formatted="false">在笔记中使用 # 或 ## 添加标题，即可在此自动显示目录。</string>
+    <string name="vx_0095" formatted="false">添加多种形状节点（灵感、决策、起止、备注），在画布上自由拖拽、添加带标签的箭头连线，并导出高清 PNG 图片。</string>
+    <string name="vx_0096">添加一个二级分支（或满 %1$s+ 字的第三个主分支）以平衡树形结构</string>
+    <string name="vx_0097" formatted="false">添加新任务...</string>
+    <string name="vx_0098">最长连续打卡：%1$s 天</string>
+    <string name="vx_0099" formatted="false">重来</string>
+    <string name="vx_0100" formatted="false">顶部</string>
+    <string name="vx_0101" formatted="false">笔记顶部</string>
+    <string name="vx_0102" formatted="false">静谧深邃的梦境与秘境</string>
+    <string name="vx_0103" formatted="false">八月</string>
+    <string name="vx_0104" formatted="false">非洲</string>
+    <string name="vx_0105" formatted="false">阿富汗</string>
+    <string name="vx_0106" formatted="false">灵感</string>
+    <string name="vx_0107" formatted="false">闪念与随手记</string>
+    <string name="vx_0108" formatted="false">冰层之下的澄澈思绪</string>
+    <string name="vx_0109" formatted="false">灵感还在升温——趁热回来再写几行吧！</string>
+    <string name="vx_0110" formatted="false">我明白了 — 生成密钥</string>
+    <string name="vx_0111" formatted="false">智能分段</string>
+    <string name="vx_0112">%1$s 的卫星：</string>
+    <string name="vx_0113" formatted="false">专为深度研究打造的巨型卫星</string>
+    <string name="vx_0114" formatted="false">十月</string>
+    <string name="vx_0115" formatted="false">写满 500 字连贯内容即可解锁白银绽放（+300 XP）</string>
+    <string name="vx_0116" formatted="false">百枚贴纸图鉴</string>
+    <string name="vx_0117" formatted="false">德国</string>
+    <string name="vx_0118" formatted="false">笔记颜色、属性与所属星球</string>
+    <string name="vx_0119" formatted="false">美国</string>
+    <string name="vx_0120" formatted="false">南美洲</string>
+    <string name="vx_0121" formatted="false">北美洲</string>
+    <string name="vx_0122" formatted="false">我是您的 VÆLITH 专属向导——让我带您快速熟悉功能，高效开启知识之旅。</string>
+    <string name="vx_0123">已完成今日目标（%1$s 字）！连续打卡 %2$s 天（+120 XP）%3$s</string>
+    <string name="vx_0124" formatted="false">创建不限数量的灵感树，自由切换形态（树形、环形、倒金字塔或 3D 球体），随心排布笔记，并直接在枝干上贴图！</string>
+    <string name="vx_0125" formatted="false">新建文本笔记、清单或墨水笔记本，或完全离线导入 Word / PDF / Markdown 文件。</string>
+    <string name="vx_0126" formatted="false">今天的复习任务已全部完成！🎉</string>
+    <string name="vx_0127" formatted="false">欢迎来到您的专属知识库！</string>
+    <string name="vx_0128" formatted="false">或写满 1,000+ 字解锁传说级黄金之树（+650 XP + 稀有贴纸）</string>
+    <string name="vx_0129" formatted="false">或将现有笔记转为独立灵感树：</string>
+    <string name="vx_0130" formatted="false">快捷命令</string>
+    <string name="vx_0131" formatted="false">VÆLITH 黑曜石</string>
+    <string name="vx_0132" formatted="false">铂金描边与皇家紫微光交织的玻璃态黑曜石</string>
+    <string name="vx_0133" formatted="false">天王星</string>
+    <string name="vx_0134" formatted="false">静谧交响</string>
+    <string name="vx_0135" formatted="false">欧洲</string>
+    <string name="vx_0136" formatted="false">乌兹别克斯坦</string>
+    <string name="vx_0137" formatted="false">大洋洲</string>
+    <string name="vx_0138" formatted="false">乌克兰</string>
+    <string name="vx_0139" formatted="false">今日要事、灵感记录与晚间复盘</string>
+    <string name="vx_0140" formatted="false">爱尔兰</string>
+    <string name="vx_0141" formatted="false">埃塞俄比亚</string>
+    <string name="vx_0142">累计完成天数：%1$s</string>
+    <string name="vx_0143" formatted="false">管理</string>
+    <string name="vx_0144" formatted="false">插入表格</string>
+    <string name="vx_0145">插入新链接 [[%1$s]]</string>
+    <string name="vx_0146" formatted="false">专注期间离开应用时，系统会用您的专属寄语反复提醒您回来</string>
+    <string name="vx_0147" formatted="false">本地录音所需麦克风权限</string>
+    <string name="vx_0148" formatted="false">移除图片</string>
+    <string name="vx_0149" formatted="false">白银森林绽放</string>
+    <string name="vx_0150" formatted="false">西班牙</string>
+    <string name="vx_0151" formatted="false">书签</string>
+    <string name="vx_0152" formatted="false">添加</string>
+    <string name="vx_0153" formatted="false">添加图片</string>
+    <string name="vx_0154" formatted="false">添加图表节点</string>
+    <string name="vx_0155" formatted="false">添加新星球</string>
+    <string name="vx_0156" formatted="false">新建文件夹</string>
+    <string name="vx_0157" formatted="false">添加笔记 / 分支</string>
+    <string name="vx_0158" formatted="false">添加新标签</string>
+    <string name="vx_0159" formatted="false">重做</string>
+    <string name="vx_0160" formatted="false">重新居中</string>
+    <string name="vx_0161" formatted="false">重新生成可选恢复密钥</string>
+    <string name="vx_0162" formatted="false">重新观看新手引导</string>
+    <string name="vx_0163" formatted="false">关闭</string>
+    <string name="vx_0164" formatted="false">关闭标签页</string>
+    <string name="vx_0165" formatted="false">退出全屏</string>
+    <string name="vx_0166" formatted="false">清空回收站</string>
+    <string name="vx_0167" formatted="false">取消</string>
+    <string name="vx_0168" formatted="false">取消置顶</string>
+    <string name="vx_0169" formatted="false">取消私密锁定</string>
+    <string name="vx_0170" formatted="false">每日灵感</string>
+    <string name="vx_0171" formatted="false">手稿帝王</string>
+    <string name="vx_0172">今日进度：%1$s / %2$s 字</string>
+    <string name="vx_0173" formatted="false">精彩成果</string>
+    <string name="vx_0174" formatted="false">本周总结与下周行动校准</string>
+    <string name="vx_0175" formatted="false">静默成就，专注不打扰</string>
+    <string name="vx_0176" formatted="false">印度尼西亚</string>
+    <string name="vx_0177" formatted="false">土卫二</string>
+    <string name="vx_0178" formatted="false">创建</string>
+    <string name="vx_0179" formatted="false">立即创建第一张图表</string>
+    <string name="vx_0180" formatted="false">创建星球</string>
+    <string name="vx_0181" formatted="false">新建</string>
+    <string name="vx_0182" formatted="false">新建图表</string>
+    <string name="vx_0183" formatted="false">创建新灵感树 🌱</string>
+    <string name="vx_0184" formatted="false">在知识库中新建</string>
+    <string name="vx_0185" formatted="false">新建文件夹</string>
+    <string name="vx_0186" formatted="false">新建笔记</string>
+    <string name="vx_0187">新建笔记「%1$s」</string>
+    <string name="vx_0188" formatted="false">从模板新建笔记</string>
+    <string name="vx_0189" formatted="false">伊朗</string>
+    <string name="vx_0190" formatted="false">意大利</string>
+    <string name="vx_0191" formatted="false">沉静节拍</string>
+    <string name="vx_0192" formatted="false">停止</string>
+    <string name="vx_0193" formatted="false">停止计时器</string>
+    <string name="vx_0194" formatted="false">结束写作会话</string>
+    <string name="vx_0195" formatted="false">在笔记内搜索...</string>
+    <string name="vx_0196" formatted="false">搜索节点并飞往星球上的位置...</string>
+    <string name="vx_0197" formatted="false">搜索笔记或输入 / 执行命令...</string>
+    <string name="vx_0198" formatted="false">搜索笔记与 #标签...</string>
+    <string name="vx_0199" formatted="false">开始写作，点亮您的知识图谱</string>
+    <string name="vx_0200" formatted="false">立即开始写作</string>
+    <string name="vx_0201" formatted="false">在这里一步步写下这个灵感的根基...</string>
+    <string name="vx_0202" formatted="false">会议记录 — {{date}}</string>
+    <string name="vx_0203" formatted="false">请立即妥善保存此密钥，之后将不再显示：</string>
+    <string name="vx_0204" formatted="false">使用 PIN 码（至少 6 位数字）与设备生物识别保护您的私密笔记。</string>
+    <string name="vx_0205" formatted="false">在保存菜单中选择 Google Drive</string>
+    <string name="vx_0206" formatted="false">选择灵感树的视觉形态：</string>
+    <string name="vx_0207" formatted="false">选择格式以直接保存至本机或 Google Drive：</string>
+    <string name="vx_0208" formatted="false">选择主题（支持平滑色彩过渡）</string>
+    <string name="vx_0209" formatted="false">选择目标...</string>
+    <string name="vx_0210" formatted="false">设置每日写作字数目标以保持连续打卡，并写下严格写作计时器在您切出应用时的专属提醒语：</string>
+    <string name="vx_0211" formatted="false">在上方选择纸张模板即可开始手写，支持复习遮盖带（Study Tape）与激光笔——免费且笔记本数量无上限！</string>
+    <string name="vx_0212" formatted="false">选择偏好的界面语言（排版方向与文本立即生效）</string>
+    <string name="vx_0213" formatted="false">选择笔记文件夹</string>
+    <string name="vx_0214" formatted="false">选择文件夹</string>
+    <string name="vx_0215" formatted="false">从列表中选择一篇笔记，或新建笔记</string>
+    <string name="vx_0216" formatted="false">设置每日目标（字 / 天）：</string>
+    <string name="vx_0217" formatted="false">用 [[双向链接]] 与 #标签 即时串联思想</string>
+    <string name="vx_0218" formatted="false">使用 [[笔记名称]] 或 #标签 关联笔记，让您的知识图谱在此生长。</string>
+    <string name="vx_0219" formatted="false">快回来写作！VÆLITH 计时器正在运行</string>
+    <string name="vx_0220" formatted="false">绘制图表，探索您的 3D 灵感星球！</string>
+    <string name="vx_0221" formatted="false">每完成一段连续周期后自动提升每日目标</string>
+    <string name="vx_0222" formatted="false">立即种下第一棵灵感树 🌱</string>
+    <string name="vx_0223" formatted="false">在 VÆLITH 种下第一棵灵感树</string>
+    <string name="vx_0224" formatted="false">播下灵感种子，见证它枝繁叶茂！</string>
+    <string name="vx_0225" formatted="false">替换</string>
+    <string name="vx_0226" formatted="false">替换为...</string>
+    <string name="vx_0227" formatted="false">使用 PIN 码</string>
+    <string name="vx_0228" formatted="false">使用指纹或面容解锁您的笔记</string>
+    <string name="vx_0229" formatted="false">导出 PDF / Word / TXT</string>
+    <string name="vx_0230" formatted="false">提取文本</string>
+    <string name="vx_0231" formatted="false">提取与导出笔记</string>
+    <string name="vx_0232" formatted="false">一键将任意笔记导出为 PDF、Word、TXT 或 MD</string>
+    <string name="vx_0233" formatted="false">恢复 VÆLITH 知识库</string>
+    <string name="vx_0234" formatted="false">恢复并解锁知识库</string>
+    <string name="vx_0235" formatted="false">恢复</string>
+    <string name="vx_0236" formatted="false">从 Drive 恢复</string>
+    <string name="vx_0237" formatted="false">恢复此版本</string>
+    <string name="vx_0238">领取 %1$s（+%2$s XP）</string>
+    <string name="vx_0239" formatted="false">图表工作室</string>
+    <string name="vx_0240" formatted="false">图表工作室：5 种几何图形、带标签箭头与 PNG 导出</string>
+    <string name="vx_0241" formatted="false">图表创作工作室</string>
+    <string name="vx_0242" formatted="false">导入</string>
+    <string name="vx_0243" formatted="false">导入文件（MD · PDF · Word）</string>
+    <string name="vx_0244" formatted="false">导入 MD、PDF 或 Word 文件</string>
+    <string name="vx_0245" formatted="false">拖拽任意节点！</string>
+    <string name="vx_0246" formatted="false">知识库名称</string>
+    <string name="vx_0247" formatted="false">图表名称</string>
+    <string name="vx_0248" formatted="false">星球名称（例如：我的小说）</string>
+    <string name="vx_0249" formatted="false">文件夹名称</string>
+    <string name="vx_0250" formatted="false">笔记名称（不显示在正文中）</string>
+    <string name="vx_0251" formatted="false">文件名不安全或包含路径穿越（Path Traversal）</string>
+    <string name="vx_0252" formatted="false">标签名称</string>
+    <string name="vx_0253" formatted="false">Word 文件内包含不安全的条目名称</string>
+    <string name="vx_0254" formatted="false">附属卫星名称（可选）</string>
+    <string name="vx_0255" formatted="false">设置每日字数目标、自动递增与连续打卡，自定义离开提醒语，或重新启动新手引导。</string>
+    <string name="vx_0256" formatted="false">设置每日目标与回归写作提醒语</string>
+    <string name="vx_0257" formatted="false">点击任意方块</string>
+    <string name="vx_0258" formatted="false">点击开始写作以启用智能防分心监督</string>
+    <string name="vx_0259" formatted="false">点击任意已解锁贴纸，将其设为侧边栏中您的知识库专属徽章。</string>
+    <string name="vx_0260" formatted="false">点击目标节点以绘制箭头</string>
+    <string name="vx_0261" formatted="false">点击验证后打开笔记</string>
+    <string name="vx_0262" formatted="false">点击输入...</string>
+    <string name="vx_0263" formatted="false">请先使用 PIN 码解锁知识库</string>
+    <string name="vx_0264" formatted="false">在 VÆLITH 中打开笔记</string>
+    <string name="vx_0265" formatted="false">打开今日日记</string>
+    <string name="vx_0266" formatted="false">打开 VÆLITH 进行验证并查看笔记</string>
+    <string name="vx_0267" formatted="false">打开 VÆLITH 访问您的笔记</string>
+    <string name="vx_0268" formatted="false">打开该日期日记 →</string>
+    <string name="vx_0269" formatted="false">默认</string>
+    <string name="vx_0270" formatted="false">引用</string>
+    <string name="vx_0271">在核心种子中再写 %1$s 字即可萌芽长成幼苗 🌿</string>
+    <string name="vx_0272" formatted="false">累计写作 1,000 字</string>
+    <string name="vx_0273" formatted="false">累计写作 10,000 字</string>
+    <string name="vx_0274" formatted="false">在知识库中写下 100 字</string>
+    <string name="vx_0275" formatted="false">累计写作 100,000 字</string>
+    <string name="vx_0276" formatted="false">累计写作 2,500 字</string>
+    <string name="vx_0277" formatted="false">累计写作 25,000 字</string>
+    <string name="vx_0278" formatted="false">累计写作 5,000 字</string>
+    <string name="vx_0279" formatted="false">累计写作 50,000 字</string>
+    <string name="vx_0280" formatted="false">累计写作 500 字</string>
+    <string name="vx_0281">继续写作或导入文档以解锁此贴纸（%1$s）</string>
+    <string name="vx_0282" formatted="false">继续写作或导入文档即可解锁新贴纸！</string>
+    <string name="vx_0283" formatted="false">在此输入您的摘录...</string>
+    <string name="vx_0284" formatted="false">在此自由书写...（支持 [[链接]] 与 #标签）</string>
+    <string name="vx_0285" formatted="false">在此撰写该分支的详细内容...</string>
+    <string name="vx_0286" formatted="false">在任意笔记中按以下格式写一行：\n问题 :: 答案\n例如：巴勒斯坦首都 :: 耶路撒冷\nVÆLITH 将自动把它们转化为 SM-2 间隔重复闪卡！</string>
+    <string name="vx_0287" formatted="false">显示答案</string>
+    <string name="vx_0288" formatted="false">周日</string>
+    <string name="vx_0289" formatted="false">周三</string>
+    <string name="vx_0290" formatted="false">阿根廷</string>
+    <string name="vx_0291" formatted="false">约旦</string>
+    <string name="vx_0292" formatted="false">地球</string>
+    <string name="vx_0293" formatted="false">传奇</string>
+    <string name="vx_0294" formatted="false">经典黑曜石配银灰与象牙白</string>
+    <string name="vx_0295">列数：%1$s</string>
+    <string name="vx_0296">当前安装版本：%1$s — 将在浏览器中打开官方下载页，应用内绝不发起任何联网请求。</string>
+    <string name="vx_0297" formatted="false">设置</string>
+    <string name="vx_0298" formatted="false">设置与知识库</string>
+    <string name="vx_0299" formatted="false">阿联酋</string>
+    <string name="vx_0300" formatted="false">成就</string>
+    <string name="vx_0301" formatted="false">突破常规的创意与革新</string>
+    <string name="vx_0302" formatted="false">周一</string>
+    <string name="vx_0303" formatted="false">金句摘录、核心洞见与知识关联</string>
+    <string name="vx_0304" formatted="false">每日坚持 · 4 / 5</string>
+    <string name="vx_0305">前往 %1$s</string>
+    <string name="vx_0306" formatted="false">快速跳转与命令</string>
+    <string name="vx_0307" formatted="false">巴林</string>
+    <string name="vx_0308" formatted="false">起点</string>
+    <string name="vx_0309" formatted="false">巴西</string>
+    <string name="vx_0310" formatted="false">葡萄牙</string>
+    <string name="vx_0311" formatted="false">下一步</string>
+    <string name="vx_0312" formatted="false">下一页</string>
+    <string name="vx_0313" formatted="false">切换为全文连续编辑模式</string>
+    <string name="vx_0314" formatted="false">检查更新</string>
+    <string name="vx_0315" formatted="false">立即检查新版本</string>
+    <string name="vx_0316" formatted="false">拆解分析与第一步</string>
+    <string name="vx_0317" formatted="false">分心只是一时，写下的文字却会长存！快回到 VÆLITH 完成本次写作吧。</string>
+    <string name="vx_0318" formatted="false">捷克</string>
+    <string name="vx_0319" formatted="false">目标自动渐进升级</string>
+    <string name="vx_0320" formatted="false">详情</string>
+    <string name="vx_0321" formatted="false">日历与往年今日</string>
+    <string name="vx_0322" formatted="false">周二</string>
+    <string name="vx_0323" formatted="false">阿尔及利亚</string>
+    <string name="vx_0324">专注进行中 · 已写 +%1$s 字</string>
+    <string name="vx_0325" formatted="false">美学、艺术与文学灵感</string>
+    <string name="vx_0326" formatted="false">周五</string>
+    <string name="vx_0327" formatted="false">状态</string>
+    <string name="vx_0328">当前大小：%1$sx</string>
+    <string name="vx_0329" formatted="false">参会人员、决议事项与行动计划</string>
+    <string name="vx_0330" formatted="false">智慧</string>
+    <string name="vx_0331" formatted="false">安全与备份 · 5 / 5</string>
+    <string name="vx_0332" formatted="false">神话全满徽印</string>
+    <string name="vx_0333" formatted="false">私密区已锁定——保存私密笔记前须先验证 PIN 码</string>
+    <string name="vx_0334" formatted="false">图表</string>
+    <string name="vx_0335" formatted="false">图表与 3D 星球 · 3 / 5</string>
+    <string name="vx_0336" formatted="false">灵感树下一成长阶段</string>
+    <string name="vx_0337" formatted="false">周四</string>
+    <string name="vx_0338" formatted="false">想象</string>
+    <string name="vx_0339" formatted="false">丹麦</string>
+    <string name="vx_0340" formatted="false">愿景规划、阶段里程碑与潜在风险</string>
+    <string name="vx_0341" formatted="false">旅途</string>
+    <string name="vx_0342" formatted="false">新 PIN 码至少需要 6 位数字</string>
+    <string name="vx_0343" formatted="false">关闭保护需输入当前 PIN 码</string>
+    <string name="vx_0344" formatted="false">PIN 码</string>
+    <string name="vx_0345" formatted="false">新 PIN 码（至少 6 位数字）</string>
+    <string name="vx_0346">新 PIN 码至少需要 %1$s 位数字</string>
+    <string name="vx_0347" formatted="false">当前 PIN 码（修改或关闭时必填）</string>
+    <string name="vx_0348" formatted="false">当前 PIN 码不正确</string>
+    <string name="vx_0349" formatted="false">PIN 码不正确</string>
+    <string name="vx_0350" formatted="false">解锁笔记的 PIN 码</string>
+    <string name="vx_0351">PIN 码错误 — 已临时锁定 %1$s 秒</string>
+    <string name="vx_0352">反向链接（%1$s）· 未链接提及（%2$s）</string>
+    <string name="vx_0353">出站链接（%1$s）</string>
+    <string name="vx_0354" formatted="false">金星</string>
+    <string name="vx_0355" formatted="false">上一步</string>
+    <string name="vx_0356" formatted="false">上一页</string>
+    <string name="vx_0357" formatted="false">周六</string>
+    <string name="vx_0358" formatted="false">沙特阿拉伯</string>
+    <string name="vx_0359" formatted="false">回收站</string>
+    <string name="vx_0360">连续：%1$s 天 · 字数：%2$s · %3$s</string>
+    <string name="vx_0361" formatted="false">允许使用生物识别解锁</string>
+    <string name="vx_0362" formatted="false">塞内加尔</string>
+    <string name="vx_0363" formatted="false">苏丹</string>
+    <string name="vx_0364" formatted="false">瑞典</string>
+    <string name="vx_0365" formatted="false">局部图谱</string>
+    <string name="vx_0366" formatted="false">此笔记的局部知识图谱</string>
+    <string name="vx_0367" formatted="false">幼苗正在等待您至少延伸出两个分支</string>
+    <string name="vx_0368" formatted="false">树</string>
+    <string name="vx_0369" formatted="false">初绽火花</string>
+    <string name="vx_0370" formatted="false">太阳</string>
+    <string name="vx_0371" formatted="false">下个月</string>
+    <string name="vx_0372" formatted="false">上个月</string>
+    <string name="vx_0373">行数：%1$s</string>
+    <string name="vx_0374" formatted="false">索马里</string>
+    <string name="vx_0375" formatted="false">中国</string>
+    <string name="vx_0376" formatted="false">自然</string>
+    <string name="vx_0377" formatted="false">宏愿、项目与挑战</string>
+    <string name="vx_0378" formatted="false">伊拉克</string>
+    <string name="vx_0379">已选节点：%1$s</string>
+    <string name="vx_0380" formatted="false">第二大脑</string>
+    <string name="vx_0381" formatted="false">项目</string>
+    <string name="vx_0382" formatted="false">返回</string>
+    <string name="vx_0383" formatted="false">返回输入 PIN 码</string>
+    <string name="vx_0384">返回 PDF 原文 · 第 %1$s 页</string>
+    <string name="vx_0385" formatted="false">返回写作</string>
+    <string name="vx_0386">第 %1$s 章</string>
+    <string name="vx_0387" formatted="false">核心想法</string>
+    <string name="vx_0388" formatted="false">菲律宾</string>
+    <string name="vx_0389" formatted="false">艺术</string>
+    <string name="vx_0390" formatted="false">侧边栏</string>
+    <string name="vx_0391">第 %1$s 节</string>
+    <string name="vx_0392">安全锁已开启 — 您的 PIN 码已通过高强度加密与设备安全密钥保护，%1$s 分钟无操作后自动锁定。</string>
+    <string name="vx_0393" formatted="false">月球</string>
+    <string name="vx_0394" formatted="false">全部</string>
+    <string name="vx_0395" formatted="false">全部 (100)</string>
+    <string name="vx_0396" formatted="false">星球</string>
+    <string name="vx_0397" formatted="false">星球与卫星（快速移动）</string>
+    <string name="vx_0398" formatted="false">刚果</string>
+    <string name="vx_0399" formatted="false">科威特</string>
+    <string name="vx_0400" formatted="false">计时器与每日目标</string>
+    <string name="vx_0401" formatted="false">已关联</string>
+    <string name="vx_0402" formatted="false">已置顶</string>
+    <string name="vx_0403" formatted="false">文件夹与标签</string>
+    <string name="vx_0404" formatted="false">太阳系</string>
+    <string name="vx_0405" formatted="false">太阳系与地球</string>
+    <string name="vx_0406">复习次数：%1$s · 下次间隔：%2$s 天</string>
+    <string name="vx_0407" formatted="false">画室</string>
+    <string name="vx_0408" formatted="false">火星</string>
+    <string name="vx_0409" formatted="false">功能与创意贡献者：</string>
+    <string name="vx_0410" formatted="false">完整文档</string>
+    <string name="vx_0411" formatted="false">等级</string>
+    <string name="vx_0412">Lv.%1$s · %2$s/%3$s 成就 · %4$s 枚贴纸</string>
+    <string name="vx_0413" formatted="false">木星</string>
+    <string name="vx_0414" formatted="false">出处或署名</string>
+    <string name="vx_0415" formatted="false">开发者兼项目创始人</string>
+    <string name="vx_0416" formatted="false">摩洛哥</string>
+    <string name="vx_0417" formatted="false">未解锁</string>
+    <string name="vx_0418" formatted="false">已解锁</string>
+    <string name="vx_0419" formatted="false">收藏</string>
+    <string name="vx_0420" formatted="false">引言</string>
+    <string name="vx_0421" formatted="false">墨西哥</string>
+    <string name="vx_0422" formatted="false">笔记</string>
+    <string name="vx_0423" formatted="false">已删除的笔记会暂存于此，方便您日后恢复。</string>
+    <string name="vx_0424" formatted="false">已固定在通知栏的笔记</string>
+    <string name="vx_0425" formatted="false">未找到该笔记</string>
+    <string name="vx_0426" formatted="false">文件为空</string>
+    <string name="vx_0427" formatted="false">该文件不是有效的 PDF 文档（缺少 %PDF- 文件头）</string>
+    <string name="vx_0428" formatted="false">该文件不是有效的 Word (.docx) 文档，或已受密码保护</string>
+    <string name="vx_0429" formatted="false">文件包含非文本二进制数据，无法作为 Markdown 导入</string>
+    <string name="vx_0430" formatted="false">百科、典籍与宏大知识体系</string>
+    <string name="vx_0431" formatted="false">最终结果</string>
+    <string name="vx_0432" formatted="false">星辰</string>
+    <string name="vx_0433" formatted="false">挪威</string>
+    <string name="vx_0434" formatted="false">加密备份</string>
+    <string name="vx_0435" formatted="false">Google Drive 备份</string>
+    <string name="vx_0436" formatted="false">从 Word 文档提取的文本超出最大限制</string>
+    <string name="vx_0437">从 PDF 文件提取的文本超出安全限制（%1$s 字符）</string>
+    <string name="vx_0438" formatted="false">分享的文本为空</string>
+    <string name="vx_0439">分享的文本超出安全限制（%1$s 字符）</string>
+    <string name="vx_0440" formatted="false">加密数据已损坏或不完整</string>
+    <string name="vx_0441" formatted="false">奥地利</string>
+    <string name="vx_0442" formatted="false">每日字数目标与连续打卡</string>
+    <string name="vx_0443" formatted="false">宁静</string>
+    <string name="vx_0444" formatted="false">印度</string>
+    <string name="vx_0445" formatted="false">知识标签 (#)</string>
+    <string name="vx_0446" formatted="false">日本</string>
+    <string name="vx_0447" formatted="false">也门</string>
+    <string name="vx_0448" formatted="false">今日</string>
+    <string name="vx_0449">今日：%1$s / %2$s 字</string>
+    <string name="vx_0450" formatted="false">日记</string>
+    <string name="vx_0451" formatted="false">希腊</string>
+    <string name="vx_0452" formatted="false">快速跳转</string>
+    <string name="vx_0453" formatted="false">从浏览器复制图片或直接分享到 VÆLITH，无需联网即可瞬间插入</string>
+    <string name="vx_0454" formatted="false">火箭起航</string>
+    <string name="vx_0455" formatted="false">巴基斯坦</string>
+    <string name="vx_0456" formatted="false">搜索</string>
+    <string name="vx_0457" formatted="false">查找与替换</string>
+    <string name="vx_0458" formatted="false">珍珠之海</string>
+    <string name="vx_0459" formatted="false">立即开始写作会话</string>
+    <string name="vx_0460" formatted="false">计时器已启动，请开启应用通知权限以便接收离开提醒！</string>
+    <string name="vx_0461" formatted="false">严格写作计时器已启动——全神贯注！</string>
+    <string name="vx_0462" formatted="false">严格写作计时器已启动！若您切出应用，我们会提醒您返回。</string>
+    <string name="vx_0463" formatted="false">开始 / 结束</string>
+    <string name="vx_0464" formatted="false">初试笔锋</string>
+    <string name="vx_0465" formatted="false">明媚开篇</string>
+    <string name="vx_0466" formatted="false">无标题</string>
+    <string name="vx_0467" formatted="false">未分类</string>
+    <string name="vx_0468" formatted="false">未分类（全部）</string>
+    <string name="vx_0469" formatted="false">第一颗灵感之种</string>
+    <string name="vx_0470" formatted="false">灵感种子</string>
+    <string name="vx_0471" formatted="false">新灵感种子</string>
+    <string name="vx_0472" formatted="false">英国</string>
+    <string name="vx_0473" formatted="false">闪卡复习 (SM-2)</string>
+    <string name="vx_0474" formatted="false">PNG 金句卡片</string>
+    <string name="vx_0475" formatted="false">互联灵感卡片</string>
+    <string name="vx_0476" formatted="false">2小时后</string>
+    <string name="vx_0477" formatted="false">30分钟后</string>
+    <string name="vx_0478" formatted="false">比利时</string>
+    <string name="vx_0479" formatted="false">孟加拉国</string>
+    <string name="vx_0480" formatted="false">柔雾紫</string>
+    <string name="vx_0481" formatted="false">巴拿马</string>
+    <string name="vx_0482" formatted="false">航海罗盘</string>
+    <string name="vx_0483" formatted="false">知识罗盘</string>
+    <string name="vx_0484" formatted="false">波兰</string>
+    <string name="vx_0485" formatted="false">恢复密钥数据不完整</string>
+    <string name="vx_0486" formatted="false">您的数据已受妥善保护，随时可以启程！</string>
+    <string name="vx_0487" formatted="false">秘鲁</string>
+    <string name="vx_0488" formatted="false">确认删除笔记</string>
+    <string name="vx_0489" formatted="false">深度沉思</string>
+    <string name="vx_0490" formatted="false">深夜随想与静谧感悟</string>
+    <string name="vx_0491" formatted="false">黑曜石王冠</string>
+    <string name="vx_0492" formatted="false">专注之冠</string>
+    <string name="vx_0493" formatted="false">泰国</string>
+    <string name="vx_0494" formatted="false">切换视图（网格）</string>
+    <string name="vx_0495" formatted="false">切换视图（列表）</string>
+    <string name="vx_0496" formatted="false">切换视图（Kanban）</string>
+    <string name="vx_0497" formatted="false">切换主题</string>
+    <string name="vx_0498" formatted="false">即时切换工作室主题</string>
+    <string name="vx_0499" formatted="false">切换清单模式</string>
+    <string name="vx_0500">全树各分支还需 %1$s 有效字数即可完全绽放并领取奖励（%2$s 字）🌸</string>
+    <string name="vx_0501" formatted="false">置顶</string>
+    <string name="vx_0502" formatted="false">将笔记固定到通知栏</string>
+    <string name="vx_0503">在「%1$s」上固定笔记</string>
+    <string name="vx_0504" formatted="false">汇编成书</string>
+    <string name="vx_0505" formatted="false">更新 PIN 码</string>
+    <string name="vx_0506" formatted="false">拖拽摆放节点位置</string>
+    <string name="vx_0507" formatted="false">重要警告 — 恢复密钥</string>
+    <string name="vx_0508" formatted="false">编辑</string>
+    <string name="vx_0509" formatted="false">转为灵感森林的种子</string>
+    <string name="vx_0510" formatted="false">跳过</string>
+    <string name="vx_0511">第 #%1$s 次提醒 — VÆLITH 的稿纸正在等您！</string>
+    <string name="vx_0512" formatted="false">VÆLITH 笔记提醒</string>
+    <string name="vx_0513" formatted="false">撤销</string>
+    <string name="vx_0514" formatted="false">海卫一</string>
+    <string name="vx_0515" formatted="false">深邃松石绿</string>
+    <string name="vx_0516" formatted="false">土耳其</string>
+    <string name="vx_0517" formatted="false">箭头标签（可选：是 / 否 / 导致）</string>
+    <string name="vx_0518" formatted="false">命名笔记</string>
+    <string name="vx_0519" formatted="false">在知识库中命名笔记</string>
+    <string name="vx_0520" formatted="false">播放</string>
+    <string name="vx_0521" formatted="false">开启/暂停公转</string>
+    <string name="vx_0522" formatted="false">智利</string>
+    <string name="vx_0523" formatted="false">导出批注 PDF</string>
+    <string name="vx_0524" formatted="false">导出批注 PDF</string>
+    <string name="vx_0525" formatted="false">导出 PNG</string>
+    <string name="vx_0526" formatted="false">将知识库导出为压缩包 (.zip)</string>
+    <string name="vx_0527" formatted="false">导出并分享 PNG</string>
+    <string name="vx_0528" formatted="false">将图表导出为 PNG 图片并分享</string>
+    <string name="vx_0529" formatted="false">缩小</string>
+    <string name="vx_0530" formatted="false">按颜色筛选</string>
+    <string name="vx_0531" formatted="false">筛选与颜色</string>
+    <string name="vx_0532" formatted="false">归类到文件夹</string>
+    <string name="vx_0533" formatted="false">修改</string>
+    <string name="vx_0534" formatted="false">编辑节点</string>
+    <string name="vx_0535">无法生成卡片：%1$s</string>
+    <string name="vx_0536" formatted="false">无法生成 Markdown 文件</string>
+    <string name="vx_0537" formatted="false">无法生成 PDF 文件</string>
+    <string name="vx_0538" formatted="false">无法生成 TXT 文件</string>
+    <string name="vx_0539" formatted="false">无法生成 Word 文件</string>
+    <string name="vx_0540" formatted="false">无法生成 ZIP 文件</string>
+    <string name="vx_0541" formatted="false">无法导入该文件</string>
+    <string name="vx_0542">导出失败：%1$s</string>
+    <string name="vx_0543" formatted="false">无法更新 PIN 码</string>
+    <string name="vx_0544" formatted="false">无法导出批注 PDF</string>
+    <string name="vx_0545">无法导出 ZIP：%1$s</string>
+    <string name="vx_0546" formatted="false">无法导出图片</string>
+    <string name="vx_0547">备份保存失败：%1$s</string>
+    <string name="vx_0548" formatted="false">无法打开浏览器检查更新</string>
+    <string name="vx_0549" formatted="false">无法打开目标保存文件</string>
+    <string name="vx_0550" formatted="false">无法打开设备安全存储</string>
+    <string name="vx_0551" formatted="false">无法解锁加密密钥</string>
+    <string name="vx_0552" formatted="false">无法打开 PDF 文件</string>
+    <string name="vx_0553" formatted="false">无法接收分享的图片</string>
+    <string name="vx_0554" formatted="false">无法接收分享的文本</string>
+    <string name="vx_0555" formatted="false">无法读取文本文件</string>
+    <string name="vx_0556" formatted="false">无法读取 PDF 文件</string>
+    <string name="vx_0557" formatted="false">无法读取 Word 文件</string>
+    <string name="vx_0558" formatted="false">恢复失败——请检查密码是否正确。</string>
+    <string name="vx_0559">本地同步失败：%1$s</string>
+    <string name="vx_0560">备份分享失败：%1$s</string>
+    <string name="vx_0561" formatted="false">PDF 批注</string>
+    <string name="vx_0562" formatted="false">更换图片</string>
+    <string name="vx_0563" formatted="false">调整星球大小</string>
+    <string name="vx_0564" formatted="false">成就在成就殿堂静默解锁，写作期间绝不弹窗打扰</string>
+    <string name="vx_0565" formatted="false">延伸分支</string>
+    <string name="vx_0566" formatted="false">从此笔记延伸新的灵感分支</string>
+    <string name="vx_0567" formatted="false">延伸分支并写作</string>
+    <string name="vx_0568" formatted="false">启用智能分段编辑（长文本更流畅）</string>
+    <string name="vx_0569" formatted="false">开启安全锁</string>
+    <string name="vx_0570" formatted="false">启用可选应急恢复密钥</string>
+    <string name="vx_0571" formatted="false">笔记日历与回忆</string>
+    <string name="vx_0572" formatted="false">放大</string>
+    <string name="vx_0573" formatted="false">未返回时的提醒频率：</string>
+    <string name="vx_0574" formatted="false">语音朗读</string>
+    <string name="vx_0575" formatted="false">自动</string>
+    <string name="vx_0576" formatted="false">完成</string>
+    <string name="vx_0577" formatted="false">已将笔记移出至「全部」</string>
+    <string name="vx_0578" formatted="false">备份已成功发送至 Google Drive</string>
+    <string name="vx_0579">已附加 %1$s</string>
+    <string name="vx_0580" formatted="false">提醒已取消</string>
+    <string name="vx_0581" formatted="false">已解除私密锁定</string>
+    <string name="vx_0582" formatted="false">文件夹已创建</string>
+    <string name="vx_0583">已创建关联至第 %1$s 页的笔记</string>
+    <string name="vx_0584" formatted="false">已成功关闭安全锁</string>
+    <string name="vx_0585" formatted="false">写作计时器已停止</string>
+    <string name="vx_0586">已替换 %1$s 处</string>
+    <string name="vx_0587" formatted="false">笔记已成功导出为 TXT！</string>
+    <string name="vx_0588" formatted="false">文本已提取为新笔记</string>
+    <string name="vx_0589">已成功导入「%1$s」！</string>
+    <string name="vx_0590" formatted="false">已将分享文本收入 VÆLITH</string>
+    <string name="vx_0591">已移至「%1$s」</string>
+    <string name="vx_0592" formatted="false">图片已成功固定到节点</string>
+    <string name="vx_0593" formatted="false">已将笔记固定到通知栏 📌</string>
+    <string name="vx_0594">已将「%1$s」汇编为排版精美的书籍并存入笔记！</string>
+    <string name="vx_0595" formatted="false">知识库名称已更新</string>
+    <string name="vx_0596" formatted="false">已将该提及转化为知识链接！</string>
+    <string name="vx_0597" formatted="false">已将笔记转为独立灵感树！</string>
+    <string name="vx_0598" formatted="false">笔记已成功导出为 PDF</string>
+    <string name="vx_0599" formatted="false">已将整个知识库导出为兼容 Obsidian 的 Markdown 压缩包 (.zip)！</string>
+    <string name="vx_0600" formatted="false">已成功导出 Word 文档 (.docx)！</string>
+    <string name="vx_0601">已将「%1$s」设为知识库徽章！</string>
+    <string name="vx_0602" formatted="false">已延伸新的灵感分支！</string>
+    <string name="vx_0603" formatted="false">已为此笔记开启私密锁定 🔒</string>
+    <string name="vx_0604" formatted="false">安全保护已成功启用/更新</string>
+    <string name="vx_0605">尝试次数过多——请等待 %1$s 秒</string>
+    <string name="vx_0606" formatted="false">已成功安排本地提醒 🔔</string>
+    <string name="vx_0607" formatted="false">写作计时器与提醒语已保存！</string>
+    <string name="vx_0608" formatted="false">语音录音已保存</string>
+    <string name="vx_0609" formatted="false">图片已保存至笔记</string>
+    <string name="vx_0610" formatted="false">图片已本地保存至新笔记</string>
+    <string name="vx_0611" formatted="false">加密备份已成功保存。</string>
+    <string name="vx_0612" formatted="false">已保存当前快照</string>
+    <string name="vx_0613" formatted="false">已成功保存 Markdown (.md) 文件！</string>
+    <string name="vx_0614" formatted="false">备份文件已成功保存。</string>
+    <string name="vx_0615" formatted="false">已在历史记录中保存本地版本</string>
+    <string name="vx_0616">已成功保存每日目标（%1$s 字）！</string>
+    <string name="vx_0617" formatted="false">时间胶囊已封存 ⏳</string>
+    <string name="vx_0618" formatted="false">Word 文档包含不安全的 DOCTYPE/ENTITY 定义，已拒绝导入</string>
+    <string name="vx_0619" formatted="false">时间胶囊已开启</string>
+    <string name="vx_0620" formatted="false">已从通知栏取消固定</string>
+    <string name="vx_0621" formatted="false">已将恢复密钥作为敏感内容复制</string>
+    <string name="vx_0622" formatted="false">笔记已移至回收站</string>
+    <string name="vx_0623" formatted="false">笔记已成功迁往目标星球 🪐</string>
+    <string name="vx_0624" formatted="false">已将笔记放置到灵感树上！</string>
+    <string name="vx_0625" formatted="false">已移除知识库徽章</string>
+    <string name="vx_0626">备份恢复成功（共 %1$s 篇笔记）。</string>
+    <string name="vx_0627" formatted="false">已恢复此历史版本</string>
+    <string name="vx_0628">恢复成功（共 %1$s 篇笔记）</string>
+    <string name="vx_0629">已成功将 %1$s 篇笔记同步至本地文件夹</string>
+    <string name="vx_0630" formatted="false">自动填充日期、星期与常用链接</string>
+    <string name="vx_0631" formatted="false">提醒</string>
+    <string name="vx_0632" formatted="false">立即提醒</string>
+    <string name="vx_0633" formatted="false">专注期间离开应用时持续发送提醒，助您回归写作</string>
+    <string name="vx_0634" formatted="false">坦桑尼亚</string>
+    <string name="vx_0635" formatted="false">加密备份格式无效</string>
+    <string name="vx_0636" formatted="false">幻想之龙</string>
+    <string name="vx_0637" formatted="false">居中</string>
+    <string name="vx_0638" formatted="false">安全建议：当前 PIN 码少于 6 位数字——建议升级为至少 6 位以获得更强保护。</string>
+    <string name="vx_0639">幼苗已达成长上限！请延伸 %1$s 个主分支（每个分支满 %2$s+ 字）使其成长为大树 🌳</string>
+    <string name="vx_0640" formatted="false">永久官方签名，确保后续每次升级都能平滑保留您的知识库</string>
+    <string name="vx_0641" formatted="false">突尼斯</string>
+    <string name="vx_0642" formatted="false">土卫六</string>
+    <string name="vx_0643" formatted="false">天卫三</string>
+    <string name="vx_0644" formatted="false">离开笔记或点击「快照」时将自动保存历史版本。</string>
+    <string name="vx_0645" formatted="false">递增触发周期：</string>
+    <string name="vx_0646" formatted="false">二</string>
+    <string name="vx_0647" formatted="false">置顶任意彩色笔记或清单即可在此快速查看</string>
+    <string name="vx_0648" formatted="false">五</string>
+    <string name="vx_0649" formatted="false">正在导入文档...</string>
+    <string name="vx_0650">正在飞往 %1$s...</string>
+    <string name="vx_0651">正在飞往卫星 %1$s...</string>
+    <string name="vx_0652" formatted="false">正在验证...</string>
+    <string name="vx_0653" formatted="false">正在加密...</string>
+    <string name="vx_0654" formatted="false">正在解密...</string>
+    <string name="vx_0655" formatted="false">表格</string>
+    <string name="vx_0656" formatted="false">科摩罗</string>
+    <string name="vx_0657" formatted="false">南非</string>
+    <string name="vx_0658" formatted="false">永恒宝石</string>
+    <string name="vx_0659" formatted="false">灵感宝石</string>
+    <string name="vx_0660" formatted="false">吉布提</string>
+    <string name="vx_0661" formatted="false">良好</string>
+    <string name="vx_0662" formatted="false">日</string>
+    <string name="vx_0663" formatted="false">至高知识库守护者</string>
+    <string name="vx_0664" formatted="false">保持每日连续打卡，别让连胜中断！</string>
+    <string name="vx_0665" formatted="false">保持 100 天连续写作</string>
+    <string name="vx_0666" formatted="false">保持 14 天连续写作</string>
+    <string name="vx_0667" formatted="false">保持 3 天连续写作</string>
+    <string name="vx_0668" formatted="false">保持 30 天连续写作</string>
+    <string name="vx_0669" formatted="false">保持 7 天连续写作</string>
+    <string name="vx_0670" formatted="false">纯黑墨水</string>
+    <string name="vx_0671" formatted="false">琥珀墨水</string>
+    <string name="vx_0672" formatted="false">深邃墨水</string>
+    <string name="vx_0673" formatted="false">天蓝墨水</string>
+    <string name="vx_0674" formatted="false">行云流墨</string>
+    <string name="vx_0675" formatted="false">黑曜石</string>
+    <string name="vx_0676" formatted="false">图片大小超出限制（25 MB）</string>
+    <string name="vx_0677">星球大小：%1$sx</string>
+    <string name="vx_0678" formatted="false">文本文件大小超出安全限制</string>
+    <string name="vx_0679" formatted="false">文本文件大小超出安全限制（15 MB）</string>
+    <string name="vx_0680" formatted="false">加密备份大小超出安全限制</string>
+    <string name="vx_0681">编辑器字号：%1$s</string>
+    <string name="vx_0682" formatted="false">解压后的 Word 文档超出安全限制（20 MB）</string>
+    <string name="vx_0683" formatted="false">PDF 文件大小超出安全限制（50 MB）</string>
+    <string name="vx_0684" formatted="false">压缩后的 Word 文件超出安全限制（25 MB）</string>
+    <string name="vx_0685" formatted="false">请先点击选中一个节点，再点击连线</string>
+    <string name="vx_0686" formatted="false">设定每日目标，并按您的节奏循序渐进</string>
+    <string name="vx_0687" formatted="false">删除</string>
+    <string name="vx_0688" formatted="false">删除图表</string>
+    <string name="vx_0689" formatted="false">删除星球</string>
+    <string name="vx_0690" formatted="false">删除笔记</string>
+    <string name="vx_0691" formatted="false">删除标签</string>
+    <string name="vx_0692" formatted="false">永久删除</string>
+    <string name="vx_0693" formatted="false">手动拖拽节点</string>
+    <string name="vx_0694" formatted="false">转动星球并点击任意位置！</string>
+    <string name="vx_0695" formatted="false">保存</string>
+    <string name="vx_0696" formatted="false">保存计时器与提醒语设置</string>
+    <string name="vx_0697" formatted="false">保存大小</string>
+    <string name="vx_0698" formatted="false">保存备份至 Google Drive</string>
+    <string name="vx_0699" formatted="false">保存每日目标与设置</string>
+    <string name="vx_0700" formatted="false">保存快照</string>
+    <string name="vx_0701" formatted="false">保存备份</string>
+    <string name="vx_0702" formatted="false">旅人行囊</string>
+    <string name="vx_0703" formatted="false">文字智者</string>
+    <string name="vx_0704" formatted="false">自律与时间管理之环</string>
+    <string name="vx_0705" formatted="false">行星光环</string>
+    <string name="vx_0706" formatted="false">隐藏最近任务预览</string>
+    <string name="vx_0707" formatted="false">将灵感化为可拖拽的可视化图表，并在 3D 星球上漫游您的知识关联。</string>
+    <string name="vx_0708" formatted="false">四</string>
+    <string name="vx_0709" formatted="false">智者之戒</string>
+    <string name="vx_0710" formatted="false">神话</string>
+    <string name="vx_0711" formatted="false">坚持热力图（12 周）</string>
+    <string name="vx_0712" formatted="false">路线图</string>
+    <string name="vx_0713" formatted="false">VÆLITH 知识库已锁定</string>
+    <string name="vx_0714" formatted="false">安全锁与隐私保护</string>
+    <string name="vx_0715" formatted="false">VÆLITH 知识库</string>
+    <string name="vx_0716" formatted="false">固若金汤</string>
+    <string name="vx_0717" formatted="false">100% 本地离线知识库 · 完全私密</string>
+    <string name="vx_0718" formatted="false">纯净本地离线知识库</string>
+    <string name="vx_0719" formatted="false">您的知识库已就绪，写下第一个灵感吧</string>
+    <string name="vx_0720" formatted="false">属性与导出</string>
+    <string name="vx_0721" formatted="false">发生未知错误</string>
+    <string name="vx_0722" formatted="false">完全离线的图表与流程图工具</string>
+    <string name="vx_0723" formatted="false">灵感图表</string>
+    <string name="vx_0724" formatted="false">新建图表</string>
+    <string name="vx_0725" formatted="false">项目计划</string>
+    <string name="vx_0726" formatted="false">项目计划 — {{date}}</string>
+    <string name="vx_0727" formatted="false">长期规划</string>
+    <string name="vx_0728" formatted="false">第一步</string>
+    <string name="vx_0729" formatted="false">此刻的一小步，就能成就一整章——快回到稿纸上吧。</string>
+    <string name="vx_0730" formatted="false">墨水与纸张笔记本</string>
+    <string name="vx_0731" formatted="false">墨水笔记本 (Jnotes)</string>
+    <string name="vx_0732">笔记本 %1$s</string>
+    <string name="vx_0733" formatted="false">知识手账</string>
+    <string name="vx_0734" formatted="false">墨水笔记本</string>
+    <string name="vx_0735" formatted="false">新建墨水笔记本</string>
+    <string name="vx_0736" formatted="false">多页手写墨水笔记本</string>
+    <string name="vx_0737" formatted="false">图片分辨率超出安全内存上限（1600 万像素）</string>
+    <string name="vx_0738" formatted="false">1 分钟</string>
+    <string name="vx_0739" formatted="false">在这里自由记录今天的生活与思绪...</string>
+    <string name="vx_0740" formatted="false">十二月</string>
+    <string name="vx_0741" formatted="false">火卫二</string>
+    <string name="vx_0742" formatted="false">三</string>
+    <string name="vx_0743">标题 %1$s</string>
+    <string name="vx_0744" formatted="false">创意先锋</string>
+    <string name="vx_0745" formatted="false">极佳</string>
+    <string name="vx_0746" formatted="false">链接</string>
+    <string name="vx_0747" formatted="false">Flexcil 页面链接</string>
+    <string name="vx_0748" formatted="false">黄金纽带</string>
+    <string name="vx_0749" formatted="false">笔记链接</string>
+    <string name="vx_0750" formatted="false">Rania Talhan</string>
+    <string name="vx_0751" formatted="false">箭头连线</string>
+    <string name="vx_0752" formatted="false">自动关联</string>
+    <string name="vx_0753" formatted="false">快速知识链接 [[...]]</string>
+    <string name="vx_0754" formatted="false">返回</string>
+    <string name="vx_0755" formatted="false">返回 / 菜单</string>
+    <string name="vx_0756" formatted="false">温暖寄语</string>
+    <string name="vx_0757" formatted="false">召唤您回归写作的专属寄语</string>
+    <string name="vx_0758" formatted="false">切出应用时给自己的提醒语（可选）</string>
+    <string name="vx_0759" formatted="false">绘制箭头</string>
+    <string name="vx_0760" formatted="false">新 PIN 码（6 至 12 位数字）</string>
+    <string name="vx_0761" formatted="false">VÆLITH 小说家</string>
+    <string name="vx_0762" formatted="false">VÆLITH 之魂</string>
+    <string name="vx_0763" formatted="false">俄罗斯</string>
+    <string name="vx_0764" formatted="false">罗马尼亚</string>
+    <string name="vx_0765" formatted="false">轻柔微风</string>
+    <string name="vx_0766" formatted="false">Rayan Falaki</string>
+    <string name="vx_0767" formatted="false">黄金羽笔</string>
+    <string name="vx_0768" formatted="false">Ren</string>
+    <string name="vx_0769" formatted="false">VÆLITH 晶透</string>
+    <string name="vx_0770" formatted="false">天际琉璃</string>
+    <string name="vx_0771" formatted="false">土星</string>
+    <string name="vx_0772" formatted="false">种下第一棵灵感树</string>
+    <string name="vx_0773" formatted="false">种植并写作</string>
+    <string name="vx_0774" formatted="false">静谧祖母绿</string>
+    <string name="vx_0775" formatted="false">茉莉幽芳</string>
+    <string name="vx_0776" formatted="false">Ziad Mufreh</string>
+    <string name="vx_0777" formatted="false">六</string>
+    <string name="vx_0778" formatted="false">沙漏</string>
+    <string name="vx_0779" formatted="false">九月</string>
+    <string name="vx_0780">连续 %1$s</string>
+    <string name="vx_0781">连续 %1$s 天</string>
+    <string name="vx_0782">连续：%1$s 天</string>
+    <string name="vx_0783" formatted="false">历史版本</string>
+    <string name="vx_0784">本地历史版本（%1$s）</string>
+    <string name="vx_0785" formatted="false">静云悠然</string>
+    <string name="vx_0786" formatted="false">紫罗兰星云</string>
+    <string name="vx_0787">轨道公转速度：%1$sx</string>
+    <string name="vx_0788" formatted="false">斯里兰卡</string>
+    <string name="vx_0789" formatted="false">第一行字</string>
+    <string name="vx_0790" formatted="false">幻想使者</string>
+    <string name="vx_0791" formatted="false">林间静谧</string>
+    <string name="vx_0792" formatted="false">回收站</string>
+    <string name="vx_0793" formatted="false">回收站为空</string>
+    <string name="vx_0794" formatted="false">新加坡</string>
+    <string name="vx_0795" formatted="false">简单</string>
+    <string name="vx_0796" formatted="false">叙利亚</string>
+    <string name="vx_0797" formatted="false">瑞士</string>
+    <string name="vx_0798" formatted="false">文字大师</string>
+    <string name="vx_0799" formatted="false">史诗巨匠</string>
+    <string name="vx_0800" formatted="false">普通</string>
+    <string name="vx_0801" formatted="false">网格</string>
+    <string name="vx_0802" formatted="false">2D 图谱</string>
+    <string name="vx_0803" formatted="false">灵感网络</string>
+    <string name="vx_0804" formatted="false">知识图谱</string>
+    <string name="vx_0805" formatted="false">知识图谱</string>
+    <string name="vx_0806" formatted="false">思维幼苗</string>
+    <string name="vx_0807" formatted="false">等待分支的幼苗</string>
+    <string name="vx_0808" formatted="false">传说盛放之树</string>
+    <string name="vx_0809" formatted="false">智慧之树</string>
+    <string name="vx_0810" formatted="false">繁茂知识树</string>
+    <string name="vx_0811" formatted="false">技能与灵感树</string>
+    <string name="vx_0812" formatted="false">新建灵感树</string>
+    <string name="vx_0813">已成型且结构均衡的黄金之树（%1$s 字）——可领取传说奖励！🏆</string>
+    <string name="vx_0814" formatted="false">自然树形</string>
+    <string name="vx_0815" formatted="false">VÆLITH 传说黄金之树</string>
+    <string name="vx_0816" formatted="false">完全绽放之树</string>
+    <string name="vx_0817">已完全绽放（%1$s 字）——领取奖励，或继续拓展至 1,000 字解锁黄金绽放 🌸</string>
+    <string name="vx_0818" formatted="false">已完成之树，奖励已珍藏于您的森林 🏆</string>
+    <string name="vx_0819" formatted="false">技能树</string>
+    <string name="vx_0820" formatted="false">成长中的树</string>
+    <string name="vx_0821" formatted="false">您的灵感树即将完全绽放！</string>
+    <string name="vx_0822" formatted="false">创意火花与起点</string>
+    <string name="vx_0823" formatted="false">热忱火花</string>
+    <string name="vx_0824" formatted="false">复习遮盖带</string>
+    <string name="vx_0825" formatted="false">知识库徽章</string>
+    <string name="vx_0826" formatted="false">晨曦微光</string>
+    <string name="vx_0827" formatted="false">画室火炬</string>
+    <string name="vx_0828" formatted="false">极地极光</string>
+    <string name="vx_0829" formatted="false">灵感瀑布</string>
+    <string name="vx_0830" formatted="false">琥珀暖阳</string>
+    <string name="vx_0831" formatted="false">温暖烛光</string>
+    <string name="vx_0832" formatted="false">创作满月</string>
+    <string name="vx_0833" formatted="false">成就殿堂</string>
+    <string name="vx_0834" formatted="false">成就殿堂与贴纸图鉴</string>
+    <string name="vx_0835" formatted="false">静音</string>
+    <string name="vx_0836" formatted="false">图表与流程图创作工具</string>
+    <string name="vx_0837" formatted="false">世界缔造者</string>
+    <string name="vx_0838" formatted="false">困难</string>
+    <string name="vx_0839">第 %1$s / %2$s 页</string>
+    <string name="vx_0840">第 %1$s / %2$s 页 · %3$s</string>
+    <string name="vx_0841">第 %1$s 页，共 %2$s 页</string>
+    <string name="vx_0842" formatted="false">PDF 页面</string>
+    <string name="vx_0843" formatted="false">新建页面</string>
+    <string name="vx_0844" formatted="false">空白页面——点击上方「编辑」开始书写。</string>
+    <string name="vx_0845" formatted="false">音频</string>
+    <string name="vx_0846" formatted="false">节点图片</string>
+    <string name="vx_0847" formatted="false">已附图片</string>
+    <string name="vx_0848" formatted="false">不支持的图片文件格式</string>
+    <string name="vx_0849" formatted="false">不支持的图片格式（仅支持 PNG / JPEG / WebP / GIF）</string>
+    <string name="vx_0850" formatted="false">专注棕噪音</string>
+    <string name="vx_0851" formatted="false">纸飞机</string>
+    <string name="vx_0852" formatted="false">IV 长度无效</string>
+    <string name="vx_0853" formatted="false">盐值长度无效</string>
+    <string name="vx_0854" formatted="false">VÆLITH 象牙白</string>
+    <string name="vx_0855" formatted="false">温暖高对比度象牙白，适合日间读写</string>
+    <string name="vx_0856" formatted="false">习惯成自然</string>
+    <string name="vx_0857" formatted="false">PDF 阅读器</string>
+    <string name="vx_0858" formatted="false">本地阅读器</string>
+    <string name="vx_0859" formatted="false">专属于您笔记的宇宙世界</string>
+    <string name="vx_0860" formatted="false">您的日常世界与七大洲</string>
+    <string name="vx_0861" formatted="false">Abdulazim Al-Shuraiki / Mori</string>
+    <string name="vx_0862" formatted="false">笔记奇才</string>
+    <string name="vx_0863" formatted="false">自定义每日字数（50 – 20,000）</string>
+    <string name="vx_0864" formatted="false">密钥派生迭代次数超出安全范围</string>
+    <string name="vx_0865">显示更多（+%1$s · %2$s/%3$s）</string>
+    <string name="vx_0866" formatted="false">加粗</string>
+    <string name="vx_0867" formatted="false">万字达成</string>
+    <string name="vx_0868" formatted="false">水星</string>
+    <string name="vx_0869">树节点与分支（%1$s）</string>
+    <string name="vx_0870" formatted="false">节点</string>
+    <string name="vx_0871" formatted="false">书签</string>
+    <string name="vx_0872" formatted="false">时间戳</string>
+    <string name="vx_0873" formatted="false">沉静深邃的夜空蓝，助您长久专注写作</string>
+    <string name="vx_0874" formatted="false">工作</string>
+    <string name="vx_0875" formatted="false">列</string>
+    <string name="vx_0876" formatted="false">著作等身</string>
+    <string name="vx_0877" formatted="false">关于 VÆLITH、开发者与贡献者</string>
+    <string name="vx_0878" formatted="false">流金琥珀</string>
+    <string name="vx_0879" formatted="false">开启安全锁后，Android 13+ 最近任务栏将自动隐藏应用预览，同时仍允许正常截屏。</string>
+    <string name="vx_0880" formatted="false">灵感凤凰</string>
+    <string name="vx_0881" formatted="false">标题</string>
+    <string name="vx_0882" formatted="false">分支标题...</string>
+    <string name="vx_0883" formatted="false">核心灵感标题...</string>
+    <string name="vx_0884" formatted="false">故事丰盈的广阔世界</string>
+    <string name="vx_0885" formatted="false">阿曼</string>
+    <string name="vx_0886" formatted="false">灵感森林</string>
+    <string name="vx_0887" formatted="false">灵感森林 · 2 / 5</string>
+    <string name="vx_0888" formatted="false">加纳</string>
+    <string name="vx_0889" formatted="false">木卫三</string>
+    <string name="vx_0890" formatted="false">新分支</string>
+    <string name="vx_0891" formatted="false">橄榄枝</string>
+    <string name="vx_0892" formatted="false">新建灵感分支</string>
+    <string name="vx_0893" formatted="false">执笔骑士</string>
+    <string name="vx_0894" formatted="false">分隔线</string>
+    <string name="vx_0895" formatted="false">VÆLITH</string>
+    <string name="vx_0896" formatted="false">VÆLITH — 您私密宁静的写作、思考、墨水笔记与知识构建空间。完全在本地运行，全方位守护隐私。</string>
+    <string name="vx_0897" formatted="false">二月</string>
+    <string name="vx_0898" formatted="false">打开</string>
+    <string name="vx_0899" formatted="false">打开 PDF</string>
+    <string name="vx_0900" formatted="false">打开或创建今日日记</string>
+    <string name="vx_0901" formatted="false">打开根节点</string>
+    <string name="vx_0902" formatted="false">解锁知识库</string>
+    <string name="vx_0903" formatted="false">打开笔记</string>
+    <string name="vx_0904" formatted="false">指纹解锁</string>
+    <string name="vx_0905" formatted="false">解锁 VÆLITH 知识库</string>
+    <string name="vx_0906" formatted="false">打开 3D 思维导图星球</string>
+    <string name="vx_0907" formatted="false">立即提前开启</string>
+    <string name="vx_0908">解锁新徽章：%1$s（+%2$s XP）</string>
+    <string name="vx_0909" formatted="false">灵感之蝶</string>
+    <string name="vx_0910" formatted="false">OLED 纯黑</string>
+    <string name="vx_0911" formatted="false">画笔</string>
+    <string name="vx_0912" formatted="false">法国</string>
+    <string name="vx_0913" formatted="false">私密笔记解密失败</string>
+    <string name="vx_0914" formatted="false">环形饼图</string>
+    <string name="vx_0915" formatted="false">灵感</string>
+    <string name="vx_0916" formatted="false">想法 / 步骤</string>
+    <string name="vx_0917" formatted="false">灵感 — {{date}}</string>
+    <string name="vx_0918" formatted="false">巴勒斯坦</string>
+    <string name="vx_0919" formatted="false">咖啡时光</string>
+    <string name="vx_0920" formatted="false">委内瑞拉</string>
+    <string name="vx_0921" formatted="false">芬兰</string>
+    <string name="vx_0922" formatted="false">导航目录</string>
+    <string name="vx_0923" formatted="false">标题大纲</string>
+    <string name="vx_0924">标题大纲（%1$s）</string>
+    <string name="vx_0925" formatted="false">火卫一</string>
+    <string name="vx_0926" formatted="false">立即</string>
+    <string name="vx_0927" formatted="false">在「树」标签页中，每个想法都从一颗种子起步，长成幼苗并延展出枝干与关联笔记。</string>
+    <string name="vx_0928" formatted="false">越南</string>
+    <string name="vx_0929" formatted="false">斐济</string>
+    <string name="vx_0930" formatted="false">列表</string>
+    <string name="vx_0931" formatted="false">清单</string>
+    <string name="vx_0932" formatted="false">清单 ($done/${note.checklistItems.size})：$previewItems</string>
+    <string name="vx_0933">清单（%1$s/%2$s）</string>
+    <string name="vx_0934" formatted="false">交互式清单</string>
+    <string name="vx_0935">交互式清单（已完成 %1$s / %2$s）</string>
+    <string name="vx_0936" formatted="false">模板</string>
+    <string name="vx_0937" formatted="false">阅读</string>
+    <string name="vx_0938" formatted="false">决策 / 条件</string>
+    <string name="vx_0939" formatted="false">关键决策？</string>
+    <string name="vx_0940" formatted="false">记忆宫殿</string>
+    <string name="vx_0941" formatted="false">卡塔尔</string>
+    <string name="vx_0942" formatted="false">雨滴</string>
+    <string name="vx_0943" formatted="false">私密笔记锁</string>
+    <string name="vx_0944" formatted="false">星系核心与光芒之源</string>
+    <string name="vx_0945" formatted="false">暖心徽记</string>
+    <string name="vx_0946" formatted="false">红笔</string>
+    <string name="vx_0947" formatted="false">圆珠笔</string>
+    <string name="vx_0948" formatted="false">钢笔</string>
+    <string name="vx_0949" formatted="false">黄金钢笔</string>
+    <string name="vx_0950" formatted="false">群山之巅</string>
+    <string name="vx_0951" formatted="false">树冠顶端</string>
+    <string name="vx_0952">卫星 %1$s</string>
+    <string name="vx_0953">卫星 %1$s（%2$s）</string>
+    <string name="vx_0954" formatted="false">自定义卫星</string>
+    <string name="vx_0955" formatted="false">彩虹</string>
+    <string name="vx_0956" formatted="false">进行中</string>
+    <string name="vx_0957" formatted="false">成长中</string>
+    <string name="vx_0958" formatted="false">毅力奖杯</string>
+    <string name="vx_0959" formatted="false">哈萨克斯坦</string>
+    <string name="vx_0960" formatted="false">Kanban</string>
+    <string name="vx_0961" formatted="false">已封存的时间胶囊</string>
+    <string name="vx_0962" formatted="false">已封存的时间胶囊——将在预定日期开启</string>
+    <string name="vx_0963" formatted="false">自由写作，支持 [[双向链接]]、闪卡与表格</string>
+    <string name="vx_0964" formatted="false">3D 球体</string>
+    <string name="vx_0965" formatted="false">每</string>
+    <string name="vx_0966">每 %1$s 分钟</string>
+    <string name="vx_0967">每完成 %1$s 天</string>
+    <string name="vx_0968" formatted="false">每 1 分钟</string>
+    <string name="vx_0969" formatted="false">每 2 分钟</string>
+    <string name="vx_0970" formatted="false">知识库全部笔记</string>
+    <string name="vx_0971" formatted="false">字</string>
+    <string name="vx_0972" formatted="false">备份保护密码（可选）</string>
+    <string name="vx_0973" formatted="false">加拿大</string>
+    <string name="vx_0974" formatted="false">清茶一杯</string>
+    <string name="vx_0975" formatted="false">古巴</string>
+    <string name="vx_0976" formatted="false">代码</string>
+    <string name="vx_0977" formatted="false">康奈尔笔记页</string>
+    <string name="vx_0978" formatted="false">韩国</string>
+    <string name="vx_0979" formatted="false">哥斯达黎加</string>
+    <string name="vx_0980">%1$s 星球</string>
+    <string name="vx_0981" formatted="false">地球 · 大洲</string>
+    <string name="vx_0982" formatted="false">关联星球</string>
+    <string name="vx_0983" formatted="false">3D 知识星球</string>
+    <string name="vx_0984" formatted="false">新建星球</string>
+    <string name="vx_0985" formatted="false">自定义星球</string>
+    <string name="vx_0986" formatted="false">星系中的自定义星球</string>
+    <string name="vx_0987" formatted="false">交互式 3D 知识星球，助您在笔记间瞬间穿梭</string>
+    <string name="vx_0988" formatted="false">哥伦比亚</string>
+    <string name="vx_0989" formatted="false">无垠灵感宇宙</string>
+    <string name="vx_0990" formatted="false">墨水炼金师</string>
+    <string name="vx_0991" formatted="false">肯尼亚</string>
+    <string name="vx_0992" formatted="false">别向分心低头——快回到您的稿纸！</string>
+    <string name="vx_0993" formatted="false">暂无闪卡</string>
+    <string name="vx_0994" formatted="false">此视图中暂无节点</string>
+    <string name="vx_0995" formatted="false">当前没有游离在此树之外的笔记。</string>
+    <string name="vx_0996" formatted="false">该日期暂无笔记——轻点即可添加笔记或清单！</string>
+    <string name="vx_0997" formatted="false">未找到匹配结果</string>
+    <string name="vx_0998" formatted="false">VÆLITH 不申请任何网络权限。您的所有笔记、链接与知识图谱均仅保留在您的设备本地。</string>
+    <string name="vx_0999" formatted="false">解锁前无法迁移私密笔记</string>
+    <string name="vx_1000" formatted="false">当前无正在进行的录音</string>
+    <string name="vx_1001" formatted="false">禁止重新分享应用内部私有文件</string>
+    <string name="vx_1002" formatted="false">不允许导入符号链接（Symlinks）</string>
+    <string name="vx_1003" formatted="false">黎巴嫩</string>
+    <string name="vx_1004" formatted="false">粘贴图片</string>
+    <string name="vx_1005" formatted="false">应用语言</string>
+    <string name="vx_1006" formatted="false">快照</string>
+    <string name="vx_1007" formatted="false">此前尚未启用恢复密钥</string>
+    <string name="vx_1008" formatted="false">利比亚</string>
+    <string name="vx_1009" formatted="false">暂不</string>
+    <string name="vx_1010" formatted="false">翡翠之夜</string>
+    <string name="vx_1011" formatted="false">激光笔</string>
+    <string name="vx_1012" formatted="false">专注计时器与每日目标</string>
+    <string name="vx_1013" formatted="false">写作计时器</string>
+    <string name="vx_1014" formatted="false">严格写作计时器</string>
+    <string name="vx_1015" formatted="false">严格写作计时器与每日目标</string>
+    <string name="vx_1016" formatted="false">严格写作计时器正在呼唤您——守住每日连续打卡，别让连胜中断！</string>
+    <string name="vx_1017" formatted="false">严格写作计时器、每日目标与新手引导</string>
+    <string name="vx_1018" formatted="false">自信作者</string>
+    <string name="vx_1019" formatted="false">超越寻常</string>
+    <string name="vx_1020" formatted="false">百日辉煌</string>
+    <string name="vx_1021" formatted="false">三月</string>
+    <string name="vx_1022" formatted="false">思维晶钻</string>
+    <string name="vx_1023" formatted="false">马来西亚</string>
+    <string name="vx_1024" formatted="false">五月</string>
+    <string name="vx_1025" formatted="false">继续并授予权限</string>
+    <string name="vx_1026" formatted="false">干劲十足</string>
+    <string name="vx_1027" formatted="false">已关联</string>
+    <string name="vx_1028" formatted="false">疲惫</string>
+    <string name="vx_1029">延伸自：%1$s</string>
+    <string name="vx_1030" formatted="false">例如：快回来继续写作，保住连续打卡！</string>
+    <string name="vx_1031" formatted="false">例如：别忘了你的梦想！现在回去只写 50 字就好…</string>
+    <string name="vx_1032" formatted="false">已置顶</string>
+    <string name="vx_1033" formatted="false">已固定在通知栏（点击取消）</string>
+    <string name="vx_1034" formatted="false">例如：学习、小说、工作...</string>
+    <string name="vx_1035" formatted="false">第二大脑星系</string>
+    <string name="vx_1036" formatted="false">文件夹</string>
+    <string name="vx_1037" formatted="false">新建文件夹</string>
+    <string name="vx_1038" formatted="false">知识库文件夹</string>
+    <string name="vx_1039" formatted="false">此笔记内容受您设备的安全密钥保护。您可在设置中增设 PIN 码以获得双重防护。</string>
+    <string name="vx_1040" formatted="false">此笔记内容已在本地加密保护。请输入 PIN 码解锁查看。</string>
+    <string name="vx_1041">成就里程碑（%1$s / %2$s）</string>
+    <string name="vx_1042" formatted="false">100% 本地离线且零追踪——您的笔记完全归您所有</string>
+    <string name="vx_1043" formatted="false">Mohamed Amine</string>
+    <string name="vx_1044" formatted="false">受保护</string>
+    <string name="vx_1045" formatted="false">VÆLITH 手稿</string>
+    <string name="vx_1046" formatted="false">古朴手稿</string>
+    <string name="vx_1047" formatted="false">完整手稿</string>
+    <string name="vx_1048" formatted="false">逆向轨道：珍稀奇思的栖息地</string>
+    <string name="vx_1049" formatted="false">开普勒轨道 · 点击任意星球即可前往</string>
+    <string name="vx_1050" formatted="false">马达加斯加</string>
+    <string name="vx_1051">语音备忘（%1$s秒）</string>
+    <string name="vx_1052" formatted="false">复习</string>
+    <string name="vx_1053" formatted="false">每周复盘</string>
+    <string name="vx_1054" formatted="false">每周复盘 — {{date}}</string>
+    <string name="vx_1055" formatted="false">书评笔记</string>
+    <string name="vx_1056" formatted="false">方格纸</string>
+    <string name="vx_1057" formatted="false">支持勾选框及已完成任务自动排序</string>
+    <string name="vx_1058" formatted="false">仅提醒一次</string>
+    <string name="vx_1059" formatted="false">暖珊瑚色</string>
+    <string name="vx_1060" formatted="false">VÆLITH 画室已就绪</string>
+    <string name="vx_1061" formatted="false">知识天文台</string>
+    <string name="vx_1062" formatted="false">附件</string>
+    <string name="vx_1063" formatted="false">折纸小船</string>
+    <string name="vx_1064" formatted="false">专注</string>
+    <string name="vx_1065" formatted="false">Marwan Abloul (v7 Ren)</string>
+    <string name="vx_1066" formatted="false">同步至本机文件夹</string>
+    <string name="vx_1067" formatted="false">路径 A</string>
+    <string name="vx_1068" formatted="false">文件路径超出了授权目录范围</string>
+    <string name="vx_1069" formatted="false">路径 B</string>
+    <string name="vx_1070" formatted="false">VÆLITH 向导 · 1 / 5</string>
+    <string name="vx_1071" formatted="false">知识库浏览器</string>
+    <string name="vx_1072" formatted="false">Word 文档为空，未包含可读文本</string>
+    <string name="vx_1073" formatted="false">已导入 Word 文档</string>
+    <string name="vx_1074" formatted="false">已导入文档.md</string>
+    <string name="vx_1075" formatted="false">清除</string>
+    <string name="vx_1076" formatted="false">清除筛选</string>
+    <string name="vx_1077" formatted="false">清除已完成</string>
+    <string name="vx_1078" formatted="false">横线纸</string>
+    <string name="vx_1079" formatted="false">分享</string>
+    <string name="vx_1080" formatted="false">分享笔记</string>
+    <string name="vx_1081" formatted="false">分享金句卡片</string>
+    <string name="vx_1082" formatted="false">分享备份文件</string>
+    <string name="vx_1083" formatted="false">回形针</string>
+    <string name="vx_1084" formatted="false">项目</string>
+    <string name="vx_1085" formatted="false">画室暖灯</string>
+    <string name="vx_1086" formatted="false">PDF 原文</string>
+    <string name="vx_1087" formatted="false">URI 来源不完整</string>
+    <string name="vx_1088" formatted="false">不允许的图片来源（必须为 content://）</string>
+    <string name="vx_1089" formatted="false">埃及</string>
+    <string name="vx_1090" formatted="false">细雨微声</string>
+    <string name="vx_1091" formatted="false">密钥派生参数无效</string>
+    <string name="vx_1092" formatted="false">已锁定</string>
+    <string name="vx_1093" formatted="false">恢复密钥</string>
+    <string name="vx_1094" formatted="false">您的恢复密钥（仅显示一次）</string>
+    <string name="vx_1095" formatted="false">恢复密钥无效</string>
+    <string name="vx_1096" formatted="false">恢复密钥不正确</string>
+    <string name="vx_1097" formatted="false">精致小钥匙</string>
+    <string name="vx_1098" formatted="false">收藏</string>
+    <string name="vx_1099" formatted="false">每次升级递增字数：</string>
+    <string name="vx_1100" formatted="false">传说黄金之树奖励（1,000+ 字）</string>
+    <string name="vx_1101" formatted="false">白银之树奖励（500+ 字）</string>
+    <string name="vx_1102" formatted="false">亚历山大图书馆</string>
+    <string name="vx_1103" formatted="false">智能模板库</string>
+    <string name="vx_1104" formatted="false">缺陷反馈与质量贡献者：</string>
+    <string name="vx_1105" formatted="false">已完成</string>
+    <string name="vx_1106" formatted="false">灵感魔方</string>
+    <string name="vx_1107" formatted="false">全屏</string>
+    <string name="vx_1108">%1$s 笔记（%2$s）</string>
+    <string name="vx_1109" formatted="false">幻想与哲学随笔</string>
+    <string name="vx_1110">卫星 %1$s 的笔记（%2$s）</string>
+    <string name="vx_1111">%1$s 的笔记</string>
+    <string name="vx_1112" formatted="false">笔记</string>
+    <string name="vx_1113" formatted="false">Moriyumi 笔记</string>
+    <string name="vx_1114" formatted="false">今日笔记</string>
+    <string name="vx_1115" formatted="false">无标题笔记</string>
+    <string name="vx_1116" formatted="false">新建笔记</string>
+    <string name="vx_1117" formatted="false">已锁定私密笔记</string>
+    <string name="vx_1118">关联至「%2$s」第 %1$s 页的学习笔记。</string>
+    <string name="vx_1119" formatted="false">私密笔记</string>
+    <string name="vx_1120" formatted="false">受保护的私密笔记</string>
+    <string name="vx_1121" formatted="false">受保护的私密笔记——点击解锁知识库</string>
+    <string name="vx_1122" formatted="false">空白笔记</string>
+    <string name="vx_1123" formatted="false">便签</string>
+    <string name="vx_1124" formatted="false">便签 — VÆLITH</string>
+    <string name="vx_1125" formatted="false">已固定在通知栏的笔记</string>
+    <string name="vx_1126" formatted="false">现有笔记</string>
+    <string name="vx_1127" formatted="false">文本笔记</string>
+    <string name="vx_1128" formatted="false">在此记录</string>
+    <string name="vx_1129" formatted="false">每日笔记</string>
+    <string name="vx_1130" formatted="false">史诗</string>
+    <string name="vx_1131" formatted="false">备注</string>
+    <string name="vx_1132">%1$s 摘要 — 第 %2$s 页</string>
+    <string name="vx_1133" formatted="false">会议纪要</string>
+    <string name="vx_1134" formatted="false">读书笔记 — {{date}}</string>
+    <string name="vx_1135" formatted="false">PDF 文件</string>
+    <string name="vx_1136" formatted="false">PDF 文件已损坏或为空</string>
+    <string name="vx_1137" formatted="false">PDF 文件不包含任何页面</string>
+    <string name="vx_1138" formatted="false">PDF 文件受密码保护，无法直接提取文本</string>
+    <string name="vx_1139" formatted="false">该 PDF 仅包含扫描图片，没有可提取文本（可在内置 PDF 阅读器中直接打开）</string>
+    <string name="vx_1140" formatted="false">录音文件丢失</string>
+    <string name="vx_1141" formatted="false">图片文件为空</string>
+    <string name="vx_1142" formatted="false">纯文本文件 (.txt)</string>
+    <string name="vx_1143" formatted="false">写作之王</string>
+    <string name="vx_1144" formatted="false">出色</string>
+    <string name="vx_1145" formatted="false">感恩</string>
+    <string name="vx_1146" formatted="false">橡皮擦</string>
+    <string name="vx_1147" formatted="false">大理石雕像</string>
+    <string name="vx_1148" formatted="false">梦想热气球</string>
+    <string name="vx_1149" formatted="false">观星望远镜</string>
+    <string name="vx_1150" formatted="false">蒙古</string>
+    <string name="vx_1151" formatted="false">孤立节点</string>
+    <string name="vx_1152" formatted="false">任务</string>
+    <string name="vx_1153" formatted="false">紧急与快捷任务</string>
+    <string name="vx_1154" formatted="false">离开应用后触发提醒的宽限时间：</string>
+    <string name="vx_1155" formatted="false">重要</string>
+    <string name="vx_1156" formatted="false">任务</string>
+    <string name="vx_1157" formatted="false">无标题任务</string>
+    <string name="vx_1158" formatted="false">链接架构师</string>
+    <string name="vx_1159" formatted="false">灵感浪潮</string>
+    <string name="vx_1160" formatted="false">Mori 琉璃</string>
+    <string name="vx_1161" formatted="false">毛里塔尼亚</string>
+    <string name="vx_1162" formatted="false">Moussa Ali</string>
+    <string name="vx_1163" formatted="false">光学棱镜</string>
+    <string name="vx_1164" formatted="false">笔记在树上的位置：</string>
+    <string name="vx_1165" formatted="false">自动定位</string>
+    <string name="vx_1166" formatted="false">灵感迸发</string>
+    <string name="vx_1167" formatted="false">一</string>
+    <string name="vx_1168" formatted="false">稀有</string>
+    <string name="vx_1169" formatted="false">千字俱乐部</string>
+    <string name="vx_1170" formatted="false">故事织梦者</string>
+    <string name="vx_1171" formatted="false">希望之窗</string>
+    <string name="vx_1172" formatted="false">海王星</string>
+    <string name="vx_1173" formatted="false">北极星</string>
+    <string name="vx_1174" formatted="false">灵感之星</string>
+    <string name="vx_1175" formatted="false">备份至 Drive</string>
+    <string name="vx_1176" formatted="false">通过 Google Drive 或本地设备进行加密备份与无缝恢复</string>
+    <string name="vx_1177" formatted="false">复制并关闭</string>
+    <string name="vx_1178" formatted="false">晨间清风</string>
+    <string name="vx_1179" formatted="false">忘记 PIN 码？使用恢复密钥</string>
+    <string name="vx_1180" formatted="false">摘录正文</string>
+    <string name="vx_1181" formatted="false">节点文本</string>
+    <string name="vx_1182" formatted="false">超长文本</string>
+    <string name="vx_1183" formatted="false">提示</string>
+    <string name="vx_1184" formatted="false">是</string>
+    <string name="vx_1185" formatted="false">轻柔乐音</string>
+    <string name="vx_1186" formatted="false">经验值</string>
+    <string name="vx_1187" formatted="false">点阵纸</string>
+    <string name="vx_1188" formatted="false">移至文件夹</string>
+    <string name="vx_1189" formatted="false">移动笔记到文件夹</string>
+    <string name="vx_1190" formatted="false">移至星球/卫星</string>
+    <string name="vx_1191" formatted="false">移至回收站</string>
+    <string name="vx_1192" formatted="false">文件的实际 MIME 类型并非图片</string>
+    <string name="vx_1193" formatted="false">图片类型无效</string>
+    <string name="vx_1194" formatted="false">不支持所分享的内容类型</string>
+    <string name="vx_1195" formatted="false">十一月</string>
+    <string name="vx_1196" formatted="false">尼泊尔</string>
+    <string name="vx_1197" formatted="false">尼日利亚</string>
+    <string name="vx_1198" formatted="false">天才流星</string>
+    <string name="vx_1199" formatted="false">夜幕靛蓝</string>
+    <string name="vx_1200" formatted="false">新西兰</string>
+    <string name="vx_1201" formatted="false">平静</string>
+    <string name="vx_1202" formatted="false">静默免打扰</string>
+    <string name="vx_1203" formatted="false">荧光笔</string>
+    <string name="vx_1204" formatted="false">金色荧光笔</string>
+    <string name="vx_1205" formatted="false">薄荷荧光笔</string>
+    <string name="vx_1206" formatted="false">初始每日目标（字 / 天）：</string>
+    <string name="vx_1207" formatted="false">心如止水</string>
+    <string name="vx_1208">这封笔记是写给未来的信，预定开启时间为：\n%1$s</string>
+    <string name="vx_1209" formatted="false">此备份已加密，请输入密码</string>
+    <string name="vx_1210" formatted="false">倒金字塔</string>
+    <string name="vx_1211">确定要将「%1$s」移至回收站吗？您稍后可以从回收站恢复。</string>
+    <string name="vx_1212">确定要将「%1$s」移至回收站吗？您随时可以从回收站恢复。</string>
+    <string name="vx_1213" formatted="false">静谧新月</string>
+    <string name="vx_1214" formatted="false">夜色低语</string>
+    <string name="vx_1215" formatted="false">荷兰</string>
+    <string name="vx_1216" formatted="false">知识库标识与主题</string>
+    <string name="vx_1217" formatted="false">大屏设备自适应双栏（Two-Pane）平板界面</string>
+    <string name="vx_1218" formatted="false">暮光粉</string>
+    <string name="vx_1219" formatted="false">工作室纸张</string>
+    <string name="vx_1220" formatted="false">空白纸</string>
+    <string name="vx_1221" formatted="false">横线纸、方格纸或康奈尔纸，配复习遮盖带</string>
+    <string name="vx_1222" formatted="false">纯净白纸</string>
+    <string name="vx_1223" formatted="false">有序标签</string>
+    <string name="vx_1224" formatted="false">简短描述</string>
+    <string name="vx_1225" formatted="false">自由拖拽模式已开启：用手指拖动任意节点即可固定到您想要的位置！</string>
+    <string name="vx_1226" formatted="false">专注模式</string>
+    <string name="vx_1227" formatted="false">批注模式</string>
+    <string name="vx_1228" formatted="false">减少动态效果</string>
+    <string name="vx_1229" formatted="false">节点拖拽模式已开启</string>
+    <string name="vx_1230" formatted="false">在此放置笔记</string>
+    <string name="vx_1231" formatted="false">澄澈有序的灵光</string>
+    <string name="vx_1232" formatted="false">请先验证 PIN 码或生物识别</string>
+    <string name="vx_1233" formatted="false">请先解锁后再生成恢复密钥</string>
+    <string name="vx_1234" formatted="false">无需应用内联网权限，即可将整个知识库（笔记 + 灵感树 + 图表）直接保存至 Google Drive</string>
+    <string name="vx_1235" formatted="false">请先输入当前 PIN 码</string>
+    <string name="vx_1236" formatted="false">请开启通知权限，以便 VÆLITH 显示您的提醒</string>
+    <string name="vx_1237" formatted="false">请授予麦克风权限以录制语音笔记</string>
+    <string name="vx_1238" formatted="false">树形左侧</string>
+    <string name="vx_1239" formatted="false">VÆLITH 仅在您主动点击录音按钮时使用麦克风，并将音频保存于本机私有存储中。应用不具备联网权限，绝不向任何服务器上传录音。</string>
+    <string name="vx_1240" formatted="false">恢复密钥可在您忘记 PIN 码时帮您找回受保护的私密笔记。\n\n重要提示：请将其妥善保存在设备之外的安全位置；若同时遗忘 PIN 码并丢失恢复密钥，私密笔记将永久无法恢复。</string>
+    <string name="vx_1241" formatted="false">降低动画与物理渲染强度以节省电量</string>
+    <string name="vx_1242" formatted="false">您随时可在设置中重新观看此新手引导</string>
+    <string name="vx_1243" formatted="false">您随时可在设置中将加密备份保存至 Google Drive，全程无需任何联网权限。</string>
+    <string name="vx_1244" formatted="false">树形右侧</string>
+    <string name="vx_1245" formatted="false">一月</string>
+    <string name="vx_1246" formatted="false">七月</string>
+    <string name="vx_1247" formatted="false">每日</string>
+    <string name="vx_1248" formatted="false">日记</string>
+    <string name="vx_1249" formatted="false">日记 </string>
+    <string name="vx_1250">%1$s 日记</string>
+    <string name="vx_1251">%1$s 日记 · 一秒记下今日目标与灵感</string>
+    <string name="vx_1252" formatted="false">日记 {{date}}</string>
+    <string name="vx_1253" formatted="false">每天</string>
+    <string name="vx_1254" formatted="false">六月</string>
+    <string name="vx_1255" formatted="false">1 分钟</string>
+    <string name="vx_1256" formatted="false">15 分钟</string>
+    <string name="vx_1257" formatted="false">5 分钟</string>
+    <string name="vx_1258" formatted="false">⏳ 开启时间胶囊</string>
+    <string name="vx_1259" formatted="false">⏳ 时间胶囊（+30 天）</string>
+    <string name="vx_1260" formatted="false">⏳ 已封存的时间胶囊</string>
+    <string name="vx_1261" formatted="false">☀️ 日间</string>
+    <string name="vx_1262">☑️ 清单（%1$s / %2$s）</string>
+    <string name="vx_1263">☑️ 清单：已完成 %1$s / %2$s</string>
+    <string name="vx_1264" formatted="false">⚔️ 技能</string>
+    <string name="vx_1265" formatted="false">⚡ 仿生阅读 + 段落折叠</string>
+    <string name="vx_1266" formatted="false">⚡ 仿生阅读 + 折叠：已开启</string>
+    <string name="vx_1267" formatted="false">✅ 所有任务已完成！</string>
+    <string name="vx_1268" formatted="false">✒️ 用喜爱的纸张模板新建一本墨水笔记本</string>
+    <string name="vx_1269" formatted="false">✨ 答案</string>
+    <string name="vx_1270" formatted="false">✨ 艺术金句卡片 (PNG)</string>
+    <string name="vx_1271" formatted="false">✨ 笔记属性与整理</string>
+    <string name="vx_1272">🌅 往年今日（%1$s）</string>
+    <string name="vx_1273" formatted="false">🌐 球体</string>
+    <string name="vx_1274" formatted="false">🌙 夜间</string>
+    <string name="vx_1275" formatted="false">🌱 种子</string>
+    <string name="vx_1276" formatted="false">🌳 大树</string>
+    <string name="vx_1277" formatted="false">🌸 白银绽放</string>
+    <string name="vx_1278">🌸 恭喜！已领取灵感树奖励（+%1$s XP%2$s）</string>
+    <string name="vx_1279" formatted="false">🌿 幼苗</string>
+    <string name="vx_1280" formatted="false">🎧 专注环境音（本地离线）</string>
+    <string name="vx_1281" formatted="false">🎨 笔记颜色</string>
+    <string name="vx_1282" formatted="false">🏆 黄金绽放</string>
+    <string name="vx_1283" formatted="false">📊 可视化表格生成器</string>
+    <string name="vx_1284" formatted="false">📋 Kanban 看板列</string>
+    <string name="vx_1285" formatted="false">📌 便签</string>
+    <string name="vx_1286" formatted="false">📑 自动标题目录</string>
+    <string name="vx_1287" formatted="false">📑 自动目录</string>
+    <string name="vx_1288" formatted="false">📜 护眼纸</string>
+    <string name="vx_1289" formatted="false">🔒 知识库已锁定</string>
+    <string name="vx_1290" formatted="false">🔒 隐私保护与时间胶囊</string>
+    <string name="vx_1291" formatted="false">🔒 受保护笔记提醒</string>
+    <string name="vx_1292" formatted="false">🔒 VÆLITH 知识库已锁定</string>
+    <string name="vx_1293" formatted="false">🔒 私密笔记</string>
+    <string name="vx_1294" formatted="false">🔒 受保护笔记</string>
+    <string name="vx_1295" formatted="false">🔓 解密并打开</string>
+    <string name="vx_1296" formatted="false">🔔 提醒与通知栏固定</string>
+    <string name="vx_1297">🔖 第 %1$s 页</string>
+    <string name="vx_1298" formatted="false">🔥 写作热力图（12 周）</string>
+    <string name="vx_1299" formatted="false">🔴 激光笔</string>
+    <string name="vx_1300" formatted="false">🔻 倒金字塔</string>
+    <string name="vx_1301" formatted="false">🖐️ 仅手写笔</string>
+    <string name="vx_1302" formatted="false">🖐️ 仅手写笔：开</string>
+    <string name="vx_1303" formatted="false">🖐️ 仅笔</string>
+    <string name="vx_1304" formatted="false">🖐️ 触控+笔</string>
+    <string name="vx_1305" formatted="false">😌 今日心情</string>
+    <string name="vx_1306">🚀 移动「%1$s」</string>
+    <string name="vx_1307" formatted="false">🥧 环形</string>
+    <string name="vx_1308" formatted="false">🧠 问题（点击显示）</string>
+    <string name="vx_1309" formatted="false">🧹 橡皮擦</string>
+    <string name="vx_1310" formatted="false">🩹 遮盖带</string>
+    <string name="vx_1311" formatted="false">🩹 复习遮盖带</string>
+    <string name="vx_1312" formatted="false">🪐 在星系中创建新星球</string>
+    <string name="vx_1313">🪐 %1$s 星球大小</string>
+    <string name="vx_1314" formatted="false">跟随系统</string>
+</resources>

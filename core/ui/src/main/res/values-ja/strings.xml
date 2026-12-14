@@ -1,0 +1,1317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vx_0001" formatted="false">\n&gt; [!tip] メモ\n&gt; </string>
+    <string name="vx_0002"> + ステッカー %1$s</string>
+    <string name="vx_0003"> · 次の目標が自動的に %1$s 語へレベルアップしました！</string>
+    <string name="vx_0004" formatted="false"> · 🖼️ 画像</string>
+    <string name="vx_0005">## 第%1$s章: %2$s</string>
+    <string name="vx_0006" formatted="false">## ページ </string>
+    <string name="vx_0007" formatted="false">## 目次</string>
+    <string name="vx_0008" formatted="false">${h}時間 ${m}分</string>
+    <string name="vx_0009" formatted="false">${m}分 ${s}秒</string>
+    <string name="vx_0010" formatted="false">${s}秒</string>
+    <string name="vx_0011">%1$s\n今日の進捗: %2$s / %3$s 語</string>
+    <string name="vx_0012">%1$s (+ 新規作成)</string>
+    <string name="vx_0013">%1$s / %2$s 語 · %3$s ノード · %4$s</string>
+    <string name="vx_0014">%1$s / %2$s 語 · %3$s ノード · %4$s ツリー</string>
+    <string name="vx_0015">%1$s / %2$s タスク完了</string>
+    <string name="vx_0016">%1$s · %2$s ページ · 最終ページ %3$s</string>
+    <string name="vx_0017">%1$s · %2$s ノート · %3$s 語</string>
+    <string name="vx_0018">%1$s 件の接続</string>
+    <string name="vx_0019">%1$s 冊のデジタルノート · 5種類の用紙テンプレート</string>
+    <string name="vx_0020">%1$s分</string>
+    <string name="vx_0021">%1$s リンク</string>
+    <string name="vx_0022">%1$s ツリー · 多彩な図形・画像・自由配置</string>
+    <string name="vx_0023">発リンク %1$s · バックリンク %2$s</string>
+    <string name="vx_0024">%1$s ノード · %2$s リンク · %3$s</string>
+    <string name="vx_0025">%1$s ノード · %2$s 矢印リンク</string>
+    <string name="vx_0026">%1$s ノード · %2$s 矢印</string>
+    <string name="vx_0027">接続ノード %1$s 件 · ダブルタップで開く</string>
+    <string name="vx_0028">%1$s ナレッジノード · %2$s リンク</string>
+    <string name="vx_0029">%1$s 章/ノート</string>
+    <string name="vx_0030">%1$s 語</string>
+    <string name="vx_0031">有効語数 %1$s 語 · 深さ %2$s%3$s</string>
+    <string name="vx_0032">%1$s フォルダ · %2$s タグ</string>
+    <string name="vx_0033">本日の復習 %1$s 件 · 合計 %2$s 件</string>
+    <string name="vx_0034">%1$s ノート · 連続記録 %2$s 日</string>
+    <string name="vx_0035">削除済みノート %1$s 件</string>
+    <string name="vx_0036">登録ノート %1$s 件</string>
+    <string name="vx_0037">%1$s. %2$s（%3$s 語）</string>
+    <string name="vx_0038">%1$s: %2$s 語</string>
+    <string name="vx_0039" formatted="false">**太字テキスト**</string>
+    <string name="vx_0040" formatted="false">+ 行</string>
+    <string name="vx_0041" formatted="false">+ 列</string>
+    <string name="vx_0042">+%1$s 語</string>
+    <string name="vx_0043" formatted="false">- 列</string>
+    <string name="vx_0044" formatted="false">/インポート</string>
+    <string name="vx_0045" formatted="false">/テンプレート</string>
+    <string name="vx_0046" formatted="false">/惑星</string>
+    <string name="vx_0047" formatted="false">/テーマ</string>
+    <string name="vx_0048" formatted="false">/デイリー</string>
+    <string name="vx_0049" formatted="false">1 · 整理と時間管理</string>
+    <string name="vx_0050" formatted="false">1,000語（ゴールド）</string>
+    <string name="vx_0051" formatted="false">2 · クリエイティブスタジオ</string>
+    <string name="vx_0052" formatted="false">3 · 保管庫とシステム</string>
+    <string name="vx_0053" formatted="false">1時間眺めるより、今5分書こう！</string>
+    <string name="vx_0054" formatted="false">500語（シルバー）</string>
+    <string name="vx_0055">&gt; 著者: %1$s</string>
+    <string name="vx_0056" formatted="false">PDF（アラビア語対応）</string>
+    <string name="vx_0057" formatted="false">VÆLITH 1.0「Ren」</string>
+    <string name="vx_0058" formatted="false">VÆLITH 1.0.0 — レン (Ren)</string>
+    <string name="vx_0059" formatted="false">VÆLITH v1.0.0「Ren」</string>
+    <string name="vx_0060" formatted="false">VÆLITH「Ren」</string>
+    <string name="vx_0061" formatted="false">[#*_`&gt;\\[\\]()!.,、。；：！？</string>
+    <string name="vx_0062" formatted="false">[[リンク]]</string>
+    <string name="vx_0063" formatted="false">morax21hp (v6 リマイ)</string>
+    <string name="vx_0064" formatted="false">v6「リマイ」</string>
+    <string name="vx_0065">· 約%1$s分</string>
+    <string name="vx_0066" formatted="false">· 保存中…</string>
+    <string name="vx_0067" formatted="false">· 自動保存</string>
+    <string name="vx_0068" formatted="false">· ✓ 自動保存済み</string>
+    <string name="vx_0069" formatted="false">前回の Drive バックアップ: </string>
+    <string name="vx_0070" formatted="false">アジア</string>
+    <string name="vx_0071" formatted="false">アイスランド</string>
+    <string name="vx_0072" formatted="false">イオ</string>
+    <string name="vx_0073" formatted="false">4月</string>
+    <string name="vx_0074">画像サイズが安全上限（%1$s×%2$s）を超えています</string>
+    <string name="vx_0075" formatted="false">画像サイズが無効か、ファイルが破損しています</string>
+    <string name="vx_0076" formatted="false">新しいPINは6桁以上で入力してください</string>
+    <string name="vx_0077" formatted="false">続行するにはPINを入力するか生体認証を使用してください</string>
+    <string name="vx_0078" formatted="false">ロックを解除するには現在のPINを入力してください</string>
+    <string name="vx_0079" formatted="false">リカバリーキーと新しいPIN（6桁以上）を入力してください</string>
+    <string name="vx_0080" formatted="false">Wordアーカイブ内の項目数が安全上限を超えています</string>
+    <string name="vx_0081" formatted="false">ミッドナイトブルー</string>
+    <string name="vx_0082" formatted="false">1週間連続記録</string>
+    <string name="vx_0083" formatted="false">毎週</string>
+    <string name="vx_0084" formatted="false">オーストラリア</string>
+    <string name="vx_0085" formatted="false">言葉の伝説</string>
+    <string name="vx_0086" formatted="false">VÆLITH レジェンド</string>
+    <string name="vx_0087" formatted="false">レジェンド</string>
+    <string name="vx_0088" formatted="false">下</string>
+    <string name="vx_0089" formatted="false">ノートの下部</string>
+    <string name="vx_0090" formatted="false">永続的な思考を結びつける Zettelkasten 方式</string>
+    <string name="vx_0091" formatted="false">OLED画面の省電力に最適なディープブラック</string>
+    <string name="vx_0092" formatted="false">このノートが「アイデアの森」の種になりました！</string>
+    <string name="vx_0093" formatted="false"># や ##、### で見出しを追加すると、ここにジャンプ目次が表示されます。</string>
+    <string name="vx_0094" formatted="false">ノート内に # や ## で見出しを書くと、ここに自動で表示されます。</string>
+    <string name="vx_0095" formatted="false">多彩な図形ノード（アイデア・分岐・開始/終了・メモ）を追加し、キャンバス上を自由にドラッグ。ラベル付き矢印でつないで高解像度PNGとして書き出せます。</string>
+    <string name="vx_0096">ツリーを整えるため、子ブランチ（または %1$s 語以上の第3メインブランチ）を追加してください</string>
+    <string name="vx_0097" formatted="false">新しいタスクを追加...</string>
+    <string name="vx_0098">最長連続記録: %1$s 日</string>
+    <string name="vx_0099" formatted="false">もう一度</string>
+    <string name="vx_0100" formatted="false">上</string>
+    <string name="vx_0101" formatted="false">ノートの上部</string>
+    <string name="vx_0102" formatted="false">静かな夢と秘密の深淵</string>
+    <string name="vx_0103" formatted="false">8月</string>
+    <string name="vx_0104" formatted="false">アフリカ</string>
+    <string name="vx_0105" formatted="false">アフガニスタン</string>
+    <string name="vx_0106" formatted="false">アイデア</string>
+    <string name="vx_0107" formatted="false">ひらめきやクイックメモ</string>
+    <string name="vx_0108" formatted="false">氷の下の澄んだ思考</string>
+    <string name="vx_0109" formatted="false">ひらめきはまだ新鮮です — 冷めないうちに今すぐ数行書いておきましょう！</string>
+    <string name="vx_0110" formatted="false">理解しました — キーを生成</string>
+    <string name="vx_0111" formatted="false">スマートセクション</string>
+    <string name="vx_0112">%1$sの衛星:</string>
+    <string name="vx_0113" formatted="false">深いリサーチのための最大の衛星</string>
+    <string name="vx_0114" formatted="false">10月</string>
+    <string name="vx_0115" formatted="false">まとまりのある文章を500語書いてシルバー開花を獲得（+300 XP）</string>
+    <string name="vx_0116" formatted="false">100ステッカーアルバム</string>
+    <string name="vx_0117" formatted="false">ドイツ</string>
+    <string name="vx_0118" formatted="false">ノートの色・プロパティ・惑星</string>
+    <string name="vx_0119" formatted="false">アメリカ</string>
+    <string name="vx_0120" formatted="false">南アメリカ</string>
+    <string name="vx_0121" formatted="false">北アメリカ</string>
+    <string name="vx_0122" formatted="false">VÆLITH のパーソナルアシスタントです。最高のスタートを切るためのクイックツアーをご案内します。</string>
+    <string name="vx_0123">本日の目標（%1$s 語）を達成！連続 %2$s 日（+120 XP）%3$s</string>
+    <string name="vx_0124" formatted="false">ツリーを無制限に作成し、形状（ツリー・円グラフ・逆ピラミッド・3D球体）を選択。ノートを自由に配置し、枝へ直接画像も添付できます！</string>
+    <string name="vx_0125" formatted="false">テキストノート、チェックリスト、インクノートを作成したり、オフラインで Word / PDF / Markdown をインポートできます。</string>
+    <string name="vx_0126" formatted="false">今日の復習はすべて完了しました！ 🎉</string>
+    <string name="vx_0127" formatted="false">あなた専用のナレッジ保管庫へようこそ！</string>
+    <string name="vx_0128" formatted="false">または1,000語以上で伝説のゴールドツリーを獲得（+650 XP + レアステッカー）</string>
+    <string name="vx_0129" formatted="false">または既存ノートを独立したツリーに変換:</string>
+    <string name="vx_0130" formatted="false">クイックコマンド</string>
+    <string name="vx_0131" formatted="false">VÆLITH オブシディアン</string>
+    <string name="vx_0132" formatted="false">プラチナエッジとロイヤルパープルが輝くガラス調オブシディアン</string>
+    <string name="vx_0133" formatted="false">天王星</string>
+    <string name="vx_0134" formatted="false">静寂のオーケストラ</string>
+    <string name="vx_0135" formatted="false">ヨーロッパ</string>
+    <string name="vx_0136" formatted="false">ウズベキスタン</string>
+    <string name="vx_0137" formatted="false">オセアニア</string>
+    <string name="vx_0138" formatted="false">ウクライナ</string>
+    <string name="vx_0139" formatted="false">今日の優先事項・アイデア・夜の振り返り</string>
+    <string name="vx_0140" formatted="false">アイルランド</string>
+    <string name="vx_0141" formatted="false">エチオピア</string>
+    <string name="vx_0142">達成日数合計: %1$s 日</string>
+    <string name="vx_0143" formatted="false">管理</string>
+    <string name="vx_0144" formatted="false">表を挿入</string>
+    <string name="vx_0145">新しいリンク [[%1$s]] を挿入</string>
+    <string name="vx_0146" formatted="false">セッション中にアプリを離れると、あなたのメッセージで戻るよう繰り返し通知します</string>
+    <string name="vx_0147" formatted="false">ローカル録音のためのマイク権限</string>
+    <string name="vx_0148" formatted="false">画像を削除</string>
+    <string name="vx_0149" formatted="false">森のシルバー開花</string>
+    <string name="vx_0150" formatted="false">スペイン</string>
+    <string name="vx_0151" formatted="false">ブックマーク</string>
+    <string name="vx_0152" formatted="false">追加</string>
+    <string name="vx_0153" formatted="false">画像を追加</string>
+    <string name="vx_0154" formatted="false">ダイアグラムにノードを追加</string>
+    <string name="vx_0155" formatted="false">新しい惑星を追加</string>
+    <string name="vx_0156" formatted="false">新しいフォルダを追加</string>
+    <string name="vx_0157" formatted="false">ノート / ブランチを追加</string>
+    <string name="vx_0158" formatted="false">新しいタグを追加</string>
+    <string name="vx_0159" formatted="false">やり直す</string>
+    <string name="vx_0160" formatted="false">中央に戻す</string>
+    <string name="vx_0161" formatted="false">任意のリカバリーキーを再生成</string>
+    <string name="vx_0162" formatted="false">ガイドツアーをやり直す</string>
+    <string name="vx_0163" formatted="false">閉じる</string>
+    <string name="vx_0164" formatted="false">タブを閉じる</string>
+    <string name="vx_0165" formatted="false">全画面を終了</string>
+    <string name="vx_0166" formatted="false">ゴミ箱を空にする</string>
+    <string name="vx_0167" formatted="false">キャンセル</string>
+    <string name="vx_0168" formatted="false">ピン留め解除</string>
+    <string name="vx_0169" formatted="false">シークレットロック解除</string>
+    <string name="vx_0170" formatted="false">毎日のインスピレーション</string>
+    <string name="vx_0171" formatted="false">写本の皇帝</string>
+    <string name="vx_0172">今日の達成: %1$s / %2$s 語</string>
+    <string name="vx_0173" formatted="false">すばらしい達成</string>
+    <string name="vx_0174" formatted="false">今週の成果と来週の軌道修正</string>
+    <string name="vx_0175" formatted="false">邪魔されない静かな達成</string>
+    <string name="vx_0176" formatted="false">インドネシア</string>
+    <string name="vx_0177" formatted="false">エンケラドゥス</string>
+    <string name="vx_0178" formatted="false">作成</string>
+    <string name="vx_0179" formatted="false">最初のダイアグラムを作成</string>
+    <string name="vx_0180" formatted="false">惑星を作成</string>
+    <string name="vx_0181" formatted="false">新規作成</string>
+    <string name="vx_0182" formatted="false">新しいダイアグラムを作成</string>
+    <string name="vx_0183" formatted="false">新しいツリーを作成 🌱</string>
+    <string name="vx_0184" formatted="false">保管庫に作成</string>
+    <string name="vx_0185" formatted="false">新しいフォルダを作成</string>
+    <string name="vx_0186" formatted="false">新しいノートを作成</string>
+    <string name="vx_0187">新しいノート「%1$s」を作成</string>
+    <string name="vx_0188" formatted="false">テンプレートからノートを作成</string>
+    <string name="vx_0189" formatted="false">イラン</string>
+    <string name="vx_0190" formatted="false">イタリア</string>
+    <string name="vx_0191" formatted="false">穏やかなリズム</string>
+    <string name="vx_0192" formatted="false">停止</string>
+    <string name="vx_0193" formatted="false">タイマーを停止</string>
+    <string name="vx_0194" formatted="false">執筆セッションを終了</string>
+    <string name="vx_0195" formatted="false">ノート内を検索...</string>
+    <string name="vx_0196" formatted="false">惑星上で移動したいノードを検索...</string>
+    <string name="vx_0197" formatted="false">ノートを検索、または / でコマンド入力...</string>
+    <string name="vx_0198" formatted="false">ノートや #タグ を検索...</string>
+    <string name="vx_0199" formatted="false">ノートを書き始めて、ナレッジマップを灯しましょう</string>
+    <string name="vx_0200" formatted="false">今すぐ書き始める</string>
+    <string name="vx_0201" formatted="false">このアイデアの根を少しずつここに書き出してみましょう...</string>
+    <string name="vx_0202" formatted="false">ミーティング — {{date}}</string>
+    <string name="vx_0203" formatted="false">このキーを安全な場所に保管してください（再表示されません）:</string>
+    <string name="vx_0204" formatted="false">6桁以上のPINとデバイスの生体認証でプライベートノートを保護します。</string>
+    <string name="vx_0205" formatted="false">保存先メニューから Google Drive を選択してください</string>
+    <string name="vx_0206" formatted="false">ツリーの表示スタイルを選択:</string>
+    <string name="vx_0207" formatted="false">端末または Google Drive に直接保存する形式を選択:</string>
+    <string name="vx_0208" formatted="false">テーマを選択（滑らかなカラー切替）</string>
+    <string name="vx_0209" formatted="false">目標を選択...</string>
+    <string name="vx_0210" formatted="false">連続記録を保つための1日の目標語数と、執筆タイマー中にアプリを離れた際の自分へのリマインダーメッセージを設定してください:</string>
+    <string name="vx_0211" formatted="false">上の用紙テンプレートを選んで手書きを始めましょう。暗記テープ（Study Tape）やレーザーポインターも、冊数無制限・無料で使えます！</string>
+    <string name="vx_0212" formatted="false">アプリの言語を選択してください（レイアウトと表示が即時に切り替わります）</string>
+    <string name="vx_0213" formatted="false">ノートのフォルダを選択</string>
+    <string name="vx_0214" formatted="false">フォルダを選択</string>
+    <string name="vx_0215" formatted="false">一覧からノートを選ぶか、新しく作成してください</string>
+    <string name="vx_0216" formatted="false">1日の目標語数を選択（語 / 日）:</string>
+    <string name="vx_0217" formatted="false">[[ナレッジリンク]] と #タグ で思考を瞬時に結びつけましょう</string>
+    <string name="vx_0218" formatted="false">[[ノート名]] や #タグ でノート同士をつなぐと、ここにナレッジマップが広がります。</string>
+    <string name="vx_0219" formatted="false">今すぐ執筆に戻ろう！VÆLITH タイマー作動中</string>
+    <string name="vx_0220" formatted="false">ダイアグラムを描き、思考の惑星を探検しよう！</string>
+    <string name="vx_0221" formatted="false">連続達成するたびに目標を自動でレベルアップ</string>
+    <string name="vx_0222" formatted="false">最初のアイデアツリーを植えよう 🌱</string>
+    <string name="vx_0223" formatted="false">VÆLITH で最初のアイデアツリーを育てる</string>
+    <string name="vx_0224" formatted="false">アイデアの種をまいて、ツリーへと開花させよう！</string>
+    <string name="vx_0225" formatted="false">置換</string>
+    <string name="vx_0226" formatted="false">置換後の文字列...</string>
+    <string name="vx_0227" formatted="false">PINを使用</string>
+    <string name="vx_0228" formatted="false">指紋認証または顔認証でノートにアクセス</string>
+    <string name="vx_0229" formatted="false">PDF / Word / TXT を書き出す</string>
+    <string name="vx_0230" formatted="false">テキストを抽出</string>
+    <string name="vx_0231" formatted="false">ノートの抽出とエクスポート</string>
+    <string name="vx_0232" formatted="false">ワンタップでノートを PDF / Word / TXT / MD へ書き出し</string>
+    <string name="vx_0233" formatted="false">VÆLITH 保管庫を復元</string>
+    <string name="vx_0234" formatted="false">保管庫を復元してロック解除</string>
+    <string name="vx_0235" formatted="false">復元</string>
+    <string name="vx_0236" formatted="false">Driveから復元</string>
+    <string name="vx_0237" formatted="false">バックアップ復元</string>
+    <string name="vx_0238">%1$s を受け取る (+%2$s XP)</string>
+    <string name="vx_0239" formatted="false">ダイアグラム</string>
+    <string name="vx_0240" formatted="false">5種類の図形・ラベル付き矢印・PNG書き出し対応のダイアグラムスタジオ</string>
+    <string name="vx_0241" formatted="false">ダイアグラムスタジオ</string>
+    <string name="vx_0242" formatted="false">インポート</string>
+    <string name="vx_0243" formatted="false">ファイルをインポート (MD · PDF · Word)</string>
+    <string name="vx_0244" formatted="false">MD / PDF / Word ファイルをインポート</string>
+    <string name="vx_0245" formatted="false">ノードをドラッグしてみよう！</string>
+    <string name="vx_0246" formatted="false">保管庫名</string>
+    <string name="vx_0247" formatted="false">ダイアグラム名</string>
+    <string name="vx_0248" formatted="false">惑星名（例: 自分の小説）</string>
+    <string name="vx_0249" formatted="false">フォルダ名</string>
+    <string name="vx_0250" formatted="false">ノート名（本文には表示されません）</string>
+    <string name="vx_0251" formatted="false">ファイル名が安全でないか、不正なパス移動（Path Traversal）を含んでいます</string>
+    <string name="vx_0252" formatted="false">タグ名</string>
+    <string name="vx_0253" formatted="false">Wordファイル内に安全でない項目名が含まれています</string>
+    <string name="vx_0254" formatted="false">衛星名（任意）</string>
+    <string name="vx_0255" formatted="false">1日の語数目標・自動レベルアップ・連続記録、タイマーの復帰メッセージ設定、ガイドツアーの再表示ができます。</string>
+    <string name="vx_0256" formatted="false">1日の目標と執筆復帰メッセージを設定</string>
+    <string name="vx_0257" formatted="false">マスをタップ</string>
+    <string name="vx_0258" formatted="false">「執筆開始」を押すと集中離脱を検知するスマート監視が有効になります</string>
+    <string name="vx_0259" formatted="false">解放済みステッカーをタップすると、サイドバーの保管庫アイコンに設定できます。</string>
+    <string name="vx_0260" formatted="false">矢印をつなぐ先のノードをタップしてください</string>
+    <string name="vx_0261" formatted="false">認証後にノートを開くにはタップしてください</string>
+    <string name="vx_0262" formatted="false">タップして入力...</string>
+    <string name="vx_0263" formatted="false">先にPINで保管庫のロックを解除してください</string>
+    <string name="vx_0264" formatted="false">VÆLITH でノートを開く</string>
+    <string name="vx_0265" formatted="false">今日のノートを開く</string>
+    <string name="vx_0266" formatted="false">VÆLITH を開いて認証しノートを表示</string>
+    <string name="vx_0267" formatted="false">VÆLITH を開いてノートへアクセス</string>
+    <string name="vx_0268" formatted="false">この日のデイリーを開く →</string>
+    <string name="vx_0269" formatted="false">デフォルト</string>
+    <string name="vx_0270" formatted="false">引用</string>
+    <string name="vx_0271">基本の種にあと %1$s 語書き足すと、芽吹いて苗木になります 🌿</string>
+    <string name="vx_0272" formatted="false">累計 1,000 語を執筆する</string>
+    <string name="vx_0273" formatted="false">累計 10,000 語を執筆する</string>
+    <string name="vx_0274" formatted="false">保管庫に 100 語を執筆する</string>
+    <string name="vx_0275" formatted="false">累計 100,000 語を執筆する</string>
+    <string name="vx_0276" formatted="false">累計 2,500 語を執筆する</string>
+    <string name="vx_0277" formatted="false">累計 25,000 語を執筆する</string>
+    <string name="vx_0278" formatted="false">累計 5,000 語を執筆する</string>
+    <string name="vx_0279" formatted="false">累計 50,000 語を執筆する</string>
+    <string name="vx_0280" formatted="false">累計 500 語を執筆する</string>
+    <string name="vx_0281">もっと執筆するかドキュメントをインポートしてこのステッカーを解放（%1$s）</string>
+    <string name="vx_0282" formatted="false">執筆またはインポートして新しいステッカーを解放しよう！</string>
+    <string name="vx_0283" formatted="false">ここに引用文を入力...</string>
+    <string name="vx_0284" formatted="false">ここに自由に書いてください...（[[リンク]] や #タグ 対応）</string>
+    <string name="vx_0285" formatted="false">この枝の詳細をここに書きましょう...</string>
+    <string name="vx_0286" formatted="false">任意のノート内に次の形式で1行書きます:\n質問 :: 答え\n例: 日本の首都 :: 東京\nVÆLITH が自動で SM-2 間隔反復フラッシュカードに変換します！</string>
+    <string name="vx_0287" formatted="false">答えを見る</string>
+    <string name="vx_0288" formatted="false">日曜日</string>
+    <string name="vx_0289" formatted="false">水曜日</string>
+    <string name="vx_0290" formatted="false">アルゼンチン</string>
+    <string name="vx_0291" formatted="false">ヨルダン</string>
+    <string name="vx_0292" formatted="false">地球</string>
+    <string name="vx_0293" formatted="false">レジェンド</string>
+    <string name="vx_0294" formatted="false">シルバーとアイボリーが映える定番のオブシディアンブラック</string>
+    <string name="vx_0295">列数: %1$s</string>
+    <string name="vx_0296">インストール済みバージョン: %1$s — アプリ内通信なしでブラウザの公式ダウンロードページを開きます。</string>
+    <string name="vx_0297" formatted="false">設定</string>
+    <string name="vx_0298" formatted="false">設定と保管庫</string>
+    <string name="vx_0299" formatted="false">アラブ首長国連邦</string>
+    <string name="vx_0300" formatted="false">実績</string>
+    <string name="vx_0301" formatted="false">革新と枠を超えた発想</string>
+    <string name="vx_0302" formatted="false">月曜日</string>
+    <string name="vx_0303" formatted="false">引用・本質的な気づき・ナレッジリンク</string>
+    <string name="vx_0304" formatted="false">毎日の習慣 · 4 / 5</string>
+    <string name="vx_0305">%1$sへ移動</string>
+    <string name="vx_0306" formatted="false">クイック移動とコマンド</string>
+    <string name="vx_0307" formatted="false">バーレーン</string>
+    <string name="vx_0308" formatted="false">開始</string>
+    <string name="vx_0309" formatted="false">ブラジル</string>
+    <string name="vx_0310" formatted="false">ポルトガル</string>
+    <string name="vx_0311" formatted="false">次へ</string>
+    <string name="vx_0312" formatted="false">次のページ</string>
+    <string name="vx_0313" formatted="false">全文の連続編集モードに切り替え</string>
+    <string name="vx_0314" formatted="false">アップデートを確認</string>
+    <string name="vx_0315" formatted="false">今すぐ最新アップデートを確認</string>
+    <string name="vx_0316" formatted="false">分析と最初のステップ</string>
+    <string name="vx_0317" formatted="false">気散りは一瞬、書いた言葉は永遠。VÆLITH に戻ってセッションを続けましょう。</string>
+    <string name="vx_0318" formatted="false">チェコ</string>
+    <string name="vx_0319" formatted="false">目標の自動段階アップ</string>
+    <string name="vx_0320" formatted="false">詳細</string>
+    <string name="vx_0321" formatted="false">カレンダーと思い出</string>
+    <string name="vx_0322" formatted="false">火曜日</string>
+    <string name="vx_0323" formatted="false">アルジェリア</string>
+    <string name="vx_0324">セッション実行中 · 現在 +%1$s 語執筆</string>
+    <string name="vx_0325" formatted="false">美・アート・文学的インスピレーション</string>
+    <string name="vx_0326" formatted="false">金曜日</string>
+    <string name="vx_0327" formatted="false">ステータス</string>
+    <string name="vx_0328">現在のサイズ: %1$sx</string>
+    <string name="vx_0329" formatted="false">参加者・決定事項・アクション項目</string>
+    <string name="vx_0330" formatted="false">知恵</string>
+    <string name="vx_0331" formatted="false">保護とバックアップ · 5 / 5</string>
+    <string name="vx_0332" formatted="false">神話の完全封印</string>
+    <string name="vx_0333" formatted="false">シークレット保管庫がロックされています — 保存前にPIN認証が必要です</string>
+    <string name="vx_0334" formatted="false">ダイアグラム</string>
+    <string name="vx_0335" formatted="false">ダイアグラムと3D惑星 · 3 / 5</string>
+    <string name="vx_0336" formatted="false">ツリー成長の次のステップ</string>
+    <string name="vx_0337" formatted="false">木曜日</string>
+    <string name="vx_0338" formatted="false">想像力</string>
+    <string name="vx_0339" formatted="false">デンマーク</string>
+    <string name="vx_0340" formatted="false">ビジョン・マイルストーン・想定リスク</string>
+    <string name="vx_0341" formatted="false">旅路</string>
+    <string name="vx_0342" formatted="false">新しいPINは6桁以上必要です</string>
+    <string name="vx_0343" formatted="false">ロック解除には現在のPINが必要です</string>
+    <string name="vx_0344" formatted="false">PIN</string>
+    <string name="vx_0345" formatted="false">新しいPIN（6桁以上）</string>
+    <string name="vx_0346">新しいPINは%1$s桁以上必要です</string>
+    <string name="vx_0347" formatted="false">現在のPIN（変更または解除に必要）</string>
+    <string name="vx_0348" formatted="false">現在のPINが正しくありません</string>
+    <string name="vx_0349" formatted="false">PINが正しくありません</string>
+    <string name="vx_0350" formatted="false">ノートを開くためのPIN</string>
+    <string name="vx_0351">PINが正しくありません — %1$s秒間一時ロックされます</string>
+    <string name="vx_0352">バックリンク (%1$s) · 未リンク言及 (%2$s)</string>
+    <string name="vx_0353">発リンク (%1$s)</string>
+    <string name="vx_0354" formatted="false">金星</string>
+    <string name="vx_0355" formatted="false">前へ</string>
+    <string name="vx_0356" formatted="false">前のページ</string>
+    <string name="vx_0357" formatted="false">土曜日</string>
+    <string name="vx_0358" formatted="false">サウジアラビア</string>
+    <string name="vx_0359" formatted="false">ゴミ箱</string>
+    <string name="vx_0360">連続: %1$s 日 · 語数: %2$s · %3$s</string>
+    <string name="vx_0361" formatted="false">生体認証でのロック解除を許可</string>
+    <string name="vx_0362" formatted="false">セネガル</string>
+    <string name="vx_0363" formatted="false">スーダン</string>
+    <string name="vx_0364" formatted="false">スウェーデン</string>
+    <string name="vx_0365" formatted="false">ローカルグラフ</string>
+    <string name="vx_0366" formatted="false">このノートのローカルグラフ</string>
+    <string name="vx_0367" formatted="false">苗木は少なくとも2つの枝に分岐するのを待っています</string>
+    <string name="vx_0368" formatted="false">ツリー</string>
+    <string name="vx_0369" formatted="false">最初の閃き</string>
+    <string name="vx_0370" formatted="false">太陽</string>
+    <string name="vx_0371" formatted="false">翌月</string>
+    <string name="vx_0372" formatted="false">前月</string>
+    <string name="vx_0373">行数: %1$s</string>
+    <string name="vx_0374" formatted="false">ソマリア</string>
+    <string name="vx_0375" formatted="false">中国</string>
+    <string name="vx_0376" formatted="false">自然</string>
+    <string name="vx_0377" formatted="false">野心・プロジェクト・挑戦</string>
+    <string name="vx_0378" formatted="false">イラク</string>
+    <string name="vx_0379">選択中のノード: %1$s</string>
+    <string name="vx_0380" formatted="false">セカンドブレイン</string>
+    <string name="vx_0381" formatted="false">項目</string>
+    <string name="vx_0382" formatted="false">戻る</string>
+    <string name="vx_0383" formatted="false">PIN入力に戻る</string>
+    <string name="vx_0384">元のPDFへ戻る · ページ %1$s</string>
+    <string name="vx_0385" formatted="false">執筆に戻る</string>
+    <string name="vx_0386">第%1$s章</string>
+    <string name="vx_0387" formatted="false">コアアイデア</string>
+    <string name="vx_0388" formatted="false">フィリピン</string>
+    <string name="vx_0389" formatted="false">アート</string>
+    <string name="vx_0390" formatted="false">サイドメニュー</string>
+    <string name="vx_0391">セクション %1$s</string>
+    <string name="vx_0392">ロック有効 — PINは端末の強力な暗号化で保護され、%1$s分後に自動ロックされます。</string>
+    <string name="vx_0393" formatted="false">月</string>
+    <string name="vx_0394" formatted="false">すべて</string>
+    <string name="vx_0395" formatted="false">すべて (100)</string>
+    <string name="vx_0396" formatted="false">惑星</string>
+    <string name="vx_0397" formatted="false">惑星と衛星（クイック移動）</string>
+    <string name="vx_0398" formatted="false">コンゴ</string>
+    <string name="vx_0399" formatted="false">クウェート</string>
+    <string name="vx_0400" formatted="false">タイマーと1日の目標</string>
+    <string name="vx_0401" formatted="false">リンク済み</string>
+    <string name="vx_0402" formatted="false">ピン留め</string>
+    <string name="vx_0403" formatted="false">フォルダとタグ</string>
+    <string name="vx_0404" formatted="false">太陽系</string>
+    <string name="vx_0405" formatted="false">太陽系と地球</string>
+    <string name="vx_0406">復習回数: %1$s · 次回の間隔: %2$s 日</string>
+    <string name="vx_0407" formatted="false">アトリエ</string>
+    <string name="vx_0408" formatted="false">火星</string>
+    <string name="vx_0409" formatted="false">機能・アイデアの貢献者:</string>
+    <string name="vx_0410" formatted="false">ドキュメント全体</string>
+    <string name="vx_0411" formatted="false">レベル</string>
+    <string name="vx_0412">Lv.%1$s · 実績 %2$s/%3$s · ステッカー %4$s</string>
+    <string name="vx_0413" formatted="false">木星</string>
+    <string name="vx_0414" formatted="false">出典または署名</string>
+    <string name="vx_0415" formatted="false">開発者・プロジェクト創設者</string>
+    <string name="vx_0416" formatted="false">モロッコ</string>
+    <string name="vx_0417" formatted="false">未解放</string>
+    <string name="vx_0418" formatted="false">解放済み</string>
+    <string name="vx_0419" formatted="false">お気に入り</string>
+    <string name="vx_0420" formatted="false">はじめに</string>
+    <string name="vx_0421" formatted="false">メキシコ</string>
+    <string name="vx_0422" formatted="false">ノート</string>
+    <string name="vx_0423" formatted="false">削除したノートはここに移動され、後から復元できます。</string>
+    <string name="vx_0424" formatted="false">通知バーにピン留め中のノート</string>
+    <string name="vx_0425" formatted="false">ノートが見つかりません</string>
+    <string name="vx_0426" formatted="false">ファイルが空です</string>
+    <string name="vx_0427" formatted="false">有効なPDFドキュメントではありません（PDFヘッダーが見つかりません）</string>
+    <string name="vx_0428" formatted="false">有効なWord (.docx) ドキュメントではないか、パスワード保護されています</string>
+    <string name="vx_0429" formatted="false">バイナリデータを含むファイルのため、Markdownとしてインポートできません</string>
+    <string name="vx_0430" formatted="false">百科事典・書籍・大いなる知の体系</string>
+    <string name="vx_0431" formatted="false">最終結果</string>
+    <string name="vx_0432" formatted="false">星々</string>
+    <string name="vx_0433" formatted="false">ノルウェー</string>
+    <string name="vx_0434" formatted="false">暗号化バックアップ</string>
+    <string name="vx_0435" formatted="false">Google Drive バックアップ</string>
+    <string name="vx_0436" formatted="false">Wordから抽出したテキストが許容上限を超えています</string>
+    <string name="vx_0437">PDFから抽出したテキストが安全上限（%1$s 文字）を超えています</string>
+    <string name="vx_0438" formatted="false">共有されたテキストが空です</string>
+    <string name="vx_0439">共有されたテキストが安全上限（%1$s 文字）を超えています</string>
+    <string name="vx_0440" formatted="false">暗号化テキストが破損しているか不完全です</string>
+    <string name="vx_0441" formatted="false">オーストリア</string>
+    <string name="vx_0442" formatted="false">1日の語数目標と連続記録</string>
+    <string name="vx_0443" formatted="false">静けさ</string>
+    <string name="vx_0444" formatted="false">インド</string>
+    <string name="vx_0445" formatted="false">ナレッジタグ (#)</string>
+    <string name="vx_0446" formatted="false">日本</string>
+    <string name="vx_0447" formatted="false">イエメン</string>
+    <string name="vx_0448" formatted="false">今日</string>
+    <string name="vx_0449">今日: %1$s / %2$s 語</string>
+    <string name="vx_0450" formatted="false">デイリー</string>
+    <string name="vx_0451" formatted="false">ギリシャ</string>
+    <string name="vx_0452" formatted="false">クイック移動</string>
+    <string name="vx_0453" formatted="false">ブラウザから画像をコピー、または VÆLITH へ共有してオフラインで即座に追加</string>
+    <string name="vx_0454" formatted="false">ロケットスタート</string>
+    <string name="vx_0455" formatted="false">パキスタン</string>
+    <string name="vx_0456" formatted="false">検索</string>
+    <string name="vx_0457" formatted="false">検索と置換</string>
+    <string name="vx_0458" formatted="false">真珠の海</string>
+    <string name="vx_0459" formatted="false">今すぐ執筆セッションを開始</string>
+    <string name="vx_0460" formatted="false">タイマーを開始しました。離脱通知を受け取るにはアプリ通知を有効にしてください！</string>
+    <string name="vx_0461" formatted="false">厳格執筆タイマー開始 — 全集中モード！</string>
+    <string name="vx_0462" formatted="false">厳格執筆タイマーを開始しました。アプリを離れると通知でお知らせします。</string>
+    <string name="vx_0463" formatted="false">開始 / 終了</string>
+    <string name="vx_0464" formatted="false">作家の第一歩</string>
+    <string name="vx_0465" formatted="false">輝かしい始まり</string>
+    <string name="vx_0466" formatted="false">無題</string>
+    <string name="vx_0467" formatted="false">フォルダなし</string>
+    <string name="vx_0468" formatted="false">フォルダなし（すべて）</string>
+    <string name="vx_0469" formatted="false">最初のインスピレーションの種</string>
+    <string name="vx_0470" formatted="false">アイデアの種</string>
+    <string name="vx_0471" formatted="false">新しいアイデアの種</string>
+    <string name="vx_0472" formatted="false">イギリス</string>
+    <string name="vx_0473" formatted="false">フラッシュカード (SM-2)</string>
+    <string name="vx_0474" formatted="false">引用カード PNG</string>
+    <string name="vx_0475" formatted="false">つながるアイデアカード</string>
+    <string name="vx_0476" formatted="false">2時間後</string>
+    <string name="vx_0477" formatted="false">30分後</string>
+    <string name="vx_0478" formatted="false">ベルギー</string>
+    <string name="vx_0479" formatted="false">バングラデシュ</string>
+    <string name="vx_0480" formatted="false">ソフトパープル</string>
+    <string name="vx_0481" formatted="false">パナマ</string>
+    <string name="vx_0482" formatted="false">海のコンパス</string>
+    <string name="vx_0483" formatted="false">知のコンパス</string>
+    <string name="vx_0484" formatted="false">ポーランド</string>
+    <string name="vx_0485" formatted="false">リカバリーキーのデータが不完全です</string>
+    <string name="vx_0486" formatted="false">データは安全に保護され、準備完了です！</string>
+    <string name="vx_0487" formatted="false">ペルー</string>
+    <string name="vx_0488" formatted="false">ノート削除の確認</string>
+    <string name="vx_0489" formatted="false">深い瞑想</string>
+    <string name="vx_0490" formatted="false">夜の思索と静かな随想</string>
+    <string name="vx_0491" formatted="false">オブシディアンの王冠</string>
+    <string name="vx_0492" formatted="false">集中の王冠</string>
+    <string name="vx_0493" formatted="false">タイ</string>
+    <string name="vx_0494" formatted="false">表示切替（グリッド）</string>
+    <string name="vx_0495" formatted="false">表示切替（リスト）</string>
+    <string name="vx_0496" formatted="false">表示切替（Kanban）</string>
+    <string name="vx_0497" formatted="false">テーマ切替</string>
+    <string name="vx_0498" formatted="false">スタジオのテーマを即座に切り替え</string>
+    <string name="vx_0499" formatted="false">チェックリストモードを切り替え</string>
+    <string name="vx_0500">ツリーの枝全体であと %1$s 語書くと満開になり、報酬（%2$s 語）を受け取れます 🌸</string>
+    <string name="vx_0501" formatted="false">ピン留め</string>
+    <string name="vx_0502" formatted="false">通知バーにノートをピン留め</string>
+    <string name="vx_0503">「%1$s」にノートを配置</string>
+    <string name="vx_0504" formatted="false">本としてまとめる</string>
+    <string name="vx_0505" formatted="false">PINを更新</string>
+    <string name="vx_0506" formatted="false">ドラッグでノードを配置</string>
+    <string name="vx_0507" formatted="false">重要警告 — リカバリーキー</string>
+    <string name="vx_0508" formatted="false">編集</string>
+    <string name="vx_0509" formatted="false">アイデアの森の種に変換</string>
+    <string name="vx_0510" formatted="false">スキップ</string>
+    <string name="vx_0511">リマインダー #%1$s — VÆLITH であなたのページが待っています！</string>
+    <string name="vx_0512" formatted="false">VÆLITH ノートリマインダー</string>
+    <string name="vx_0513" formatted="false">元に戻す</string>
+    <string name="vx_0514" formatted="false">トリトン</string>
+    <string name="vx_0515" formatted="false">ディープターコイズ</string>
+    <string name="vx_0516" formatted="false">トルコ</string>
+    <string name="vx_0517" formatted="false">矢印ラベル（任意: はい / いいえ / 結果）</string>
+    <string name="vx_0518" formatted="false">ノートのタイトル</string>
+    <string name="vx_0519" formatted="false">保管庫内でのノート名</string>
+    <string name="vx_0520" formatted="false">再生</string>
+    <string name="vx_0521" formatted="false">軌道の再生 / 一時停止</string>
+    <string name="vx_0522" formatted="false">チリ</string>
+    <string name="vx_0523" formatted="false">注釈付きPDFを書き出す</string>
+    <string name="vx_0524" formatted="false">注釈付きPDF出力</string>
+    <string name="vx_0525" formatted="false">PNG書き出し</string>
+    <string name="vx_0526" formatted="false">保管庫をZIP (.zip) でエクスポート</string>
+    <string name="vx_0527" formatted="false">PNG書き出し・共有</string>
+    <string name="vx_0528" formatted="false">ダイアグラムをPNG画像として書き出し・共有</string>
+    <string name="vx_0529" formatted="false">縮小</string>
+    <string name="vx_0530" formatted="false">カラーフィルター</string>
+    <string name="vx_0531" formatted="false">フィルターと色</string>
+    <string name="vx_0532" formatted="false">フォルダに分類</string>
+    <string name="vx_0533" formatted="false">編集</string>
+    <string name="vx_0534" formatted="false">ノードを編集</string>
+    <string name="vx_0535">カードを作成できませんでした: %1$s</string>
+    <string name="vx_0536" formatted="false">Markdownファイルを作成できませんでした</string>
+    <string name="vx_0537" formatted="false">PDFファイルを作成できませんでした</string>
+    <string name="vx_0538" formatted="false">TXTファイルを作成できませんでした</string>
+    <string name="vx_0539" formatted="false">Wordファイルを作成できませんでした</string>
+    <string name="vx_0540" formatted="false">ZIPファイルを作成できませんでした</string>
+    <string name="vx_0541" formatted="false">ファイルをインポートできませんでした</string>
+    <string name="vx_0542">エクスポートに失敗しました: %1$s</string>
+    <string name="vx_0543" formatted="false">PINを更新できませんでした</string>
+    <string name="vx_0544" formatted="false">注釈付きPDFを書き出せませんでした</string>
+    <string name="vx_0545">ZIPエクスポートに失敗しました: %1$s</string>
+    <string name="vx_0546" formatted="false">画像をエクスポートできませんでした</string>
+    <string name="vx_0547">バックアップの保存に失敗しました: %1$s</string>
+    <string name="vx_0548" formatted="false">アップデート確認用のブラウザを開けませんでした</string>
+    <string name="vx_0549" formatted="false">保存先のファイルを開けませんでした</string>
+    <string name="vx_0550" formatted="false">端末のセキュア保管庫を開けませんでした</string>
+    <string name="vx_0551" formatted="false">暗号化キーを開けませんでした</string>
+    <string name="vx_0552" formatted="false">PDFファイルを開けませんでした</string>
+    <string name="vx_0553" formatted="false">共有画像を受け取れませんでした</string>
+    <string name="vx_0554" formatted="false">共有テキストを受け取れませんでした</string>
+    <string name="vx_0555" formatted="false">テキストファイルを読み込めませんでした</string>
+    <string name="vx_0556" formatted="false">PDFファイルを読み込めませんでした</string>
+    <string name="vx_0557" formatted="false">Wordファイルを読み込めませんでした</string>
+    <string name="vx_0558" formatted="false">ファイルの復元に失敗しました — パスワードをご確認ください。</string>
+    <string name="vx_0559">ローカル同期に失敗しました: %1$s</string>
+    <string name="vx_0560">バックアップの共有に失敗しました: %1$s</string>
+    <string name="vx_0561" formatted="false">PDF注釈</string>
+    <string name="vx_0562" formatted="false">画像を変更</string>
+    <string name="vx_0563" formatted="false">惑星のサイズ変更</string>
+    <string name="vx_0564" formatted="false">執筆の邪魔をしないよう、実績は通知なしで静かに実績ホールへ解放されます</string>
+    <string name="vx_0565" formatted="false">枝を伸ばす</string>
+    <string name="vx_0566" formatted="false">このノートから新しいアイデアの枝を作成</string>
+    <string name="vx_0567" formatted="false">枝を作って書く</string>
+    <string name="vx_0568" formatted="false">スマートセクション編集を有効化（長文がより高速に）</string>
+    <string name="vx_0569" formatted="false">ロックを有効化</string>
+    <string name="vx_0570" formatted="false">緊急用の任意リカバリーキーを有効化</string>
+    <string name="vx_0571" formatted="false">ノートと思い出カレンダー</string>
+    <string name="vx_0572" formatted="false">拡大</string>
+    <string name="vx_0573" formatted="false">戻らない場合の警告間隔:</string>
+    <string name="vx_0574" formatted="false">音声読み上げ</string>
+    <string name="vx_0575" formatted="false">自動</string>
+    <string name="vx_0576" formatted="false">完了</string>
+    <string name="vx_0577" formatted="false">ノートを「すべて」へ移動しました</string>
+    <string name="vx_0578" formatted="false">Google Drive へのバックアップ送信が完了しました</string>
+    <string name="vx_0579">%1$s を添付しました</string>
+    <string name="vx_0580" formatted="false">リマインダーを解除しました</string>
+    <string name="vx_0581" formatted="false">シークレットロックを解除しました</string>
+    <string name="vx_0582" formatted="false">フォルダを作成しました</string>
+    <string name="vx_0583">ページ %1$s に紐づくノートを作成しました</string>
+    <string name="vx_0584" formatted="false">ロックを正常に無効化しました</string>
+    <string name="vx_0585" formatted="false">執筆タイマーを停止しました</string>
+    <string name="vx_0586">%1$s 件を置換しました</string>
+    <string name="vx_0587" formatted="false">ノートをTXT形式で書き出しました！</string>
+    <string name="vx_0588" formatted="false">テキストをノートとして抽出しました</string>
+    <string name="vx_0589">「%1$s」をインポートしました！</string>
+    <string name="vx_0590" formatted="false">共有テキストを VÆLITH に取り込みました</string>
+    <string name="vx_0591">「%1$s」へ移動しました</string>
+    <string name="vx_0592" formatted="false">ノードに画像を添付しました</string>
+    <string name="vx_0593" formatted="false">通知バーにノートをピン留めしました 📌</string>
+    <string name="vx_0594">「%1$s」を整形済みブックとしてノートにまとめました！</string>
+    <string name="vx_0595" formatted="false">保管庫名を更新しました</string>
+    <string name="vx_0596" formatted="false">言及をナレッジリンクに変換しました！</string>
+    <string name="vx_0597" formatted="false">ノートを独立したツリーに変換しました！</string>
+    <string name="vx_0598" formatted="false">ノートをPDF形式で書き出しました</string>
+    <string name="vx_0599" formatted="false">保管庫全体を Obsidian 互換の Markdown (.zip) として書き出しました！</string>
+    <string name="vx_0600" formatted="false">Word (.docx) ドキュメントを書き出しました！</string>
+    <string name="vx_0601">「%1$s」を保管庫アイコンに設定しました！</string>
+    <string name="vx_0602" formatted="false">新しいアイデアの枝を作成しました！</string>
+    <string name="vx_0603" formatted="false">このノートにシークレットロックを設定しました 🔒</string>
+    <string name="vx_0604" formatted="false">セキュリティ保管庫を有効化・更新しました</string>
+    <string name="vx_0605">試行回数が制限されています — %1$s秒お待ちください</string>
+    <string name="vx_0606" formatted="false">ローカルリマインダーを設定しました 🔔</string>
+    <string name="vx_0607" formatted="false">執筆タイマーとメッセージを保存しました！</string>
+    <string name="vx_0608" formatted="false">音声録音を保存しました</string>
+    <string name="vx_0609" formatted="false">画像をノート内に保存しました</string>
+    <string name="vx_0610" formatted="false">画像を新しいノートとしてローカル保存しました</string>
+    <string name="vx_0611" formatted="false">暗号化バックアップを保存しました。</string>
+    <string name="vx_0612" formatted="false">スナップショットを保存しました</string>
+    <string name="vx_0613" formatted="false">Markdown (.md) ファイルを保存しました！</string>
+    <string name="vx_0614" formatted="false">バックアップファイルを保存しました。</string>
+    <string name="vx_0615" formatted="false">履歴にローカルバージョンを保存しました</string>
+    <string name="vx_0616">1日の目標（%1$s 語）を保存しました！</string>
+    <string name="vx_0617" formatted="false">タイムカプセルを封印しました ⏳</string>
+    <string name="vx_0618" formatted="false">安全でない DOCTYPE/ENTITY 定義を含むため、Wordファイルを拒否しました</string>
+    <string name="vx_0619" formatted="false">タイムカプセルを開封しました</string>
+    <string name="vx_0620" formatted="false">通知バーのピン留めを解除しました</string>
+    <string name="vx_0621" formatted="false">リカバリーキーを機密データとしてコピーしました</string>
+    <string name="vx_0622" formatted="false">ノートをゴミ箱へ移動しました</string>
+    <string name="vx_0623" formatted="false">ノートを指定の惑星へ移動しました 🪐</string>
+    <string name="vx_0624" formatted="false">ノートをツリーに配置しました！</string>
+    <string name="vx_0625" formatted="false">保管庫アイコンを削除しました</string>
+    <string name="vx_0626">バックアップを復元しました（%1$s 件のノート）。</string>
+    <string name="vx_0627" formatted="false">このバージョンを復元しました</string>
+    <string name="vx_0628">復元が完了しました（%1$s 件のノート）</string>
+    <string name="vx_0629">ローカルフォルダへ %1$s 件のノートを同期しました</string>
+    <string name="vx_0630" formatted="false">日付・曜日・リンクを自動入力します</string>
+    <string name="vx_0631" formatted="false">注意</string>
+    <string name="vx_0632" formatted="false">即時通知</string>
+    <string name="vx_0633" formatted="false">集中セッション中にアプリを離れると、執筆に戻るよう繰り返し通知します</string>
+    <string name="vx_0634" formatted="false">タンザニア</string>
+    <string name="vx_0635" formatted="false">暗号化バックアップの形式が無効です</string>
+    <string name="vx_0636" formatted="false">想像のドラゴン</string>
+    <string name="vx_0637" formatted="false">中央揃え</string>
+    <string name="vx_0638" formatted="false">セキュリティ推奨: 現在のPINは6桁未満です。より強力な保護のため6桁以上への変更をおすすめします。</string>
+    <string name="vx_0639">苗木が上限に達しました！ツリーへ成長させるには %1$s 本のメインブランチ（各 %2$s 語以上）を分岐させてください 🌳</string>
+    <string name="vx_0640" formatted="false">今後のアップデートでも保管庫を安全に引き継ぐ永続公式署名</string>
+    <string name="vx_0641" formatted="false">チュニジア</string>
+    <string name="vx_0642" formatted="false">タイタン</string>
+    <string name="vx_0643" formatted="false">チタニア</string>
+    <string name="vx_0644" formatted="false">ノートを閉じるか「スナップショット」を押すと自動で履歴が保存されます。</string>
+    <string name="vx_0645" formatted="false">レベルアップ間隔:</string>
+    <string name="vx_0646" formatted="false">火</string>
+    <string name="vx_0647" formatted="false">カラーノートやチェックリストをピン留めすると、ここにすぐ表示されます</string>
+    <string name="vx_0648" formatted="false">金</string>
+    <string name="vx_0649" formatted="false">ドキュメントをインポート中...</string>
+    <string name="vx_0650">%1$sへ移動中...</string>
+    <string name="vx_0651">衛星%1$sへ移動中...</string>
+    <string name="vx_0652" formatted="false">確認中...</string>
+    <string name="vx_0653" formatted="false">暗号化中...</string>
+    <string name="vx_0654" formatted="false">復号中...</string>
+    <string name="vx_0655" formatted="false">表</string>
+    <string name="vx_0656" formatted="false">コモロ</string>
+    <string name="vx_0657" formatted="false">南アフリカ</string>
+    <string name="vx_0658" formatted="false">永遠の宝石</string>
+    <string name="vx_0659" formatted="false">アイデアの宝石</string>
+    <string name="vx_0660" formatted="false">ジブチ</string>
+    <string name="vx_0661" formatted="false">良い</string>
+    <string name="vx_0662" formatted="false">日</string>
+    <string name="vx_0663" formatted="false">大保管庫の守護者</string>
+    <string name="vx_0664" formatted="false">毎日の連続記録を途切れさせずに続けよう！</string>
+    <string name="vx_0665" formatted="false">100日間の連続執筆を達成する</string>
+    <string name="vx_0666" formatted="false">14日間の連続執筆を達成する</string>
+    <string name="vx_0667" formatted="false">3日間の連続執筆を達成する</string>
+    <string name="vx_0668" formatted="false">30日間の連続執筆を達成する</string>
+    <string name="vx_0669" formatted="false">7日間の連続執筆を達成する</string>
+    <string name="vx_0670" formatted="false">ブラックインク</string>
+    <string name="vx_0671" formatted="false">アンバーインク</string>
+    <string name="vx_0672" formatted="false">ダークインク</string>
+    <string name="vx_0673" formatted="false">スカイインク</string>
+    <string name="vx_0674" formatted="false">流れるインク</string>
+    <string name="vx_0675" formatted="false">オブシディアンストーン</string>
+    <string name="vx_0676" formatted="false">画像サイズが上限（25 MB）を超えています</string>
+    <string name="vx_0677">惑星のサイズ: %1$sx</string>
+    <string name="vx_0678" formatted="false">テキストファイルのサイズが安全上限を超えています</string>
+    <string name="vx_0679" formatted="false">テキストファイルのサイズが安全上限（15 MB）を超えています</string>
+    <string name="vx_0680" formatted="false">暗号化バックアップのサイズが安全上限を超えています</string>
+    <string name="vx_0681">エディタの文字サイズ: %1$s</string>
+    <string name="vx_0682" formatted="false">展開後のWordドキュメントが安全上限（20 MB）を超えています</string>
+    <string name="vx_0683" formatted="false">PDFファイルのサイズが安全上限（50 MB）を超えています</string>
+    <string name="vx_0684" formatted="false">圧縮Wordファイルのサイズが安全上限（25 MB）を超えています</string>
+    <string name="vx_0685" formatted="false">先にノードをタップして選択してから「接続」を押してください</string>
+    <string name="vx_0686" formatted="false">1日の目標を設定し、自分のペースに合わせて段階的に伸ばしましょう</string>
+    <string name="vx_0687" formatted="false">削除</string>
+    <string name="vx_0688" formatted="false">ダイアグラムを削除</string>
+    <string name="vx_0689" formatted="false">惑星を削除</string>
+    <string name="vx_0690" formatted="false">ノートを削除</string>
+    <string name="vx_0691" formatted="false">タグを削除</string>
+    <string name="vx_0692" formatted="false">完全に削除</string>
+    <string name="vx_0693" formatted="false">指でノードを移動</string>
+    <string name="vx_0694" formatted="false">惑星を回して好きな地点を選ぼう！</string>
+    <string name="vx_0695" formatted="false">保存</string>
+    <string name="vx_0696" formatted="false">タイマーとメッセージを保存</string>
+    <string name="vx_0697" formatted="false">サイズを保存</string>
+    <string name="vx_0698" formatted="false">Google Drive にバックアップを保存</string>
+    <string name="vx_0699" formatted="false">1日の目標と設定を保存</string>
+    <string name="vx_0700" formatted="false">スナップショット保存</string>
+    <string name="vx_0701" formatted="false">バックアップを保存</string>
+    <string name="vx_0702" formatted="false">旅人のカバン</string>
+    <string name="vx_0703" formatted="false">言葉の賢者</string>
+    <string name="vx_0704" formatted="false">規律と時間整理のリング</string>
+    <string name="vx_0705" formatted="false">惑星の周囲に天体リングを表示</string>
+    <string name="vx_0706" formatted="false">アプリ履歴プレビューの保護</string>
+    <string name="vx_0707" formatted="false">アイデアを動かせる図解に変え、保管庫のつながりを3D惑星上で俯瞰できます。</string>
+    <string name="vx_0708" formatted="false">木</string>
+    <string name="vx_0709" formatted="false">賢者の指輪</string>
+    <string name="vx_0710" formatted="false">ミシック</string>
+    <string name="vx_0711" formatted="false">執筆記録マップ（12週間）</string>
+    <string name="vx_0712" formatted="false">ロードマップ</string>
+    <string name="vx_0713" formatted="false">VÆLITH 保管庫はロック中です</string>
+    <string name="vx_0714" formatted="false">セキュリティ保管庫とロック</string>
+    <string name="vx_0715" formatted="false">VÆLITH 保管庫</string>
+    <string name="vx_0716" formatted="false">堅牢な保管庫</string>
+    <string name="vx_0717" formatted="false">100%ローカル・オフライン保管庫 · 完全プライバシー</string>
+    <string name="vx_0718" formatted="false">完全オフラインのローカル保管庫</string>
+    <string name="vx_0719" formatted="false">最初のアイデアを迎える準備ができました</string>
+    <string name="vx_0720" formatted="false">プロパティと書き出し</string>
+    <string name="vx_0721" formatted="false">予期しないエラーが発生しました</string>
+    <string name="vx_0722" formatted="false">オフラインで使えるダイアグラム・フローチャート</string>
+    <string name="vx_0723" formatted="false">アイデア図解</string>
+    <string name="vx_0724" formatted="false">新規ダイアグラム</string>
+    <string name="vx_0725" formatted="false">プロジェクト計画</string>
+    <string name="vx_0726" formatted="false">プロジェクト計画 — {{date}}</string>
+    <string name="vx_0727" formatted="false">長期プラン</string>
+    <string name="vx_0728" formatted="false">最初の一歩</string>
+    <string name="vx_0729" formatted="false">今の小さな一歩が一つの章になります — 今すぐページへ戻ろう。</string>
+    <string name="vx_0730" formatted="false">インクノート</string>
+    <string name="vx_0731" formatted="false">インクノート＆ペーパー (Jnotes)</string>
+    <string name="vx_0732">ノート %1$s</string>
+    <string name="vx_0733" formatted="false">ナレッジノート</string>
+    <string name="vx_0734" formatted="false">インクノート</string>
+    <string name="vx_0735" formatted="false">新しいインクノート</string>
+    <string name="vx_0736" formatted="false">複数ページ対応の手書きインクノート</string>
+    <string name="vx_0737" formatted="false">画像解像度がメモリ安全上限（16メガピクセル）を超えています</string>
+    <string name="vx_0738" formatted="false">1分</string>
+    <string name="vx_0739" formatted="false">今日の出来事やアイデアを自由に書き留めましょう...</string>
+    <string name="vx_0740" formatted="false">12月</string>
+    <string name="vx_0741" formatted="false">デイモス</string>
+    <string name="vx_0742" formatted="false">水</string>
+    <string name="vx_0743">見出し %1$s</string>
+    <string name="vx_0744" formatted="false">創造の開拓者</string>
+    <string name="vx_0745" formatted="false">すばらしい</string>
+    <string name="vx_0746" formatted="false">リンク</string>
+    <string name="vx_0747" formatted="false">ページへの Flexcil リンク</string>
+    <string name="vx_0748" formatted="false">黄金のリンク</string>
+    <string name="vx_0749" formatted="false">ノートリンク</string>
+    <string name="vx_0750" formatted="false">ラニア・タルハン</string>
+    <string name="vx_0751" formatted="false">矢印で接続</string>
+    <string name="vx_0752" formatted="false">自動リンク</string>
+    <string name="vx_0753" formatted="false">クイックリンク [[...]]</string>
+    <string name="vx_0754" formatted="false">戻る</string>
+    <string name="vx_0755" formatted="false">戻る / メニュー</string>
+    <string name="vx_0756" formatted="false">優しい手紙</string>
+    <string name="vx_0757" formatted="false">執筆へ引き戻す自分へのメッセージ</string>
+    <string name="vx_0758" formatted="false">離脱時の自分宛てメッセージ（任意）</string>
+    <string name="vx_0759" formatted="false">矢印を描く</string>
+    <string name="vx_0760" formatted="false">新しいPIN（6〜12桁）</string>
+    <string name="vx_0761" formatted="false">VÆLITH の小説家</string>
+    <string name="vx_0762" formatted="false">VÆLITH の魂</string>
+    <string name="vx_0763" formatted="false">ロシア</string>
+    <string name="vx_0764" formatted="false">ルーマニア</string>
+    <string name="vx_0765" formatted="false">穏やかな風</string>
+    <string name="vx_0766" formatted="false">ラヤン・ファラキ</string>
+    <string name="vx_0767" formatted="false">黄金の羽ペン</string>
+    <string name="vx_0768" formatted="false">Ren</string>
+    <string name="vx_0769" formatted="false">VÆLITH グラス</string>
+    <string name="vx_0770" formatted="false">スカイグラス</string>
+    <string name="vx_0771" formatted="false">土星</string>
+    <string name="vx_0772" formatted="false">最初のアイデアツリーを植える</string>
+    <string name="vx_0773" formatted="false">植えて書き始める</string>
+    <string name="vx_0774" formatted="false">静かなエメラルド</string>
+    <string name="vx_0775" formatted="false">ジャスミンの花</string>
+    <string name="vx_0776" formatted="false">ジヤド・ムフリフ</string>
+    <string name="vx_0777" formatted="false">土</string>
+    <string name="vx_0778" formatted="false">砂時計</string>
+    <string name="vx_0779" formatted="false">9月</string>
+    <string name="vx_0780">連続 %1$s</string>
+    <string name="vx_0781">連続 %1$s 日</string>
+    <string name="vx_0782">連続記録: %1$s 日</string>
+    <string name="vx_0783" formatted="false">バージョン履歴</string>
+    <string name="vx_0784">ローカル履歴 (%1$s)</string>
+    <string name="vx_0785" formatted="false">穏やかな雲</string>
+    <string name="vx_0786" formatted="false">バイオレット星雲</string>
+    <string name="vx_0787">公転速度: %1$sx</string>
+    <string name="vx_0788" formatted="false">スリランカ</string>
+    <string name="vx_0789" formatted="false">最初の一行</string>
+    <string name="vx_0790" formatted="false">想像の使者</string>
+    <string name="vx_0791" formatted="false">森の静寂</string>
+    <string name="vx_0792" formatted="false">ゴミ箱</string>
+    <string name="vx_0793" formatted="false">ゴミ箱は空です</string>
+    <string name="vx_0794" formatted="false">シンガポール</string>
+    <string name="vx_0795" formatted="false">簡単</string>
+    <string name="vx_0796" formatted="false">シリア</string>
+    <string name="vx_0797" formatted="false">スイス</string>
+    <string name="vx_0798" formatted="false">言葉の達人</string>
+    <string name="vx_0799" formatted="false">叙事詩の巨匠</string>
+    <string name="vx_0800" formatted="false">コモン</string>
+    <string name="vx_0801" formatted="false">グリッド</string>
+    <string name="vx_0802" formatted="false">2Dグラフ</string>
+    <string name="vx_0803" formatted="false">アイデアネット</string>
+    <string name="vx_0804" formatted="false">リンクグラフ</string>
+    <string name="vx_0805" formatted="false">ナレッジグラフ</string>
+    <string name="vx_0806" formatted="false">息づく思考の苗木</string>
+    <string name="vx_0807" formatted="false">分岐を待つ苗木</string>
+    <string name="vx_0808" formatted="false">満開の伝説ツリー</string>
+    <string name="vx_0809" formatted="false">知恵の樹</string>
+    <string name="vx_0810" formatted="false">葉茂る知の樹</string>
+    <string name="vx_0811" formatted="false">スキルとアイデアのツリー</string>
+    <string name="vx_0812" formatted="false">新しいツリー</string>
+    <string name="vx_0813">完成した黄金ツリー（%1$s 語） — 伝説の報酬を受け取れます！ 🏆</string>
+    <string name="vx_0814" formatted="false">オーガニックツリー</string>
+    <string name="vx_0815" formatted="false">伝説のVÆLITHゴールドツリー</string>
+    <string name="vx_0816" formatted="false">満開の完成ツリー</string>
+    <string name="vx_0817">満開の完成ツリー（%1$s 語） — 報酬を受け取るか、1,000語まで育ててゴールド開花を目指しましょう 🌸</string>
+    <string name="vx_0818" formatted="false">完成済みツリー（報酬は森に保存されました） 🏆</string>
+    <string name="vx_0819" formatted="false">スキルツリー</string>
+    <string name="vx_0820" formatted="false">成長中のツリー</string>
+    <string name="vx_0821" formatted="false">あなたのツリーは満開の準備ができました！</string>
+    <string name="vx_0822" formatted="false">創造の火花と始まり</string>
+    <string name="vx_0823" formatted="false">情熱の火花</string>
+    <string name="vx_0824" formatted="false">暗記テープ</string>
+    <string name="vx_0825" formatted="false">保管庫アイコン</string>
+    <string name="vx_0826" formatted="false">朝の光</string>
+    <string name="vx_0827" formatted="false">アトリエの灯火</string>
+    <string name="vx_0828" formatted="false">オーロラ</string>
+    <string name="vx_0829" formatted="false">アイデアの滝</string>
+    <string name="vx_0830" formatted="false">琥珀の太陽</string>
+    <string name="vx_0831" formatted="false">温かいキャンドル</string>
+    <string name="vx_0832" formatted="false">創造の1か月</string>
+    <string name="vx_0833" formatted="false">実績ホール</string>
+    <string name="vx_0834" formatted="false">実績ホールとアルバム</string>
+    <string name="vx_0835" formatted="false">サイレント</string>
+    <string name="vx_0836" formatted="false">ダイアグラム＆フローチャート作成</string>
+    <string name="vx_0837" formatted="false">世界の創造主</string>
+    <string name="vx_0838" formatted="false">難しい</string>
+    <string name="vx_0839">ページ %1$s / %2$s</string>
+    <string name="vx_0840">ページ %1$s / %2$s · %3$s</string>
+    <string name="vx_0841">%2$s ページ中 %1$s ページ目</string>
+    <string name="vx_0842" formatted="false">PDFページ</string>
+    <string name="vx_0843" formatted="false">新しいページ</string>
+    <string name="vx_0844" formatted="false">空のページです — 上の「編集」をタップして書き始めましょう。</string>
+    <string name="vx_0845" formatted="false">音声</string>
+    <string name="vx_0846" formatted="false">ノード画像</string>
+    <string name="vx_0847" formatted="false">添付画像</string>
+    <string name="vx_0848" formatted="false">サポートされていない画像形式です</string>
+    <string name="vx_0849" formatted="false">サポートされていない画像形式です (PNG / JPEG / WebP / GIF)</string>
+    <string name="vx_0850" formatted="false">集中用ブラウンノイズ</string>
+    <string name="vx_0851" formatted="false">紙飛行機</string>
+    <string name="vx_0852" formatted="false">IVの長さが無効です</string>
+    <string name="vx_0853" formatted="false">ソルト長が無効です</string>
+    <string name="vx_0854" formatted="false">VÆLITH アイボリー</string>
+    <string name="vx_0855" formatted="false">日中の読書と執筆に適した高コントラストな温かみのあるアイボリー</string>
+    <string name="vx_0856" formatted="false">定着した習慣</string>
+    <string name="vx_0857" formatted="false">PDFビューア</string>
+    <string name="vx_0858" formatted="false">ローカルビューア</string>
+    <string name="vx_0859" formatted="false">あなただけのノート世界</string>
+    <string name="vx_0860" formatted="false">日々の世界と大陸</string>
+    <string name="vx_0861" formatted="false">アブドゥルアズィーム・シャリーキー / Mori</string>
+    <string name="vx_0862" formatted="false">執筆の天才</string>
+    <string name="vx_0863" formatted="false">カスタム1日目標語数（50 – 20,000）</string>
+    <string name="vx_0864" formatted="false">KDF反復回数が安全範囲外です</string>
+    <string name="vx_0865">さらに表示 (+%1$s · %2$s/%3$s)</string>
+    <string name="vx_0866" formatted="false">太字</string>
+    <string name="vx_0867" formatted="false">1万語達成</string>
+    <string name="vx_0868" formatted="false">水星</string>
+    <string name="vx_0869">ツリーのノードと枝 (%1$s)</string>
+    <string name="vx_0870" formatted="false">ノード</string>
+    <string name="vx_0871" formatted="false">ブックマーク</string>
+    <string name="vx_0872" formatted="false">タイムスタンプ</string>
+    <string name="vx_0873" formatted="false">長時間の執筆と集中に寄り添う静かな夜空の深青</string>
+    <string name="vx_0874" formatted="false">仕事</string>
+    <string name="vx_0875" formatted="false">列</string>
+    <string name="vx_0876" formatted="false">執筆の巨匠</string>
+    <string name="vx_0877" formatted="false">VÆLITH について・開発者と貢献者</string>
+    <string name="vx_0878" formatted="false">ゴールデンアンバー</string>
+    <string name="vx_0879" formatted="false">ロック有効時、Android 13以降では最近のアプリ一覧でプレビューが隠されます（スクリーンショットは引き続き許可されます）。</string>
+    <string name="vx_0880" formatted="false">着想のフェニックス</string>
+    <string name="vx_0881" formatted="false">見出し</string>
+    <string name="vx_0882" formatted="false">子ブランチのタイトル...</string>
+    <string name="vx_0883" formatted="false">コアアイデアのタイトル...</string>
+    <string name="vx_0884" formatted="false">物語に満ちた世界</string>
+    <string name="vx_0885" formatted="false">オマーン</string>
+    <string name="vx_0886" formatted="false">アイデアの森</string>
+    <string name="vx_0887" formatted="false">アイデアの森 · 2 / 5</string>
+    <string name="vx_0888" formatted="false">ガーナ</string>
+    <string name="vx_0889" formatted="false">ガニメデ</string>
+    <string name="vx_0890" formatted="false">新しい枝</string>
+    <string name="vx_0891" formatted="false">オリーブの枝</string>
+    <string name="vx_0892" formatted="false">新しいアイデアの枝</string>
+    <string name="vx_0893" formatted="false">ペンの騎士</string>
+    <string name="vx_0894" formatted="false">区切り線</string>
+    <string name="vx_0895" formatted="false">VÆLITH</string>
+    <string name="vx_0896" formatted="false">VÆLITH — 執筆、思考、インクノート、知識構築のための静かなプライベート空間。完全オフラインで端末内に安全に保存されます。</string>
+    <string name="vx_0897" formatted="false">2月</string>
+    <string name="vx_0898" formatted="false">開く</string>
+    <string name="vx_0899" formatted="false">PDFを開く</string>
+    <string name="vx_0900" formatted="false">今日のノートを開く / 作成</string>
+    <string name="vx_0901" formatted="false">ルートを開く</string>
+    <string name="vx_0902" formatted="false">保管庫を開く</string>
+    <string name="vx_0903" formatted="false">ノートを開く</string>
+    <string name="vx_0904" formatted="false">生体認証で解除</string>
+    <string name="vx_0905" formatted="false">VÆLITH 保管庫をロック解除</string>
+    <string name="vx_0906" formatted="false">3Dマインドマップ惑星を開く</string>
+    <string name="vx_0907" formatted="false">今すぐ早期開封</string>
+    <string name="vx_0908">新しいバッジを獲得: %1$s (+%2$s XP)</string>
+    <string name="vx_0909" formatted="false">着想の蝶</string>
+    <string name="vx_0910" formatted="false">OLED ヴォイド</string>
+    <string name="vx_0911" formatted="false">絵筆</string>
+    <string name="vx_0912" formatted="false">フランス</string>
+    <string name="vx_0913" formatted="false">シークレットノートの復号に失敗しました</string>
+    <string name="vx_0914" formatted="false">円グラフ</string>
+    <string name="vx_0915" formatted="false">アイデア</string>
+    <string name="vx_0916" formatted="false">アイデア / ステップ</string>
+    <string name="vx_0917" formatted="false">アイデア — {{date}}</string>
+    <string name="vx_0918" formatted="false">パレスチナ</string>
+    <string name="vx_0919" formatted="false">コーヒーカップ</string>
+    <string name="vx_0920" formatted="false">ベネズエラ</string>
+    <string name="vx_0921" formatted="false">フィンランド</string>
+    <string name="vx_0922" formatted="false">ナビゲーション目次</string>
+    <string name="vx_0923" formatted="false">見出し目次</string>
+    <string name="vx_0924">見出し目次 (%1$s)</string>
+    <string name="vx_0925" formatted="false">フォボス</string>
+    <string name="vx_0926" formatted="false">即時</string>
+    <string name="vx_0927" formatted="false">「ツリー」タブでは、すべてのアイデアが1粒の種から始まり、苗木へ育ち、関連ノートや枝へと広がります。</string>
+    <string name="vx_0928" formatted="false">ベトナム</string>
+    <string name="vx_0929" formatted="false">フィジー</string>
+    <string name="vx_0930" formatted="false">リスト</string>
+    <string name="vx_0931" formatted="false">チェックリスト</string>
+    <string name="vx_0932" formatted="false">チェックリスト ($done/${note.checklistItems.size}): $previewItems</string>
+    <string name="vx_0933">チェックリスト (%1$s/%2$s)</string>
+    <string name="vx_0934" formatted="false">インタラクティブ・チェックリスト</string>
+    <string name="vx_0935">チェックリスト（%1$s / %2$s 完了）</string>
+    <string name="vx_0936" formatted="false">テンプレート</string>
+    <string name="vx_0937" formatted="false">閲覧</string>
+    <string name="vx_0938" formatted="false">分岐 / 条件</string>
+    <string name="vx_0939" formatted="false">重要な分岐点？</string>
+    <string name="vx_0940" formatted="false">記憶の宮殿</string>
+    <string name="vx_0941" formatted="false">カタール</string>
+    <string name="vx_0942" formatted="false">雨粒</string>
+    <string name="vx_0943" formatted="false">ノートをシークレットロック</string>
+    <string name="vx_0944" formatted="false">太陽系の中心であり輝きの源</string>
+    <string name="vx_0945" formatted="false">温かい心</string>
+    <string name="vx_0946" formatted="false">赤ペン</string>
+    <string name="vx_0947" formatted="false">ボールペン</string>
+    <string name="vx_0948" formatted="false">万年筆</string>
+    <string name="vx_0949" formatted="false">金のペン</string>
+    <string name="vx_0950" formatted="false">山頂</string>
+    <string name="vx_0951" formatted="false">ツリーの頂点</string>
+    <string name="vx_0952">衛星 %1$s</string>
+    <string name="vx_0953">衛星 %1$s (%2$s)</string>
+    <string name="vx_0954" formatted="false">カスタム衛星</string>
+    <string name="vx_0955" formatted="false">虹</string>
+    <string name="vx_0956" formatted="false">進行中</string>
+    <string name="vx_0957" formatted="false">成長中</string>
+    <string name="vx_0958" formatted="false">継続のトロフィー</string>
+    <string name="vx_0959" formatted="false">カザフスタン</string>
+    <string name="vx_0960" formatted="false">Kanban</string>
+    <string name="vx_0961" formatted="false">封印されたタイムカプセル</string>
+    <string name="vx_0962" formatted="false">封印されたタイムカプセル — 指定日時に開封されます</string>
+    <string name="vx_0963" formatted="false">[[リンク]]・カード・表に対応した自由な執筆</string>
+    <string name="vx_0964" formatted="false">3D球体</string>
+    <string name="vx_0965" formatted="false">間隔</string>
+    <string name="vx_0966">%1$s分ごと</string>
+    <string name="vx_0967">達成 %1$s 日ごと</string>
+    <string name="vx_0968" formatted="false">1分ごと</string>
+    <string name="vx_0969" formatted="false">2分ごと</string>
+    <string name="vx_0970" formatted="false">保管庫のすべてのノート</string>
+    <string name="vx_0971" formatted="false">語</string>
+    <string name="vx_0972" formatted="false">バックアップ保護パスワード（任意）</string>
+    <string name="vx_0973" formatted="false">カナダ</string>
+    <string name="vx_0974" formatted="false">ティーカップ</string>
+    <string name="vx_0975" formatted="false">キューバ</string>
+    <string name="vx_0976" formatted="false">コード</string>
+    <string name="vx_0977" formatted="false">コーネル式ノート</string>
+    <string name="vx_0978" formatted="false">韓国</string>
+    <string name="vx_0979" formatted="false">コスタリカ</string>
+    <string name="vx_0980">惑星 %1$s</string>
+    <string name="vx_0981" formatted="false">地球 · 大陸</string>
+    <string name="vx_0982" formatted="false">リンクの惑星</string>
+    <string name="vx_0983" formatted="false">3Dナレッジ惑星</string>
+    <string name="vx_0984" formatted="false">新しい惑星</string>
+    <string name="vx_0985" formatted="false">カスタム惑星</string>
+    <string name="vx_0986" formatted="false">あなたの銀河のカスタム惑星</string>
+    <string name="vx_0987" formatted="false">ノート間を素早く移動できるインタラクティブ3Dナレッジ惑星</string>
+    <string name="vx_0988" formatted="false">コロンビア</string>
+    <string name="vx_0989" formatted="false">無限の思考宇宙</string>
+    <string name="vx_0990" formatted="false">インクの錬金術師</string>
+    <string name="vx_0991" formatted="false">ケニア</string>
+    <string name="vx_0992" formatted="false">誘惑に負けないで — 今すぐ自分のページへ戻ろう！</string>
+    <string name="vx_0993" formatted="false">フラッシュカードはまだありません</string>
+    <string name="vx_0994" formatted="false">このビューにノードはありません</string>
+    <string name="vx_0995" formatted="false">現在、このツリー外に配置可能なノートはありません。</string>
+    <string name="vx_0996" formatted="false">この日のノートはまだありません — ワンタップでノートやチェックリストを追加できます！</string>
+    <string name="vx_0997" formatted="false">一致する結果が見つかりません</string>
+    <string name="vx_0998" formatted="false">VÆLITH はインターネット権限を一切要求しません。ノート・リンク・図解はすべてあなたの端末内だけに留まります。</string>
+    <string name="vx_0999" formatted="false">ロック解除前にシークレットノートを移行することはできません</string>
+    <string name="vx_1000" formatted="false">進行中の録音はありません</string>
+    <string name="vx_1001" formatted="false">アプリ内部ファイルの再共有は許可されていません</string>
+    <string name="vx_1002" formatted="false">シンボリックリンク (Symlink) のインポートは許可されていません</string>
+    <string name="vx_1003" formatted="false">レバノン</string>
+    <string name="vx_1004" formatted="false">画像を貼り付け</string>
+    <string name="vx_1005" formatted="false">アプリの言語</string>
+    <string name="vx_1006" formatted="false">スナップショット</string>
+    <string name="vx_1007" formatted="false">リカバリーキーは事前に有効化されていません</string>
+    <string name="vx_1008" formatted="false">リビア</string>
+    <string name="vx_1009" formatted="false">後で</string>
+    <string name="vx_1010" formatted="false">エメラルドナイト</string>
+    <string name="vx_1011" formatted="false">レーザーポインター</string>
+    <string name="vx_1012" formatted="false">集中タイマーと1日の目標</string>
+    <string name="vx_1013" formatted="false">執筆タイマー</string>
+    <string name="vx_1014" formatted="false">厳格執筆タイマー</string>
+    <string name="vx_1015" formatted="false">厳格執筆タイマーと1日の目標</string>
+    <string name="vx_1016" formatted="false">厳格執筆タイマーが呼んでいます — 連続記録を守り抜きましょう！</string>
+    <string name="vx_1017" formatted="false">厳格執筆タイマー・1日の目標・ガイドツアー</string>
+    <string name="vx_1018" formatted="false">揺るぎない著者</string>
+    <string name="vx_1019" formatted="false">常識を超えて</string>
+    <string name="vx_1020" formatted="false">輝く100日間</string>
+    <string name="vx_1021" formatted="false">3月</string>
+    <string name="vx_1022" formatted="false">思考のダイヤモンド</string>
+    <string name="vx_1023" formatted="false">マレーシア</string>
+    <string name="vx_1024" formatted="false">5月</string>
+    <string name="vx_1025" formatted="false">続行して権限を許可</string>
+    <string name="vx_1026" formatted="false">やる気満々</string>
+    <string name="vx_1027" formatted="false">リンク済み</string>
+    <string name="vx_1028" formatted="false">お疲れ気味</string>
+    <string name="vx_1029">分岐元: %1$s</string>
+    <string name="vx_1030" formatted="false">例: 今すぐ執筆に戻って連続記録を守ろう！</string>
+    <string name="vx_1031" formatted="false">例: 夢を忘れるな！今すぐ戻って50語だけ書こう…</string>
+    <string name="vx_1032" formatted="false">ピン留め</string>
+    <string name="vx_1033" formatted="false">通知バーにピン留め中（タップで解除）</string>
+    <string name="vx_1034" formatted="false">例: 学習、小説、仕事...</string>
+    <string name="vx_1035" formatted="false">セカンドブレイン銀河</string>
+    <string name="vx_1036" formatted="false">フォルダ</string>
+    <string name="vx_1037" formatted="false">新規フォルダ</string>
+    <string name="vx_1038" formatted="false">保管庫のフォルダ</string>
+    <string name="vx_1039" formatted="false">このノートの内容は端末のセキュリティ鍵で保護されています。設定からPINを追加してさらに強化できます。</string>
+    <string name="vx_1040" formatted="false">このノートは端末上で暗号化保護されています。開くにはPINを入力してください。</string>
+    <string name="vx_1041">実績マイルストーン (%1$s / %2$s)</string>
+    <string name="vx_1042" formatted="false">100%ローカル・オフライン・追跡なし — ノートは完全にあなたのもの</string>
+    <string name="vx_1043" formatted="false">ムハンマド・アミン</string>
+    <string name="vx_1044" formatted="false">保護済み</string>
+    <string name="vx_1045" formatted="false">VÆLITH 写本</string>
+    <string name="vx_1046" formatted="false">古文書</string>
+    <string name="vx_1047" formatted="false">完成原稿</string>
+    <string name="vx_1048" formatted="false">稀少なアイデアのための逆行軌道</string>
+    <string name="vx_1049" formatted="false">ケプラー軌道 · 惑星をタップして移動</string>
+    <string name="vx_1050" formatted="false">マダガスカル</string>
+    <string name="vx_1051">音声メモ (%1$s秒)</string>
+    <string name="vx_1052" formatted="false">レビュー</string>
+    <string name="vx_1053" formatted="false">週次レビュー</string>
+    <string name="vx_1054" formatted="false">週次レビュー — {{date}}</string>
+    <string name="vx_1055" formatted="false">読書レビュー</string>
+    <string name="vx_1056" formatted="false">方眼 Grid</string>
+    <string name="vx_1057" formatted="false">チェックボックスと完了タスクの自動並び替え</string>
+    <string name="vx_1058" formatted="false">1回のみ</string>
+    <string name="vx_1059" formatted="false">ウォームコーラル</string>
+    <string name="vx_1060" formatted="false">VÆLITH アトリエ準備完了</string>
+    <string name="vx_1061" formatted="false">知の天文台</string>
+    <string name="vx_1062" formatted="false">添付</string>
+    <string name="vx_1063" formatted="false">紙の小舟</string>
+    <string name="vx_1064" formatted="false">集中</string>
+    <string name="vx_1065" formatted="false">マルワン・アブルール (v7 Ren)</string>
+    <string name="vx_1066" formatted="false">端末内のローカルフォルダと同期</string>
+    <string name="vx_1067" formatted="false">ルート A</string>
+    <string name="vx_1068" formatted="false">ファイルパスが許可されたフォルダ外を指しています</string>
+    <string name="vx_1069" formatted="false">ルート B</string>
+    <string name="vx_1070" formatted="false">VÆLITH アシスタント · 1 / 5</string>
+    <string name="vx_1071" formatted="false">保管庫エクスプローラー</string>
+    <string name="vx_1072" formatted="false">Wordドキュメントが空か、読み取り可能なテキストが含まれていません</string>
+    <string name="vx_1073" formatted="false">インポート済みWord文書</string>
+    <string name="vx_1074" formatted="false">インポート文書.md</string>
+    <string name="vx_1075" formatted="false">クリア</string>
+    <string name="vx_1076" formatted="false">フィルターを解除</string>
+    <string name="vx_1077" formatted="false">完了済みを削除</string>
+    <string name="vx_1078" formatted="false">罫線</string>
+    <string name="vx_1079" formatted="false">共有</string>
+    <string name="vx_1080" formatted="false">ノートを共有</string>
+    <string name="vx_1081" formatted="false">引用カードを共有</string>
+    <string name="vx_1082" formatted="false">バックアップファイルを共有</string>
+    <string name="vx_1083" formatted="false">ゼムクリップ</string>
+    <string name="vx_1084" formatted="false">プロジェクト</string>
+    <string name="vx_1085" formatted="false">アトリエのランプ</string>
+    <string name="vx_1086" formatted="false">元のPDF</string>
+    <string name="vx_1087" formatted="false">URIソースが不完全です</string>
+    <string name="vx_1088" formatted="false">許可されていない画像ソースです（content:// である必要があります）</string>
+    <string name="vx_1089" formatted="false">エジプト</string>
+    <string name="vx_1090" formatted="false">穏やかな雨</string>
+    <string name="vx_1091" formatted="false">鍵導出パラメータが無効です</string>
+    <string name="vx_1092" formatted="false">ロック中</string>
+    <string name="vx_1093" formatted="false">リカバリーキー</string>
+    <string name="vx_1094" formatted="false">あなたのリカバリーキー（一度のみ表示）</string>
+    <string name="vx_1095" formatted="false">リカバリーキーが無効です</string>
+    <string name="vx_1096" formatted="false">リカバリーキーが正しくありません</string>
+    <string name="vx_1097" formatted="false">小さな鍵</string>
+    <string name="vx_1098" formatted="false">お気に入り</string>
+    <string name="vx_1099" formatted="false">レベルアップごとの増加量:</string>
+    <string name="vx_1100" formatted="false">伝説のゴールドツリー報酬（1,000語以上）</string>
+    <string name="vx_1101" formatted="false">シルバーツリー報酬（500語以上）</string>
+    <string name="vx_1102" formatted="false">アレクサンドリア図書館</string>
+    <string name="vx_1103" formatted="false">スマートテンプレート集</string>
+    <string name="vx_1104" formatted="false">バグ報告・品質向上の貢献者:</string>
+    <string name="vx_1105" formatted="false">完了</string>
+    <string name="vx_1106" formatted="false">アイデアキューブ</string>
+    <string name="vx_1107" formatted="false">全画面</string>
+    <string name="vx_1108">%1$sのノート (%2$s)</string>
+    <string name="vx_1109" formatted="false">空想と哲学のノート</string>
+    <string name="vx_1110">衛星%1$sのノート (%2$s)</string>
+    <string name="vx_1111">%1$s のノート</string>
+    <string name="vx_1112" formatted="false">ノート</string>
+    <string name="vx_1113" formatted="false">Moriyumi ノート</string>
+    <string name="vx_1114" formatted="false">今日のノート</string>
+    <string name="vx_1115" formatted="false">無題のノート</string>
+    <string name="vx_1116" formatted="false">新しいノート</string>
+    <string name="vx_1117" formatted="false">ロックされたプライベートノート</string>
+    <string name="vx_1118">「%2$s」の %1$s ページに紐づく学習ノート。</string>
+    <string name="vx_1119" formatted="false">シークレットノート</string>
+    <string name="vx_1120" formatted="false">保護されたシークレットノート</string>
+    <string name="vx_1121" formatted="false">保護されたシークレットノート — タップして保管庫を解除</string>
+    <string name="vx_1122" formatted="false">空のノート</string>
+    <string name="vx_1123" formatted="false">付箋ノート</string>
+    <string name="vx_1124" formatted="false">付箋ノート — VÆLITH</string>
+    <string name="vx_1125" formatted="false">通知バーにピン留め中のノート</string>
+    <string name="vx_1126" formatted="false">既存のノート</string>
+    <string name="vx_1127" formatted="false">テキストノート</string>
+    <string name="vx_1128" formatted="false">ここにメモ</string>
+    <string name="vx_1129" formatted="false">デイリーノート</string>
+    <string name="vx_1130" formatted="false">エピック</string>
+    <string name="vx_1131" formatted="false">メモ</string>
+    <string name="vx_1132">%1$s 要約 — p.%2$s</string>
+    <string name="vx_1133" formatted="false">会議サマリー</string>
+    <string name="vx_1134" formatted="false">読書メモ — {{date}}</string>
+    <string name="vx_1135" formatted="false">PDFファイル</string>
+    <string name="vx_1136" formatted="false">PDFファイルが破損しているか空です</string>
+    <string name="vx_1137" formatted="false">PDFファイルにページがありません</string>
+    <string name="vx_1138" formatted="false">パスワード保護されたPDFのため直接テキストを抽出できません</string>
+    <string name="vx_1139" formatted="false">スキャン画像のみのPDFのため抽出可能なテキストがありません（内蔵PDFビューアで開けます）</string>
+    <string name="vx_1140" formatted="false">録音ファイルが見つかりません</string>
+    <string name="vx_1141" formatted="false">画像ファイルが空です</string>
+    <string name="vx_1142" formatted="false">テキストファイル (.txt)</string>
+    <string name="vx_1143" formatted="false">執筆の王</string>
+    <string name="vx_1144" formatted="false">完璧</string>
+    <string name="vx_1145" formatted="false">感謝</string>
+    <string name="vx_1146" formatted="false">消しゴム</string>
+    <string name="vx_1147" formatted="false">大理石の彫刻</string>
+    <string name="vx_1148" formatted="false">夢の気球</string>
+    <string name="vx_1149" formatted="false">天体望遠鏡</string>
+    <string name="vx_1150" formatted="false">モンゴル</string>
+    <string name="vx_1151" formatted="false">未リンク</string>
+    <string name="vx_1152" formatted="false">タスク</string>
+    <string name="vx_1153" formatted="false">急ぎのタスクやメモ</string>
+    <string name="vx_1154" formatted="false">アプリ離脱後の猶予時間:</string>
+    <string name="vx_1155" formatted="false">重要</string>
+    <string name="vx_1156" formatted="false">タスク</string>
+    <string name="vx_1157" formatted="false">無題のタスク</string>
+    <string name="vx_1158" formatted="false">リンク設計者</string>
+    <string name="vx_1159" formatted="false">インスピレーションの波</string>
+    <string name="vx_1160" formatted="false">モリグラス</string>
+    <string name="vx_1161" formatted="false">モーリタニア</string>
+    <string name="vx_1162" formatted="false">ムーサ・アリ</string>
+    <string name="vx_1163" formatted="false">光のプリズム</string>
+    <string name="vx_1164" formatted="false">ツリー上の配置位置:</string>
+    <string name="vx_1165" formatted="false">自動配置</string>
+    <string name="vx_1166" formatted="false">ひらめき</string>
+    <string name="vx_1167" formatted="false">月</string>
+    <string name="vx_1168" formatted="false">レア</string>
+    <string name="vx_1169" formatted="false">1,000語クラブ</string>
+    <string name="vx_1170" formatted="false">物語の紡ぎ手</string>
+    <string name="vx_1171" formatted="false">希望の窓</string>
+    <string name="vx_1172" formatted="false">海王星</string>
+    <string name="vx_1173" formatted="false">北極星</string>
+    <string name="vx_1174" formatted="false">アイデアの星</string>
+    <string name="vx_1175" formatted="false">Driveへ保存</string>
+    <string name="vx_1176" formatted="false">Google Drive や端末で簡単に暗号化バックアップ＆復元</string>
+    <string name="vx_1177" formatted="false">コピーして閉じる</string>
+    <string name="vx_1178" formatted="false">夜明けのそよ風</string>
+    <string name="vx_1179" formatted="false">PINを忘れましたか？リカバリーキーを使用</string>
+    <string name="vx_1180" formatted="false">引用テキスト</string>
+    <string name="vx_1181" formatted="false">ノードテキスト</string>
+    <string name="vx_1182" formatted="false">長文テキスト</string>
+    <string name="vx_1183" formatted="false">ヒント</string>
+    <string name="vx_1184" formatted="false">はい</string>
+    <string name="vx_1185" formatted="false">穏やかな音色</string>
+    <string name="vx_1186" formatted="false">経験値ポイント</string>
+    <string name="vx_1187" formatted="false">ドット Dot</string>
+    <string name="vx_1188" formatted="false">フォルダへ移動</string>
+    <string name="vx_1189" formatted="false">ノートをフォルダへ移動</string>
+    <string name="vx_1190" formatted="false">惑星/衛星へ移動</string>
+    <string name="vx_1191" formatted="false">ゴミ箱へ移動</string>
+    <string name="vx_1192" formatted="false">ファイルの実際のMIMEタイプが画像ではありません</string>
+    <string name="vx_1193" formatted="false">画像タイプが無効です</string>
+    <string name="vx_1194" formatted="false">共有されたコンテンツ形式はサポートされていません</string>
+    <string name="vx_1195" formatted="false">11月</string>
+    <string name="vx_1196" formatted="false">ネパール</string>
+    <string name="vx_1197" formatted="false">ナイジェリア</string>
+    <string name="vx_1198" formatted="false">天才の流星</string>
+    <string name="vx_1199" formatted="false">ナイトインディゴ</string>
+    <string name="vx_1200" formatted="false">ニュージーランド</string>
+    <string name="vx_1201" formatted="false">穏やか</string>
+    <string name="vx_1202" formatted="false">邪魔されない静寂</string>
+    <string name="vx_1203" formatted="false">蛍光ペン</string>
+    <string name="vx_1204" formatted="false">ゴールド蛍光ペン</string>
+    <string name="vx_1205" formatted="false">ミント蛍光ペン</string>
+    <string name="vx_1206" formatted="false">初期の1日目標語数（語 / 日）:</string>
+    <string name="vx_1207" formatted="false">静かな思考</string>
+    <string name="vx_1208">このノートは未来のあなたへの手紙です。開封予定日時:\n%1$s</string>
+    <string name="vx_1209" formatted="false">このバックアップは暗号化されており、パスワードが必要です</string>
+    <string name="vx_1210" formatted="false">逆ピラミッド</string>
+    <string name="vx_1211">「%1$s」をゴミ箱へ移動しますか？後からゴミ箱から復元できます。</string>
+    <string name="vx_1212">「%1$s」をゴミ箱へ移動しますか？いつでもゴミ箱から復元できます。</string>
+    <string name="vx_1213" formatted="false">静寂の三日月</string>
+    <string name="vx_1214" formatted="false">夜のささやき</string>
+    <string name="vx_1215" formatted="false">オランダ</string>
+    <string name="vx_1216" formatted="false">保管庫プロファイルとテーマ</string>
+    <string name="vx_1217" formatted="false">大画面タブレット向けスマート2ペイン表示 (Two-Pane)</string>
+    <string name="vx_1218" formatted="false">トワイライトピンク</string>
+    <string name="vx_1219" formatted="false">スタジオペーパー</string>
+    <string name="vx_1220" formatted="false">無地用紙</string>
+    <string name="vx_1221" formatted="false">暗記テープ対応の罫線・方眼・コーネル用紙</string>
+    <string name="vx_1222" formatted="false">白い紙</string>
+    <string name="vx_1223" formatted="false">整理タグ</string>
+    <string name="vx_1224" formatted="false">短い説明</string>
+    <string name="vx_1225" formatted="false">自由配置モード有効: 指でノードをドラッグして好きな位置に固定できます！</string>
+    <string name="vx_1226" formatted="false">集中モード</string>
+    <string name="vx_1227" formatted="false">注釈モード</string>
+    <string name="vx_1228" formatted="false">モーション低減モード</string>
+    <string name="vx_1229" formatted="false">ノード移動モード有効</string>
+    <string name="vx_1230" formatted="false">ここにノートを配置</string>
+    <string name="vx_1231" formatted="false">澄んだ整理のひらめき</string>
+    <string name="vx_1232" formatted="false">先にPINまたは生体認証で認証してください</string>
+    <string name="vx_1233" formatted="false">リカバリーキーを生成するには先にロックを解除してください</string>
+    <string name="vx_1234" formatted="false">アプリ内インターネット権限なしで、保管庫（ノート・ツリー・ダイアグラム）を直接 Google Drive に保存します</string>
+    <string name="vx_1235" formatted="false">最初に現在のPINを入力してください</string>
+    <string name="vx_1236" formatted="false">VÆLITH がリマインダーを表示できるよう通知権限を有効にしてください</string>
+    <string name="vx_1237" formatted="false">音声メモを録音するにはマイク権限を許可してください</string>
+    <string name="vx_1238" formatted="false">ツリーの左側</string>
+    <string name="vx_1239" formatted="false">VÆLITH は録音ボタンを押した時だけマイクを使用し、音声メモを端末内の専用ストレージにのみ保存します。インターネット権限はなく、外部サーバーへの送信は一切行いません。</string>
+    <string name="vx_1240" formatted="false">リカバリーキーを使うと、PINを忘れた場合でも保護されたシークレットノートを復元できます。\n\n重要: 端末外の安全な場所に保管してください。PINとリカバリーキーの両方を紛失すると、シークレットノートは二度と復元できません。</string>
+    <string name="vx_1241" formatted="false">アニメーションと物理演算を抑えてバッテリーを節約します</string>
+    <string name="vx_1242" formatted="false">このガイドツアーはいつでも設定からやり直せます</string>
+    <string name="vx_1243" formatted="false">設定からいつでも、インターネット権限なしで Google Drive へ暗号化バックアップを保存できます。</string>
+    <string name="vx_1244" formatted="false">ツリーの右側</string>
+    <string name="vx_1245" formatted="false">1月</string>
+    <string name="vx_1246" formatted="false">7月</string>
+    <string name="vx_1247" formatted="false">毎日</string>
+    <string name="vx_1248" formatted="false">デイリー</string>
+    <string name="vx_1249" formatted="false">デイリー </string>
+    <string name="vx_1250">デイリー %1$s</string>
+    <string name="vx_1251">デイリー %1$s · 目標やひらめきを一瞬で記録</string>
+    <string name="vx_1252" formatted="false">デイリー {{date}}</string>
+    <string name="vx_1253" formatted="false">毎日</string>
+    <string name="vx_1254" formatted="false">6月</string>
+    <string name="vx_1255" formatted="false">1分</string>
+    <string name="vx_1256" formatted="false">15分</string>
+    <string name="vx_1257" formatted="false">5分</string>
+    <string name="vx_1258" formatted="false">⏳ タイムカプセルを開封</string>
+    <string name="vx_1259" formatted="false">⏳ タイムカプセル (+30日)</string>
+    <string name="vx_1260" formatted="false">⏳ 封印されたタイムカプセル</string>
+    <string name="vx_1261" formatted="false">☀️ ライト</string>
+    <string name="vx_1262">☑️ チェックリスト (%1$s / %2$s)</string>
+    <string name="vx_1263">☑️ チェックリスト: %1$s / %2$s 完了</string>
+    <string name="vx_1264" formatted="false">⚔️ スキル</string>
+    <string name="vx_1265" formatted="false">⚡ バイオニック読書 + 折りたたみ</string>
+    <string name="vx_1266" formatted="false">⚡ バイオニック読書 + 折りたたみ: ON</string>
+    <string name="vx_1267" formatted="false">✅ すべてのタスクが完了しました！</string>
+    <string name="vx_1268" formatted="false">✒️ お好みの用紙テンプレートで新しいノートを作成</string>
+    <string name="vx_1269" formatted="false">✨ 答え</string>
+    <string name="vx_1270" formatted="false">✨ アート引用カード (PNG)</string>
+    <string name="vx_1271" formatted="false">✨ ノートのプロパティと整理</string>
+    <string name="vx_1272">🌅 過去の今日 (%1$s)</string>
+    <string name="vx_1273" formatted="false">🌐 球体</string>
+    <string name="vx_1274" formatted="false">🌙 ダーク</string>
+    <string name="vx_1275" formatted="false">🌱 種</string>
+    <string name="vx_1276" formatted="false">🌳 ツリー</string>
+    <string name="vx_1277" formatted="false">🌸 シルバー開花</string>
+    <string name="vx_1278">🌸 おめでとうございます！ツリー報酬を受け取りました (+%1$s XP%2$s)</string>
+    <string name="vx_1279" formatted="false">🌿 苗木</string>
+    <string name="vx_1280" formatted="false">🎧 集中アンビエントサウンド（オフライン対応）</string>
+    <string name="vx_1281" formatted="false">🎨 ノートの色</string>
+    <string name="vx_1282" formatted="false">🏆 ゴールド開花</string>
+    <string name="vx_1283" formatted="false">📊 ビジュアル表作成</string>
+    <string name="vx_1284" formatted="false">📋 Kanban 列</string>
+    <string name="vx_1285" formatted="false">📌 付箋</string>
+    <string name="vx_1286" formatted="false">📑 自動見出し目次</string>
+    <string name="vx_1287" formatted="false">📑 自動目次</string>
+    <string name="vx_1288" formatted="false">📜 セピア</string>
+    <string name="vx_1289" formatted="false">🔒 保管庫はロック中</string>
+    <string name="vx_1290" formatted="false">🔒 プライバシーとタイムカプセル</string>
+    <string name="vx_1291" formatted="false">🔒 保護されたノートのリマインダー</string>
+    <string name="vx_1292" formatted="false">🔒 VÆLITH 保管庫はロック中</string>
+    <string name="vx_1293" formatted="false">🔒 シークレットノート</string>
+    <string name="vx_1294" formatted="false">🔒 保護されたノート</string>
+    <string name="vx_1295" formatted="false">🔓 復号して開く</string>
+    <string name="vx_1296" formatted="false">🔔 リマインダーと通知バー固定</string>
+    <string name="vx_1297">🔖 p.%1$s</string>
+    <string name="vx_1298" formatted="false">🔥 執筆ヒートマップ（12週間）</string>
+    <string name="vx_1299" formatted="false">🔴 レーザー</string>
+    <string name="vx_1300" formatted="false">🔻 逆ピラミッド</string>
+    <string name="vx_1301" formatted="false">🖐️ ペン専用</string>
+    <string name="vx_1302" formatted="false">🖐️ ペン専用: ON</string>
+    <string name="vx_1303" formatted="false">🖐️ ペン専用</string>
+    <string name="vx_1304" formatted="false">🖐️ 指＋ペン</string>
+    <string name="vx_1305" formatted="false">😌 今日の気分</string>
+    <string name="vx_1306">🚀 「%1$s」を移動</string>
+    <string name="vx_1307" formatted="false">🥧 円グラフ</string>
+    <string name="vx_1308" formatted="false">🧠 質問（タップで答えを表示）</string>
+    <string name="vx_1309" formatted="false">🧹 消しゴム</string>
+    <string name="vx_1310" formatted="false">🩹 テープ</string>
+    <string name="vx_1311" formatted="false">🩹 暗記テープ</string>
+    <string name="vx_1312" formatted="false">🪐 太陽系に新しい惑星を作成</string>
+    <string name="vx_1313">🪐 惑星%1$sのサイズ</string>
+    <string name="vx_1314" formatted="false">システム既定</string>
+</resources>

@@ -13,9 +13,13 @@ android {
         applicationId = "com.moryjin.moriyumi"
         minSdk = 24
         targetSdk = 36
-        versionCode = 80000
+        versionCode = 80001
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    androidResources {
+        localeFilters += listOf("en", "ar", "it", "tr", "fr", "de", "zh-rCN", "ja", "es", "pt-rBR", "ru", "ko")
     }
 
     signingConfigs {

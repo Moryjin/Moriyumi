@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.viewmodel
 
+import com.moryjin.moriyumi.core.model.tr
+
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -53,21 +55,21 @@ internal class BackupAndImportCoordinator(
                     lower.endsWith(".docx") || mime.contains("wordprocessingml") -> {
                         appContext.contentResolver.openInputStream(uri)?.use { stream ->
                             MoriyumiDocxEngine.importDocx(stream, fileName).getOrThrow()
-                        } ?: error("تعذر قراءة ملف Word")
+                        } ?: error(tr("تعذر قراءة ملف Word"))
                     }
                     lower.endsWith(".pdf") || mime.contains("pdf") -> {
                         val size = queryUriSizeBytes(uri)
-                        require(size <= MAX_IMPORT_PDF_BYTES) { "حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)" }
+                        require(size <= MAX_IMPORT_PDF_BYTES) { tr("حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)") }
                         appContext.contentResolver.openInputStream(uri)?.use { stream ->
                             MoriyumiPdfEngine.importPdfText(appContext, stream, fileName).getOrThrow()
-                        } ?: error("تعذر قراءة ملف PDF")
+                        } ?: error(tr("تعذر قراءة ملف PDF"))
                     }
                     else -> {
                         val size = queryUriSizeBytes(uri)
-                        require(size <= MAX_IMPORT_TEXT_BYTES) { "حجم الملف النصي يتجاوز الحد الآمن (15 ميجابايت)" }
+                        require(size <= MAX_IMPORT_TEXT_BYTES) { tr("حجم الملف النصي يتجاوز الحد الآمن (15 ميجابايت)") }
                         val rawBytes = appContext.contentResolver.openInputStream(uri)?.use { stream ->
                             readBoundedBytes(stream, MAX_IMPORT_TEXT_BYTES)
-                        } ?: error("تعذر قراءة الملف النصي")
+                        } ?: error(tr("تعذر قراءة الملف النصي"))
                         MoriyumiMarkdownVaultEngine.importMarkdownSafe(fileName, rawBytes).getOrThrow()
                     }
                 }
@@ -145,7 +147,7 @@ internal class BackupAndImportCoordinator(
         runCatching {
             val trimmed = payload.trim()
             val plain = if (trimmed.startsWith("MYV3:") || trimmed.startsWith("MYV2:")) {
-                require(!passphrase.isNullOrBlank()) { "هذه النسخة مشفّرة وتتطلب كلمة المرور" }
+                require(!passphrase.isNullOrBlank()) { tr("هذه النسخة مشفّرة وتتطلب كلمة المرور") }
                 MoriyumiSecurityEngine.decryptAesGcmHex(trimmed, passphrase).getOrThrow()
             } else {
                 payload
@@ -170,15 +172,15 @@ internal class BackupAndImportCoordinator(
         var outFile: File? = null
         runCatching {
             val reportedSize = queryUriSizeBytes(sourceUri)
-            require(reportedSize <= MAX_IMPORT_IMAGE_BYTES) { "حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)" }
+            require(reportedSize <= MAX_IMPORT_IMAGE_BYTES) { tr("حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)") }
             val mediaDir = File(appContext.filesDir, "moriyumi_media").apply { mkdirs() }
             val buf = ByteArray(16 * 1024)
             var totalBytes = 0L
             appContext.contentResolver.openInputStream(sourceUri)?.use { input ->
                 val firstRead = input.read(buf)
-                require(firstRead > 0) { "ملف الصورة فارغ" }
+                require(firstRead > 0) { tr("ملف الصورة فارغ") }
                 val detected = ImageSafetyValidator.detectImageFormat(buf, firstRead)
-                    ?: error("صيغة الملف ليست صورة مدعومة")
+                    ?: error(tr("صيغة الملف ليست صورة مدعومة"))
                 val target = File(
                     mediaDir,
                     "img_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}.${detected.extension}",
@@ -192,7 +194,7 @@ internal class BackupAndImportCoordinator(
                         if (read <= 0) break
                         totalBytes += read
                         if (totalBytes > MAX_IMPORT_IMAGE_BYTES) {
-                            error("حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)")
+                            error(tr("حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)"))
                         }
                         output.write(buf, 0, read)
                     }
@@ -217,7 +219,7 @@ internal class BackupAndImportCoordinator(
         val attachment = NoteAttachment(
             id = UUID.randomUUID().toString(),
             type = AttachmentType.IMAGE,
-            name = "صورة مرفقة",
+            name = tr("صورة مرفقة"),
             uri = localPath,
             sizeBytes = sizeBytes,
         )
@@ -285,7 +287,7 @@ internal class BackupAndImportCoordinator(
                 }
             }
         }
-        return uri.lastPathSegment?.substringAfterLast('/') ?: "مستند_مستورد.md"
+        return uri.lastPathSegment?.substringAfterLast('/') ?: tr("مستند_مستورد.md")
     }
 
     private fun queryUriSizeBytes(uri: Uri): Long {
@@ -308,7 +310,7 @@ internal class BackupAndImportCoordinator(
             val read = input.read(buf)
             if (read <= 0) break
             total += read
-            require(total <= maxBytes) { "حجم الملف النصي يتجاوز الحد الآمن" }
+            require(total <= maxBytes) { tr("حجم الملف النصي يتجاوز الحد الآمن") }
             baos.write(buf, 0, read)
         }
         return baos.toByteArray()

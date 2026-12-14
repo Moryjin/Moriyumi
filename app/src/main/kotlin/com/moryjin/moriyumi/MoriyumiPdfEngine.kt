@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Paint
@@ -39,7 +42,7 @@ object MoriyumiPdfEngine {
             if (b != -1) {
                 bytesRead++
                 if (bytesRead > maxBytes) {
-                    throw IllegalArgumentException("حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)")
+                    throw IllegalArgumentException(tr("حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)"))
                 }
             }
             return b
@@ -50,7 +53,7 @@ object MoriyumiPdfEngine {
             if (n > 0) {
                 bytesRead += n
                 if (bytesRead > maxBytes) {
-                    throw IllegalArgumentException("حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)")
+                    throw IllegalArgumentException(tr("حجم ملف PDF يتجاوز الحد الآمن (50 ميجابايت)"))
                 }
             }
             return n
@@ -59,9 +62,9 @@ object MoriyumiPdfEngine {
 
     fun validatePdfHeader(headerBytes: ByteArray, length: Int = headerBytes.size): Result<Unit> = runCatching {
         val len = length.coerceAtMost(headerBytes.size)
-        require(len >= 5) { "ملف PDF تالف أو فارغ" }
+        require(len >= 5) { tr("ملف PDF تالف أو فارغ") }
         val head = String(headerBytes, 0, len.coerceAtMost(1024), Charsets.ISO_8859_1)
-        require(head.contains("%PDF-")) { "الملف ليس مستند PDF صالحاً (ترويسة %PDF- مفقودة)" }
+        require(head.contains("%PDF-")) { tr("الملف ليس مستند PDF صالحاً (ترويسة %PDF- مفقودة)") }
     }
 
     @Volatile
@@ -93,10 +96,10 @@ object MoriyumiPdfEngine {
 
         PDDocument.load(pushback).use { doc ->
             if (doc.isEncrypted) {
-                error("ملف PDF محمي بكلمة مرور ولا يمكن استخراج نصه مباشرة")
+                error(tr("ملف PDF محمي بكلمة مرور ولا يمكن استخراج نصه مباشرة"))
             }
             val pageCount = doc.numberOfPages.coerceAtLeast(0)
-            if (pageCount == 0) error("ملف PDF لا يحتوي على صفحات")
+            if (pageCount == 0) error(tr("ملف PDF لا يحتوي على صفحات"))
 
             val stripper = PDFTextStripper().apply {
                 sortByPosition = true
@@ -109,18 +112,18 @@ object MoriyumiPdfEngine {
                 val pageText = stripper.getText(doc).trim()
                 if (pageText.isNotEmpty()) {
                     if (sb.length + pageText.length > MAX_OUTPUT_CHARS) {
-                        error("النص المستخرج من ملف PDF يتجاوز الحد الآمن (${MAX_OUTPUT_CHARS} حرف)")
+                        error(trf("النص المستخرج من ملف PDF يتجاوز الحد الآمن (%1\$s حرف)", MAX_OUTPUT_CHARS))
                     }
                     if (sb.isNotEmpty()) sb.append("\n\n")
                     if (pageCount > 1) {
-                        sb.append("## صفحة ").append(p).append("\n\n")
+                        sb.append(tr("## صفحة ")).append(p).append("\n\n")
                     }
                     sb.append(pageText)
                 }
             }
             val extracted = sb.toString().trim()
             require(extracted.isNotEmpty()) {
-                "ملف PDF يحتوي على صور ممسوحة ضوئياً فقط ولا يوجد به نص قابل للاستخراج (يمكنك فتحه داخل عارض PDF المدمج)"
+                tr("ملف PDF يحتوي على صور ممسوحة ضوئياً فقط ولا يوجد به نص قابل للاستخراج (يمكنك فتحه داخل عارض PDF المدمج)")
             }
             val cleanTitle = fallbackTitle
                 .removeSuffix(".pdf")

@@ -35,7 +35,7 @@
 
 **Core Pillars:**
 - **Zero-Network Privacy:** VÆLITH does not request the Android `INTERNET` permission. Your notes, attachments, and voice memos never leave your device.
-- **Hardware-Backed Secret Notes:** Authenticated `AES-256-GCM` encryption protected by `AndroidKeyStore`, `PBKDF2-HMAC-SHA256` PIN derivation, biometric unlock, `FLAG_SECURE`, and redacted local reminder notifications.
+- **Hardware-Backed Secret Notes:** Authenticated `AES-256-GCM` encryption protected by `AndroidKeyStore`, `PBKDF2-HMAC-SHA256` PIN derivation, biometric unlock, Recents screen protection on Android 13+ while locked, and redacted local reminder notifications.
 - **Complete Knowledge Studio:** Rich Markdown editor, folders, tags, checklists, Kanban board, calendar journal, Ink Notebook, PDF annotations, Diagram Studio, Idea Forest, Knowledge Graph, Solar System workspace, and spaced-repetition flashcards.
 - **Full Ownership:** Encrypted `MYV3` backups (backward-compatible with `MYV2`), local `SAF` folder sync, and clean Markdown / Obsidian export.
 

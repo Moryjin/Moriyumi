@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.core.security
 
+import com.moryjin.moriyumi.core.model.tr
+
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -196,22 +198,22 @@ object MoriyumiSecurityEngine {
      */
     fun decryptAesGcmHex(envelope: String, passphrase: String): Result<String> = runCatching {
         val trimmed = envelope.trim()
-        require(trimmed.length <= MAX_ENVELOPE_CHARS) { "حجم النسخة المشفّرة يتجاوز الحد الآمن" }
+        require(trimmed.length <= MAX_ENVELOPE_CHARS) { tr("حجم النسخة المشفّرة يتجاوز الحد الآمن") }
         val parts = trimmed.split(":")
         when {
             parts.size == 5 && parts[0] == "MYV3" -> {
                 val iters = parts[1].toIntOrNull()
-                    ?: error("معامل اشتقاق المفتاح غير صالح")
+                    ?: error(tr("معامل اشتقاق المفتاح غير صالح"))
                 require(iters in MIN_ALLOWED_ITERATIONS..MAX_ALLOWED_ITERATIONS) {
-                    "عدد دورات KDF خارج النطاق الآمن"
+                    tr("عدد دورات KDF خارج النطاق الآمن")
                 }
                 val saltHex = parts[2]
                 val saltBytes = saltHex.hexToBytes()
-                require(saltBytes.size in 16..64) { "طول الملح غير صالح" }
+                require(saltBytes.size in 16..64) { tr("طول الملح غير صالح") }
                 val iv = parts[3].hexToBytes()
-                require(iv.size == GCM_IV_LEN) { "طول IV غير صالح" }
+                require(iv.size == GCM_IV_LEN) { tr("طول IV غير صالح") }
                 val ciphertext = parts[4].hexToBytes()
-                require(ciphertext.size >= GCM_MIN_CIPHERTEXT_BYTES) { "النص المشفر تالف أو ناقص" }
+                require(ciphertext.size >= GCM_MIN_CIPHERTEXT_BYTES) { tr("النص المشفر تالف أو ناقص") }
 
                 val keyBytes = derivePbkdf2Bytes("MYV3-BACKUP:$passphrase", saltHex, iters)
                 try {
@@ -227,11 +229,11 @@ object MoriyumiSecurityEngine {
             parts.size == 4 && parts[0] == "MYV2" -> {
                 val saltHex = parts[1]
                 val saltBytes = saltHex.hexToBytes()
-                require(saltBytes.size in 8..64) { "طول الملح غير صالح" }
+                require(saltBytes.size in 8..64) { tr("طول الملح غير صالح") }
                 val iv = parts[2].hexToBytes()
-                require(iv.size == GCM_IV_LEN) { "طول IV غير صالح" }
+                require(iv.size == GCM_IV_LEN) { tr("طول IV غير صالح") }
                 val ciphertext = parts[3].hexToBytes()
-                require(ciphertext.size >= GCM_MIN_CIPHERTEXT_BYTES) { "النص المشفر تالف أو ناقص" }
+                require(ciphertext.size >= GCM_MIN_CIPHERTEXT_BYTES) { tr("النص المشفر تالف أو ناقص") }
 
                 val keyBytes = derivePbkdf2Bytes(passphrase, saltHex, PBKDF2_ITERATIONS_LEGACY)
                 try {
@@ -242,7 +244,7 @@ object MoriyumiSecurityEngine {
                     wipe(keyBytes)
                 }
             }
-            else -> error("تنسيق النسخة المشفّرة غير صالح")
+            else -> error(tr("تنسيق النسخة المشفّرة غير صالح"))
         }
     }
 
@@ -337,7 +339,7 @@ object MoriyumiSecurityEngine {
 
     fun deriveRecoveryKek(recoveryKey: String, saltHex: String): ByteArray {
         val normalized = recoveryKey.uppercase().replace("-", "").replace(" ", "").trim()
-        require(normalized.length >= 16) { "مفتاح الاسترداد غير صالح" }
+        require(normalized.length >= 16) { tr("مفتاح الاسترداد غير صالح") }
         return derivePbkdf2Bytes("VAELITH-RECOVERY:$normalized", saltHex, PBKDF2_ITERATIONS_V3)
     }
 

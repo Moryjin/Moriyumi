@@ -3,7 +3,7 @@
     android:id="@+id/widget_sticky_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="rtl">
+    android:layoutDirection="locale">
 
     <ImageView
         android:id="@+id/widget_sticky_bg"
@@ -32,7 +32,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="ملاحظة لاصقة"
+                android:text="@string/widget_sticky_title_default"
                 android:textColor="#F8FAFC"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -43,7 +43,7 @@
                 android:id="@+id/widget_sticky_badge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="📌 لاصقة"
+                android:text="@string/widget_sticky_badge_default"
                 android:textColor="#7BE3FF"
                 android:textSize="11sp"
                 android:textStyle="bold"
@@ -56,7 +56,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:layout_marginTop="8dp"
-            android:text="ثبّت أي ملاحظة ملونة أو قائمة مهام"
+            android:text="@string/widget_sticky_body_default"
             android:textColor="#D8E8F8"
             android:textSize="12.5sp"
             android:lineSpacingExtra="3dp"

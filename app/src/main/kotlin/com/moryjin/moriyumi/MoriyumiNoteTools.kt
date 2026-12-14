@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -42,7 +44,7 @@ object MoriyumiNoteTools {
             ChecklistLineItem(
                 lineIndex = index,
                 checked = checked,
-                label = label.ifEmpty { "مهمة بدون عنوان" },
+                label = label.ifEmpty { tr("مهمة بدون عنوان") },
             )
         }
     }
@@ -60,7 +62,7 @@ object MoriyumiNoteTools {
     }
 
     fun exportMarkdown(title: String, content: String): String {
-        val cleanTitle = title.trim().ifEmpty { "ملاحظة بدون عنوان" }
+        val cleanTitle = title.trim().ifEmpty { tr("ملاحظة بدون عنوان") }
         return "# $cleanTitle\n\n${content.trim()}\n"
     }
 
@@ -68,7 +70,7 @@ object MoriyumiNoteTools {
      * Strips Markdown syntax cleanly while preserving Arabic RTL prose, headings, and lists for .txt export.
      */
     fun exportPlainText(title: String, content: String): String {
-        val cleanTitle = title.trim().ifEmpty { "ملاحظة بدون عنوان" }
+        val cleanTitle = title.trim().ifEmpty { tr("ملاحظة بدون عنوان") }
         val stripped = content
             .replace("\r\n", "\n")
             .lines()
@@ -155,7 +157,7 @@ object MoriyumiNoteTools {
             context = context,
             file = file,
             mimeType = "application/json",
-            chooserTitle = "حفظ النسخة الاحتياطية في Google Drive",
+            chooserTitle = tr("حفظ النسخة الاحتياطية في Google Drive"),
             targetPackage = "com.google.android.apps.docs",
         ).getOrThrow()
     }
@@ -310,7 +312,7 @@ object MoriyumiNoteTools {
             textSize = 10f
         }
 
-        val cleanTitle = title.trim().ifEmpty { "ملاحظة Moriyumi" }
+        val cleanTitle = title.trim().ifEmpty { tr("ملاحظة Moriyumi") }
         val paragraphs = content.replace("\r\n", "\n").split("\n")
 
         var pageNum = 1

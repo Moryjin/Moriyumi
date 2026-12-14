@@ -52,4 +52,14 @@
   2. تنظيف أي فهارس قديمة غير معلنة عبر `DROP INDEX IF EXISTS` في الترقية.
   3. إلزامية اختبار `MoriyumiMigrationContractTest` داخل `:core:database` الذي يفحص جميع جمل `SQL` في الهجرات ضد حقول وفهارس `@Entity` في كل تشغيل `CI`.
 
+---
+
+## 6. خطأ `ART VerifyError` (`copy1 v12<-v281`) عند تضخّم دالة `@Composable` ضخمة بعد تغليف النصوص
+
+- **الخطأ / الملاحظة (`Mistake`)**: انهار التطبيق عند فتح شاشة المحرر (`NoteEditorScreen`) على محاكي أندرويد برسالة `java.lang.VerifyError: copy1 v12<-v281 type=Reference: Composer`.
+- **السبب الجذري (`Root Cause`)**: احتوت دالة `NoteEditorScreen` الواحدة على أكثر من `2,000` سطر؛ وعند تغليف عشرات النصوص الثابتة باستدعاءات `tr(...)` / `trf(...)`، تجاوز عدد سجلات `DEX` المحلية للدالة عتبة `v256` (`v281`) مما أدى لرفض `ART` للتحقق من الدالة وقت التشغيل.
+- **بروتوكول الوقاية (`Future Prevention Protocol`)**:
+  1. تفكيك أي دالة `@Composable` كبيرة إلى دوال فرعية متماسكة (`NoteEditorPropertiesSection`, `NoteEditorFormattingRibbon`, إلخ) لإبقاء عدد السجلات المحلية منخفضاً وتسريع إعادة التركيب.
+  2. اختبار فتح الشاشات الرئيسية فعلياً على المحاكي + إجراء فحص بصري للّقطات (`Visual QA`) قبل أي إصدار لمتجر `Google Play`.
+
 </div>

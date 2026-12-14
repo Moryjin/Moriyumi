@@ -14,7 +14,7 @@ object MoriyumiReleaseInfo {
     const val TAGLINE_AR: String = "ما وراء المألوف"
     const val LEGACY_NAME: String = "Moriyumi"
     const val VERSION_NAME: String = "1.0.0"
-    const val VERSION_CODE: Int = 80000
+    const val VERSION_CODE: Int = 80001
     const val CODENAME_AR: String = "رين"
     const val CODENAME_EN: String = "Ren"
     const val DISPLAY_TAG_AR: String = "VÆLITH v1.0.0 «رين»"
@@ -140,7 +140,7 @@ data class NoteSummary(
     val cachedChecklistTotal: Int = 0,
 ) {
     val displayTitle: String
-        get() = if (isSecretLocked) "🔒 ملاحظة سرّية" else deriveDisplayTitle(title, excerpt)
+        get() = if (isSecretLocked) tr("🔒 ملاحظة سرّية") else deriveDisplayTitle(title, excerpt)
 }
 
 @Serializable
@@ -398,6 +398,8 @@ data class MoriyumiSettings(
     val pinLockoutUntilElapsedMs: Long = 0L,
     val pinUpgradeRecommended: Boolean = false,
     val recoveryKeyEnabled: Boolean = false,
+    // v1.0.1 Global Multilingual Support (12 languages + System Default)
+    val appLanguage: String = VaelithLanguage.SYSTEM.tag,
 )
 
 @Serializable
@@ -436,7 +438,7 @@ fun deriveDisplayTitle(explicitTitle: String, content: String): String {
         .map { it.trim().trimStart('#', '>', '-', '*', ' ', '\t') }
         .firstOrNull { it.isNotBlank() }
         .orEmpty()
-    return firstLine.take(64).ifBlank { "ملاحظة جديدة" }
+    return firstLine.take(64).ifBlank { tr("ملاحظة جديدة") }
 }
 
 fun estimateReadingTimeMinutes(text: String): Int {

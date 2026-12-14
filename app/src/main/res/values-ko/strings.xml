@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · 빠른 노트</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · 아이디어 숲 &amp; 스킬 트리</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · 3D 태양계 &amp; 지구</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · 컬러 스티커 노트</string>
+    <string name="shortcut_new_note_short" formatted="false">빠른 노트</string>
+    <string name="shortcut_new_note_long" formatted="false">새 텍스트 노트 만들기</string>
+    <string name="shortcut_checklist_short" formatted="false">체크리스트</string>
+    <string name="shortcut_checklist_long" formatted="false">대화형 체크리스트 만들기</string>
+    <string name="shortcut_ink_short" formatted="false">잉크 노트</string>
+    <string name="shortcut_ink_long" formatted="false">손글씨 노트북 열기</string>
+    <string name="shortcut_calendar_short" formatted="false">캘린더</string>
+    <string name="shortcut_calendar_long" formatted="false">노트 및 할 일 캘린더 열기</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH</string>
+    <string name="widget_planet_title_default" formatted="false">3D 지식 코스모스</string>
+    <string name="widget_planet_preview_desc" formatted="false">지식 코스모스 미리보기</string>
+    <string name="widget_planet_subtitle_default" formatted="false">노드 0개 · 링크 0개</string>
+    <string name="widget_quick_stats_default" formatted="false">보관함에 기록할 준비가 되었습니다</string>
+    <string name="widget_quick_new_btn" formatted="false">+ 새 노트</string>
+    <string name="widget_sticky_title_default" formatted="false">스티커 노트</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 스티커</string>
+    <string name="widget_sticky_body_default" formatted="false">컬러 노트나 체크리스트를 고정하세요</string>
+    <string name="widget_tree_title_default" formatted="false">아이디어 트리</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 씨앗</string>
+    <string name="widget_tree_preview_desc" formatted="false">아이디어 트리 미리보기</string>
+    <string name="widget_tree_subtitle_default" formatted="false">탭하여 VÆLITH 아이디어 숲 열기</string>
+</resources>

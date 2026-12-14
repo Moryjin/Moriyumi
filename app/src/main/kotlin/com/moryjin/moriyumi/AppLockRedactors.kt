@@ -2,6 +2,7 @@ package com.moryjin.moriyumi
 
 import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
+import com.moryjin.moriyumi.core.model.tr
 
 /**
  * Pure, testable content redactors enforcing Stage 3P (P3-03):
@@ -22,7 +23,7 @@ object NotificationRedactor {
         val isSealedCapsule = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
         val isPrivate = appLockEnabled || note.isSecretLocked || isSealedCapsule
         if (isPrivate) {
-            return LOCKED_REMINDER_TITLE to LOCKED_REMINDER_PREVIEW
+            return tr(LOCKED_REMINDER_TITLE) to tr(LOCKED_REMINDER_PREVIEW)
         }
         val title = deriveDisplayTitle(note.title, note.content)
         val preview = note.content.trim().take(160)
@@ -37,7 +38,7 @@ object NotificationRedactor {
         val isSealed = (note.timeCapsuleUnlockAtMs ?: 0L) > nowMs
         val isPrivate = appLockEnabled || note.isSecretLocked || isSealed
         if (isPrivate) {
-            return LOCKED_PIN_TITLE to LOCKED_PIN_PREVIEW
+            return tr(LOCKED_PIN_TITLE) to tr(LOCKED_PIN_PREVIEW)
         }
         val title = deriveDisplayTitle(note.title, note.content)
         val body = if (note.checklistItems.isNotEmpty()) {
@@ -76,9 +77,9 @@ object WidgetRedactor {
             return StickyWidgetPayload(
                 isRedacted = true,
                 noteId = null,
-                title = LOCKED_WIDGET_TITLE,
-                body = LOCKED_WIDGET_BODY,
-                badge = LOCKED_WIDGET_BADGE,
+                title = tr(LOCKED_WIDGET_TITLE),
+                body = tr(LOCKED_WIDGET_BODY),
+                badge = tr(LOCKED_WIDGET_BADGE),
                 colorHex = "#A78BFA",
             )
         }

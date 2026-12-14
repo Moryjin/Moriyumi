@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi.core.data
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 /**
  * Stage 3P (P3-07): Magic-byte image format verification and pixel-dimension decompression-bomb
  * protection (pure Kotlin so JVM tests and Android runtime share identical bounds).
@@ -63,13 +66,13 @@ object ImageSafetyValidator {
     }
 
     fun validateImageDimensions(width: Int, height: Int): Result<Unit> = runCatching {
-        require(width > 0 && height > 0) { "أبعاد الصورة غير صالحة أو الملف تالف" }
+        require(width > 0 && height > 0) { tr("أبعاد الصورة غير صالحة أو الملف تالف") }
         require(width <= MAX_IMAGE_DIMENSION && height <= MAX_IMAGE_DIMENSION) {
-            "أبعاد الصورة تتجاوز الحد الآمن (${MAX_IMAGE_DIMENSION}×${MAX_IMAGE_DIMENSION})"
+            trf("أبعاد الصورة تتجاوز الحد الآمن (%1\$s×%2\$s)", MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION)
         }
         val pixels = width.toLong() * height.toLong()
         require(pixels <= MAX_IMAGE_PIXELS) {
-            "دقة الصورة تتجاوز الحد الآمن للذاكرة (16 ميجابكسل)"
+            tr("دقة الصورة تتجاوز الحد الآمن للذاكرة (16 ميجابكسل)")
         }
     }
 
@@ -101,10 +104,10 @@ object ImageSafetyValidator {
     }
 
     fun validateImageBytes(bytes: ByteArray): Result<DetectedImageFormat> = runCatching {
-        require(bytes.isNotEmpty()) { "ملف الصورة فارغ" }
-        require(bytes.size.toLong() <= MAX_IMAGE_BYTES) { "حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)" }
+        require(bytes.isNotEmpty()) { tr("ملف الصورة فارغ") }
+        require(bytes.size.toLong() <= MAX_IMAGE_BYTES) { tr("حجم الصورة يتجاوز الحد المسموح (25 ميجابايت)") }
         val format = detectImageFormat(bytes)
-            ?: error("صيغة الملف ليست صورة مدعومة (PNG / JPEG / WebP / GIF)")
+            ?: error(tr("صيغة الملف ليست صورة مدعومة (PNG / JPEG / WebP / GIF)"))
         val dims = parseHeaderDimensions(bytes)
         if (dims != null) {
             validateImageDimensions(dims.first, dims.second).getOrThrow()

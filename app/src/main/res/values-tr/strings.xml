@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" formatted="false">VÆLITH</string>
+    <string name="widget_quick_label" formatted="false">VÆLITH · Hızlı Not</string>
+    <string name="widget_tree_label" formatted="false">VÆLITH · Fikir Ormanı ve Beceri Ağacı</string>
+    <string name="widget_planet_label" formatted="false">VÆLITH · 3D Güneş Sistemi ve Dünya</string>
+    <string name="widget_sticky_label" formatted="false">VÆLITH · Renkli Yapışkan Not</string>
+    <string name="shortcut_new_note_short" formatted="false">Hızlı Not</string>
+    <string name="shortcut_new_note_long" formatted="false">Yeni metin notu oluştur</string>
+    <string name="shortcut_checklist_short" formatted="false">Yapılacaklar</string>
+    <string name="shortcut_checklist_long" formatted="false">Etkileşimli kontrol listesi oluştur</string>
+    <string name="shortcut_ink_short" formatted="false">Mürekkep</string>
+    <string name="shortcut_ink_long" formatted="false">El yazısı ve kağıt defterini aç</string>
+    <string name="shortcut_calendar_short" formatted="false">Takvim</string>
+    <string name="shortcut_calendar_long" formatted="false">Not ve görev takvimini aç</string>
+    <string name="widget_brand_badge" formatted="false">VÆLITH</string>
+    <string name="widget_planet_title_default" formatted="false">3D Bilgi Evreni</string>
+    <string name="widget_planet_preview_desc" formatted="false">Bilgi evreni önizlemesi</string>
+    <string name="widget_planet_subtitle_default" formatted="false">0 düğüm · 0 bilgi bağlantısı</string>
+    <string name="widget_quick_stats_default" formatted="false">Kasanız yazmaya hazır</string>
+    <string name="widget_quick_new_btn" formatted="false">+ Yeni Not</string>
+    <string name="widget_sticky_title_default" formatted="false">Yapışkan Not</string>
+    <string name="widget_sticky_badge_default" formatted="false">📌 Yapışkan</string>
+    <string name="widget_sticky_body_default" formatted="false">Renkli not veya yapılacaklar listesi sabitleyin</string>
+    <string name="widget_tree_title_default" formatted="false">Fikir Ağacı</string>
+    <string name="widget_tree_badge_default" formatted="false">🌱 Tohum</string>
+    <string name="widget_tree_preview_desc" formatted="false">Fikir ağacı önizlemesi</string>
+    <string name="widget_tree_subtitle_default" formatted="false">VÆLITH Fikir Ormanını açmak için dokunun</string>
+</resources>

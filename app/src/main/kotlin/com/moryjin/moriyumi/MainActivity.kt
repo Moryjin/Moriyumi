@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -14,14 +17,17 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.biometric.BiometricPrompt
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -55,6 +61,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -128,8 +135,16 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(
+            applicationContext,
+            com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.readSavedLanguageTag(applicationContext),
+        )
         vm = ViewModelProvider(this)[MoriyumiViewModel::class.java]
         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             MoriyumiNoteTools.cleanupStaleExportCache(cacheDir)
@@ -167,11 +182,33 @@ class MainActivity : FragmentActivity() {
                 )
             }
 
+            val effectiveLanguage = remember(settings.appLanguage) {
+                com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(applicationContext, settings.appLanguage)
+            }
+
             MoriyumiAppTheme(
                 mode = settings.themeMode,
                 reduceMotion = settings.reduceMotion,
+                languageTag = effectiveLanguage.tag,
             ) {
-                if (!isSettingsLoaded) {
+                val rootStage = when {
+                    !isSettingsLoaded -> 0
+                    isLocked -> 1
+                    else -> 2
+                }
+                AnimatedContent(
+                    targetState = rootStage,
+                    transitionSpec = {
+                        if (settings.reduceMotion) {
+                            fadeIn(tween(100)) togetherWith fadeOut(tween(100))
+                        } else {
+                            (fadeIn(tween(240, easing = MoriyumiMotion.EaseOut)) + scaleIn(initialScale = 0.985f, animationSpec = tween(240, easing = MoriyumiMotion.EaseOut)))
+                                .togetherWith(fadeOut(tween(160, easing = MoriyumiMotion.EaseOut)))
+                        }
+                    },
+                    label = "rootStageReveal",
+                ) { stageCode ->
+                if (stageCode == 0) {
                     // VÆLITH Architectural Splash (also enforces SEC-07 cold-start lock hold)
                     val c = MoriyumiTheme.colors
                     Box(
@@ -204,7 +241,7 @@ class MainActivity : FragmentActivity() {
                             )
                         }
                     }
-                } else if (isLocked) {
+                } else if (stageCode == 1) {
                     LockScreenOverlay(
                         biometricEnabled = settings.biometricEnabled,
                         recoveryKeyEnabled = settings.recoveryKeyEnabled,
@@ -224,6 +261,7 @@ class MainActivity : FragmentActivity() {
                         pendingSharedTextTrigger = pendingSharedTextTrigger,
                         pendingSharedImageTrigger = pendingSharedImageTrigger,
                     )
+                }
                 }
             }
         }
@@ -259,7 +297,7 @@ class MainActivity : FragmentActivity() {
                     ).onSuccess { (safeText, safeSubject) ->
                         pendingSharedTextTrigger = ((pendingSharedTextTrigger?.first ?: 0) + 1) to (safeText to safeSubject)
                     }.onFailure { err ->
-                        Toast.makeText(this, err.message ?: "تعذر قبول النص المشارك", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, err.message ?: tr("تعذر قبول النص المشارك"), Toast.LENGTH_SHORT).show()
                     }
                 } else if (mime.startsWith("image/", ignoreCase = true)) {
                     @Suppress("DEPRECATION")
@@ -275,7 +313,7 @@ class MainActivity : FragmentActivity() {
                         ).onSuccess {
                             pendingSharedImageTrigger = ((pendingSharedImageTrigger?.first ?: 0) + 1) to imgUri
                         }.onFailure { err ->
-                            Toast.makeText(this, err.message ?: "تعذر قبول الصورة المشاركة", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, err.message ?: tr("تعذر قبول الصورة المشاركة"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -339,9 +377,9 @@ class MainActivity : FragmentActivity() {
                 },
             )
             val info = BiometricPrompt.PromptInfo.Builder()
-                .setTitle("فتح خزنة VÆLITH")
-                .setSubtitle("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك")
-                .setNegativeButtonText("استخدام الرمز السري")
+                .setTitle(tr("فتح خزنة VÆLITH"))
+                .setSubtitle(tr("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك"))
+                .setNegativeButtonText(tr("استخدام الرمز السري"))
                 .build()
             runCatching {
                 if (decryptCipher != null) {
@@ -399,14 +437,14 @@ private fun MoriyumiShell(
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            Toast.makeText(shellContext, "جارٍ استيراد المستند...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(shellContext, tr("جارٍ استيراد المستند..."), Toast.LENGTH_SHORT).show()
             vm.importDocumentFromUri(uri, vm.selectedFolderFilter.value)
                 .onSuccess { (noteId, importedTitle) ->
-                    Toast.makeText(shellContext, "تم استيراد «$importedTitle» بنجاح!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(shellContext, trf("تم استيراد «%1\$s» بنجاح!", importedTitle), Toast.LENGTH_SHORT).show()
                     openNoteRoute(noteId)
                 }
                 .onFailure { err ->
-                    Toast.makeText(shellContext, err.message ?: "تعذر استيراد الملف", Toast.LENGTH_LONG).show()
+                    Toast.makeText(shellContext, err.message ?: tr("تعذر استيراد الملف"), Toast.LENGTH_LONG).show()
                 }
         }
     }
@@ -453,7 +491,7 @@ private fun MoriyumiShell(
     LaunchedEffect(pendingSharedTextTrigger) {
         val payload = pendingSharedTextTrigger?.second ?: return@LaunchedEffect
         val id = vm.createNoteFromSharedText(payload.first, payload.second)
-        Toast.makeText(shellContext, "تم التقاط النص المشترك داخل فاليث", Toast.LENGTH_SHORT).show()
+        Toast.makeText(shellContext, tr("تم التقاط النص المشترك داخل فاليث"), Toast.LENGTH_SHORT).show()
         openNoteRoute(id)
     }
 
@@ -461,7 +499,7 @@ private fun MoriyumiShell(
         val imgUri = pendingSharedImageTrigger?.second ?: return@LaunchedEffect
         val id = vm.createOrAttachSharedImage(imgUri)
         if (id != null) {
-            Toast.makeText(shellContext, "تم حفظ الصورة محلياً داخل ملاحظة جديدة", Toast.LENGTH_SHORT).show()
+            Toast.makeText(shellContext, tr("تم حفظ الصورة محلياً داخل ملاحظة جديدة"), Toast.LENGTH_SHORT).show()
             openNoteRoute(id)
         }
     }
@@ -491,6 +529,9 @@ private fun MoriyumiShell(
         drawerState.targetValue == DrawerValue.Open ||
         drawerState.isAnimationRunning
 
+    val activeLocaleKey = com.moryjin.moriyumi.core.ui.i18n.LocalVaelithLanguage.current
+
+    key(activeLocaleKey) {
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = currentRoute in topRoutes,
@@ -609,7 +650,7 @@ private fun MoriyumiShell(
                                             )
                                         } else {
                                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                                Text("اختر ملاحظة من القائمة أو أنشئ ملاحظة جديدة", style = MaterialTheme.typography.titleMedium, color = c.muted)
+                                                Text(tr("اختر ملاحظة من القائمة أو أنشئ ملاحظة جديدة"), style = MaterialTheme.typography.titleMedium, color = c.muted)
                                             }
                                         }
                                     }
@@ -740,13 +781,13 @@ private fun MoriyumiShell(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "فتحت شارة جديدة: ${sticker.nameAr} (+${sticker.rarity.xpBonus} XP)",
+                                    text = trf("فتحت شارة جديدة: %1\$s (+%2\$s XP)", tr(sticker.nameAr), sticker.rarity.xpBonus),
                                     style = MaterialTheme.typography.titleSmall,
                                     color = c.primary,
                                     modifier = Modifier.weight(1f),
                                 )
                                 TextButton(onClick = { vm.dismissStickerBanner() }) {
-                                    Text("رائع", color = c.foreground)
+                                    Text(tr("رائع"), color = c.foreground)
                                 }
                             }
                         }
@@ -776,7 +817,7 @@ private fun MoriyumiShell(
                                     modifier = Modifier.weight(1f),
                                 )
                                 TextButton(onClick = { vm.dismissDailyGoalBanner() }) {
-                                    Text("ممتاز", color = c.foreground)
+                                    Text(tr("ممتاز"), color = c.foreground)
                                 }
                             }
                         }
@@ -846,5 +887,6 @@ private fun MoriyumiShell(
             vm = vm,
             onFinishTour = {},
         )
+    }
     }
 }

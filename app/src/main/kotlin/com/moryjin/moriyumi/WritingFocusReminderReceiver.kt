@@ -1,5 +1,8 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+import com.moryjin.moriyumi.core.model.trf
+
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -24,6 +27,10 @@ import androidx.core.content.ContextCompat
  */
 class WritingFocusReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(
+            context,
+            com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.readSavedLanguageTag(context),
+        )
         when (intent?.action) {
             ACTION_STOP_SESSION -> {
                 WritingFocusAlarmScheduler.stopSession(context)
@@ -99,15 +106,15 @@ class WritingFocusReminderReceiver : BroadcastReceiver() {
 
         val defaultMessages = DEFAULT_RETURN_REMINDERS
         val headline = if (warningCount == 1) {
-            "ارجع للكتابة الآن! مؤقت فاليث يعمل"
+            tr("ارجع للكتابة الآن! مؤقت فاليث يعمل")
         } else {
-            "تذكير #$warningCount — صفحتك بانتظارك في فاليث!"
+            trf("تذكير #%1\$s — صفحتك بانتظارك في فاليث!", warningCount)
         }
         val bodyMessage = if (customMessage.isNotBlank()) {
-            "$customMessage\nتقدمك اليوم: $todayWords / $dailyGoal كلمة"
+            trf("%1\$s\nتقدمك اليوم: %2\$s / %3\$s كلمة", customMessage, todayWords, dailyGoal)
         } else {
             val picked = defaultMessages[(warningCount - 1) % defaultMessages.size]
-            "$picked\nتقدمك اليوم: $todayWords / $dailyGoal كلمة"
+            trf("%1\$s\nتقدمك اليوم: %2\$s / %3\$s كلمة", picked, todayWords, dailyGoal)
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -120,8 +127,8 @@ class WritingFocusReminderReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setOnlyAlertOnce(false)
             .setContentIntent(openPending)
-            .addAction(0, "العودة للكتابة", openPending)
-            .addAction(0, "إيقاف المؤقت", stopPending)
+            .addAction(0, tr("العودة للكتابة"), openPending)
+            .addAction(0, tr("إيقاف المؤقت"), stopPending)
             .build()
 
         runCatching {
@@ -151,10 +158,10 @@ class WritingFocusReminderReceiver : BroadcastReceiver() {
         internal const val KEY_DAILY_GOAL = "daily_goal"
 
         val DEFAULT_RETURN_REMINDERS: List<String> = listOf(
-            "أفكارك لا تزال حية — ارجع الآن واكتب بضعة أسطر قبل أن تبرد!",
-            "التشتيت لحظي، لكن ما تكتبه يبقى! عُد إلى فاليث وأكمل جلستك.",
-            "مؤقت الكتابة الصارم يناديك — حافظ على الستريك اليومي ولا تكسر السلسلة!",
-            "خطوة واحدة صغيرة الآن تصنع فصلاً كاملاً — ارجع لصفحتك فوراً.",
+            tr("أفكارك لا تزال حية — ارجع الآن واكتب بضعة أسطر قبل أن تبرد!"),
+            tr("التشتيت لحظي، لكن ما تكتبه يبقى! عُد إلى فاليث وأكمل جلستك."),
+            tr("مؤقت الكتابة الصارم يناديك — حافظ على الستريك اليومي ولا تكسر السلسلة!"),
+            tr("خطوة واحدة صغيرة الآن تصنع فصلاً كاملاً — ارجع لصفحتك فوراً."),
         )
 
         fun ensureNotificationChannel(context: Context) {
@@ -163,10 +170,10 @@ class WritingFocusReminderReceiver : BroadcastReceiver() {
                 if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                     val channel = NotificationChannel(
                         CHANNEL_ID,
-                        "مؤقت الكتابة الصارم",
+                        tr("مؤقت الكتابة الصارم"),
                         NotificationManager.IMPORTANCE_HIGH,
                     ).apply {
-                        description = "تنبيهات مستمرة تُعيدك إلى الكتابة عند مغادرة التطبيق أثناء جلسة التركيز"
+                        description = tr("تنبيهات مستمرة تُعيدك إلى الكتابة عند مغادرة التطبيق أثناء جلسة التركيز")
                         enableVibration(true)
                     }
                     nm.createNotificationChannel(channel)

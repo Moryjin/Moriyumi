@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi
 
+import com.moryjin.moriyumi.core.model.tr
+
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -33,6 +35,10 @@ import java.util.TimeZone
  */
 class NoteReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
+        com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.applyLocale(
+            context,
+            com.moryjin.moriyumi.core.ui.i18n.VaelithAndroidI18n.readSavedLanguageTag(context),
+        )
         when (intent?.action) {
             ACTION_FIRE_REMINDER -> {
                 val noteId = intent.getStringExtra(EXTRA_NOTE_ID) ?: return
@@ -163,7 +169,7 @@ object NoteReminderScheduler {
             nm.createNotificationChannel(
                 NotificationChannel(
                     NoteReminderReceiver.CHANNEL_REMINDERS,
-                    "تذكيرات ملاحظات فاليث",
+                    tr("تذكيرات ملاحظات فاليث"),
                     NotificationManager.IMPORTANCE_HIGH,
                 ),
             )
@@ -172,7 +178,7 @@ object NoteReminderScheduler {
             nm.createNotificationChannel(
                 NotificationChannel(
                     NoteReminderReceiver.CHANNEL_PINNED,
-                    "الملاحظات المثبتة في شريط الإشعارات",
+                    tr("الملاحظات المثبتة في شريط الإشعارات"),
                     NotificationManager.IMPORTANCE_LOW,
                 ),
             )
@@ -247,8 +253,8 @@ object NoteReminderScheduler {
         val notif = NotificationCompat.Builder(context, NoteReminderReceiver.CHANNEL_REMINDERS)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("🔔 $title")
-            .setContentText(preview.ifBlank { "افتح الملاحظة في فاليث" })
-            .setStyle(NotificationCompat.BigTextStyle().bigText(preview.ifBlank { "افتح الملاحظة في فاليث" }))
+            .setContentText(preview.ifBlank { tr("افتح الملاحظة في فاليث") })
+            .setStyle(NotificationCompat.BigTextStyle().bigText(preview.ifBlank { tr("افتح الملاحظة في فاليث") }))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(openPending)
@@ -302,7 +308,7 @@ object NoteReminderScheduler {
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(openPending)
-            .addAction(0, "إلغاء التثبيت", unpinPending)
+            .addAction(0, tr("إلغاء التثبيت"), unpinPending)
             .build()
         try {
             NotificationManagerCompat.from(context).notify(stableRequestCode("pin", note.id), notif)

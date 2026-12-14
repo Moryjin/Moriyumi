@@ -1,5 +1,7 @@
 package com.moryjin.moriyumi.core.ui.components
 
+import com.moryjin.moriyumi.core.model.tr
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -253,9 +255,9 @@ fun SwipeableNoteActionRow(
                     )
                     Text(
                         text = if (isPinAction) {
-                            if (isPinned) "إلغاء التثبيت" else "تثبيت"
+                            if (isPinned) tr("إلغاء التثبيت") else tr("تثبيت")
                         } else {
-                            "نقل للسلة"
+                            tr("نقل للسلة")
                         },
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
