@@ -67,10 +67,18 @@ import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteKind
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
+import com.moryjin.vaelith.desktop.media.DesktopAmbientSoundEngine
 import com.moryjin.vaelith.desktop.state.DesktopStudio
 import com.moryjin.vaelith.desktop.state.DesktopVaultController
+import com.moryjin.vaelith.desktop.state.FocusAndReminderScheduler
 import com.moryjin.vaelith.desktop.state.WorkspaceTab
+import com.moryjin.vaelith.desktop.ui.studios.AchievementsStudio
+import com.moryjin.vaelith.desktop.ui.studios.CalendarKanbanStudio
+import com.moryjin.vaelith.desktop.ui.studios.FocusStudio
 import com.moryjin.vaelith.desktop.ui.studios.NotesWorkspaceStudio
+import com.moryjin.vaelith.desktop.ui.studios.OrganizeFoldersAndTagsStudio
+import com.moryjin.vaelith.desktop.ui.studios.SettingsAndBackupStudio
+import com.moryjin.vaelith.desktop.ui.studios.TrashStudio
 import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
 import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassBackdrop
 import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassCard
@@ -115,6 +123,11 @@ fun VaelithDesktopApp(
     onAmbientClick: () -> Unit = {},
     focusCountdownText: String? = null,
     ambientPresetLabel: String? = null,
+    scheduler: FocusAndReminderScheduler? = null,
+    ambientEngine: DesktopAmbientSoundEngine? = null,
+    onChangePin: (currentPin: String?, newPin: String) -> String = { _, _ -> "غير مفعّل في هذا الوضع" },
+    onDisablePin: (currentPin: String) -> String = { "غير مفعّل في هذا الوضع" },
+    onExportPortableBundle: suspend (targetDir: Path, portablePin: String) -> String = { _, _ -> "غير مفعّل" },
     studioContentOverride: (@Composable (DesktopStudio) -> Unit)? = null,
 ) {
     val settings by controller.repo.settings.collectAsState()
@@ -357,21 +370,34 @@ fun VaelithDesktopApp(
                                 )
                             }
                             is WorkspaceTab.StudioTab -> {
-                                if (activeTab.studio == DesktopStudio.NOTES) {
-                                    NotesWorkspaceStudio(
+                                when {
+                                    activeTab.studio == DesktopStudio.NOTES -> {
+                                        NotesWorkspaceStudio(
+                                            controller = controller,
+                                            onPlayAudio = onPlayAudio,
+                                            onRecordAudio = onRecordAudio,
+                                            onReadAloud = onReadAloud,
+                                        )
+                                    }
+                                    studioContentOverride != null -> studioContentOverride(activeTab.studio)
+                                    activeTab.studio == DesktopStudio.CALENDAR_KANBAN -> CalendarKanbanStudio(controller)
+                                    activeTab.studio == DesktopStudio.ORGANIZE -> OrganizeFoldersAndTagsStudio(controller)
+                                    activeTab.studio == DesktopStudio.TRASH -> TrashStudio(controller)
+                                    activeTab.studio == DesktopStudio.FOCUS -> FocusStudio(controller, scheduler, ambientEngine)
+                                    activeTab.studio == DesktopStudio.ACHIEVEMENTS -> AchievementsStudio(controller)
+                                    activeTab.studio == DesktopStudio.SETTINGS -> SettingsAndBackupStudio(
                                         controller = controller,
-                                        onPlayAudio = onPlayAudio,
-                                        onRecordAudio = onRecordAudio,
-                                        onReadAloud = onReadAloud,
+                                        onChangePin = onChangePin,
+                                        onDisablePin = onDisablePin,
+                                        onExportPortableBundle = onExportPortableBundle,
                                     )
-                                } else if (studioContentOverride != null) {
-                                    studioContentOverride(activeTab.studio)
-                                } else {
-                                    StudioPlaceholderPane(
-                                        studio = activeTab.studio,
-                                        controller = controller,
-                                        onReturnToNotes = { controller.tabs.openStudio(DesktopStudio.NOTES) },
-                                    )
+                                    else -> {
+                                        StudioPlaceholderPane(
+                                            studio = activeTab.studio,
+                                            controller = controller,
+                                            onReturnToNotes = { controller.tabs.openStudio(DesktopStudio.NOTES) },
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -421,6 +447,15 @@ fun VaelithDesktopApp(
                     uiScope.launch {
                         controller.flushPendingSave()
                         onLockNow()
+                    }
+                },
+            )
+
+            OnboardingTourOverlay(
+                visible = !settings.onboardingCompleted,
+                onFinish = {
+                    uiScope.launch {
+                        controller.repo.updateSettings { it.copy(onboardingCompleted = true) }
                     }
                 },
             )

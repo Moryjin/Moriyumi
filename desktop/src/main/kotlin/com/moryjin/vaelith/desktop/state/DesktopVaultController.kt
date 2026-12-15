@@ -1183,6 +1183,35 @@ class DesktopVaultController(
         }
     }
 
+    suspend fun setNoteKanbanForId(noteId: String, status: KanbanStatus) {
+        mutateNoteMetadata(noteId) { it.copy(kanbanStatus = status) }
+    }
+
+    suspend fun setNoteReminderForId(noteId: String, reminderAtMs: Long?, repeat: com.moryjin.moriyumi.core.model.ReminderRepeat) {
+        mutateNoteMetadata(noteId) { it.copy(reminderAtMs = reminderAtMs, reminderRepeat = repeat) }
+    }
+
+    suspend fun openOrCreateDailyNote(dateKey: String): NoteItem {
+        val existing = repo.activeSummaries.value.firstOrNull { it.calendarDateKey == dateKey }
+        if (existing != null) {
+            openNote(existing.id)
+            return repo.getNoteById(existing.id) ?: createNewNote()
+        }
+        val created = createNewNote(
+            kind = NoteKind.TEXT,
+            folderId = null,
+            templateContent = "# يومية $dateKey\n\n## أهم أولويات اليوم\n- \n\n## خواطر وملاحظات\n",
+        )
+        mutateNoteMetadata(created.id) {
+            it.copy(title = "يومية $dateKey", calendarDateKey = dateKey)
+        }
+        return repo.getNoteById(created.id) ?: created.copy(title = "يومية $dateKey", calendarDateKey = dateKey)
+    }
+
+    suspend fun markAchievementsSeen() {
+        repo.updateGamification { it.copy(unseenAchievementsCount = 0) }
+    }
+
     private fun isTimeCapsuleCurrentlyLocked(note: NoteItem): Boolean =
         note.timeCapsuleUnlockAtMs?.let { it > nowProvider() } == true
 

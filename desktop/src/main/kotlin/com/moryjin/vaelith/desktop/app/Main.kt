@@ -506,6 +506,53 @@ fun main(args: Array<String>) {
                         },
                         focusCountdownText = focusCountdownText,
                         ambientPresetLabel = ambientLabel,
+                        scheduler = active.scheduler,
+                        ambientEngine = active.ambientEngine,
+                        onChangePin = { currentPin, newPin ->
+                            when (keyManager.enableOrChangePin(currentPin, newPin)) {
+                                is UnlockResult.Success -> {
+                                    active.scope.launch {
+                                        active.repo.updateSettings { it.copy(securityEnabled = true) }
+                                    }
+                                    "تم تحديث رمز PIN للخزنة بنجاح"
+                                }
+                                UnlockResult.InvalidPin -> "الرمز الحالي غير صحيح أو الرمز الجديد أقل من 6 خانات"
+                                UnlockResult.PinRequired -> "يرجى إدخال الرمز الحالي أولاً"
+                                is UnlockResult.CorruptedKeyFile -> "تعذّر تحديث ملف المفتاح"
+                            }
+                        },
+                        onDisablePin = { currentPin ->
+                            when (keyManager.disablePin(currentPin)) {
+                                is UnlockResult.Success -> {
+                                    active.scope.launch {
+                                        active.repo.updateSettings { it.copy(securityEnabled = false) }
+                                    }
+                                    "تم إلغاء قفل PIN والعودة لحماية Windows DPAPI"
+                                }
+                                else -> "الرمز الحالي غير صحيح"
+                            }
+                        },
+                        onExportPortableBundle = { targetDir, portablePin ->
+                            runCatching {
+                                active.controller.flushPendingSave()
+                                val keyRes = keyManager.unlockOrInitialize(pin = null) as? UnlockResult.Success
+                                    ?: throw IllegalStateException("استخدم تصدير .mori المشفّر عند تفعيل رمز PIN أو أعد إدخال الرمز")
+                                try {
+                                    active.controller.backupService.exportPortableBundle(
+                                        appImageDir = null,
+                                        targetDir = targetDir,
+                                        dbKeyHex = keyRes.dbKeyHex,
+                                        secretNoteKey = keyRes.secretNoteKey,
+                                        portablePin = portablePin,
+                                    )
+                                } finally {
+                                    MoriyumiSecurityEngine.wipe(keyRes.secretNoteKey)
+                                }
+                                "تم تصدير الخزنة البورتابل المشفّرة بنجاح إلى: $targetDir"
+                            }.getOrElse { err ->
+                                "تعذّر تصدير النسخة البورتابل: ${err.message}"
+                            }
+                        },
                     )
                 }
                 is VaultAppSession.Locked -> {
