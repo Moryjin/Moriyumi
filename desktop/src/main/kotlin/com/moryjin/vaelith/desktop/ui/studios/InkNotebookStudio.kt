@@ -16,23 +16,35 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -88,6 +100,10 @@ fun InkNotebookStudio(
     var activePageIndex by remember(activeNb?.id) { mutableStateOf(activeNb?.lastPageIndex ?: 0) }
     var activeTool by remember { mutableStateOf(InkToolType.FOUNTAIN_PEN) }
     var activeColorHex by remember { mutableStateOf(DefaultPenCase.PRESETS.first().colorHex) }
+    var strokeScale by remember { mutableStateOf(1.0f) }
+    var redoStack by remember(activeNb?.id, activePageIndex) { mutableStateOf<List<InkStroke>>(emptyList()) }
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var renameText by remember { mutableStateOf("") }
     var activeStrokePoints by remember { mutableStateOf<List<InkPoint>>(emptyList()) }
     var tapeStart by remember { mutableStateOf<Offset?>(null) }
     var tapeCurrent by remember { mutableStateOf<Offset?>(null) }
@@ -105,6 +121,25 @@ fun InkNotebookStudio(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (activeNb != null) {
+                        VaelithIconPill(
+                            icon = Icons.Rounded.Edit,
+                            contentDescription = "إعادة تسمية الدفتر",
+                            onClick = {
+                                renameText = activeNb.title
+                                showRenameDialog = true
+                            },
+                        )
+                        VaelithIconPill(
+                            icon = Icons.Rounded.DeleteOutline,
+                            contentDescription = "حذف الدفتر",
+                            onClick = {
+                                uiScope.launch {
+                                    controller.repo.deleteInkNotebook(activeNb.id)
+                                    selectedNotebookId = null
+                                    controller.postStatusMessage("تم حذف دفتر الحبر")
+                                }
+                            },
+                        )
                         Surface(
                             shape = RoundedCornerShape(10.dp),
                             color = c.surface,
@@ -198,6 +233,14 @@ fun InkNotebookStudio(
                                 modifier = Modifier.size(20.dp).clip(CircleShape).clickable { activeColorHex = preset.colorHex },
                             ) {}
                         }
+                        Spacer(modifier = Modifier.size(6.dp))
+                        Text("السمك", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        Slider(
+                            value = strokeScale,
+                            onValueChange = { strokeScale = it },
+                            valueRange = 0.5f..2.6f,
+                            modifier = Modifier.width(86.dp),
+                        )
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -218,8 +261,38 @@ fun InkNotebookStudio(
                             icon = Icons.AutoMirrored.Rounded.Undo,
                             contentDescription = "تراجع",
                             onClick = {
+                                val lastStroke = activeNb.pages.firstOrNull { it.pageIndex == activePageIndex }?.strokes?.lastOrNull()
+                                if (lastStroke != null) {
+                                    redoStack = redoStack + lastStroke
+                                    uiScope.launch {
+                                        controller.repo.upsertInkNotebook(InkNotebookEngine.undoLastStroke(activeNb, activePageIndex))
+                                    }
+                                }
+                            },
+                        )
+                        VaelithIconPill(
+                            icon = Icons.AutoMirrored.Rounded.Redo,
+                            contentDescription = "إعادة",
+                            active = redoStack.isNotEmpty(),
+                            onClick = {
+                                val stroke = redoStack.lastOrNull() ?: return@VaelithIconPill
+                                redoStack = redoStack.dropLast(1)
                                 uiScope.launch {
-                                    controller.repo.upsertInkNotebook(InkNotebookEngine.undoLastStroke(activeNb, activePageIndex))
+                                    controller.repo.upsertInkNotebook(InkNotebookEngine.appendStroke(activeNb, activePageIndex, stroke))
+                                }
+                            },
+                        )
+                        VaelithIconPill(
+                            icon = Icons.Rounded.DeleteSweep,
+                            contentDescription = "مسح الصفحة الحالية",
+                            onClick = {
+                                redoStack = emptyList()
+                                uiScope.launch {
+                                    val clearedPages = activeNb.pages.map { p ->
+                                        if (p.pageIndex == activePageIndex) p.copy(strokes = emptyList(), studyTapes = emptyList()) else p
+                                    }
+                                    controller.repo.upsertInkNotebook(activeNb.copy(pages = clearedPages, updatedAtMs = System.currentTimeMillis()))
+                                    controller.postStatusMessage("تم مسح محتوى الصفحة ${activePageIndex + 1}")
                                 }
                             },
                         )
@@ -275,7 +348,7 @@ fun InkNotebookStudio(
                                 }
                             }
                         }
-                        .pointerInput(activeNb, activePageIndex, activeTool, activeColorHex) {
+                        .pointerInput(activeNb, activePageIndex, activeTool, activeColorHex, strokeScale) {
                             detectDragGestures(
                                 onDragStart = { start ->
                                     val nx = (start.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -330,14 +403,16 @@ fun InkNotebookStudio(
                                         val pts = activeStrokePoints
                                         activeStrokePoints = emptyList()
                                         val isHl = activeTool == InkToolType.HIGHLIGHTER
+                                        val baseW = if (isHl) 0.022f else 0.0045f
                                         val stroke = InkStroke(
                                             id = UUID.randomUUID().toString(),
                                             tool = activeTool,
                                             colorHex = activeColorHex,
-                                            widthNorm = if (isHl) 0.022f else 0.0045f,
+                                            widthNorm = (baseW * strokeScale).coerceIn(0.0018f, 0.06f),
                                             alpha = if (isHl) 0.34f else 1f,
                                             points = pts,
                                         )
+                                        redoStack = emptyList()
                                         uiScope.launch {
                                             controller.repo.upsertInkNotebook(InkNotebookEngine.appendStroke(activeNb, activePageIndex, stroke))
                                         }
@@ -358,7 +433,8 @@ fun InkNotebookStudio(
                     // Live stroke in progress
                     if (activeStrokePoints.isNotEmpty()) {
                         val color = if (activeTool == InkToolType.LASER_POINTER) Color(0xFFFF3B6B) else parseInkColor(activeColorHex, c.primary)
-                        drawNormalizedStroke(activeStrokePoints, color, if (activeTool == InkToolType.HIGHLIGHTER) 0.022f * size.width else 0.0045f * size.width)
+                        val liveBase = if (activeTool == InkToolType.HIGHLIGHTER) 0.022f else 0.0045f
+                        drawNormalizedStroke(activeStrokePoints, color, (liveBase * strokeScale).coerceIn(0.0018f, 0.06f) * size.width)
                     }
                     // Study Tape strips (tap to peel/reveal!)
                     currentPage?.studyTapes.orEmpty().forEach { tape ->
@@ -385,6 +461,43 @@ fun InkNotebookStudio(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    if (showRenameDialog && activeNb != null) {
+        Dialog(onDismissRequest = { showRenameDialog = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            VaelithGlassCard(
+                modifier = Modifier.widthIn(min = 360.dp, max = 460.dp).padding(20.dp),
+                containerColor = c.surfaceElevated,
+                contentPadding = PaddingValues(20.dp),
+            ) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("إعادة تسمية دفتر الحبر", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    IconButton(onClick = { showRenameDialog = false }) { Icon(Icons.Rounded.Close, contentDescription = "إغلاق", tint = c.muted) }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedTextField(
+                    value = renameText,
+                    onValueChange = { renameText = it },
+                    label = { Text("الاسم الجديد") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                VaelithPrimaryButton(
+                    text = "حفظ الاسم",
+                    enabled = renameText.trim().isNotEmpty(),
+                    onClick = {
+                        val updatedName = renameText.trim()
+                        uiScope.launch {
+                            controller.repo.upsertInkNotebook(activeNb.copy(title = updatedName, updatedAtMs = System.currentTimeMillis()))
+                            controller.postStatusMessage("تمت إعادة تسمية الدفتر إلى «$updatedName»")
+                        }
+                        showRenameDialog = false
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
@@ -43,17 +44,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moryjin.moriyumi.core.data.IdeaTreeGrowthEngine
 import com.moryjin.moriyumi.core.model.AttachmentType
+import com.moryjin.moriyumi.core.model.IdeaTreeRewardTier
 import com.moryjin.moriyumi.core.model.IdeaTreeStatus
 import com.moryjin.moriyumi.core.model.IdeaTreeVisualStyle
 import com.moryjin.moriyumi.core.model.NoteItem
@@ -62,11 +71,15 @@ import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
 import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassCard
 import com.moryjin.vaelith.desktop.ui.theme.VaelithPrimaryButton
 import com.moryjin.vaelith.desktop.win32.WindowsFileDialogs
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
+import javax.imageio.ImageIO
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 object IdeaForestLayoutEngine {
@@ -212,6 +225,23 @@ fun IdeaForestStudio(
                 IdeaForestLayoutEngine.computeNodePositions(activeTree, activeTree.visualStyle)
             }
             val effectivePositions = remember(basePositions, dragOffsets) { basePositions + dragOffsets }
+            var nodeBitmaps by remember(activeTree.treeId) { mutableStateOf<Map<String, ImageBitmap>>(emptyMap()) }
+            val imageUrisKey = activeTree.nodes.map { it.noteId to it.imageUri }
+            LaunchedEffect(imageUrisKey) {
+                val loaded = withContext(Dispatchers.IO) {
+                    val out = LinkedHashMap<String, ImageBitmap>()
+                    activeTree.nodes.forEach { node ->
+                        val uri = node.imageUri ?: return@forEach
+                        val path = controller.resolveAttachmentPath(uri) ?: return@forEach
+                        runCatching {
+                            val img = ImageIO.read(path.toFile()) ?: return@runCatching
+                            out[node.noteId] = img.toComposeImageBitmap()
+                        }
+                    }
+                    out
+                }
+                nodeBitmaps = loaded
+            }
 
             Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 // Main Skia GPU Canvas
@@ -304,37 +334,127 @@ fun IdeaForestStudio(
                                     )
                                 },
                         ) {
-                            // Draw curved branches between parent and child
+                            // Style-specific backdrop visuals (Sunburst / Pyramid tiers / 3D Sphere rings)
+                            when (activeTree.visualStyle) {
+                                IdeaTreeVisualStyle.PIE_SUNBURST -> {
+                                    val cx = size.width / 2f
+                                    val cy = size.height / 2f
+                                    val maxR = minOf(size.width, size.height) * 0.42f
+                                    listOf(0.35f, 0.65f, 0.95f).forEachIndexed { i, frac ->
+                                        drawCircle(c.primary.copy(alpha = 0.06f + i * 0.02f), radius = maxR * frac, center = Offset(cx, cy), style = Stroke(width = 1.4f))
+                                    }
+                                    val wedges = activeTree.nodes.count { it.depth == 1 }.coerceAtLeast(3)
+                                    val sweep = 360f / wedges
+                                    for (w in 0 until wedges) {
+                                        drawArc(
+                                            color = (if (w % 2 == 0) c.primary else c.success).copy(alpha = 0.07f),
+                                            startAngle = w * sweep - 90f,
+                                            sweepAngle = sweep - 2f,
+                                            useCenter = true,
+                                            topLeft = Offset(cx - maxR, cy - maxR),
+                                            size = Size(maxR * 2f, maxR * 2f),
+                                        )
+                                    }
+                                }
+                                IdeaTreeVisualStyle.INVERTED_PYRAMID -> {
+                                    for (tier in 0..3) {
+                                        val y = size.height * (0.12f + tier * 0.21f)
+                                        val inset = size.width * (0.04f + tier * 0.08f)
+                                        drawLine(c.border.copy(alpha = 0.45f), Offset(inset, y), Offset(size.width - inset, y), strokeWidth = 1.2f)
+                                    }
+                                }
+                                IdeaTreeVisualStyle.SPHERE_3D -> {
+                                    val cx = size.width / 2f
+                                    val cy = size.height / 2f
+                                    val r = minOf(size.width, size.height) * 0.40f
+                                    drawCircle(Brush.radialGradient(listOf(c.primary.copy(alpha = 0.14f), Color.Transparent), Offset(cx, cy), r * 1.2f), radius = r * 1.2f, center = Offset(cx, cy))
+                                    drawCircle(c.primary.copy(alpha = 0.28f), radius = r, center = Offset(cx, cy), style = Stroke(1.4f))
+                                    drawOval(c.secondary.copy(alpha = 0.18f), topLeft = Offset(cx - r, cy - r * 0.38f), size = Size(r * 2f, r * 0.76f), style = Stroke(1.2f))
+                                    drawOval(c.secondary.copy(alpha = 0.16f), topLeft = Offset(cx - r * 0.38f, cy - r), size = Size(r * 0.76f, r * 2f), style = Stroke(1.2f))
+                                }
+                                else -> Unit
+                            }
+
+                            // Draw style-adapted branches between parent and child
                             activeTree.nodes.forEach { node ->
                                 val parentId = node.parentNoteId ?: return@forEach
                                 val p1 = effectivePositions[parentId] ?: return@forEach
                                 val p2 = effectivePositions[node.noteId] ?: return@forEach
                                 val start = Offset(p1.first * size.width, p1.second * size.height)
                                 val end = Offset(p2.first * size.width, p2.second * size.height)
-                                val ctrl = Offset((start.x + end.x) / 2f, (start.y + end.y) / 2f - 28f)
+                                val branchColor = when (activeTree.visualStyle) {
+                                    IdeaTreeVisualStyle.ORGANIC_TREE -> Color(0xFF9C7248).copy(alpha = 0.78f)
+                                    IdeaTreeVisualStyle.SKILL_TREE_RPG -> if (node.substantiveWords >= 45) Color(0xFFF5C469).copy(alpha = 0.75f) else c.primary.copy(alpha = 0.45f)
+                                    else -> c.primary.copy(alpha = 0.55f)
+                                }
+                                val strokeW = if (activeTree.visualStyle == IdeaTreeVisualStyle.ORGANIC_TREE) (5.5f - node.depth * 1.1f).coerceAtLeast(2f) else 3f
+                                val ctrl = Offset((start.x + end.x) / 2f, (start.y + end.y) / 2f - if (activeTree.visualStyle == IdeaTreeVisualStyle.INVERTED_PYRAMID) -18f else 28f)
                                 val path = Path().apply {
                                     moveTo(start.x, start.y)
                                     quadraticTo(ctrl.x, ctrl.y, end.x, end.y)
                                 }
-                                drawPath(path = path, color = c.primary.copy(alpha = 0.55f), style = Stroke(width = 3f))
+                                drawPath(path = path, color = branchColor, style = Stroke(width = strokeW))
                             }
-                            // Draw glowing RPG / botanical nodes + Arabic labels
+
+                            // Draw style-specific nodes + real clipped thumbnails + Arabic labels
                             activeTree.nodes.forEach { node ->
                                 val pos = effectivePositions[node.noteId] ?: return@forEach
                                 val center = Offset(pos.first * size.width, pos.second * size.height)
                                 val isRoot = node.parentNoteId == null
                                 val isSelected = node.noteId == selectedNodeId
-                                val radius = if (isRoot) 30f else 22f
+                                val radius = if (isRoot) 32f else 24f
                                 val fill = when {
                                     isRoot -> c.primary
                                     node.substantiveWords >= 45 -> c.success
                                     else -> c.surfaceElevated
                                 }
                                 if (isSelected) {
-                                    drawCircle(color = c.primary.copy(alpha = 0.25f), radius = radius + 12f, center = center)
+                                    drawCircle(color = c.primary.copy(alpha = 0.28f), radius = radius + 13f, center = center)
                                 }
-                                drawCircle(color = fill, radius = radius, center = center)
-                                drawCircle(color = if (isSelected) Color.White else c.border, radius = radius, center = center, style = Stroke(width = if (isSelected) 3f else 1.5f))
+                                if (activeTree.visualStyle == IdeaTreeVisualStyle.ORGANIC_TREE && !isRoot) {
+                                    drawCircle(color = c.success.copy(alpha = 0.18f), radius = radius + 9f, center = center)
+                                }
+
+                                val bmp = nodeBitmaps[node.noteId]
+                                if (activeTree.visualStyle == IdeaTreeVisualStyle.SKILL_TREE_RPG) {
+                                    val hexPath = Path().apply {
+                                        for (i in 0 until 6) {
+                                            val ang = (i * 60.0 - 30.0) * PI / 180.0
+                                            val hx = center.x + (cos(ang) * radius).toFloat()
+                                            val hy = center.y + (sin(ang) * radius).toFloat()
+                                            if (i == 0) moveTo(hx, hy) else lineTo(hx, hy)
+                                        }
+                                        close()
+                                    }
+                                    drawPath(hexPath, color = fill)
+                                    if (bmp != null) {
+                                        clipPath(hexPath) {
+                                            val d = (radius * 2f).roundToInt().coerceAtLeast(1)
+                                            drawImage(
+                                                image = bmp,
+                                                dstOffset = IntOffset((center.x - radius).roundToInt(), (center.y - radius).roundToInt()),
+                                                dstSize = IntSize(d, d),
+                                            )
+                                        }
+                                    }
+                                    drawPath(hexPath, color = if (isSelected) Color.White else Color(0xFFF5C469).copy(alpha = 0.85f), style = Stroke(width = if (isSelected) 3f else 2f))
+                                } else {
+                                    drawCircle(color = fill, radius = radius, center = center)
+                                    if (bmp != null) {
+                                        val circleClip = Path().apply {
+                                            addOval(androidx.compose.ui.geometry.Rect(center.x - radius, center.y - radius, center.x + radius, center.y + radius))
+                                        }
+                                        clipPath(circleClip) {
+                                            val d = (radius * 2f).roundToInt().coerceAtLeast(1)
+                                            drawImage(
+                                                image = bmp,
+                                                dstOffset = IntOffset((center.x - radius).roundToInt(), (center.y - radius).roundToInt()),
+                                                dstSize = IntSize(d, d),
+                                            )
+                                        }
+                                    }
+                                    drawCircle(color = if (isSelected) Color.White else c.border, radius = radius, center = center, style = Stroke(width = if (isSelected) 3f else 1.6f))
+                                }
                                 val measured = textMeasurer.measure(
                                     text = node.displayTitle.take(18),
                                     style = TextStyle(color = c.foreground, fontSize = 11.sp),
@@ -356,6 +476,37 @@ fun IdeaForestStudio(
                     LinearProgressIndicator(progress = { activeTree.overallProgress }, modifier = Modifier.fillMaxWidth().height(6.dp))
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(activeTree.nextMilestoneHintAr, style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    if (activeTree.canClaimReward) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        val isGold = activeTree.rewardTier == IdeaTreeRewardTier.GOLD_1000
+                        val xpBonus = if (isGold) 350 else 150
+                        VaelithPrimaryButton(
+                            text = if (isGold) "استلام مكافأة الإزهار الذهبي (+350 XP)" else "استلام مكافأة الإزهار الفضي (+150 XP)",
+                            icon = Icons.Rounded.EmojiEvents,
+                            onClick = {
+                                uiScope.launch {
+                                    val stickerId = IdeaTreeGrowthEngine.pickRewardStickerId(
+                                        completedCount = gamification.completedTreeIds.size,
+                                        isGold = isGold,
+                                    )
+                                    controller.repo.updateGamification { g ->
+                                        if (activeTree.treeId in g.completedTreeIds) g
+                                        else g.copy(
+                                            totalXp = g.totalXp + xpBonus,
+                                            completedTreeIds = (g.completedTreeIds + activeTree.treeId).distinct(),
+                                            unlockedStickerIds = (g.unlockedStickerIds + stickerId).distinct(),
+                                            unseenAchievementsCount = g.unseenAchievementsCount + 1,
+                                        )
+                                    }
+                                    controller.postStatusMessage("مبارك! استلمت مكافأة الشجرة (+$xpBonus XP وشارة نباتية)")
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else if (activeTree.rewardAlreadyClaimed) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text("تم استلام مكافأة إكمال هذه الشجرة بنجاح", style = MaterialTheme.typography.labelSmall, color = c.success)
+                    }
                     Spacer(modifier = Modifier.height(12.dp))
                     val targetNode = activeTree.nodes.firstOrNull { it.noteId == selectedNodeId } ?: activeTree.nodes.firstOrNull()
                     if (targetNode != null) {

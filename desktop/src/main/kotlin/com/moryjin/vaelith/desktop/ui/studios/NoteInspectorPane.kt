@@ -1,6 +1,7 @@
 package com.moryjin.vaelith.desktop.ui.studios
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,8 +51,10 @@ import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -62,21 +65,28 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
+import com.moryjin.moriyumi.core.data.NoteTextPowerEngine
 import com.moryjin.moriyumi.core.model.AttachmentType
+import com.moryjin.moriyumi.core.model.DefaultSolarSystem
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.KanbanStatus
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteColorPalette
+import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.NoteSnapshot
+import com.moryjin.moriyumi.core.model.WorldCountryDirectory
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.vaelith.desktop.state.NoteEditorSession
 import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
@@ -155,6 +165,9 @@ fun NoteInspectorPane(
     onPlayAudio: (NoteAttachment) -> Unit = {},
     onRecordAudio: () -> Unit = {},
     onReadAloud: (String) -> Unit = {},
+    allNotes: List<NoteItem> = emptyList(),
+    onLinkUnlinkedMention: (sourceNoteId: String, targetTitle: String) -> Unit = { _, _ -> },
+    onSelectPlanetAndCountry: (planetId: String?, countryCode: String?) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     val c = VaelithDesktopTheme.colors
@@ -656,6 +669,164 @@ fun NoteInspectorPane(
                                             onClick = { onRestoreSnapshot(snap) },
                                         )
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 9.5. Nested Tags, Local Note Graph, Unlinked Mentions & Cosmic Location
+                if (!isContentBlocked) {
+                    val nestedTags = remember(note.title, note.content) {
+                        NoteTextPowerEngine.extractNestedTags("${note.title}\n${note.content}")
+                    }
+                    if (nestedTags.isNotEmpty()) {
+                        val grouped = remember(nestedTags) { NoteTextPowerEngine.groupNestedTagsByRoot(nestedTags) }
+                        InspectorSection(title = "الوسوم المتداخلة (${nestedTags.size})") {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                grouped.forEach { (_, items) ->
+                                    items.forEach { tag ->
+                                        InspectorChip(
+                                            label = "#$tag",
+                                            icon = Icons.Rounded.Tag,
+                                            selected = true,
+                                            onClick = {},
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    val localGraph = remember(note.id, allNotes) {
+                        if (allNotes.isEmpty()) null else MoriyumiKnowledgeEngine.buildLocalGraph(note.id, allNotes, depth = 1)
+                    }
+                    if (localGraph != null && localGraph.nodes.size > 1) {
+                        val neighbors = localGraph.nodes.filter { it.noteId != note.id }
+                        InspectorSection(title = "الشبكة المحلية للملاحظة (${neighbors.size})") {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = c.surfaceElevated.copy(alpha = 0.65f),
+                                border = BorderStroke(1.dp, c.border),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Canvas(modifier = Modifier.fillMaxWidth().height(92.dp)) {
+                                        val cx = size.width / 2f
+                                        val cy = size.height / 2f
+                                        val radius = minOf(size.width, size.height) * 0.36f
+                                        neighbors.forEachIndexed { idx, _ ->
+                                            val angle = (idx.toFloat() / neighbors.size.coerceAtLeast(1)) * (2.0 * Math.PI)
+                                            val nx = cx + (kotlin.math.cos(angle) * radius).toFloat()
+                                            val ny = cy + (kotlin.math.sin(angle) * radius).toFloat()
+                                            drawLine(c.primary.copy(alpha = 0.45f), Offset(cx, cy), Offset(nx, ny), strokeWidth = 1.6f)
+                                            drawCircle(c.secondary, radius = 5f, center = Offset(nx, ny))
+                                        }
+                                        drawCircle(c.primary, radius = 8f, center = Offset(cx, cy))
+                                    }
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        neighbors.take(8).forEach { neighbor ->
+                                            InspectorChip(
+                                                label = neighbor.title,
+                                                icon = Icons.Rounded.Link,
+                                                selected = false,
+                                                onClick = { onOpenBacklink(neighbor.noteId) },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    val unlinkedMentions = remember(note.id, note.title, allNotes) {
+                        if (allNotes.isEmpty() || note.title.trim().length < 3) emptyList()
+                        else MoriyumiKnowledgeEngine.findUnlinkedMentions(note, allNotes)
+                    }
+                    if (unlinkedMentions.isNotEmpty()) {
+                        InspectorSection(title = "إشارات غير مرتبطة (${unlinkedMentions.size})") {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                unlinkedMentions.take(5).forEach { match ->
+                                    Surface(
+                                        shape = RoundedCornerShape(9.dp),
+                                        color = c.surfaceElevated.copy(alpha = 0.65f),
+                                        border = BorderStroke(1.dp, c.border),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().padding(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f).clickable { onOpenBacklink(match.sourceNote.id) }) {
+                                                Text(
+                                                    text = deriveDisplayTitle(match.sourceNote.title, match.sourceNote.content),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = c.foreground,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                                Text(
+                                                    text = match.snippet,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = c.muted,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            VaelithIconPill(
+                                                icon = Icons.Rounded.Link,
+                                                label = "ربط",
+                                                active = true,
+                                                onClick = { onLinkUnlinkedMention(match.sourceNote.id, note.title.trim()) },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    InspectorSection(title = "الموقع الكوني (الكوكب / الدولة)") {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            DefaultSolarSystem.PLANETS.forEach { planet ->
+                                val selected = note.planetId == planet.id || (note.planetId.isBlank() && planet.id == DefaultSolarSystem.EARTH_ID)
+                                InspectorChip(
+                                    label = planet.nameAr,
+                                    icon = Icons.Rounded.Public,
+                                    accentColor = parseHexColor(planet.accentColorHex, c.primary),
+                                    selected = selected,
+                                    onClick = { onSelectPlanetAndCountry(planet.id, if (planet.id == DefaultSolarSystem.EARTH_ID) note.countryCode else null) },
+                                )
+                            }
+                        }
+                        if (note.planetId.isBlank() || note.planetId == DefaultSolarSystem.EARTH_ID) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                verticalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                WorldCountryDirectory.COUNTRIES.take(10).forEach { country ->
+                                    val selected = note.countryCode.equals(country.code, ignoreCase = true)
+                                    InspectorChip(
+                                        label = country.nameAr,
+                                        icon = Icons.Rounded.Public,
+                                        selected = selected,
+                                        onClick = {
+                                            onSelectPlanetAndCountry(
+                                                DefaultSolarSystem.EARTH_ID,
+                                                if (selected) null else country.code,
+                                            )
+                                        },
+                                    )
                                 }
                             }
                         }

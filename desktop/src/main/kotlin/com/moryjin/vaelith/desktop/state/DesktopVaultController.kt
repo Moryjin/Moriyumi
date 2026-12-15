@@ -468,6 +468,21 @@ class DesktopVaultController(
         mutateNoteMetadata(null) { it.copy(noteKind = kind) }
     }
 
+    suspend fun setNotePlanetAndCountry(
+        planetId: String?,
+        moonId: String? = null,
+        countryCode: String? = null,
+        noteId: String? = null,
+    ) {
+        mutateNoteMetadata(noteId) {
+            it.copy(
+                planetId = planetId ?: com.moryjin.moriyumi.core.model.DefaultSolarSystem.EARTH_ID,
+                moonId = moonId,
+                countryCode = countryCode,
+            )
+        }
+    }
+
     suspend fun setTimeCapsule(unlockAtMs: Long?) = saveMutex.withLock {
         cancelAutoSave()
         val session = _activeEditor.value ?: return@withLock
@@ -946,6 +961,20 @@ class DesktopVaultController(
     suspend fun setTheme(mode: MoriyumiThemeMode) {
         repo.updateSettings { it.copy(themeMode = mode) }
         postStatusMessage("تم تفعيل مظهر ${mode.labelAr}")
+    }
+
+    suspend fun setUiScale(scale: Float) {
+        val clamped = (kotlin.math.round(scale.coerceIn(0.75f, 1.40f) * 20f) / 20f)
+        repo.updateSettings { it.copy(uiScale = clamped) }
+        postStatusMessage("مقياس الواجهة: ${(clamped * 100).toInt()}%")
+    }
+
+    suspend fun stepUiScale(delta: Float) {
+        setUiScale(repo.settings.value.uiScale + delta)
+    }
+
+    suspend fun resetUiScale() {
+        setUiScale(1.0f)
     }
 
     // -------------------------------------------------------------------------

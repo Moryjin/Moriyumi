@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +51,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.moryjin.moriyumi.core.data.JournalAnalyticsEngine
 import com.moryjin.moriyumi.core.model.KanbanStatus
+import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.NoteSummary
 import com.moryjin.moriyumi.core.model.ReminderRepeat
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
@@ -109,11 +112,17 @@ fun CalendarKanbanStudio(
 ) {
     val c = VaelithDesktopTheme.colors
     val summaries by controller.repo.activeSummaries.collectAsState()
+    val gamification by controller.repo.gamification.collectAsState()
     val uiScope = rememberCoroutineScope()
 
     var activeTab by remember { mutableStateOf(CalendarKanbanTab.KANBAN) }
     var activeMonth by remember { mutableStateOf(YearMonth.now()) }
     var selectedDate by remember { mutableStateOf(LocalDate.now()) }
+    var allActiveNotes by remember { mutableStateOf<List<NoteItem>>(emptyList()) }
+
+    LaunchedEffect(summaries) {
+        allActiveNotes = controller.repo.getAllActiveNotesOnce(unlockSecrets = false)
+    }
 
     Column(
         modifier = Modifier
@@ -194,6 +203,9 @@ fun CalendarKanbanStudio(
                 month = activeMonth,
                 selectedDate = selectedDate,
                 summaries = summaries,
+                allNotes = allActiveNotes,
+                dailyWordsHistory = gamification.dailyWordsHistory,
+                dailyWordGoal = gamification.dailyWordGoal,
                 onPrevMonth = { activeMonth = activeMonth.minusMonths(1) },
                 onNextMonth = { activeMonth = activeMonth.plusMonths(1) },
                 onSelectDate = { selectedDate = it },
@@ -327,6 +339,9 @@ private fun CalendarMonthPane(
     month: YearMonth,
     selectedDate: LocalDate,
     summaries: List<NoteSummary>,
+    allNotes: List<NoteItem>,
+    dailyWordsHistory: Map<String, Int>,
+    dailyWordGoal: Int,
     onPrevMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onSelectDate: (LocalDate) -> Unit,
@@ -336,11 +351,72 @@ private fun CalendarMonthPane(
     val c = VaelithDesktopTheme.colors
     val cells = remember(month) { CalendarKanbanLogic.buildMonthCells(month) }
     val byDate = remember(summaries) { CalendarKanbanLogic.groupByDateKey(summaries) }
+    val heatmapCells = remember(dailyWordsHistory, dailyWordGoal) {
+        JournalAnalyticsEngine.buildHeatmapCells(dailyWordsHistory, dailyWordGoal, daysCount = 84)
+    }
+    val onThisDayMemories = remember(allNotes) {
+        JournalAnalyticsEngine.findOnThisDayMemories(allNotes)
+    }
     val selectedKey = CalendarKanbanLogic.toDateKey(selectedDate)
     val selectedNotes = byDate[selectedKey].orEmpty()
     val weekdays = listOf("السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة")
 
-    Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // 12-Week Writing Activity Heatmap (GitHub-style)
+        VaelithGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("خريطة النشاط الكتابي (آخر 12 أسبوعاً)", style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("أقل", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                    listOf(0, 1, 2, 3, 4).forEach { lvl ->
+                        Box(
+                            modifier = Modifier
+                                .size(11.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(
+                                    when (lvl) {
+                                        0 -> c.surfaceElevated
+                                        1 -> c.primary.copy(alpha = 0.25f)
+                                        2 -> c.primary.copy(alpha = 0.48f)
+                                        3 -> c.primary.copy(alpha = 0.74f)
+                                        else -> c.primary
+                                    },
+                                ),
+                        )
+                    }
+                    Text("أكثر", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                heatmapCells.chunked(7).forEach { weekCol ->
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        weekCol.forEach { cell ->
+                            val bg = when (cell.level) {
+                                0 -> c.surfaceElevated.copy(alpha = 0.7f)
+                                1 -> c.primary.copy(alpha = 0.28f)
+                                2 -> c.primary.copy(alpha = 0.52f)
+                                3 -> c.primary.copy(alpha = 0.76f)
+                                else -> c.primary
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(10.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(bg),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Row(modifier = Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         VaelithGlassCard(modifier = Modifier.weight(1.6f).fillMaxHeight(), contentPadding = PaddingValues(18.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -431,7 +507,7 @@ private fun CalendarMonthPane(
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
                 items(selectedNotes, key = { it.id }) { note ->
                     Surface(
                         shape = RoundedCornerShape(10.dp),
@@ -450,6 +526,31 @@ private fun CalendarMonthPane(
                     }
                 }
             }
+            if (onThisDayMemories.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Text("في مثل هذا اليوم (${onThisDayMemories.size})", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                Spacer(modifier = Modifier.height(6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    onThisDayMemories.take(3).forEach { mem ->
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = c.surfaceTint,
+                            border = BorderStroke(1.dp, c.primary.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth().clickable { onOpenNote(mem.id) },
+                        ) {
+                            Text(
+                                text = deriveDisplayTitle(mem.title, mem.content),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = c.foreground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
         }
     }
 }

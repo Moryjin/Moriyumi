@@ -16,11 +16,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Subject
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.ZoomIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +51,10 @@ fun Statusbar(
     storageMode: VaultStorageMode,
     onFocusClick: () -> Unit,
     onAmbientClick: () -> Unit,
+    uiScale: Float = 1.0f,
+    onZoomOut: () -> Unit = {},
+    onZoomIn: () -> Unit = {},
+    onResetZoom: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val c = VaelithDesktopTheme.colors
@@ -118,6 +125,12 @@ fun Statusbar(
                     text = ambientPresetLabel ?: "الأصوات الهادئة",
                     highlighted = !ambientPresetLabel.isNullOrBlank(),
                     onClick = onAmbientClick,
+                )
+                StatusZoomControls(
+                    uiScale = uiScale,
+                    onZoomOut = onZoomOut,
+                    onZoomIn = onZoomIn,
+                    onResetZoom = onResetZoom,
                 )
                 Text(
                     text = MoriyumiReleaseInfo.DISPLAY_TAG_AR,
@@ -201,6 +214,54 @@ private fun StatusActionChip(
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun StatusZoomControls(
+    uiScale: Float,
+    onZoomOut: () -> Unit,
+    onZoomIn: () -> Unit,
+    onResetZoom: () -> Unit,
+) {
+    val c = VaelithDesktopTheme.colors
+    val pct = (uiScale * 100f).toInt()
+    val highlighted = pct != 100
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (highlighted) c.surfaceTint else Color.Transparent)
+            .padding(horizontal = 4.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Remove,
+            contentDescription = "تصغير الواجهة",
+            tint = c.muted,
+            modifier = Modifier
+                .size(14.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .clickable(onClick = onZoomOut),
+        )
+        Text(
+            text = "$pct%",
+            style = MaterialTheme.typography.labelSmall,
+            color = if (highlighted) c.primary else c.muted,
+            modifier = Modifier
+                .clip(RoundedCornerShape(4.dp))
+                .clickable(onClick = onResetZoom)
+                .padding(horizontal = 3.dp),
+        )
+        Icon(
+            imageVector = Icons.Rounded.Add,
+            contentDescription = "تكبير الواجهة",
+            tint = c.muted,
+            modifier = Modifier
+                .size(14.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .clickable(onClick = onZoomIn),
         )
     }
 }

@@ -27,6 +27,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -36,22 +39,29 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.NoteAdd
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.automirrored.rounded.Toc
+import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.ClearAll
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EnhancedEncryption
 import androidx.compose.material.icons.rounded.FileUpload
+import androidx.compose.material.icons.rounded.FindInPage
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FormatBold
 import androidx.compose.material.icons.rounded.FormatItalic
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
+import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lightbulb
@@ -67,7 +77,9 @@ import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.UnfoldLess
 import androidx.compose.material.icons.rounded.VerticalSplit
+import androidx.compose.material.icons.rounded.ViewAgenda
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -96,6 +108,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -112,6 +126,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.moryjin.moriyumi.core.data.AudioMarkerParser
 import com.moryjin.moriyumi.core.data.CalloutKind
 import com.moryjin.moriyumi.core.data.ChecklistEngine
 import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
@@ -121,6 +136,7 @@ import com.moryjin.moriyumi.core.data.ReadingBlock
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteColorPalette
+import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.NoteKind
 import com.moryjin.moriyumi.core.model.NoteSummary
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
@@ -160,11 +176,17 @@ fun NotesWorkspaceStudio(
     val activeEditor by controller.activeEditor.collectAsState()
     val isInspectorVisible by controller.isInspectorVisible.collectAsState()
     val settings by controller.repo.settings.collectAsState()
+    val gamification by controller.repo.gamification.collectAsState()
 
     val uiScope = rememberCoroutineScope()
     var showBookCompiler by remember { mutableStateOf(false) }
     var showTemplatesDialog by remember { mutableStateOf(false) }
     var showNewFolderDialog by remember { mutableStateOf(false) }
+    var allActiveNotes by remember { mutableStateOf<List<NoteItem>>(emptyList()) }
+
+    LaunchedEffect(allSummaries, activeEditor?.note?.id) {
+        allActiveNotes = controller.repo.getAllActiveNotesOnce(unlockSecrets = false)
+    }
 
     val zenMode = activeEditor?.zenMode == true
 
@@ -196,6 +218,8 @@ fun NotesWorkspaceStudio(
                         folders = folders,
                         filterState = filterState,
                         activeNoteId = activeEditor?.note?.id,
+                        dailyWordsToday = gamification.dailyWordsToday,
+                        dailyWordGoal = gamification.dailyWordGoal,
                         onSearchQueryChange = controller::setSearchQuery,
                         onSelectFolder = controller::setFolderFilter,
                         onSelectColor = controller::setColorFilter,
@@ -340,6 +364,24 @@ fun NotesWorkspaceStudio(
                                 onPlayAudio = onPlayAudio,
                                 onRecordAudio = onRecordAudio,
                                 onReadAloud = onReadAloud,
+                                allNotes = allActiveNotes,
+                                onLinkUnlinkedMention = { sourceId, targetTitle ->
+                                    uiScope.launch {
+                                        val src = controller.repo.getNoteById(sourceId, unlockSecret = false) ?: return@launch
+                                        val updated = MoriyumiKnowledgeEngine.linkFirstUnlinkedMention(src.content, targetTitle)
+                                        if (updated != src.content) {
+                                            controller.repo.upsertNote(src.copy(content = updated, updatedAtMs = System.currentTimeMillis()))
+                                            allActiveNotes = controller.repo.getAllActiveNotesOnce(unlockSecrets = false)
+                                            controller.postStatusMessage("تم تحويل الإشارة إلى رابط معرفي [[$targetTitle]]")
+                                        }
+                                    }
+                                },
+                                onSelectPlanetAndCountry = { planetId, countryCode ->
+                                    uiScope.launch {
+                                        controller.setNotePlanetAndCountry(planetId = planetId, countryCode = countryCode)
+                                        controller.postStatusMessage("تم تحديث الموقع الكوني للملاحظة")
+                                    }
+                                },
                             )
                         }
                     }
@@ -413,12 +455,21 @@ fun NotesWorkspaceStudio(
 // 1. Notes Feed Pane (Start / Right in RTL)
 // =============================================================================
 
+private enum class NotesSortMode(val labelAr: String) {
+    NEWEST("الأحدث"),
+    OLDEST("الأقدم"),
+    TITLE("العنوان"),
+    WORDS("الكلمات"),
+}
+
 @Composable
 private fun NotesFeedPane(
     summaries: List<NoteSummary>,
     folders: List<FolderItem>,
     filterState: NotesFilterState,
     activeNoteId: String?,
+    dailyWordsToday: Int = 0,
+    dailyWordGoal: Int = 500,
     onSearchQueryChange: (String) -> Unit,
     onSelectFolder: (String?) -> Unit,
     onSelectColor: (String?) -> Unit,
@@ -440,6 +491,17 @@ private fun NotesFeedPane(
 ) {
     val c = VaelithDesktopTheme.colors
     val folderById = remember(folders) { folders.associateBy { it.id } }
+    var isGridView by remember { mutableStateOf(false) }
+    var sortMode by remember { mutableStateOf(NotesSortMode.NEWEST) }
+    val sortedSummaries = remember(summaries, sortMode) {
+        val comparator: Comparator<NoteSummary> = when (sortMode) {
+            NotesSortMode.NEWEST -> compareByDescending<NoteSummary> { it.isPinned }.thenByDescending { it.updatedAtMs }
+            NotesSortMode.OLDEST -> compareByDescending<NoteSummary> { it.isPinned }.thenBy { it.updatedAtMs }
+            NotesSortMode.TITLE -> compareByDescending<NoteSummary> { it.isPinned }.thenBy { deriveDisplayTitle(it.title, it.excerpt) }
+            NotesSortMode.WORDS -> compareByDescending<NoteSummary> { it.isPinned }.thenByDescending { it.cachedWordCount }
+        }
+        summaries.sortedWith(comparator)
+    }
 
     Column(
         modifier = Modifier
@@ -557,7 +619,31 @@ private fun NotesFeedPane(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Daily Word Goal Mini Strip
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val goalRatio = (dailyWordsToday.toFloat() / dailyWordGoal.coerceAtLeast(50).toFloat()).coerceIn(0f, 1f)
+            LinearProgressIndicator(
+                progress = { goalRatio },
+                modifier = Modifier.weight(1f).height(5.dp).clip(RoundedCornerShape(4.dp)),
+                color = if (goalRatio >= 1f) c.success else c.primary,
+                trackColor = c.surfaceElevated,
+            )
+            Text(
+                text = "$dailyWordsToday / $dailyWordGoal كلمة",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (goalRatio >= 1f) c.success else c.muted,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(7.dp))
 
         // Filter pills strip (All, Favorites, Checklists, Folders, Create folder)
         Row(
@@ -653,16 +739,47 @@ private fun NotesFeedPane(
                 }
             }
 
-            IconButton(
-                onClick = onImportFileClick,
-                modifier = Modifier.size(26.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.FileUpload,
-                    contentDescription = "استيراد ملفات (Markdown / Word / PDF / صور)",
-                    tint = c.muted,
-                    modifier = Modifier.size(15.dp),
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Surface(
+                    shape = RoundedCornerShape(6.dp),
+                    color = c.surfaceElevated.copy(alpha = 0.7f),
+                    border = BorderStroke(1.dp, c.border),
+                    modifier = Modifier.clickable {
+                        val modes = NotesSortMode.entries
+                        sortMode = modes[(modes.indexOf(sortMode) + 1) % modes.size]
+                    },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(Icons.AutoMirrored.Rounded.Sort, contentDescription = "الترتيب", tint = c.muted, modifier = Modifier.size(13.dp))
+                        Text(sortMode.labelAr, style = MaterialTheme.typography.labelSmall, color = c.muted)
+                    }
+                }
+                IconButton(
+                    onClick = { isGridView = !isGridView },
+                    modifier = Modifier.size(26.dp),
+                ) {
+                    Icon(
+                        imageVector = if (isGridView) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView,
+                        contentDescription = if (isGridView) "عرض القائمة" else "عرض الشبكة الملونة (ColorNote)",
+                        tint = if (isGridView) c.primary else c.muted,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
+                IconButton(
+                    onClick = onImportFileClick,
+                    modifier = Modifier.size(26.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.FileUpload,
+                        contentDescription = "استيراد ملفات (Markdown / Word / PDF / صور)",
+                        tint = c.muted,
+                        modifier = Modifier.size(15.dp),
+                    )
+                }
             }
         }
 
@@ -696,6 +813,30 @@ private fun NotesFeedPane(
                     )
                 }
             }
+        } else if (isGridView) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                gridItems(sortedSummaries, key = { it.id }) { summary ->
+                    val folder = summary.folderId?.let { folderById[it] }
+                    NoteFeedCard(
+                        summary = summary,
+                        folder = folder,
+                        selected = summary.id == activeNoteId,
+                        onClick = { onOpenNote(summary.id) },
+                        onTogglePin = { onTogglePin(summary.id) },
+                        onToggleFavorite = { onToggleFavorite(summary.id) },
+                        onDuplicate = { onDuplicateNote(summary.id) },
+                        onTrash = { onTrashNote(summary.id) },
+                    )
+                }
+            }
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -704,7 +845,7 @@ private fun NotesFeedPane(
                 contentPadding = PaddingValues(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(summaries, key = { it.id }) { summary ->
+                items(sortedSummaries, key = { it.id }) { summary ->
                     val folder = summary.folderId?.let { folderById[it] }
                     NoteFeedCard(
                         summary = summary,
@@ -1004,6 +1145,19 @@ private fun CenterNoteEditorArea(
     var contentFieldValue by remember(note.id) {
         mutableStateOf(TextFieldValue(note.content, TextRange(note.content.length)))
     }
+    var showTableBuilder by remember { mutableStateOf(false) }
+    var showAutoToc by remember { mutableStateOf(false) }
+    var showCollapsible by remember { mutableStateOf(false) }
+    var bionicReading by remember { mutableStateOf(false) }
+    var showFindBar by remember { mutableStateOf(false) }
+    var findQuery by remember(note.id) { mutableStateOf("") }
+    var findMatchCursor by remember(note.id, findQuery) { mutableStateOf(0) }
+
+    val findMatches = remember(contentFieldValue.text, findQuery) {
+        val q = findQuery.trim()
+        if (q.isEmpty()) emptyList()
+        else Regex(Regex.escape(q), RegexOption.IGNORE_CASE).findAll(contentFieldValue.text).map { it.range }.toList()
+    }
     LaunchedEffect(note.id, note.content) {
         if (contentFieldValue.text != note.content) {
             contentFieldValue = TextFieldValue(
@@ -1053,7 +1207,19 @@ private fun CenterNoteEditorArea(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(c.background.copy(alpha = if (c.isGlass) 0.55f else 1f)),
+            .background(c.background.copy(alpha = if (c.isGlass) 0.55f else 1f))
+            .onPreviewKeyEvent { event ->
+                val ctrl = event.isCtrlPressed || event.isMetaPressed
+                if (event.type == KeyEventType.KeyDown && ctrl && event.key == Key.F) {
+                    showFindBar = !showFindBar
+                    true
+                } else if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && showFindBar) {
+                    showFindBar = false
+                    true
+                } else {
+                    false
+                }
+            },
     ) {
         // Editor top toolbar
         Row(
@@ -1114,12 +1280,30 @@ private fun CenterNoteEditorArea(
                     ToolbarFormatButton(Icons.AutoMirrored.Rounded.FormatListBulleted, "قائمة نقطية") {
                         insertMarkdownSnippet("\n- ", "", "عنصر")
                     }
-                    ToolbarFormatButton(Icons.Rounded.TableChart, "جدول Markdown") {
-                        val table = NoteTextPowerEngine.buildMarkdownTable(
-                            headers = listOf("العنصر", "الحالة", "ملاحظة"),
-                            rows = listOf(listOf("الأول", "قيد التنفيذ", "—")),
-                        )
-                        insertMarkdownSnippet("\n$table\n")
+                    ToolbarFormatButton(Icons.Rounded.Code, "كتلة كود برمجي") {
+                        insertMarkdownSnippet("\n```kotlin\n", "\n```\n", "// الكود هنا")
+                    }
+                    ToolbarFormatButton(Icons.Rounded.TableChart, "منشئ الجداول البصري") {
+                        showTableBuilder = true
+                    }
+                    ToolbarFormatButton(Icons.Rounded.AccessTime, "إدراج علامة زمنية للصوت [⏱ MM:SS]") {
+                        val elapsedSec = ((System.currentTimeMillis() - note.createdAtMs) / 1000L).toInt().coerceAtLeast(0) % 3600
+                        insertMarkdownSnippet(AudioMarkerParser.formatTag(elapsedSec) + " ")
+                    }
+                    ToolbarFormatButton(Icons.AutoMirrored.Rounded.Toc, "فهرس العناوين التلقائي") {
+                        showAutoToc = true
+                    }
+                    ToolbarFormatButton(Icons.Rounded.UnfoldLess, "الأقسام القابلة للطي") {
+                        showCollapsible = true
+                    }
+                    ToolbarFormatButton(Icons.Rounded.AutoStories, if (bionicReading) "إيقاف القراءة الحيوية (Bionic)" else "القراءة الحيوية (Bionic Reading)") {
+                        bionicReading = !bionicReading
+                        if (bionicReading && !session.splitPreview) {
+                            controller.toggleSplitPreview()
+                        }
+                    }
+                    ToolbarFormatButton(Icons.Rounded.FindInPage, "بحث داخل الملاحظة (Ctrl+F)") {
+                        showFindBar = !showFindBar
                     }
                 }
             }
@@ -1169,6 +1353,55 @@ private fun CenterNoteEditorArea(
         }
 
         HorizontalDivider(thickness = 1.dp, color = c.border)
+
+        if (showFindBar && note.noteKind != NoteKind.CHECKLIST) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(c.surfaceElevated.copy(alpha = 0.85f))
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Rounded.FindInPage, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+                Box(modifier = Modifier.weight(1f)) {
+                    if (findQuery.isEmpty()) {
+                        Text("ابحث داخل هذه الملاحظة...", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    }
+                    BasicTextField(
+                        value = findQuery,
+                        onValueChange = { findQuery = it },
+                        singleLine = true,
+                        cursorBrush = SolidColor(c.primary),
+                        textStyle = TextStyle(fontFamily = VaelithBodyFont, fontSize = 13.sp, color = c.foreground),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Text(
+                    text = if (findQuery.isBlank()) "0 نتيجة" else "${findMatches.size} نتيجة",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (findMatches.isNotEmpty()) c.primary else c.muted,
+                )
+                if (findMatches.isNotEmpty()) {
+                    VaelithIconPill(
+                        icon = Icons.Rounded.Search,
+                        label = "التالي",
+                        active = true,
+                        onClick = {
+                            val range = findMatches[findMatchCursor % findMatches.size]
+                            findMatchCursor = (findMatchCursor + 1) % findMatches.size
+                            contentFieldValue = contentFieldValue.copy(
+                                selection = TextRange(range.first, (range.last + 1).coerceAtMost(contentFieldValue.text.length)),
+                            )
+                        },
+                    )
+                }
+                IconButton(onClick = { showFindBar = false; findQuery = "" }, modifier = Modifier.size(24.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "إغلاق البحث", tint = c.muted, modifier = Modifier.size(14.dp))
+                }
+            }
+            HorizontalDivider(thickness = 1.dp, color = c.border)
+        }
 
         // Note Title Field
         Box(
@@ -1275,6 +1508,7 @@ private fun CenterNoteEditorArea(
                         LiveMarkdownReadingPreview(
                             content = note.content,
                             fontSizeSp = fontSizeSp,
+                            bionicReading = bionicReading,
                             onToggleChecklistLine = controller::toggleMarkdownChecklistLine,
                             onOpenWikiLink = { targetTitle ->
                                 uiScope.launch { controller.openNoteByTitleOrCreate(targetTitle) }
@@ -1344,6 +1578,31 @@ private fun CenterNoteEditorArea(
                 }
             }
         }
+    }
+
+    if (showTableBuilder) {
+        VisualTableBuilderDialog(
+            onDismiss = { showTableBuilder = false },
+            onInsertMarkdown = { md -> insertMarkdownSnippet(md) },
+        )
+    }
+    if (showAutoToc) {
+        AutoTocDialog(
+            content = note.content,
+            onDismiss = { showAutoToc = false },
+            onJumpToHeading = { heading ->
+                val targetPos = heading.charOffset.coerceIn(0, contentFieldValue.text.length)
+                contentFieldValue = contentFieldValue.copy(selection = TextRange(targetPos))
+                controller.postStatusMessage("تم الانتقال إلى: ${heading.title}")
+            },
+        )
+    }
+    if (showCollapsible) {
+        CollapsibleSectionsDialog(
+            content = note.content,
+            bionicEnabled = bionicReading,
+            onDismiss = { showCollapsible = false },
+        )
     }
 }
 
@@ -1585,6 +1844,7 @@ private fun InteractiveChecklistEditor(
 private fun LiveMarkdownReadingPreview(
     content: String,
     fontSizeSp: Float,
+    bionicReading: Boolean = false,
     onToggleChecklistLine: (Int) -> Unit,
     onOpenWikiLink: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -1599,7 +1859,7 @@ private fun LiveMarkdownReadingPreview(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            text = "معاينة القراءة المباشرة",
+            text = if (bionicReading) "معاينة القراءة المباشرة · وضع القراءة الحيوية (Bionic)" else "معاينة القراءة المباشرة",
             style = MaterialTheme.typography.labelSmall,
             color = c.primary,
         )
@@ -1757,12 +2017,21 @@ private fun LiveMarkdownReadingPreview(
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("•", color = c.primary, fontWeight = FontWeight.Bold)
-                                Text(
-                                    text = block.text,
-                                    fontFamily = VaelithBodyFont,
-                                    fontSize = fontSizeSp.sp,
-                                    color = c.foreground,
-                                )
+                                if (bionicReading) {
+                                    Text(
+                                        text = buildBionicAnnotatedString(block.text),
+                                        fontFamily = VaelithBodyFont,
+                                        fontSize = fontSizeSp.sp,
+                                        color = c.foreground,
+                                    )
+                                } else {
+                                    Text(
+                                        text = block.text,
+                                        fontFamily = VaelithBodyFont,
+                                        fontSize = fontSizeSp.sp,
+                                        color = c.foreground,
+                                    )
+                                }
                             }
                             WikiLinkPillsRow(text = block.text, onOpenWikiLink = onOpenWikiLink)
                         }
@@ -1772,13 +2041,23 @@ private fun LiveMarkdownReadingPreview(
                     }
                     is ReadingBlock.Paragraph -> {
                         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(
-                                text = block.text,
-                                fontFamily = VaelithBodyFont,
-                                fontSize = fontSizeSp.sp,
-                                lineHeight = (fontSizeSp * 1.65f).sp,
-                                color = c.foreground,
-                            )
+                            if (bionicReading) {
+                                Text(
+                                    text = buildBionicAnnotatedString(block.text),
+                                    fontFamily = VaelithBodyFont,
+                                    fontSize = fontSizeSp.sp,
+                                    lineHeight = (fontSizeSp * 1.65f).sp,
+                                    color = c.foreground,
+                                )
+                            } else {
+                                Text(
+                                    text = block.text,
+                                    fontFamily = VaelithBodyFont,
+                                    fontSize = fontSizeSp.sp,
+                                    lineHeight = (fontSizeSp * 1.65f).sp,
+                                    color = c.foreground,
+                                )
+                            }
                             WikiLinkPillsRow(text = block.text, onOpenWikiLink = onOpenWikiLink)
                         }
                     }

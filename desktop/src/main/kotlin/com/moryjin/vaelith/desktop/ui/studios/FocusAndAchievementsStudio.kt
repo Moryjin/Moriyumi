@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moryjin.moriyumi.core.data.MoriyumiGamificationEngine
 import com.moryjin.moriyumi.core.model.MORIYUMI_STICKERS_POOL
+import com.moryjin.moriyumi.core.model.StickerRarity
 import com.moryjin.vaelith.desktop.media.DesktopAmbientPreset
 import com.moryjin.vaelith.desktop.media.DesktopAmbientSoundEngine
 import com.moryjin.vaelith.desktop.state.DesktopVaultController
@@ -52,6 +55,7 @@ import com.moryjin.vaelith.desktop.state.FocusAndReminderScheduler
 import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
 import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassCard
 import com.moryjin.vaelith.desktop.ui.theme.VaelithPrimaryButton
+import com.moryjin.vaelith.desktop.ui.theme.parseHexColor
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -196,6 +200,7 @@ fun FocusStudio(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AchievementsStudio(
     controller: DesktopVaultController,
@@ -204,6 +209,12 @@ fun AchievementsStudio(
     val gamification by controller.repo.gamification.collectAsState()
     val milestones = remember(gamification) { MoriyumiGamificationEngine.milestoneProgressList(gamification) }
     val unlockedStickers = remember(gamification.unlockedStickerIds) { gamification.unlockedStickerIds.toSet() }
+    var showStickersGallery by remember { mutableStateOf(false) }
+    var rarityFilter by remember { mutableStateOf<StickerRarity?>(null) }
+
+    val level = (gamification.totalXp / 500) + 1
+    val xpInLevel = gamification.totalXp % 500
+    val xpProgress = (xpInLevel / 500f).coerceIn(0f, 1f)
 
     LaunchedEffect(gamification.unseenAchievementsCount) {
         if (gamification.unseenAchievementsCount > 0) {
@@ -220,34 +231,131 @@ fun AchievementsStudio(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = c.primary)
                     Column {
-                        Text("صالة الإنجازات الهادئة", style = MaterialTheme.typography.titleLarge, color = c.foreground)
-                        Text("إجمالي الكلمات: ${gamification.totalWords} · السلسلة الحالية: ${gamification.currentStreak} يوم · الخبرة: ${gamification.totalXp} XP", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                        Text("صالة الإنجازات والملصقات — المستوى $level", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                        Text("إجمالي الكلمات: ${gamification.totalWords} · السلسلة الحالية: ${gamification.currentStreak} يوم · الخبرة: ${gamification.totalXp} XP ($xpInLevel / 500)", style = MaterialTheme.typography.bodySmall, color = c.muted)
                     }
                 }
-                Text("الشارات المفتوحة: ${unlockedStickers.size} / ${MORIYUMI_STICKERS_POOL.size}", style = MaterialTheme.typography.labelLarge, color = c.primary)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (!showStickersGallery) c.primary.copy(alpha = 0.22f) else c.surface,
+                        border = BorderStroke(1.dp, if (!showStickersGallery) c.primary else c.border),
+                        modifier = Modifier.clickable { showStickersGallery = false },
+                    ) {
+                        Text("الإنجازات (${milestones.count { it.isUnlocked }}/${milestones.size})", style = MaterialTheme.typography.labelLarge, color = if (!showStickersGallery) c.foreground else c.muted, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (showStickersGallery) c.primary.copy(alpha = 0.22f) else c.surface,
+                        border = BorderStroke(1.dp, if (showStickersGallery) c.primary else c.border),
+                        modifier = Modifier.clickable { showStickersGallery = true },
+                    ) {
+                        Text("معرض الشارات (${unlockedStickers.size}/${MORIYUMI_STICKERS_POOL.size})", style = MaterialTheme.typography.labelLarge, color = if (showStickersGallery) c.foreground else c.muted, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
+                    }
+                }
             }
+            Spacer(modifier = Modifier.height(10.dp))
+            LinearProgressIndicator(progress = { xpProgress }, modifier = Modifier.fillMaxWidth().height(7.dp))
         }
 
         VaelithGlassCard(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp)) {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(milestones, key = { it.def.id }) { item ->
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = if (item.isUnlocked) c.primary.copy(alpha = 0.14f) else c.surfaceElevated,
-                        border = BorderStroke(1.dp, if (item.isUnlocked) c.primary else c.border),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(item.def.titleAr, style = MaterialTheme.typography.titleSmall, color = c.foreground)
-                                Text(
-                                    text = if (item.isUnlocked) "مكتمل" else "${item.currentValue} / ${item.def.targetValue}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (item.isUnlocked) c.success else c.muted,
-                                )
+            if (!showStickersGallery) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(milestones, key = { it.def.id }) { item ->
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (item.isUnlocked) c.primary.copy(alpha = 0.14f) else c.surfaceElevated,
+                            border = BorderStroke(1.dp, if (item.isUnlocked) c.primary else c.border),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(item.def.titleAr, style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                                    Text(
+                                        text = if (item.isUnlocked) "مكتمل" else "${item.currentValue} / ${item.def.targetValue}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (item.isUnlocked) c.success else c.muted,
+                                    )
+                                }
+                                Text(item.def.subtitleAr, style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                LinearProgressIndicator(progress = { item.progress }, modifier = Modifier.fillMaxWidth().height(6.dp))
                             }
-                            Text(item.def.subtitleAr, style = MaterialTheme.typography.bodySmall, color = c.muted)
-                            LinearProgressIndicator(progress = { item.progress }, modifier = Modifier.fillMaxWidth().height(6.dp))
+                        }
+                    }
+                }
+            } else {
+                val filteredStickers = remember(rarityFilter) {
+                    if (rarityFilter == null) MORIYUMI_STICKERS_POOL
+                    else MORIYUMI_STICKERS_POOL.filter { it.rarity == rarityFilter }
+                }
+                Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (rarityFilter == null) c.primary.copy(alpha = 0.22f) else c.surface,
+                            border = BorderStroke(1.dp, if (rarityFilter == null) c.primary else c.border),
+                            modifier = Modifier.clickable { rarityFilter = null },
+                        ) {
+                            Text("الكل (${MORIYUMI_STICKERS_POOL.size})", style = MaterialTheme.typography.labelMedium, color = if (rarityFilter == null) c.foreground else c.muted, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                        }
+                        StickerRarity.entries.forEach { rarity ->
+                            val rColor = parseHexColor(rarity.colorHex, c.primary)
+                            val active = rarityFilter == rarity
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (active) rColor.copy(alpha = 0.22f) else c.surface,
+                                border = BorderStroke(1.dp, if (active) rColor else c.border),
+                                modifier = Modifier.clickable { rarityFilter = rarity },
+                            ) {
+                                Text(rarity.labelAr, style = MaterialTheme.typography.labelMedium, color = if (active) rColor else c.muted, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                            }
+                        }
+                    }
+                    LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        item {
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                filteredStickers.forEach { sticker ->
+                                    val unlocked = sticker.id in unlockedStickers
+                                    val accent = parseHexColor(sticker.rarity.colorHex, c.primary)
+                                    Surface(
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = if (unlocked) accent.copy(alpha = 0.16f) else c.surfaceElevated.copy(alpha = 0.45f),
+                                        border = BorderStroke(1.dp, if (unlocked) accent else c.border),
+                                    ) {
+                                        Column(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                                        ) {
+                                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    text = sticker.badgeCode,
+                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                    color = if (unlocked) accent else c.muted,
+                                                )
+                                                Text(
+                                                    text = sticker.rarity.labelAr,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = accent.copy(alpha = if (unlocked) 0.95f else 0.45f),
+                                                )
+                                            }
+                                            Text(
+                                                text = sticker.nameAr,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = if (unlocked) c.foreground else c.muted,
+                                            )
+                                            Text(
+                                                text = "${sticker.collection.labelAr} · ${if (unlocked) "مفتوح (+${sticker.rarity.xpBonus} XP)" else "مقفل"}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (unlocked) c.success else c.muted.copy(alpha = 0.7f),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

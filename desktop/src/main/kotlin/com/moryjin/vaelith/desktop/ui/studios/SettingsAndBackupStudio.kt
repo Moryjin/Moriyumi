@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,6 +53,7 @@ import com.moryjin.vaelith.desktop.win32.WindowsStartupRegistry
 import kotlinx.coroutines.launch
 import java.nio.file.Path
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsAndBackupStudio(
     controller: DesktopVaultController,
@@ -99,7 +102,7 @@ fun SettingsAndBackupStudio(
                     )
                 }
                 Spacer(modifier = Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MoriyumiThemeMode.entries.forEach { mode ->
                         val active = settings.themeMode == mode
                         Surface(
@@ -112,6 +115,44 @@ fun SettingsAndBackupStudio(
                         }
                     }
                 }
+                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "مقياس الشاشة والواجهة (Screen Scale): ${(settings.uiScale * 100f).toInt()}%",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = c.foreground,
+                    )
+                    Text(
+                        "اختصارات: Ctrl+= / Ctrl+- / Ctrl+0",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.muted,
+                    )
+                }
+                Slider(
+                    value = settings.uiScale.coerceIn(0.75f, 1.40f),
+                    onValueChange = { scale ->
+                        uiScope.launch { controller.setUiScale(scale) }
+                    },
+                    valueRange = 0.75f..1.40f,
+                    steps = 12,
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0.80f to "80% مضغوط", 0.90f to "90% مريح", 1.00f to "100% افتراضي", 1.15f to "115% واضح", 1.30f to "130% كبير").forEach { (preset, label) ->
+                        val active = kotlin.math.abs(settings.uiScale - preset) < 0.025f
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (active) c.primary.copy(alpha = 0.22f) else c.surface,
+                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                            modifier = Modifier.clickable { uiScope.launch { controller.setUiScale(preset) } },
+                        ) {
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) c.foreground else c.muted, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                        }
+                    }
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text("حجم خط المحرر: ${settings.fontSizeSp.toInt()} pt", style = MaterialTheme.typography.labelMedium, color = c.muted)
                 Slider(
@@ -120,6 +161,22 @@ fun SettingsAndBackupStudio(
                         uiScope.launch { controller.repo.updateSettings { it.copy(fontSizeSp = size) } }
                     },
                     valueRange = 13f..26f,
+                )
+                SettingToggleRow(
+                    title = "تقليل الحركات والانتقالات (Reduce Motion)",
+                    subtitle = "يخفف الانتقالات والرسوميات للراحة البصرية وسرعة الاستجابة",
+                    checked = settings.reduceMotion,
+                    onCheckedChange = { enabled ->
+                        uiScope.launch { controller.repo.updateSettings { it.copy(reduceMotion = enabled) } }
+                    },
+                )
+                SettingToggleRow(
+                    title = "إنجازات هادئة بدون إزعاج (Quiet Achievements)",
+                    subtitle = "يُسجّل التقدّم والملصقات بصمت في سجل الإنجازات",
+                    checked = settings.quietAchievements,
+                    onCheckedChange = { enabled ->
+                        uiScope.launch { controller.repo.updateSettings { it.copy(quietAchievements = enabled) } }
+                    },
                 )
             }
         }
@@ -205,6 +262,27 @@ fun SettingsAndBackupStudio(
                     Text("قفل الخزنة والتشفير الكامل (SQLCipher · PIN فقط)", style = MaterialTheme.typography.titleLarge, color = c.foreground)
                 }
                 Text("الوضع الحالي: ${if (controller.storageMode == VaultStorageMode.PORTABLE) "بورتابل (مفتاح PBKDF2-PIN متنقّل)" else "قياسي (SQLCipher + DPAPI/PIN)"}", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                Spacer(modifier = Modifier.height(10.dp))
+                Text("مهلة القفل التلقائي عند الخمول (مع تفعيل PIN):", style = MaterialTheme.typography.labelMedium, color = c.muted)
+                Spacer(modifier = Modifier.height(6.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0 to "إيقاف", 1 to "1 دقيقة", 5 to "5 دقائق", 15 to "15 دقيقة", 30 to "30 دقيقة").forEach { (mins, label) ->
+                        val active = settings.autoLockMinutes == mins
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (active) c.primary.copy(alpha = 0.22f) else c.surface,
+                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                            modifier = Modifier.clickable {
+                                uiScope.launch {
+                                    controller.repo.updateSettings { it.copy(autoLockMinutes = mins) }
+                                    controller.postStatusMessage(if (mins == 0) "تم إيقاف القفل التلقائي" else "مهلة القفل التلقائي: $label")
+                                }
+                            },
+                        ) {
+                            Text(label, style = MaterialTheme.typography.labelMedium, color = if (active) c.foreground else c.muted, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                        }
+                    }
+                }
                 Spacer(modifier = Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(

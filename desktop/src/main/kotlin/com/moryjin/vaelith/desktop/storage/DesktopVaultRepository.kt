@@ -52,6 +52,7 @@ import javax.crypto.spec.SecretKeySpec
 data class DesktopAppSettings(
     val themeMode: MoriyumiThemeMode = MoriyumiThemeMode.MORI_GLASS,
     val fontSizeSp: Float = 17f,
+    val uiScale: Float = 1.0f,
     val vaultName: String = "خزنة فاليث",
     val reduceMotion: Boolean = false,
     val quietAchievements: Boolean = true,
@@ -751,6 +752,7 @@ class DesktopVaultRepository(
 
     private fun sanitizeSettings(s: DesktopAppSettings): DesktopAppSettings = s.copy(
         fontSizeSp = s.fontSizeSp.coerceIn(12f, 32f),
+        uiScale = s.uiScale.coerceIn(0.75f, 1.40f),
         vaultName = s.vaultName.trim().ifBlank { "خزنة فاليث" },
         autoLockMinutes = s.autoLockMinutes.coerceIn(0, 120),
         focusCustomReturnMessage = s.focusCustomReturnMessage.take(240),

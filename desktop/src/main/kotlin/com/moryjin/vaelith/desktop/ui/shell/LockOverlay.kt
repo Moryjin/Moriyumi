@@ -17,9 +17,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Minimize
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -54,6 +56,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.window.WindowDraggableArea
+import androidx.compose.ui.window.WindowScope
 import com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo
 import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
 import com.moryjin.vaelith.desktop.ui.theme.VaelithDisplayFont
@@ -71,6 +75,9 @@ fun LockOverlay(
     isPortableMode: Boolean,
     errorMessage: String?,
     onUnlock: (String) -> Unit,
+    windowScope: WindowScope? = null,
+    onMinimize: (() -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val c = VaelithDesktopTheme.colors
@@ -94,6 +101,43 @@ fun LockOverlay(
         contentAlignment = Alignment.Center,
     ) {
         VaelithGlassBackdrop()
+
+        if (windowScope != null) {
+            with(windowScope) {
+                WindowDraggableArea(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .height(40.dp),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = MoriyumiReleaseInfo.DISPLAY_TAG_FULL,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.muted,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (onMinimize != null) {
+                                IconButton(onClick = onMinimize, modifier = Modifier.size(30.dp)) {
+                                    Icon(Icons.Rounded.Minimize, contentDescription = "تصغير", tint = c.muted, modifier = Modifier.size(16.dp))
+                                }
+                            }
+                            if (onClose != null) {
+                                IconButton(onClick = onClose, modifier = Modifier.size(30.dp)) {
+                                    Icon(Icons.Rounded.Close, contentDescription = "إغلاق", tint = c.error, modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         VaelithGlassCard(
             modifier = Modifier

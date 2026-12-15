@@ -58,6 +58,8 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -135,6 +137,7 @@ fun VaelithDesktopApp(
     onChangePin: (currentPin: String?, newPin: String) -> String = { _, _ -> "غير مفعّل في هذا الوضع" },
     onDisablePin: (currentPin: String) -> String = { "غير مفعّل في هذا الوضع" },
     onExportPortableBundle: suspend (targetDir: Path, portablePin: String) -> String = { _, _ -> "غير مفعّل" },
+    onUserActivity: () -> Unit = {},
     studioContentOverride: (@Composable (DesktopStudio) -> Unit)? = null,
 ) {
     val settings by controller.repo.settings.collectAsState()
@@ -202,11 +205,21 @@ fun VaelithDesktopApp(
     VaelithDesktopTheme(
         mode = settings.themeMode,
         reduceMotion = settings.reduceMotion,
+        uiScale = settings.uiScale,
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            awaitPointerEvent(PointerEventPass.Initial)
+                            onUserActivity()
+                        }
+                    }
+                }
                 .onPreviewKeyEvent { event ->
+                    onUserActivity()
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     val ctrl = event.isCtrlPressed || event.isMetaPressed
                     val shift = event.isShiftPressed
@@ -299,6 +312,15 @@ fun VaelithDesktopApp(
                         }
                         ctrl && event.key == Key.Nine -> {
                             controller.tabs.openStudio(CTRL_DIGIT_STUDIOS[8]); true
+                        }
+                        ctrl && (event.key == Key.Equals || event.key == Key.Plus || event.key == Key.NumPadAdd) -> {
+                            uiScope.launch { controller.stepUiScale(0.05f) }; true
+                        }
+                        ctrl && (event.key == Key.Minus || event.key == Key.NumPadSubtract) -> {
+                            uiScope.launch { controller.stepUiScale(-0.05f) }; true
+                        }
+                        ctrl && (event.key == Key.Zero || event.key == Key.NumPad0) -> {
+                            uiScope.launch { controller.resetUiScale() }; true
                         }
                         else -> false
                     }
@@ -430,6 +452,10 @@ fun VaelithDesktopApp(
                         storageMode = controller.storageMode,
                         onFocusClick = { controller.tabs.openStudio(DesktopStudio.FOCUS) },
                         onAmbientClick = onAmbientClick,
+                        uiScale = settings.uiScale,
+                        onZoomOut = { uiScope.launch { controller.stepUiScale(-0.05f) } },
+                        onZoomIn = { uiScope.launch { controller.stepUiScale(0.05f) } },
+                        onResetZoom = { uiScope.launch { controller.resetUiScale() } },
                     )
                 }
             }

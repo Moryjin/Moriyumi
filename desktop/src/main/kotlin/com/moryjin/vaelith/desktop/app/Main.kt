@@ -66,8 +66,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import java.util.concurrent.atomic.AtomicLong
 import java.awt.Dimension
 import java.awt.Frame
 import java.nio.file.Files
@@ -420,11 +422,28 @@ fun main(args: Array<String>) {
                     val focusState by active.scheduler.focusState.collectAsState()
                     val ambientPreset by active.ambientEngine.activePreset.collectAsState()
                     val isRecording by active.audioRecorder.isRecording.collectAsState()
+                    val unlockedSettings by active.repo.settings.collectAsState()
+                    val lastActivityMs = remember(active) { AtomicLong(System.currentTimeMillis()) }
                     var pendingRecordingPath by remember { mutableStateOf<Path?>(null) }
                     val focusCountdownText = remember(focusState) {
                         active.scheduler.formattedCountdown()
                     }
                     val ambientLabel = if (ambientPreset == DesktopAmbientPreset.OFF) null else ambientPreset.labelAr
+
+                    LaunchedEffect(active, unlockedSettings.autoLockMinutes) {
+                        val minutes = unlockedSettings.autoLockMinutes
+                        if (minutes <= 0) return@LaunchedEffect
+                        val timeoutMs = minutes * 60_000L
+                        while (true) {
+                            delay(5_000L)
+                            val idle = System.currentTimeMillis() - lastActivityMs.get()
+                            if (idle >= timeoutMs && keyManager.inspectState().pinRequired) {
+                                lockVaultIfPinEnabled()
+                                break
+                            }
+                        }
+                    }
+
                     VaelithDesktopApp(
                         controller = active.controller,
                         windowScope = this,
@@ -553,6 +572,7 @@ fun main(args: Array<String>) {
                                 "تعذّر تصدير النسخة البورتابل: ${err.message}"
                             }
                         },
+                        onUserActivity = { lastActivityMs.set(System.currentTimeMillis()) },
                     )
                 }
                 is VaultAppSession.Locked -> {
@@ -560,6 +580,9 @@ fun main(args: Array<String>) {
                         LockOverlay(
                             isPortableMode = config.mode == VaultStorageMode.PORTABLE,
                             errorMessage = active.errorMessage,
+                            windowScope = this,
+                            onMinimize = { windowState.isMinimized = true },
+                            onClose = ::exitAppCleanly,
                             onUnlock = { enteredPin ->
                                 when (val res = keyManager.unlockOrInitialize(pin = enteredPin)) {
                                     is UnlockResult.Success -> {

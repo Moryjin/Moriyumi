@@ -12,11 +12,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
@@ -186,6 +188,7 @@ fun paletteForMode(mode: MoriyumiThemeMode): VaelithDesktopPalette = when (mode)
 
 val LocalVaelithColors = staticCompositionLocalOf { MoriGlassPalette }
 val LocalReduceMotion = staticCompositionLocalOf { false }
+val LocalUiScale = staticCompositionLocalOf { 1.0f }
 
 object VaelithDesktopTheme {
     val colors: VaelithDesktopPalette
@@ -193,6 +196,9 @@ object VaelithDesktopTheme {
 
     val reduceMotion: Boolean
         @Composable get() = LocalReduceMotion.current
+
+    val uiScale: Float
+        @Composable get() = LocalUiScale.current
 }
 
 private val VaelithDesktopTypography = Typography(
@@ -225,8 +231,15 @@ private fun animatedThemeColor(target: Color, reduceMotion: Boolean): Color {
 fun VaelithDesktopTheme(
     mode: MoriyumiThemeMode = MoriyumiThemeMode.MORI_GLASS,
     reduceMotion: Boolean = false,
+    uiScale: Float = 1.0f,
     content: @Composable () -> Unit,
 ) {
+    val baseDensity = LocalDensity.current
+    val clampedScale = uiScale.coerceIn(0.75f, 1.40f)
+    val scaledDensity = Density(
+        density = baseDensity.density * clampedScale,
+        fontScale = baseDensity.fontScale,
+    )
     val target = paletteForMode(mode)
 
     val palette = VaelithDesktopPalette(
@@ -282,6 +295,8 @@ fun VaelithDesktopTheme(
     CompositionLocalProvider(
         LocalVaelithColors provides palette,
         LocalReduceMotion provides reduceMotion,
+        LocalUiScale provides clampedScale,
+        LocalDensity provides scaledDensity,
         LocalLayoutDirection provides LayoutDirection.Rtl,
     ) {
         MaterialTheme(
