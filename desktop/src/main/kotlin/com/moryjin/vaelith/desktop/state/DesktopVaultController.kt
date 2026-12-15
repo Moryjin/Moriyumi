@@ -222,6 +222,24 @@ class DesktopVaultController(
         _pendingMoriImportPath.value = null
     }
 
+    /**
+     * Synchronizes an updated/cleared `reminderAtMs` from [FocusAndReminderScheduler] into the
+     * currently open editor session without disturbing unsaved edits or dirty state.
+     */
+    fun syncNoteReminderFromScheduler(noteId: String, nextReminderAtMs: Long?) {
+        _activeEditor.update { current ->
+            if (current == null || current.note.id != noteId) {
+                current
+            } else if (current.note.reminderAtMs == nextReminderAtMs) {
+                current
+            } else {
+                current.copy(
+                    note = current.note.copy(reminderAtMs = nextReminderAtMs),
+                )
+            }
+        }
+    }
+
     // -------------------------------------------------------------------------
     // Note Lifecycle (Serialized under saveMutex)
     // -------------------------------------------------------------------------
@@ -1053,11 +1071,13 @@ class DesktopVaultController(
         val refreshedBacklinks = computeBacklinks(noteToSave)
         val isCapsuleLocked = isTimeCapsuleCurrentlyLocked(noteToSave)
 
+        var needsFollowUpAutoSave = false
         _activeEditor.update { current ->
             if (current == null || current.note.id != noteToSave.id) {
                 current
             } else {
                 val stillDirty = current.note != noteToSave
+                needsFollowUpAutoSave = stillDirty
                 current.copy(
                     isDirty = stillDirty,
                     saveStatusText = if (stillDirty) "جارٍ الحفظ..." else "محفوظ تلقائياً",
@@ -1066,6 +1086,9 @@ class DesktopVaultController(
                     backlinks = refreshedBacklinks,
                 )
             }
+        }
+        if (needsFollowUpAutoSave) {
+            scheduleAutoSave(noteToSave.id)
         }
         if (createSnapshot) {
             postStatusMessage("تم حفظ لقطة جديدة من الملاحظة")

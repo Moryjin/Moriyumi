@@ -7,8 +7,13 @@ import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine.toHex
 import com.moryjin.vaelith.desktop.app.SingleInstanceBridge
 import com.moryjin.vaelith.desktop.app.extractMoriPathFromArgs
 import com.moryjin.vaelith.desktop.storage.DesktopAppSettings
+import com.moryjin.vaelith.desktop.storage.DesktopMarkdownMirrorService
 import com.moryjin.vaelith.desktop.storage.DesktopVaultRepository
+import com.moryjin.vaelith.desktop.storage.VaelithBackupService
 import com.moryjin.vaelith.desktop.storage.VaelithDesktopDatabase
+import com.moryjin.vaelith.desktop.storage.VaultKeyManager
+import com.moryjin.vaelith.desktop.storage.VaultStorageMode
+import com.moryjin.vaelith.desktop.win32.SecretProtector
 import com.moryjin.vaelith.desktop.win32.WindowsStartupRegistry
 import com.moryjin.vaelith.desktop.win32.WindowsTrayAndToast
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -381,5 +386,84 @@ class FocusAndReminderSchedulerTest {
         )
         assertNotNull(parsed)
         assertTrue(parsed.toString().endsWith("نسخة احتياطية.mori"))
+    }
+
+    @Test
+    fun editingOpenNoteAfterNoneReminderFiresDoesNotResurrectReminder() = runTest {
+        openRepo("open-note-reminder-sync").use { repo ->
+            val now = 1_760_400_000_000L
+            val inMemoryProtector = object : SecretProtector {
+                override fun protect(plain: ByteArray): ByteArray = plain.copyOf()
+                override fun unprotect(blob: ByteArray): ByteArray = blob.copyOf()
+            }
+            val keyManager = VaultKeyManager(repo.vaultDir, VaultStorageMode.STANDARD, inMemoryProtector)
+            val controller = DesktopVaultController(
+                repo = repo,
+                backupService = VaelithBackupService(repo, keyManager),
+                mirrorService = DesktopMarkdownMirrorService(repo),
+                tabs = TabsCoordinator(),
+                storageMode = VaultStorageMode.STANDARD,
+                scope = backgroundScope,
+                nowProvider = { now },
+                searchDebounceMs = 0L,
+                autoSaveDebounceMs = 50L,
+            )
+
+            val note = NoteItem(
+                id = "note-open-due-once",
+                title = "ملاحظة مفتوحة بتذكير",
+                content = "المحتوى الأصلي",
+                reminderAtMs = now - 5_000L,
+                reminderRepeat = ReminderRepeat.NONE,
+                createdAtMs = now - 60_000L,
+                updatedAtMs = now - 60_000L,
+            )
+            repo.upsertNote(note)
+            controller.openNote(note.id)
+
+            // Simulate an unsaved in-memory edit before the reminder fires
+            controller.updateActiveNote { it.copy(content = "تعديل غير محفوظ قبل التذكير") }
+            assertTrue(controller.activeEditor.value!!.isDirty)
+
+            val fired = CopyOnWriteArrayList<DueReminderEvent>()
+            val scheduler = FocusAndReminderScheduler(
+                repo = repo,
+                scope = backgroundScope,
+                nowMs = { now },
+                onReminderDue = { fired.add(it) },
+                onReminderRescheduled = controller::syncNoteReminderFromScheduler,
+            )
+
+            scheduler.use {
+                val firstPass = it.checkDueRemindersOnce()
+                assertEquals(1, firstPass.size)
+                assertEquals(1, fired.size)
+
+                // Active editor keeps unsaved edit while syncing cleared reminderAtMs
+                val syncedSession = controller.activeEditor.value!!
+                assertNull(
+                    "Active editor must clear expired NONE reminderAtMs immediately",
+                    syncedSession.note.reminderAtMs,
+                )
+                assertEquals("تعديل غير محفوظ قبل التذكير", syncedSession.note.content)
+                assertTrue("Unsaved edit dirty flag must be preserved", syncedSession.isDirty)
+
+                // Subsequent edit + save must NOT resurrect expired reminderAtMs
+                controller.updateActiveNote { it.copy(content = "تعديل جديد بعد التذكير") }
+                controller.saveActiveNoteNow()
+
+                val persisted = repo.getNoteById(note.id)!!
+                assertEquals("تعديل جديد بعد التذكير", persisted.content)
+                assertNull(
+                    "Saving edited open note must not resurrect expired NONE reminder",
+                    persisted.reminderAtMs,
+                )
+
+                // Scheduler polling again must NOT re-fire
+                val secondPass = it.checkDueRemindersOnce()
+                assertTrue("Expired NONE reminder must never re-fire after editing open note", secondPass.isEmpty())
+                assertEquals(1, fired.size)
+            }
+        }
     }
 }

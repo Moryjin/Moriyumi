@@ -39,6 +39,7 @@ class FocusAndReminderScheduler(
     private val nowMs: () -> Long = { System.currentTimeMillis() },
     private val onReminderDue: (DueReminderEvent) -> Unit,
     private val onFocusComplete: (Int) -> Unit = {},
+    private val onReminderRescheduled: (noteId: String, nextReminderAtMs: Long?) -> Unit = { _, _ -> },
 ) : AutoCloseable {
 
     private val _focusState = MutableStateFlow(FocusTimerState())
@@ -91,6 +92,7 @@ class FocusAndReminderScheduler(
             }
 
             repo.upsertNote(note.copy(reminderAtMs = nextReminderAtMs))
+            runCatching { onReminderRescheduled(note.id, nextReminderAtMs) }
 
             val displayTitle = if (note.isSecretLocked) {
                 "ملاحظة سرّية"

@@ -156,6 +156,7 @@ private fun openUnlockedSession(
                     "أنجزت $completedSessions جلسة تركيز عميق بنجاح",
                 )
             },
+            onReminderRescheduled = controller::syncNoteReminderFromScheduler,
         ).apply {
             setFocusMinutes(repo.settings.value.defaultFocusMinutes)
             startLoop()
