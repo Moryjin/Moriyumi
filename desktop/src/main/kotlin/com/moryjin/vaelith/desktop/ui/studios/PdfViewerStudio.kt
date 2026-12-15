@@ -1,0 +1,257 @@
+package com.moryjin.vaelith.desktop.ui.studios
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.NoteAdd
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.SaveAlt
+import androidx.compose.material.icons.rounded.ZoomIn
+import androidx.compose.material.icons.rounded.ZoomOut
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path as ComposePath
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import com.moryjin.moriyumi.core.data.InkNotebookEngine
+import com.moryjin.moriyumi.core.model.InkNotebook
+import com.moryjin.moriyumi.core.model.InkPoint
+import com.moryjin.moriyumi.core.model.InkStroke
+import com.moryjin.moriyumi.core.model.InkToolType
+import com.moryjin.vaelith.desktop.media.DesktopPdfEngine
+import com.moryjin.vaelith.desktop.state.DesktopVaultController
+import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
+import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassCard
+import com.moryjin.vaelith.desktop.ui.theme.VaelithIconPill
+import com.moryjin.vaelith.desktop.ui.theme.VaelithPrimaryButton
+import com.moryjin.vaelith.desktop.win32.WindowsFileDialogs
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.UUID
+
+@Composable
+fun PdfViewerStudio(
+    controller: DesktopVaultController,
+) {
+    val c = VaelithDesktopTheme.colors
+    val uiScope = rememberCoroutineScope()
+
+    var currentPdfPath by remember { mutableStateOf<Path?>(null) }
+    var pageCount by remember { mutableStateOf(0) }
+    var pageIndex by remember { mutableStateOf(0) }
+    var dpi by remember { mutableStateOf(144f) }
+    var pageBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
+    var annotateMode by remember { mutableStateOf(false) }
+    var overlayNotebook by remember { mutableStateOf(InkNotebook(id = UUID.randomUUID().toString(), title = "تعليقات PDF")) }
+    var livePoints by remember { mutableStateOf<List<InkPoint>>(emptyList()) }
+
+    LaunchedEffect(currentPdfPath, pageIndex, dpi) {
+        val path = currentPdfPath
+        if (path == null || !Files.isRegularFile(path)) {
+            pageBitmap = null
+            return@LaunchedEffect
+        }
+        val rendered = withContext(Dispatchers.IO) {
+            runCatching { DesktopPdfEngine.renderPageToImageBitmap(path, pageIndex, dpi) }.getOrNull()
+        }
+        pageBitmap = rendered
+    }
+
+    Column(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        VaelithGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, tint = c.primary)
+                    Column {
+                        Text("عارض ومعلّق PDF المحلي (Apache PDFBox)", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                        Text(currentPdfPath?.fileName?.toString() ?: "افتح أي ملف PDF للقراءة والتعليق بالحبر وربط الصفحات بالملاحظات", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    VaelithPrimaryButton(
+                        text = "فتح PDF",
+                        icon = Icons.Rounded.FolderOpen,
+                        onClick = {
+                            val picked = WindowsFileDialogs.pickOpenFile(title = "اختر ملف PDF", allowedExtensions = listOf("pdf"))
+                            if (picked != null) {
+                                uiScope.launch {
+                                    runCatching {
+                                        val count = withContext(Dispatchers.IO) { DesktopPdfEngine.getPageCount(picked) }
+                                        currentPdfPath = picked
+                                        pageCount = count
+                                        pageIndex = 0
+                                        overlayNotebook = InkNotebook(
+                                            id = UUID.randomUUID().toString(),
+                                            title = picked.fileName.toString(),
+                                            sourcePdfUri = picked.toAbsolutePath().toString(),
+                                        )
+                                    }.onFailure { controller.postStatusMessage("تعذّر فتح ملف PDF: ${it.message}") }
+                                }
+                            }
+                        },
+                    )
+                    if (currentPdfPath != null) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (annotateMode) c.primary.copy(alpha = 0.22f) else c.surface,
+                            border = BorderStroke(1.dp, if (annotateMode) c.primary else c.border),
+                            modifier = Modifier.clickable { annotateMode = !annotateMode },
+                        ) {
+                            Text(if (annotateMode) "التعليق مفعّل" else "تعليق بالحبر", style = MaterialTheme.typography.labelLarge, color = c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                        }
+                        VaelithIconPill(
+                            icon = Icons.AutoMirrored.Rounded.NoteAdd,
+                            contentDescription = "إنشاء ملاحظة مرتبطة بهذه الصفحة",
+                            onClick = {
+                                val src = currentPdfPath ?: return@VaelithIconPill
+                                uiScope.launch {
+                                    val note = controller.createNewNote(templateContent = "# ملاحظة حول ${src.fileName} — صفحة ${pageIndex + 1}\n\n")
+                                    controller.repo.upsertNote(note.copy(sourcePdfUri = src.toAbsolutePath().toString(), sourcePdfPage = pageIndex))
+                                    controller.postStatusMessage("تم إنشاء ملاحظة مرتبطة بالصفحة ${pageIndex + 1}")
+                                }
+                            },
+                        )
+                        VaelithIconPill(
+                            icon = Icons.Rounded.SaveAlt,
+                            contentDescription = "تصدير PDF معلّق",
+                            onClick = {
+                                val src = currentPdfPath ?: return@VaelithIconPill
+                                val out = WindowsFileDialogs.pickSaveFile(
+                                    title = "حفظ PDF مع التعليقات",
+                                    defaultFileName = "annotated-${src.fileName}",
+                                    allowedExtensions = listOf("pdf"),
+                                )
+                                if (out != null) {
+                                    uiScope.launch {
+                                        runCatching {
+                                            withContext(Dispatchers.IO) {
+                                                DesktopPdfEngine.exportInkNotebookToPdf(overlayNotebook, sourcePdf = src, outputPdf = out)
+                                            }
+                                            controller.repo.upsertInkNotebook(overlayNotebook)
+                                            controller.postStatusMessage("تم تصدير PDF المعلّق بنجاح")
+                                        }.onFailure { controller.postStatusMessage("فشل التصدير: ${it.message}") }
+                                    }
+                                }
+                            },
+                        )
+                        VaelithIconPill(icon = Icons.Rounded.ZoomIn, contentDescription = "تكبير", onClick = { dpi = (dpi + 36f).coerceAtMost(288f) })
+                        VaelithIconPill(icon = Icons.Rounded.ZoomOut, contentDescription = "تصغير", onClick = { dpi = (dpi - 36f).coerceAtLeast(72f) })
+                        VaelithIconPill(icon = Icons.Rounded.ChevronRight, contentDescription = "السابق", onClick = { pageIndex = (pageIndex - 1).coerceAtLeast(0) })
+                        Text("${pageIndex + 1} / $pageCount", style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                        VaelithIconPill(icon = Icons.Rounded.ChevronLeft, contentDescription = "التالي", onClick = { pageIndex = (pageIndex + 1).coerceAtMost((pageCount - 1).coerceAtLeast(0)) })
+                    }
+                }
+            }
+        }
+
+        VaelithGlassCard(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
+            val bmp = pageBitmap
+            if (bmp == null) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("اضغط «فتح PDF» لاستعراض ملفاتك والتعليق عليها مباشرة بدون إنترنت", color = c.muted)
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Image(
+                        bitmap = bmp,
+                        contentDescription = "صفحة PDF",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (annotateMode) {
+                                    Modifier.pointerInput(pageIndex, overlayNotebook) {
+                                        detectDragGestures(
+                                            onDragStart = { start ->
+                                                livePoints = listOf(InkPoint((start.x / size.width).coerceIn(0f, 1f), (start.y / size.height).coerceIn(0f, 1f)))
+                                            },
+                                            onDrag = { change, _ ->
+                                                change.consume()
+                                                livePoints = livePoints + InkPoint((change.position.x / size.width).coerceIn(0f, 1f), (change.position.y / size.height).coerceIn(0f, 1f))
+                                            },
+                                            onDragEnd = {
+                                                if (livePoints.isNotEmpty()) {
+                                                    val stroke = InkStroke(
+                                                        id = UUID.randomUUID().toString(),
+                                                        tool = InkToolType.HIGHLIGHTER,
+                                                        colorHex = "#FACC15",
+                                                        widthNorm = 0.018f,
+                                                        alpha = 0.36f,
+                                                        points = livePoints,
+                                                    )
+                                                    overlayNotebook = InkNotebookEngine.appendStroke(overlayNotebook, pageIndex, stroke)
+                                                    livePoints = emptyList()
+                                                }
+                                            },
+                                        )
+                                    }
+                                } else Modifier,
+                            ),
+                    ) {
+                        val pageStrokes = overlayNotebook.pages.firstOrNull { it.pageIndex == pageIndex }?.strokes.orEmpty()
+                        pageStrokes.forEach { st ->
+                            drawPdfOverlayStroke(st.points, Color(0xFFFACC15).copy(alpha = st.alpha), st.widthNorm * size.width)
+                        }
+                        if (livePoints.isNotEmpty()) {
+                            drawPdfOverlayStroke(livePoints, Color(0xFFFACC15).copy(alpha = 0.42f), 0.018f * size.width)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPdfOverlayStroke(
+    points: List<InkPoint>,
+    color: Color,
+    widthPx: Float,
+) {
+    if (points.size < 2) return
+    val path = ComposePath().apply {
+        moveTo(points.first().x * size.width, points.first().y * size.height)
+        for (i in 1 until points.size) {
+            lineTo(points[i].x * size.width, points[i].y * size.height)
+        }
+    }
+    drawPath(path, color = color, style = Stroke(width = widthPx.coerceIn(2f, 28f), cap = StrokeCap.Round, join = StrokeJoin.Round))
+}

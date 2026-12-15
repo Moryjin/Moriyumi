@@ -1,0 +1,455 @@
+package com.moryjin.vaelith.desktop.ui.studios
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import com.moryjin.moriyumi.core.data.InkNotebookEngine
+import com.moryjin.moriyumi.core.model.DefaultPenCase
+import com.moryjin.moriyumi.core.model.InkNotebook
+import com.moryjin.moriyumi.core.model.InkPoint
+import com.moryjin.moriyumi.core.model.InkStroke
+import com.moryjin.moriyumi.core.model.InkToolType
+import com.moryjin.moriyumi.core.model.PaperTemplate
+import com.moryjin.moriyumi.core.model.StudyTapeStrip
+import com.moryjin.vaelith.desktop.media.DesktopPdfEngine
+import com.moryjin.vaelith.desktop.state.DesktopVaultController
+import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
+import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassCard
+import com.moryjin.vaelith.desktop.ui.theme.VaelithIconPill
+import com.moryjin.vaelith.desktop.ui.theme.VaelithPrimaryButton
+import com.moryjin.vaelith.desktop.win32.WindowsFileDialogs
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+private fun parseInkColor(hex: String, fallback: Color): Color = runCatching {
+    Color(("FF" + hex.removePrefix("#")).toLong(16))
+}.getOrDefault(fallback)
+
+@Composable
+fun InkNotebookStudio(
+    controller: DesktopVaultController,
+) {
+    val c = VaelithDesktopTheme.colors
+    val notebooks by controller.repo.inkNotebooks.collectAsState()
+    val uiScope = rememberCoroutineScope()
+
+    var selectedNotebookId by remember { mutableStateOf<String?>(null) }
+    val activeNb = notebooks.firstOrNull { it.id == selectedNotebookId } ?: notebooks.firstOrNull()
+    var activePageIndex by remember(activeNb?.id) { mutableStateOf(activeNb?.lastPageIndex ?: 0) }
+    var activeTool by remember { mutableStateOf(InkToolType.FOUNTAIN_PEN) }
+    var activeColorHex by remember { mutableStateOf(DefaultPenCase.PRESETS.first().colorHex) }
+    var activeStrokePoints by remember { mutableStateOf<List<InkPoint>>(emptyList()) }
+    var tapeStart by remember { mutableStateOf<Offset?>(null) }
+    var tapeCurrent by remember { mutableStateOf<Offset?>(null) }
+
+    Column(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Header
+        VaelithGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(14.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Rounded.Draw, contentDescription = null, tint = c.primary)
+                    Column {
+                        Text("استوديو الحبر وشريط المذاكرة (Jnotes Ink)", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                        Text("إحداثيات معيارية 0..1 متوافقة 100% مع أندرويد · 6 أدوات · 5 قوالب ورق · تصدير PDF", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (activeNb != null) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = c.surface,
+                            border = BorderStroke(1.dp, c.border),
+                            modifier = Modifier.clickable {
+                                val target = WindowsFileDialogs.pickSaveFile(
+                                    title = "تصدير دفتر الحبر إلى PDF",
+                                    defaultFileName = "${activeNb.title}.pdf",
+                                    allowedExtensions = listOf("pdf"),
+                                )
+                                if (target != null) {
+                                    uiScope.launch {
+                                        runCatching {
+                                            DesktopPdfEngine.exportInkNotebookToPdf(activeNb, sourcePdf = null, outputPdf = target)
+                                            controller.postStatusMessage("تم تصدير دفتر الحبر إلى PDF بنجاح")
+                                        }.onFailure { controller.postStatusMessage("فشل تصدير PDF: ${it.message}") }
+                                    }
+                                }
+                            },
+                        ) {
+                            Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+                                Text("تصدير PDF", style = MaterialTheme.typography.labelLarge, color = c.foreground)
+                            }
+                        }
+                    }
+                    VaelithPrimaryButton(
+                        text = "دفتر حبر جديد",
+                        icon = Icons.Rounded.Add,
+                        onClick = {
+                            uiScope.launch {
+                                val nb = InkNotebook(
+                                    id = UUID.randomUUID().toString(),
+                                    title = "دفتر حبر ${notebooks.size + 1}",
+                                    paperTemplate = PaperTemplate.RULED,
+                                )
+                                controller.repo.upsertInkNotebook(nb)
+                                selectedNotebookId = nb.id
+                                activePageIndex = 0
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
+        if (notebooks.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(notebooks, key = { it.id }) { nb ->
+                    val sel = nb.id == activeNb?.id
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = if (sel) c.primary.copy(alpha = 0.22f) else c.surface,
+                        border = BorderStroke(1.dp, if (sel) c.primary else c.border),
+                        modifier = Modifier.clickable { selectedNotebookId = nb.id; activePageIndex = nb.lastPageIndex },
+                    ) {
+                        Text(nb.title, style = MaterialTheme.typography.labelLarge, color = c.foreground, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+                    }
+                }
+            }
+        }
+
+        if (activeNb == null) {
+            VaelithGlassCard(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("أنشئ أول دفتر حبر للكتابة والرسم وتغطية الإجابات بشريط المذاكرة", color = c.muted)
+                }
+            }
+        } else {
+            // Toolbar: Tools + Colors + Paper Templates + Page Controls
+            VaelithGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(10.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        InkToolType.entries.forEach { tool ->
+                            val sel = tool == activeTool
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (sel) c.primary.copy(alpha = 0.22f) else c.surface,
+                                border = BorderStroke(1.dp, if (sel) c.primary else c.border),
+                                modifier = Modifier.clickable { activeTool = tool },
+                            ) {
+                                Text(tool.labelAr, style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
+                            }
+                        }
+                        Spacer(modifier = Modifier.size(6.dp))
+                        DefaultPenCase.PRESETS.forEach { preset ->
+                            Surface(
+                                shape = CircleShape,
+                                color = parseInkColor(preset.colorHex, c.primary),
+                                border = BorderStroke(if (activeColorHex == preset.colorHex) 2.5.dp else 1.dp, Color.White),
+                                modifier = Modifier.size(20.dp).clip(CircleShape).clickable { activeColorHex = preset.colorHex },
+                            ) {}
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        PaperTemplate.entries.forEach { tpl ->
+                            val sel = activeNb.paperTemplate == tpl
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = if (sel) c.primary.copy(alpha = 0.18f) else c.surface,
+                                border = BorderStroke(1.dp, if (sel) c.primary else c.border),
+                                modifier = Modifier.clickable {
+                                    uiScope.launch { controller.repo.upsertInkNotebook(activeNb.copy(paperTemplate = tpl)) }
+                                },
+                            ) {
+                                Text(tpl.labelAr, style = MaterialTheme.typography.labelSmall, color = c.muted, modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp))
+                            }
+                        }
+                        VaelithIconPill(
+                            icon = Icons.AutoMirrored.Rounded.Undo,
+                            contentDescription = "تراجع",
+                            onClick = {
+                                uiScope.launch {
+                                    controller.repo.upsertInkNotebook(InkNotebookEngine.undoLastStroke(activeNb, activePageIndex))
+                                }
+                            },
+                        )
+                        val isBookmarked = activePageIndex in activeNb.bookmarkedPages
+                        VaelithIconPill(
+                            icon = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Rounded.BookmarkBorder,
+                            contentDescription = "إشارة مرجعية",
+                            active = isBookmarked,
+                            onClick = {
+                                uiScope.launch {
+                                    controller.repo.upsertInkNotebook(InkNotebookEngine.toggleBookmark(activeNb, activePageIndex))
+                                }
+                            },
+                        )
+                        VaelithIconPill(
+                            icon = Icons.Rounded.ChevronRight,
+                            contentDescription = "الصفحة السابقة",
+                            onClick = { activePageIndex = (activePageIndex - 1).coerceAtLeast(0) },
+                        )
+                        Text("${activePageIndex + 1} / ${activeNb.pages.size.coerceAtLeast(1)}", style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                        VaelithIconPill(
+                            icon = Icons.Rounded.ChevronLeft,
+                            contentDescription = "الصفحة التالية",
+                            onClick = {
+                                if (activePageIndex + 1 < activeNb.pages.size) {
+                                    activePageIndex += 1
+                                } else {
+                                    uiScope.launch {
+                                        val (updated, idx) = InkNotebookEngine.addNewPage(activeNb)
+                                        controller.repo.upsertInkNotebook(updated)
+                                        activePageIndex = idx
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+
+            // Interactive Vector Ink Canvas
+            val currentPage = activeNb.pages.firstOrNull { it.pageIndex == activePageIndex }
+            VaelithGlassCard(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(activeNb.id, activePageIndex, activeTool) {
+                            detectTapGestures { tap ->
+                                val nx = (tap.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                val ny = (tap.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                val toggled = InkNotebookEngine.toggleStudyTapeAt(activeNb, activePageIndex, nx, ny)
+                                if (toggled != activeNb) {
+                                    uiScope.launch { controller.repo.upsertInkNotebook(toggled) }
+                                }
+                            }
+                        }
+                        .pointerInput(activeNb, activePageIndex, activeTool, activeColorHex) {
+                            detectDragGestures(
+                                onDragStart = { start ->
+                                    val nx = (start.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                    val ny = (start.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                    when (activeTool) {
+                                        InkToolType.STUDY_TAPE -> {
+                                            tapeStart = Offset(nx, ny)
+                                            tapeCurrent = Offset(nx, ny)
+                                        }
+                                        InkToolType.ERASER -> {
+                                            uiScope.launch {
+                                                controller.repo.upsertInkNotebook(InkNotebookEngine.eraseStrokesNear(activeNb, activePageIndex, nx, ny))
+                                            }
+                                        }
+                                        else -> activeStrokePoints = listOf(InkPoint(nx, ny))
+                                    }
+                                },
+                                onDrag = { change, _ ->
+                                    change.consume()
+                                    val pos = change.position
+                                    val nx = (pos.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                    val ny = (pos.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                    when (activeTool) {
+                                        InkToolType.STUDY_TAPE -> tapeCurrent = Offset(nx, ny)
+                                        InkToolType.ERASER -> {
+                                            uiScope.launch {
+                                                controller.repo.upsertInkNotebook(InkNotebookEngine.eraseStrokesNear(activeNb, activePageIndex, nx, ny))
+                                            }
+                                        }
+                                        else -> activeStrokePoints = activeStrokePoints + InkPoint(nx, ny)
+                                    }
+                                },
+                                onDragEnd = {
+                                    if (activeTool == InkToolType.STUDY_TAPE) {
+                                        val s = tapeStart
+                                        val e = tapeCurrent
+                                        tapeStart = null
+                                        tapeCurrent = null
+                                        if (s != null && e != null) {
+                                            val strip = StudyTapeStrip(
+                                                id = UUID.randomUUID().toString(),
+                                                x = minOf(s.x, e.x),
+                                                y = minOf(s.y, e.y),
+                                                width = kotlin.math.abs(e.x - s.x).coerceAtLeast(0.08f),
+                                                height = kotlin.math.abs(e.y - s.y).coerceAtLeast(0.035f),
+                                            )
+                                            uiScope.launch {
+                                                controller.repo.upsertInkNotebook(InkNotebookEngine.addStudyTape(activeNb, activePageIndex, strip))
+                                            }
+                                        }
+                                    } else if (activeTool != InkToolType.ERASER && activeTool != InkToolType.LASER_POINTER && activeStrokePoints.isNotEmpty()) {
+                                        val pts = activeStrokePoints
+                                        activeStrokePoints = emptyList()
+                                        val isHl = activeTool == InkToolType.HIGHLIGHTER
+                                        val stroke = InkStroke(
+                                            id = UUID.randomUUID().toString(),
+                                            tool = activeTool,
+                                            colorHex = activeColorHex,
+                                            widthNorm = if (isHl) 0.022f else 0.0045f,
+                                            alpha = if (isHl) 0.34f else 1f,
+                                            points = pts,
+                                        )
+                                        uiScope.launch {
+                                            controller.repo.upsertInkNotebook(InkNotebookEngine.appendStroke(activeNb, activePageIndex, stroke))
+                                        }
+                                    } else {
+                                        activeStrokePoints = emptyList()
+                                    }
+                                },
+                            )
+                        },
+                ) {
+                    // Draw paper template background lines
+                    drawDesktopPaperTemplate(activeNb.paperTemplate, c.border.copy(alpha = 0.25f), c.primary.copy(alpha = 0.35f))
+
+                    // Persisted strokes
+                    currentPage?.strokes.orEmpty().forEach { stroke ->
+                        drawNormalizedStroke(stroke.points, parseInkColor(stroke.colorHex, c.primary).copy(alpha = stroke.alpha), stroke.widthNorm * size.width)
+                    }
+                    // Live stroke in progress
+                    if (activeStrokePoints.isNotEmpty()) {
+                        val color = if (activeTool == InkToolType.LASER_POINTER) Color(0xFFFF3B6B) else parseInkColor(activeColorHex, c.primary)
+                        drawNormalizedStroke(activeStrokePoints, color, if (activeTool == InkToolType.HIGHLIGHTER) 0.022f * size.width else 0.0045f * size.width)
+                    }
+                    // Study Tape strips (tap to peel/reveal!)
+                    currentPage?.studyTapes.orEmpty().forEach { tape ->
+                        val tl = Offset(tape.x * size.width, tape.y * size.height)
+                        val sz = Size(tape.width * size.width, tape.height * size.height)
+                        val fill = parseInkColor(tape.colorHex, Color(0xFFF5C469))
+                        drawRoundRect(
+                            color = if (tape.isRevealed) fill.copy(alpha = 0.14f) else fill.copy(alpha = 0.92f),
+                            topLeft = tl,
+                            size = sz,
+                            cornerRadius = CornerRadius(6f),
+                        )
+                        drawRoundRect(color = fill, topLeft = tl, size = sz, cornerRadius = CornerRadius(6f), style = Stroke(width = 1.6f))
+                    }
+                    // Live tape drag preview
+                    val ts = tapeStart
+                    val te = tapeCurrent
+                    if (ts != null && te != null) {
+                        drawRoundRect(
+                            color = Color(0xFFF5C469).copy(alpha = 0.55f),
+                            topLeft = Offset(minOf(ts.x, te.x) * size.width, minOf(ts.y, te.y) * size.height),
+                            size = Size(kotlin.math.abs(te.x - ts.x) * size.width, kotlin.math.abs(te.y - ts.y) * size.height),
+                            cornerRadius = CornerRadius(6f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawDesktopPaperTemplate(
+    template: PaperTemplate,
+    lineColor: Color,
+    accentColor: Color,
+) {
+    when (template) {
+        PaperTemplate.BLANK -> Unit
+        PaperTemplate.RULED -> {
+            var y = 44f
+            while (y < size.height - 20f) {
+                drawLine(lineColor, Offset(18f, y), Offset(size.width - 18f, y), 1f)
+                y += 32f
+            }
+        }
+        PaperTemplate.GRID -> {
+            var x = 28f
+            while (x < size.width) { drawLine(lineColor, Offset(x, 0f), Offset(x, size.height), 1f); x += 28f }
+            var y = 28f
+            while (y < size.height) { drawLine(lineColor, Offset(0f, y), Offset(size.width, y), 1f); y += 28f }
+        }
+        PaperTemplate.DOT_GRID -> {
+            var y = 28f
+            while (y < size.height) {
+                var x = 28f
+                while (x < size.width) { drawCircle(lineColor, 1.5f, Offset(x, y)); x += 28f }
+                y += 28f
+            }
+        }
+        PaperTemplate.CORNELL -> {
+            drawLine(accentColor, Offset(18f, 72f), Offset(size.width - 18f, 72f), 2f)
+            drawLine(accentColor, Offset(size.width * 0.72f, 72f), Offset(size.width * 0.72f, size.height - 96f), 2f)
+            drawLine(accentColor, Offset(18f, size.height - 96f), Offset(size.width - 18f, size.height - 96f), 2f)
+            var y = 104f
+            while (y < size.height - 100f) {
+                drawLine(lineColor, Offset(18f, y), Offset(size.width - 18f, y), 1f)
+                y += 32f
+            }
+        }
+    }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNormalizedStroke(
+    points: List<InkPoint>,
+    color: Color,
+    strokeWidthPx: Float,
+) {
+    if (points.isEmpty()) return
+    if (points.size == 1) {
+        drawCircle(color, radius = (strokeWidthPx / 2f).coerceAtLeast(1.5f), center = Offset(points.first().x * size.width, points.first().y * size.height))
+        return
+    }
+    val path = Path().apply {
+        moveTo(points.first().x * size.width, points.first().y * size.height)
+        for (i in 1 until points.size) {
+            lineTo(points[i].x * size.width, points[i].y * size.height)
+        }
+    }
+    drawPath(
+        path = path,
+        color = color,
+        style = Stroke(width = strokeWidthPx.coerceIn(1.5f, 36f), cap = StrokeCap.Round, join = StrokeJoin.Round),
+    )
+}
