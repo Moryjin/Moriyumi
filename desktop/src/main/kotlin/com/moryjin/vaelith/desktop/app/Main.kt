@@ -30,10 +30,16 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.moryjin.moriyumi.core.model.AttachmentType
 import com.moryjin.moriyumi.core.model.MoriyumiReleaseInfo
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
 import com.moryjin.moriyumi.core.model.NoteKind
 import com.moryjin.moriyumi.core.security.MoriyumiSecurityEngine
+import com.moryjin.vaelith.desktop.media.DesktopAmbientPreset
+import com.moryjin.vaelith.desktop.media.DesktopAmbientSoundEngine
+import com.moryjin.vaelith.desktop.media.DesktopAudioRecorder
+import com.moryjin.vaelith.desktop.media.WindowsMediaFoundationPlayer
+import com.moryjin.vaelith.desktop.media.WindowsSapiTtsEngine
 import com.moryjin.vaelith.desktop.state.DesktopStudio
 import com.moryjin.vaelith.desktop.state.DesktopVaultController
 import com.moryjin.vaelith.desktop.state.FocusAndReminderScheduler
@@ -84,6 +90,10 @@ private sealed interface VaultAppSession {
         val scope: CoroutineScope,
         val controller: DesktopVaultController,
         val scheduler: FocusAndReminderScheduler,
+        val audioPlayer: WindowsMediaFoundationPlayer,
+        val ttsEngine: WindowsSapiTtsEngine,
+        val ambientEngine: DesktopAmbientSoundEngine,
+        val audioRecorder: DesktopAudioRecorder,
     ) : VaultAppSession
     data class FatalError(val message: String) : VaultAppSession
 }
@@ -179,12 +189,21 @@ private fun openUnlockedSession(
             }
         }
 
+        val audioPlayer = WindowsMediaFoundationPlayer()
+        val ttsEngine = WindowsSapiTtsEngine()
+        val ambientEngine = DesktopAmbientSoundEngine()
+        val audioRecorder = DesktopAudioRecorder()
+
         VaultAppSession.Unlocked(
             db = db,
             repo = repo,
             scope = scope,
             controller = controller,
             scheduler = scheduler,
+            audioPlayer = audioPlayer,
+            ttsEngine = ttsEngine,
+            ambientEngine = ambientEngine,
+            audioRecorder = audioRecorder,
         )
     } catch (t: Throwable) {
         VaultAppSession.FatalError(
@@ -197,6 +216,10 @@ private fun openUnlockedSession(
 
 private fun closeSessionCleanly(session: VaultAppSession?) {
     if (session is VaultAppSession.Unlocked) {
+        runCatching { session.audioRecorder.close() }
+        runCatching { session.ambientEngine.close() }
+        runCatching { session.ttsEngine.close() }
+        runCatching { session.audioPlayer.close() }
         runCatching { session.scheduler.close() }
         runCatching {
             runBlocking { session.controller.flushPendingSave() }
@@ -395,9 +418,13 @@ fun main(args: Array<String>) {
             when (val active = session) {
                 is VaultAppSession.Unlocked -> {
                     val focusState by active.scheduler.focusState.collectAsState()
+                    val ambientPreset by active.ambientEngine.activePreset.collectAsState()
+                    val isRecording by active.audioRecorder.isRecording.collectAsState()
+                    var pendingRecordingPath by remember { mutableStateOf<Path?>(null) }
                     val focusCountdownText = remember(focusState) {
                         active.scheduler.formattedCountdown()
                     }
+                    val ambientLabel = if (ambientPreset == DesktopAmbientPreset.OFF) null else ambientPreset.labelAr
                     VaelithDesktopApp(
                         controller = active.controller,
                         windowScope = this,
@@ -412,7 +439,73 @@ fun main(args: Array<String>) {
                         },
                         onCloseRequest = ::handleWindowCloseRequest,
                         onLockNow = ::lockVaultIfPinEnabled,
+                        onPlayAudio = { attachment ->
+                            val resolved = active.controller.resolveAttachmentPath(attachment.uri)
+                            if (resolved == null) {
+                                active.controller.postStatusMessage("الملف الصوتي غير متوفر محلياً — يرجى إعادة ربطه")
+                            } else {
+                                active.audioPlayer.play(resolved)
+                                val err = active.audioPlayer.state.value.errorMessage
+                                if (err != null) {
+                                    active.controller.postStatusMessage(err)
+                                } else {
+                                    active.controller.postStatusMessage("جاري تشغيل: ${attachment.name}")
+                                }
+                            }
+                        },
+                        onRecordAudio = {
+                            if (!isRecording) {
+                                val target = active.repo.vaultDir
+                                    .resolve("attachments")
+                                    .resolve("voice_${System.currentTimeMillis()}.wav")
+                                if (active.audioRecorder.startRecording(target)) {
+                                    pendingRecordingPath = target
+                                    active.controller.postStatusMessage("بدأ التسجيل الصوتي — اضغط مجدداً للإيقاف والحفظ")
+                                } else {
+                                    active.controller.postStatusMessage("تعذّر الوصول للميكروفون على هذا الجهاز")
+                                }
+                            } else {
+                                val sec = active.audioRecorder.stopRecording()
+                                val wavFile = pendingRecordingPath
+                                pendingRecordingPath = null
+                                if (wavFile != null && Files.isRegularFile(wavFile)) {
+                                    active.scope.launch {
+                                        runCatching {
+                                            val attached = active.repo.saveAttachmentFromFile(
+                                                source = wavFile,
+                                                type = AttachmentType.AUDIO,
+                                                durationSec = sec,
+                                            )
+                                            runCatching { Files.deleteIfExists(wavFile) }
+                                            active.controller.updateActiveNote { note ->
+                                                note.copy(attachments = note.attachments + attached)
+                                            }
+                                            active.controller.saveActiveNoteNow()
+                                            active.controller.postStatusMessage("تم حفظ التسجيل الصوتي (${sec} ث)")
+                                        }.onFailure {
+                                            active.controller.postStatusMessage("تعذّر إرفاق التسجيل الصوتي")
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        onReadAloud = { text ->
+                            if (active.ttsEngine.isSpeaking.value) {
+                                active.ttsEngine.stop()
+                                active.controller.postStatusMessage("تم إيقاف القراءة الصوتية")
+                            } else {
+                                active.ttsEngine.speak(text)
+                                active.controller.postStatusMessage("جاري القراءة الصوتية عبر Windows SAPI")
+                            }
+                        },
+                        onAmbientClick = {
+                            val presets = DesktopAmbientPreset.entries
+                            val next = presets[(presets.indexOf(ambientPreset) + 1) % presets.size]
+                            active.ambientEngine.setPreset(next)
+                            active.controller.postStatusMessage("الصوت المحيطي: ${next.labelAr}")
+                        },
                         focusCountdownText = focusCountdownText,
+                        ambientPresetLabel = ambientLabel,
                     )
                 }
                 is VaultAppSession.Locked -> {
