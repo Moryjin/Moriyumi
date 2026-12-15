@@ -19,10 +19,14 @@
   <a href="https://moryjin.github.io/Vaelith/"><strong>الموقع الرسمي</strong></a> &nbsp;|&nbsp;
   <a href="https://github.com/Moryjin/Vaelith/releases/latest"><strong>التحميل والإصدارات</strong></a> &nbsp;|&nbsp;
   <a href="https://groups.google.com/g/vlith-vlith"><strong>الاختبار المغلق على Google Play</strong></a> &nbsp;|&nbsp;
+  <a href="https://t.me/+N6sdjGl-5nEyMzE8"><strong>مجموعة تيليجرام</strong></a> &nbsp;|&nbsp;
   <a href="https://moryjin.github.io/Vaelith/privacy.html"><strong>سياسة الخصوصية</strong></a> &nbsp;|&nbsp;
   <a href="SECURITY.md"><strong>الأمان والتحقق</strong></a> &nbsp;|&nbsp;
-  <a href="CHANGELOG.md"><strong>سجل التغييرات</strong></a> &nbsp;|&nbsp;
-  <a href="README_EN.md"><strong>English README</strong></a>
+  <a href="CHANGELOG.md"><strong>سجل التغييرات</strong></a>
+</p>
+
+<p>
+  🌐 <strong>العربية</strong> &nbsp;·&nbsp; <a href="README_EN.md">English</a> &nbsp;·&nbsp; <a href="docs/readme/README.it.md">Italiano</a> &nbsp;·&nbsp; <a href="docs/readme/README.tr.md">Türkçe</a> &nbsp;·&nbsp; <a href="docs/readme/README.fr.md">Français</a> &nbsp;·&nbsp; <a href="docs/readme/README.de.md">Deutsch</a> &nbsp;·&nbsp; <a href="docs/readme/README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <a href="docs/readme/README.ja.md">日本語</a> &nbsp;·&nbsp; <a href="docs/readme/README.es.md">Español</a> &nbsp;·&nbsp; <a href="docs/readme/README.pt-BR.md">Português</a> &nbsp;·&nbsp; <a href="docs/readme/README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="docs/readme/README.ko.md">한국어</a>
 </p>
 
 </div>
@@ -37,7 +41,7 @@
 
 > **التحميل والاختبار الرسمي:**
 > - **أندرويد (`APK` موقّع مباشر) وويندوز (`Setup` / `Portable`):** [أحدث إصدار `v1.0.0 «رين»` (`Build 80001`)](https://github.com/Moryjin/Vaelith/releases/latest)
-> - **الانضمام للاختبار المغلق على `Google Play`:** انضم أولاً إلى [مجموعة المختبِرين](https://groups.google.com/g/vlith-vlith) ثم ثبّت التطبيق من [رابط الاختبار على `Google Play`](https://play.google.com/apps/testing/com.moryjin.moriyumi)
+> - **الانضمام للاختبار المغلق على `Google Play`:** 1) انضم إلى [مجموعة المختبِرين](https://groups.google.com/g/vlith-vlith) ← 2) فعّل المشاركة عبر [رابط الاختبار على الويب](https://play.google.com/apps/testing/com.moryjin.moriyumi) ← 3) ثبّت من [صفحة `Google Play`](https://play.google.com/store/apps/details?id=com.moryjin.moriyumi) · وللدعم والملاحظات انضم إلى [مجموعة تيليجرام للمختبِرين](https://t.me/+N6sdjGl-5nEyMzE8)
 > - **توافق الترقية الكامل:** يحافظ `VÆLITH` على معرّف الحزمة (`com.moryjin.moriyumi`) وقاعدة البيانات وشهادة التوقيع لتمكين الترقية السلسة فوق إصدارات `Moriyumi` السابقة دون فقدان أي ملاحظة.
 
 ---
@@ -69,10 +73,10 @@
 
 تم توطين **`1,339` نصّاً × `12` لغة = `16,068` ترجمة موثّقة بالمعاجم** تشمل جميع الشاشات، الكواكب والأقمار، الملصقات، الويدجت، الإشعارات، والاختصارات — مع تبديل فوري حيّ داخل الإعدادات، اتجاه `RTL / LTR` تلقائي، ودعم `LocaleManager` لكل تطبيق على أندرويد `13+`، ومحمي باختبار عقد آلي (`VaelithI18nContractTest`):
 
-| العربية (`ar`) | English (`en`) | Italiano (`it`) | Türkçe (`tr`) |
+| **[العربية (`ar`)](README.md)** | **[English (`en`)](README_EN.md)** | **[Italiano (`it`)](docs/readme/README.it.md)** | **[Türkçe (`tr`)](docs/readme/README.tr.md)** |
 | :---: | :---: | :---: | :---: |
-| **Français (`fr`)** | **Deutsch (`de`)** | **简体中文 (`zh-CN`)** | **日本語 (`ja`)** |
-| **Español (`es`)** | **Português (`pt-BR`)** | **Русский (`ru`)** | **한국어 (`ko`)** |
+| **[Français (`fr`)](docs/readme/README.fr.md)** | **[Deutsch (`de`)](docs/readme/README.de.md)** | **[简体中文 (`zh-CN`)](docs/readme/README.zh-CN.md)** | **[日本語 (`ja`)](docs/readme/README.ja.md)** |
+| **[Español (`es`)](docs/readme/README.es.md)** | **[Português (`pt-BR`)](docs/readme/README.pt-BR.md)** | **[Русский (`ru`)](docs/readme/README.ru.md)** | **[한국어 (`ko`)](docs/readme/README.ko.md)** |
 
 ---
 

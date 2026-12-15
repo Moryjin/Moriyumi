@@ -16,13 +16,17 @@
 </p>
 
 <p>
-  <a href="README.md"><strong>اقرأ بالعربية</strong></a> &nbsp;|&nbsp;
   <a href="https://moryjin.github.io/Vaelith/"><strong>Official Website</strong></a> &nbsp;|&nbsp;
   <a href="https://github.com/Moryjin/Vaelith/releases/latest"><strong>Releases</strong></a> &nbsp;|&nbsp;
   <a href="https://groups.google.com/g/vlith-vlith"><strong>Google Play Beta</strong></a> &nbsp;|&nbsp;
+  <a href="https://t.me/+N6sdjGl-5nEyMzE8"><strong>Telegram Testers</strong></a> &nbsp;|&nbsp;
   <a href="https://moryjin.github.io/Vaelith/privacy.html"><strong>Privacy Policy</strong></a> &nbsp;|&nbsp;
   <a href="SECURITY.md"><strong>Security &amp; Verification</strong></a> &nbsp;|&nbsp;
   <a href="CHANGELOG.md"><strong>Changelog</strong></a>
+</p>
+
+<p>
+  🌐 <a href="README.md">العربية</a> &nbsp;·&nbsp; <strong>English</strong> &nbsp;·&nbsp; <a href="docs/readme/README.it.md">Italiano</a> &nbsp;·&nbsp; <a href="docs/readme/README.tr.md">Türkçe</a> &nbsp;·&nbsp; <a href="docs/readme/README.fr.md">Français</a> &nbsp;·&nbsp; <a href="docs/readme/README.de.md">Deutsch</a> &nbsp;·&nbsp; <a href="docs/readme/README.zh-CN.md">简体中文</a> &nbsp;·&nbsp; <a href="docs/readme/README.ja.md">日本語</a> &nbsp;·&nbsp; <a href="docs/readme/README.es.md">Español</a> &nbsp;·&nbsp; <a href="docs/readme/README.pt-BR.md">Português</a> &nbsp;·&nbsp; <a href="docs/readme/README.ru.md">Русский</a> &nbsp;·&nbsp; <a href="docs/readme/README.ko.md">한국어</a>
 </p>
 
 </div>
@@ -35,7 +39,7 @@
 
 > **Official Downloads & Google Play Closed Beta:**
 > - **Android (Signed Direct APK) & Windows (Installer / Portable):** [Latest Release `v1.0.0 "Ren"` (`Build 80001`)](https://github.com/Moryjin/Vaelith/releases/latest)
-> - **Join Google Play Closed Testing:** Join the [VÆLITH Google Group](https://groups.google.com/g/vlith-vlith), then opt in on [Google Play Testing](https://play.google.com/apps/testing/com.moryjin.moriyumi)
+> - **Join Google Play Closed Testing:** 1) Join the [VÆLITH Google Group](https://groups.google.com/g/vlith-vlith) → 2) Opt in on [Google Play Testing](https://play.google.com/apps/testing/com.moryjin.moriyumi) → 3) Install from [Google Play Store](https://play.google.com/store/apps/details?id=com.moryjin.moriyumi) · Join the [Telegram Testers Group](https://t.me/+N6sdjGl-5nEyMzE8)
 > - **Seamless Upgrade Compatibility:** Preserves package ID (`com.moryjin.moriyumi`), Room migration history, and release signing certificate so existing **`Moriyumi`** (`v1–v7`) users upgrade in place without losing a single note.
 
 ---
@@ -63,10 +67,10 @@
 
 Fully localized across **1,339 strings × 12 languages = 16,068 dictionary-verified translations** covering every screen, planet/moon, sticker, widget, notification, and shortcut — with instant live language switching, automatic `RTL / LTR` layout direction, Android 13+ per-app `LocaleManager` sync, and automated zero-leak enforcement via `VaelithI18nContractTest`:
 
-| العربية (`ar`) | English (`en`) | Italiano (`it`) | Türkçe (`tr`) |
+| **[العربية (`ar`)](README.md)** | **[English (`en`)](README_EN.md)** | **[Italiano (`it`)](docs/readme/README.it.md)** | **[Türkçe (`tr`)](docs/readme/README.tr.md)** |
 | :---: | :---: | :---: | :---: |
-| **Français (`fr`)** | **Deutsch (`de`)** | **简体中文 (`zh-CN`)** | **日本語 (`ja`)** |
-| **Español (`es`)** | **Português (`pt-BR`)** | **Русский (`ru`)** | **한국어 (`ko`)** |
+| **[Français (`fr`)](docs/readme/README.fr.md)** | **[Deutsch (`de`)](docs/readme/README.de.md)** | **[简体中文 (`zh-CN`)](docs/readme/README.zh-CN.md)** | **[日本語 (`ja`)](docs/readme/README.ja.md)** |
+| **[Español (`es`)](docs/readme/README.es.md)** | **[Português (`pt-BR`)](docs/readme/README.pt-BR.md)** | **[Русский (`ru`)](docs/readme/README.ru.md)** | **[한국어 (`ko`)](docs/readme/README.ko.md)** |
 
 ---
 
