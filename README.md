@@ -95,8 +95,8 @@
 | :--- | :--- |
 | **المرسم، المحرر، والتنظيم** | محرر سلس للملاحظات اليومية والمخطوطات الطويلة (`200,000` حرف بتقسيم أقسام)، دعم `Markdown` والجداول وروابط الويكي `[[...]]`، قوائم المهام، العرض الشبكي ولوحة كانبان، التقويم العربي مع خريطة النشاط وذكريات «في مثل هذا اليوم»، التذكيرات المحلية، وويدجت الشاشة الرئيسية الموطّنة. |
 | **دفتر الحبر، `PDF`، والدراسة** | دفاتر كتابة يدوية بـ `5` قوالب ورق متجهية مع قفل راحة اليد، قارئ `PDF` مع الكتابة والتظليل وتصدير `PDF` معلّق، بطاقات التكرار المتباعد (`SM-2`)، بطاقات اقتباس `PNG`، تسجيل صوتي محلي مع علامات وقت متزامنة، وأصوات تركيز محيطية مولّدة محلياً. |
-| **غابة الأفكار والنظام الشمسي `3D`** | أشجار أفكار ومهارات حية تنمو بكتابتك، شبكة روابط معرفية تفاعلية، ونظام شمسي ثلاثي الأبعاد بحركة مدارية وفق قانون كبلر الثالث، أقمار وكواكب قابلة للتخصيص وتغيير الحجم، وكوكب الأرض بالقارات. |
-| **الخصوصية والأمان القابلان للتحقق** | صفر إذن `INTERNET` (مفروض ببوابة `CI` على المانيفست المدمج)، تشفير فعلي للملاحظات السرية (`AES-256-GCM` بجذر `AndroidKeyStore + PIN`)، قفل تطبيق مع تأخير متصاعد رتيب وتعتيم للويدجت والإشعارات، نسخ احتياطية مشفّرة `MYV3` (`600,000` دورة `PBKDF2` + ربط `AAD`) مع نسخ واستعادة عبر `Google Drive` و`SAF`، وتحصين ويندوز بـ `DPAPI` وجسر `WebView2` مقيّد الأصل. |
+| **غابة الأفكار والنظام الشمسي `3D`** | أشجار أفكار ومهارات حية تنمو بكتابتك، شبكة روابط معرفية تفاعلية (`2D/3D`)، ونظام شمسي ثلاثي الأبعاد بحركة مدارية وفق قانون كبلر الثالث، أقمار وكواكب قابلة للتخصيص وتغيير الحجم، وكوكب الأرض بالقارات. |
+| **الخصوصية والأمان القابلان للتحقق** | صفر إذن `INTERNET` (مفروض ببوابة `CI` على المانيفست المدمج)، تشفير فعلي للملاحظات السرية (`AES-256-GCM` بجذر `AndroidKeyStore + PIN`)، قفل تطبيق مع تأخير متصاعد رتيب وتعتيم للويدجت والإشعارات، نسخ احتياطية مشفّرة `MYV3` (`600,000` دورة `PBKDF2` + ربط `AAD`) مع نسخ واستعادة عبر `Google Drive` و`SAF`، وتشفير كامل لقاعدة بيانات ويندوز عبر `SQLCipher` + `Windows DPAPI` + `PBKDF2-PIN` للوضع البورتابل. |
 
 ---
 
@@ -135,10 +135,11 @@ flowchart TD
     DB[":core:database<br/>Room SQLite v7 (Non-Destructive Migrations & NoteSummary) + DataStore"]
     SEC[":core:security<br/>AndroidKeyStore Root + PIN Composite KEK, AES-256-GCM, PBKDF2 600k & MYV3 AAD"]
     MODEL[":core:model<br/>VÆLITH 1.0 Release Registry, Pure-JVM i18n Bridge & Celestial Models"]
-    WIN["desktop-windows (C# · .NET 8 · WPF · WebView2)<br/>Origin-Locked Host Bridge, Native Session Guard, Windows DPAPI & MYV3"]
+    WIN[":desktop (Windows Native · Kotlin · Compose Desktop · Skia GPU)<br/>1:1 All 13 Studios, Full SQLCipher v7 DB, DPAPI/PIN, Media Foundation, PDFBox & Inno Setup 6"]
 
     APP --> UI & DATA & DB & SEC & MODEL
-    DATA --> MODEL
+    WIN --> DATA & SEC & MODEL
+    DATA --> MODEL & SEC
     DB --> MODEL & SEC
 ```
 
@@ -148,19 +149,20 @@ flowchart TD
 
 ## البناء والتحقق المحلي
 
-يتطلب **`JDK 17`** و**`Android SDK (API 36)`** (ولنسخة ويندوز **`.NET 8 SDK`**):
+يتطلب **`JDK 17`** (ولنسخة أندرويد **`Android SDK (API 36)`**):
 
 </div>
 
 ```powershell
-# 1. تشغيل جميع اختبارات وحدات أندرويد (بما فيها اختبارات التوطين الـ 12 لغة والأمان)
-.\gradlew.bat :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
+# 1. تشغيل جميع اختبارات الوحدات المشتركة وأندرويد وويندوز (بما فيها التوطين الـ 12 لغة والأمان)
+.\gradlew.bat :core:model:test :core:security:test :core:data:test :core:database:testDebugUnitTest :app:testDebugUnitTest :desktop:test
 
-# 2. تشغيل حزمة التحقق الأمني الكاملة (اختبارات + Android Lint + aapt2 مانيفست + مصدّرات + أسرار)
+# 2. تشغيل حزمة التحقق الأمني الكاملة لأندرويد (اختبارات + Android Lint + aapt2 مانيفست + مصدّرات + أسرار)
 powershell -ExecutionPolicy Bypass -File .\scripts\security\run_security_suite.ps1
 
-# 3. اختبار نسخة سطح المكتب لويندوز (.NET 8)
-dotnet test desktop-windows\MoriyumiDesktop.sln -c Release
+# 3. تشغيل نسخة ويندوز الأصلية (Kotlin + Compose Desktop) أو بناء حزم التوزيع
+.\gradlew.bat :desktop:run
+powershell -ExecutionPolicy Bypass -File .\desktop\packaging\windows\build-windows-dist.ps1 -Version 1.0.0
 ```
 
 <div dir="rtl" align="right">

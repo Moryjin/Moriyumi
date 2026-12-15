@@ -9,7 +9,7 @@ Push-Location $repoRoot
 try {
     if (-not $SkipGradle) {
         Write-Host ">>> [1/5] Running all module unit tests (including Stage 3P security & hostile fixtures)..."
-        & .\gradlew.bat :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
+        & .\gradlew.bat :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:test :app:testDebugUnitTest :desktop:test
         if ($LASTEXITCODE -ne 0) { throw "Unit tests failed" }
 
         Write-Host ">>> [2/5] Running Android Lint (:app:lintDebug)..."

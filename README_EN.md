@@ -90,7 +90,7 @@ Fully localized across **1,339 strings × 12 languages = 16,068 dictionary-verif
 | **Writing Studio & Organization** | Decoupled sectioned editor built for 200,000-character manuscripts, Markdown & tables, `[[WikiLinks]]`, checklists, sticky grid & Kanban board, Calendar with 12-week activity heatmap, local reminders, and localized home-screen widgets. |
 | **Ink Notebooks, PDF & Study** | Multi-page Ink Notebooks with 5 vector paper templates and palm rejection, built-in PDF viewer with live annotation & annotated PDF export, `SM-2` spaced-repetition flashcards, `PNG` quote cards, synced local voice notes, and procedural ambient focus audio. |
 | **Idea Forest & 3D Solar System** | Living multi-style idea & skill trees growing from your writing, interactive Knowledge Graph, and a 3D Solar System with Kepler's 3rd Law orbital dynamics, customizable planets & moons, and continent-mapped Earth. |
-| **Verifiable Offline Security** | Zero `INTERNET` permission (enforced by a CI merged-manifest gate), `AES-256-GCM` secret-note encryption backed by `AndroidKeyStore + PIN`, monotonic lockout & widget/notification redaction, `MYV3` AAD-bound backups (`600,000` PBKDF2) + direct `Google Drive` / `SAF` handoff, and hardened Windows `WPF/WebView2` (`DPAPI` + origin-locked host bridge). |
+| **Verifiable Offline Security** | Zero `INTERNET` permission (enforced by a CI merged-manifest gate), `AES-256-GCM` secret-note encryption backed by `AndroidKeyStore + PIN`, monotonic lockout & widget/notification redaction, `MYV3` AAD-bound backups (`600,000` PBKDF2) + direct `Google Drive` / `SAF` handoff, and full `SQLCipher` database encryption on native Kotlin Windows Desktop (`Windows DPAPI` + portable `PBKDF2-PIN`). |
 
 ---
 
@@ -119,17 +119,18 @@ Every security property is backed by a runnable command rather than marketing cl
 
 ## Build & Verify Locally
 
-Requires **`JDK 17`**, **`Android SDK (API 36)`**, and (for Windows Desktop) **`.NET 8 SDK`**:
+Requires **`JDK 17`** (and **`Android SDK (API 36)`** for Android):
 
 ```powershell
-# Android unit tests (all 5 modules including 12-language i18n & Stage 3P security contracts)
-.\gradlew.bat :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
+# Shared core, Android (including 12-language i18n & Stage 3P security), and native Windows Desktop unit tests
+.\gradlew.bat :core:model:test :core:security:test :core:data:test :core:database:testDebugUnitTest :app:testDebugUnitTest :desktop:test
 
 # Full Stage 3P security verification suite (tests + Lint + aapt2 manifest diff + exported allowlist + secret scan)
 powershell -ExecutionPolicy Bypass -File .\scripts\security\run_security_suite.ps1
 
-# Windows Desktop (.NET 8) xUnit tests
-dotnet test desktop-windows\MoriyumiDesktop.sln -c Release
+# Launch native Windows Desktop (Kotlin + Compose Multiplatform) or package installer + Portable ZIP
+.\gradlew.bat :desktop:run
+powershell -ExecutionPolicy Bypass -File .\desktop\packaging\windows\build-windows-dist.ps1 -Version 1.0.0
 ```
 
 ---

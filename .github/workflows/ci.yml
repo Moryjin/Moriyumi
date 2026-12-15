@@ -56,7 +56,7 @@ jobs:
             :core:model:test \
             :core:security:test \
             :core:database:testDebugUnitTest \
-            :core:data:testDebugUnitTest \
+            :core:data:test \
             :app:testDebugUnitTest \
             --stacktrace
 

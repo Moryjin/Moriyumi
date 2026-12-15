@@ -40,7 +40,14 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
             packageName = "Vaelith"
             packageVersion = "1.0.0"
+            description = "VÆLITH 1.0.0 «رين» — Offline-First Arabic/RTL Knowledge Studio & SQLCipher Vault"
+            vendor = "Moryjin"
             modules("java.sql", "java.desktop", "java.naming", "java.logging", "jdk.unsupported")
+            windows {
+                iconFile.set(project.file("packaging/windows/vaelith.ico"))
+                menuGroup = "Vaelith"
+                upgradeUuid = "5F7E8D2A-9B4C-4F31-91A2-3E4C6F8B1024"
+            }
         }
     }
 }
