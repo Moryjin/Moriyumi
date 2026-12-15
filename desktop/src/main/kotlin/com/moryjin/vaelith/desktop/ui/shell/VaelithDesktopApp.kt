@@ -74,10 +74,14 @@ import com.moryjin.vaelith.desktop.state.FocusAndReminderScheduler
 import com.moryjin.vaelith.desktop.state.WorkspaceTab
 import com.moryjin.vaelith.desktop.ui.studios.AchievementsStudio
 import com.moryjin.vaelith.desktop.ui.studios.CalendarKanbanStudio
+import com.moryjin.vaelith.desktop.ui.studios.DiagramStudio
 import com.moryjin.vaelith.desktop.ui.studios.FocusStudio
+import com.moryjin.vaelith.desktop.ui.studios.IdeaForestStudio
+import com.moryjin.vaelith.desktop.ui.studios.KnowledgeGraphStudio
 import com.moryjin.vaelith.desktop.ui.studios.NotesWorkspaceStudio
 import com.moryjin.vaelith.desktop.ui.studios.OrganizeFoldersAndTagsStudio
 import com.moryjin.vaelith.desktop.ui.studios.SettingsAndBackupStudio
+import com.moryjin.vaelith.desktop.ui.studios.SolarSystemAndEarthStudio
 import com.moryjin.vaelith.desktop.ui.studios.TrashStudio
 import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
 import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassBackdrop
@@ -381,6 +385,10 @@ fun VaelithDesktopApp(
                                     }
                                     studioContentOverride != null -> studioContentOverride(activeTab.studio)
                                     activeTab.studio == DesktopStudio.CALENDAR_KANBAN -> CalendarKanbanStudio(controller)
+                                    activeTab.studio == DesktopStudio.IDEA_FOREST -> IdeaForestStudio(controller)
+                                    activeTab.studio == DesktopStudio.SOLAR_SYSTEM -> SolarSystemAndEarthStudio(controller)
+                                    activeTab.studio == DesktopStudio.KNOWLEDGE_GRAPH -> KnowledgeGraphStudio(controller)
+                                    activeTab.studio == DesktopStudio.DIAGRAMS -> DiagramStudio(controller)
                                     activeTab.studio == DesktopStudio.ORGANIZE -> OrganizeFoldersAndTagsStudio(controller)
                                     activeTab.studio == DesktopStudio.TRASH -> TrashStudio(controller)
                                     activeTab.studio == DesktopStudio.FOCUS -> FocusStudio(controller, scheduler, ambientEngine)

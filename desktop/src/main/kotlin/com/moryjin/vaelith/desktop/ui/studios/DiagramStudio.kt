@@ -1,0 +1,344 @@
+package com.moryjin.vaelith.desktop.ui.studios
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Schema
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.moryjin.moriyumi.core.model.DiagramDocument
+import com.moryjin.moriyumi.core.model.DiagramEdge
+import com.moryjin.moriyumi.core.model.DiagramNode
+import com.moryjin.moriyumi.core.model.DiagramNodeShape
+import com.moryjin.vaelith.desktop.state.DesktopVaultController
+import com.moryjin.vaelith.desktop.ui.theme.VaelithDesktopTheme
+import com.moryjin.vaelith.desktop.ui.theme.VaelithGlassCard
+import com.moryjin.vaelith.desktop.ui.theme.VaelithPrimaryButton
+import kotlinx.coroutines.launch
+import java.util.UUID
+import kotlin.math.abs
+
+object DiagramEditorLogic {
+    fun addNode(
+        doc: DiagramDocument,
+        label: String,
+        shape: DiagramNodeShape,
+        x: Float,
+        y: Float,
+        colorHex: String = "#A78BFA",
+        linkedNoteId: String? = null,
+    ): Pair<DiagramDocument, DiagramNode> {
+        val node = DiagramNode(
+            id = UUID.randomUUID().toString(),
+            label = label.trim().ifEmpty { shape.labelAr },
+            shape = shape,
+            x = x.coerceIn(0.08f, 0.92f),
+            y = y.coerceIn(0.08f, 0.92f),
+            colorHex = colorHex,
+            linkedNoteId = linkedNoteId,
+        )
+        return doc.copy(nodes = doc.nodes + node, updatedAtMs = System.currentTimeMillis()) to node
+    }
+
+    fun connectNodes(
+        doc: DiagramDocument,
+        fromNodeId: String,
+        toNodeId: String,
+        label: String = "",
+    ): DiagramDocument {
+        if (fromNodeId == toNodeId) return doc
+        if (doc.edges.any { it.fromNodeId == fromNodeId && it.toNodeId == toNodeId }) return doc
+        val edge = DiagramEdge(id = UUID.randomUUID().toString(), fromNodeId = fromNodeId, toNodeId = toNodeId, label = label.trim())
+        return doc.copy(edges = doc.edges + edge, updatedAtMs = System.currentTimeMillis())
+    }
+
+    fun removeNodeAndEdges(doc: DiagramDocument, nodeId: String): DiagramDocument =
+        doc.copy(
+            nodes = doc.nodes.filterNot { it.id == nodeId },
+            edges = doc.edges.filterNot { it.fromNodeId == nodeId || it.toNodeId == nodeId },
+            updatedAtMs = System.currentTimeMillis(),
+        )
+}
+
+@Composable
+fun DiagramStudio(
+    controller: DesktopVaultController,
+) {
+    val c = VaelithDesktopTheme.colors
+    val diagrams by controller.repo.diagrams.collectAsState()
+    val uiScope = rememberCoroutineScope()
+    val textMeasurer = rememberTextMeasurer()
+
+    var activeDiagramId by remember { mutableStateOf<String?>(null) }
+    val activeDoc = diagrams.firstOrNull { it.id == activeDiagramId } ?: diagrams.firstOrNull()
+    var selectedNodeId by remember(activeDoc?.id) { mutableStateOf<String?>(null) }
+    var connectSourceId by remember(activeDoc?.id) { mutableStateOf<String?>(null) }
+    var newNodeLabel by remember { mutableStateOf("") }
+    var newNodeShape by remember { mutableStateOf(DiagramNodeShape.PROCESS) }
+    var draggingNodeId by remember { mutableStateOf<String?>(null) }
+
+    Column(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        VaelithGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(16.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Rounded.Schema, contentDescription = null, tint = c.primary)
+                    Column {
+                        Text("استوديو المخططات والتدفقات (Diagram Studio)", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+                        Text("${diagrams.size} مخطط محفوظ · اسحب العقد بحرية واربط بينها", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    }
+                }
+                VaelithPrimaryButton(
+                    text = "مخطط جديد",
+                    icon = Icons.Rounded.Add,
+                    onClick = {
+                        uiScope.launch {
+                            val fresh = DiagramDocument(id = UUID.randomUUID().toString(), title = "مخطط معماري ${diagrams.size + 1}")
+                            val (withStart, _) = DiagramEditorLogic.addNode(fresh, "نقطة البداية", DiagramNodeShape.START_END, 0.5f, 0.22f)
+                            controller.repo.upsertDiagram(withStart)
+                            activeDiagramId = withStart.id
+                        }
+                    },
+                )
+            }
+        }
+
+        if (diagrams.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(diagrams, key = { it.id }) { doc ->
+                    val selected = doc.id == activeDoc?.id
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = if (selected) c.primary.copy(alpha = 0.22f) else c.surface,
+                        border = BorderStroke(1.dp, if (selected) c.primary else c.border),
+                        modifier = Modifier.clickable { activeDiagramId = doc.id },
+                    ) {
+                        Text(doc.title, style = MaterialTheme.typography.labelLarge, color = c.foreground, modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp))
+                    }
+                }
+            }
+        }
+
+        if (activeDoc == null) {
+            VaelithGlassCard(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("أنشئ أول مخطط تدفق للبدء بالرسم المتجهي", color = c.muted)
+                }
+            }
+        } else {
+            // Controls Bar
+            VaelithGlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = newNodeLabel,
+                        onValueChange = { newNodeLabel = it },
+                        placeholder = { Text("عنوان العقدة الجديدة...") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    DiagramNodeShape.entries.take(4).forEach { shape ->
+                        val active = shape == newNodeShape
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (active) c.primary.copy(alpha = 0.22f) else c.surface,
+                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                            modifier = Modifier.clickable { newNodeShape = shape },
+                        ) {
+                            Text(shape.labelAr, style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
+                        }
+                    }
+                    VaelithPrimaryButton(
+                        text = "إضافة عقدة",
+                        icon = Icons.Rounded.Add,
+                        onClick = {
+                            uiScope.launch {
+                                val x = (0.22f + (activeDoc.nodes.size % 4) * 0.18f).coerceIn(0.15f, 0.85f)
+                                val y = (0.25f + (activeDoc.nodes.size / 4) * 0.20f).coerceIn(0.15f, 0.85f)
+                                val (updated, node) = DiagramEditorLogic.addNode(activeDoc, newNodeLabel, newNodeShape, x, y)
+                                newNodeLabel = ""
+                                selectedNodeId = node.id
+                                controller.repo.upsertDiagram(updated)
+                            }
+                        },
+                    )
+                    if (selectedNodeId != null) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (connectSourceId != null) c.success.copy(alpha = 0.22f) else c.surface,
+                            border = BorderStroke(1.dp, if (connectSourceId != null) c.success else c.border),
+                            modifier = Modifier.clickable {
+                                connectSourceId = if (connectSourceId == null) selectedNodeId else null
+                            },
+                        ) {
+                            Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Link, contentDescription = null, tint = c.primary)
+                                Text(if (connectSourceId != null) "اضغط عقدة الهدف" else "ربط بعقدة", style = MaterialTheme.typography.labelSmall, color = c.foreground)
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = c.error.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, c.error.copy(alpha = 0.4f)),
+                            modifier = Modifier.clickable {
+                                val toRemove = selectedNodeId ?: return@clickable
+                                selectedNodeId = null
+                                connectSourceId = null
+                                uiScope.launch {
+                                    controller.repo.upsertDiagram(DiagramEditorLogic.removeNodeAndEdges(activeDoc, toRemove))
+                                }
+                            },
+                        ) {
+                            Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = null, tint = c.error)
+                                Text("حذف", style = MaterialTheme.typography.labelSmall, color = c.error)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Interactive Diagram Skia Canvas
+            VaelithGlassCard(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
+                val nodeById = remember(activeDoc.nodes) { activeDoc.nodes.associateBy { it.id } }
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(activeDoc, connectSourceId) {
+                            detectTapGestures { tap ->
+                                val hit = activeDoc.nodes.firstOrNull { n ->
+                                    abs(n.x * size.width - tap.x) <= 78f && abs(n.y * size.height - tap.y) <= 28f
+                                }
+                                if (hit != null) {
+                                    val src = connectSourceId
+                                    if (src != null && src != hit.id) {
+                                        connectSourceId = null
+                                        uiScope.launch {
+                                            controller.repo.upsertDiagram(DiagramEditorLogic.connectNodes(activeDoc, src, hit.id))
+                                        }
+                                    } else {
+                                        selectedNodeId = hit.id
+                                    }
+                                }
+                            }
+                        }
+                        .pointerInput(activeDoc) {
+                            detectDragGestures(
+                                onDragStart = { start ->
+                                    draggingNodeId = activeDoc.nodes.firstOrNull { n ->
+                                        abs(n.x * size.width - start.x) <= 78f && abs(n.y * size.height - start.y) <= 28f
+                                    }?.id
+                                    if (draggingNodeId != null) selectedNodeId = draggingNodeId
+                                },
+                                onDrag = { change, drag ->
+                                    val id = draggingNodeId ?: return@detectDragGestures
+                                    change.consume()
+                                    val updatedNodes = activeDoc.nodes.map { n ->
+                                        if (n.id == id) {
+                                            n.copy(
+                                                x = (n.x + drag.x / size.width.coerceAtLeast(1)).coerceIn(0.08f, 0.92f),
+                                                y = (n.y + drag.y / size.height.coerceAtLeast(1)).coerceIn(0.08f, 0.92f),
+                                            )
+                                        } else n
+                                    }
+                                    uiScope.launch { controller.repo.upsertDiagram(activeDoc.copy(nodes = updatedNodes)) }
+                                },
+                                onDragEnd = { draggingNodeId = null },
+                            )
+                        },
+                ) {
+                    // Subtle grid background
+                    val step = 36f
+                    var gx = step
+                    while (gx < size.width) {
+                        drawLine(c.border.copy(alpha = 0.14f), Offset(gx, 0f), Offset(gx, size.height), 1f)
+                        gx += step
+                    }
+                    var gy = step
+                    while (gy < size.height) {
+                        drawLine(c.border.copy(alpha = 0.14f), Offset(0f, gy), Offset(size.width, gy), 1f)
+                        gy += step
+                    }
+
+                    // Edges
+                    activeDoc.edges.forEach { edge ->
+                        val a = nodeById[edge.fromNodeId] ?: return@forEach
+                        val b = nodeById[edge.toNodeId] ?: return@forEach
+                        drawLine(
+                            color = c.primary.copy(alpha = 0.78f),
+                            start = Offset(a.x * size.width, a.y * size.height),
+                            end = Offset(b.x * size.width, b.y * size.height),
+                            strokeWidth = 2.4f,
+                        )
+                    }
+
+                    // Nodes
+                    activeDoc.nodes.forEach { node ->
+                        val cx = node.x * size.width
+                        val cy = node.y * size.height
+                        val w = 152f
+                        val h = 52f
+                        val isSel = node.id == selectedNodeId
+                        val fill = runCatching { Color(("FF" + node.colorHex.removePrefix("#")).toLong(16)) }.getOrDefault(c.primary)
+                        drawRoundRect(
+                            color = fill.copy(alpha = 0.22f),
+                            topLeft = Offset(cx - w / 2f, cy - h / 2f),
+                            size = Size(w, h),
+                            cornerRadius = CornerRadius(if (node.shape == DiagramNodeShape.START_END) 26f else 12f),
+                        )
+                        drawRoundRect(
+                            color = if (isSel) Color.White else fill,
+                            topLeft = Offset(cx - w / 2f, cy - h / 2f),
+                            size = Size(w, h),
+                            cornerRadius = CornerRadius(if (node.shape == DiagramNodeShape.START_END) 26f else 12f),
+                            style = Stroke(width = if (isSel) 2.6f else 1.6f),
+                        )
+                        val lbl = textMeasurer.measure(node.label.take(18), TextStyle(color = c.foreground, fontSize = 12.sp))
+                        drawText(lbl, topLeft = Offset(cx - lbl.size.width / 2f, cy - lbl.size.height / 2f))
+                    }
+                }
+            }
+        }
+    }
+}
