@@ -139,6 +139,51 @@ object MoriyumiPdfEngine {
         }
     }
 
+    data class PdfSearchHit(
+        val pageIndex: Int,
+        val snippet: String,
+    )
+
+    /**
+     * 100% Offline per-page text search across a PDF document using PDFBox-Android.
+     */
+    fun searchPdfPages(
+        context: Context,
+        input: InputStream,
+        query: String,
+        maxHits: Int = 50,
+    ): Result<List<PdfSearchHit>> = runCatching {
+        val q = query.trim().take(256)
+        if (q.isEmpty()) return@runCatching emptyList()
+        ensureInit(context)
+        val bounded = BoundedPdfInputStream(input, MAX_PDF_BYTES)
+        val pushback = PushbackInputStream(bounded, 1024)
+        val header = ByteArray(1024)
+        val headerRead = pushback.read(header)
+        validatePdfHeader(header, headerRead.coerceAtLeast(0)).getOrThrow()
+        if (headerRead > 0) pushback.unread(header, 0, headerRead)
+        PDDocument.load(pushback).use { doc ->
+            if (doc.isEncrypted) return@runCatching emptyList()
+            val total = doc.numberOfPages.coerceAtMost(MAX_PDF_PAGES)
+            val stripper = PDFTextStripper().apply { sortByPosition = true }
+            val hits = mutableListOf<PdfSearchHit>()
+            for (p in 1..total) {
+                if (hits.size >= maxHits) break
+                stripper.startPage = p
+                stripper.endPage = p
+                val text = runCatching { stripper.getText(doc) }.getOrNull().orEmpty()
+                val idx = text.indexOf(q, ignoreCase = true)
+                if (idx >= 0) {
+                    val start = (idx - 32).coerceAtLeast(0)
+                    val end = (idx + q.length + 48).coerceAtMost(text.length)
+                    val snippet = text.substring(start, end).replace(Regex("""\s+"""), " ").trim()
+                    hits.add(PdfSearchHit(pageIndex = p - 1, snippet = snippet))
+                }
+            }
+            hits
+        }
+    }
+
     fun exportArabicRtlPdf(
         title: String,
         content: String,

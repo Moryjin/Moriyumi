@@ -4,11 +4,16 @@ import com.moryjin.moriyumi.core.model.tr
 import com.moryjin.moriyumi.core.model.trf
 
 import android.Manifest
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Typeface
 import android.os.Build
+import android.provider.OpenableColumns
+import android.speech.RecognizerIntent
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
@@ -64,8 +69,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
@@ -73,6 +80,7 @@ import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Analytics
 import androidx.compose.material.icons.rounded.AttachFile
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
@@ -91,6 +99,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FindReplace
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FormatBold
+import androidx.compose.material.icons.rounded.FormatColorFill
 import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.FullscreenExit
@@ -109,8 +118,10 @@ import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Spellcheck
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.Timer
@@ -165,6 +176,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -193,8 +205,16 @@ import com.moryjin.moriyumi.core.data.OutlineHeading
 import com.moryjin.moriyumi.core.data.ReadingBlock
 import com.moryjin.moriyumi.core.data.SolarWorldKeplerEngine
 import com.moryjin.moriyumi.core.data.UnlinkedMentionMatch
+import com.moryjin.moriyumi.core.data.VaelithProofreadingEngine
 import com.moryjin.moriyumi.core.data.WikiLinkRef
 import com.moryjin.moriyumi.core.model.AttachmentType
+import com.moryjin.moriyumi.core.model.CounterUnitMode
+import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
+import com.moryjin.moriyumi.core.model.VaelithLanguage
+import com.moryjin.moriyumi.core.model.WritingFontFamily
+import com.moryjin.moriyumi.core.model.WritingLineSpacing
+import com.moryjin.moriyumi.core.model.WritingPaperTint
+import com.moryjin.moriyumi.core.model.WritingTextAlign
 import com.moryjin.moriyumi.core.model.AudioTimestampMarker
 import com.moryjin.moriyumi.core.model.ChecklistItem
 import com.moryjin.moriyumi.core.model.DefaultSolarSystem
@@ -300,9 +320,16 @@ fun NoteEditorScreen(
     val customPlanets by vm.customPlanets.collectAsStateWithLifecycle()
     val solarPlanets = remember(customPlanets) { DefaultSolarSystem.mergeWithCustom(customPlanets) }
     val activeAmbientSound by vm.ambientSounds.activePreset.collectAsStateWithLifecycle()
+    val playingAudioUri by vm.voiceRecorder.playingUri.collectAsStateWithLifecycle()
+    var pendingDeleteAttachment by remember(noteId) { mutableStateOf<NoteAttachment?>(null) }
+    var viewingImageLightbox by remember(noteId) { mutableStateOf<NoteAttachment?>(null) }
+    var showBookCompiler by remember(noteId) { mutableStateOf(false) }
     var showPowerProperties by remember(noteId) { mutableStateOf(false) }
     var showQuoteCardStudio by remember(noteId) { mutableStateOf(false) }
     var showTableBuilder by remember(noteId) { mutableStateOf(false) }
+    var showProofreadDialog by remember(noteId) { mutableStateOf(false) }
+    var showPageStyleDialog by remember(noteId) { mutableStateOf(false) }
+    var showDocStatsDialog by remember(noteId) { mutableStateOf(false) }
     var showAutoToc by remember(noteId) { mutableStateOf(false) }
     var bionicReadingEnabled by remember(noteId) { mutableStateOf(false) }
     var isSecretUnlockedInSession by remember(noteId) { mutableStateOf(false) }
@@ -330,6 +357,35 @@ fun NoteEditorScreen(
     var sections by remember(noteId) { mutableStateOf<List<DocumentSection>>(emptyList()) }
     var activeSectionDraft by remember(noteId) { mutableStateOf("") }
     var activeSectionDirty by remember(noteId) { mutableStateOf(false) }
+
+    val speechToTextLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val matches = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            val spoken = matches?.firstOrNull()?.trim().orEmpty()
+            if (spoken.isNotEmpty()) {
+                if (useSectionedMode) {
+                    val prefix = if (activeSectionDraft.isNotEmpty() && !activeSectionDraft.last().isWhitespace()) " " else ""
+                    activeSectionDraft += prefix + spoken
+                    activeSectionDirty = true
+                } else {
+                    val cur = bodyField.text
+                    val pos = bodyField.selection.start.coerceIn(0, cur.length)
+                    val endPos = bodyField.selection.end.coerceIn(pos, cur.length)
+                    val needsLeadSpace = pos > 0 && !cur[pos - 1].isWhitespace()
+                    val needsTrailSpace = endPos < cur.length && !cur[endPos].isWhitespace()
+                    val snippet = (if (needsLeadSpace) " " else "") + spoken + (if (needsTrailSpace) " " else "")
+                    undoStack.add(cur)
+                    redoStack.clear()
+                    val nextText = cur.substring(0, pos) + snippet + cur.substring(endPos)
+                    lastRecordedUndoText = nextText
+                    bodyField = TextFieldValue(nextText, TextRange(pos + snippet.length))
+                }
+                Toast.makeText(context, tr("تم تحويل الصوت إلى نص وإدراجه في الملاحظة"), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     var backlinksState by remember(noteId) { mutableStateOf<List<BacklinkMatch>>(emptyList()) }
     var unlinkedMentionsState by remember(noteId) { mutableStateOf<List<UnlinkedMentionMatch>>(emptyList()) }
 
@@ -341,6 +397,7 @@ fun NoteEditorScreen(
 
     var isReadingMode by remember(noteId) { mutableStateOf(false) }
     var isZenMode by remember(noteId) { mutableStateOf(false) }
+    var showTopToolbar by remember(noteId) { mutableStateOf(true) }
     var showProperties by remember(noteId) { mutableStateOf(false) }
     var showBacklinksExpanded by remember(noteId) { mutableStateOf(false) }
     var showOutlineSheet by remember { mutableStateOf(false) }
@@ -612,6 +669,17 @@ fun NoteEditorScreen(
         }
     }
 
+    fun resolveUriDisplayName(uri: android.net.Uri, fallback: String): String {
+        val queried = runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }.getOrNull()
+        return queried?.takeIf { it.isNotBlank() }
+            ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+            ?: fallback
+    }
+
     val attachFileLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -619,21 +687,47 @@ fun NoteEditorScreen(
         runCatching {
             context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val name = uri.lastPathSegment?.substringAfterLast('/') ?: tr("مرفق")
+        val name = resolveUriDisplayName(uri, tr("مرفق"))
+        val mime = runCatching { context.contentResolver.getType(uri) }.getOrNull().orEmpty()
         val type = when {
-            name.endsWith(".pdf", true) -> AttachmentType.PDF
-            name.endsWith(".docx", true) -> AttachmentType.DOCX
+            mime.contains("pdf", true) || name.endsWith(".pdf", true) -> AttachmentType.PDF
+            mime.contains("wordprocessingml", true) || name.endsWith(".docx", true) -> AttachmentType.DOCX
             name.endsWith(".md", true) -> AttachmentType.MARKDOWN
-            name.endsWith(".mp3", true) || name.endsWith(".m4a", true) -> AttachmentType.AUDIO
+            mime.startsWith("audio/", true) || name.endsWith(".mp3", true) || name.endsWith(".m4a", true) -> AttachmentType.AUDIO
             else -> AttachmentType.IMAGE
         }
-        attachments = attachments + NoteAttachment(
+        val added = NoteAttachment(
             id = "att-${UUID.randomUUID()}",
             type = type,
             name = name,
             uri = uri.toString(),
         )
+        attachments = attachments + added
         Toast.makeText(context, trf("تم إرفاق %1\$s", name), Toast.LENGTH_SHORT).show()
+        if (type == AttachmentType.PDF) {
+            viewingPdfInitialPage = null
+            viewingPdfAttachment = added
+        }
+    }
+
+    val attachPdfBookLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val name = resolveUriDisplayName(uri, tr("كتاب PDF"))
+        val added = NoteAttachment(
+            id = "pdf-${UUID.randomUUID()}",
+            type = AttachmentType.PDF,
+            name = name,
+            uri = uri.toString(),
+        )
+        attachments = attachments + added
+        Toast.makeText(context, trf("تم إرفاق %1\$s", name), Toast.LENGTH_SHORT).show()
+        viewingPdfInitialPage = null
+        viewingPdfAttachment = added
     }
 
     val audioPermLauncher = rememberLauncherForActivityResult(
@@ -753,7 +847,7 @@ fun NoteEditorScreen(
 
     val rootContainerModifier = with(sharedTransitionScope) {
         if (reduceMotion || !enableSharedTransitions) {
-            Modifier.fillMaxSize().background(c.background).imePadding()
+            Modifier.fillMaxSize().background(c.background).navigationBarsPadding().imePadding()
         } else {
             Modifier
                 .fillMaxSize()
@@ -763,7 +857,53 @@ fun NoteEditorScreen(
                     boundsTransform = { _, _ -> MoriyumiMotion.heroSpring() },
                 )
                 .background(c.background)
+                .navigationBarsPadding()
                 .imePadding()
+        }
+    }
+
+    val isWordTheme = settings.themeMode == MoriyumiThemeMode.OFFICE_WORD
+    val activePaperTint = settings.resolvedWritingPaperTint
+    val hasCustomPaperTint = activePaperTint != WritingPaperTint.THEME_DEFAULT
+    val paperBgColor = when {
+        hasCustomPaperTint -> parseHexColor(activePaperTint.bgHex, c.surface)
+        isWordTheme -> c.surface
+        else -> c.background
+    }
+    val paperTextColor = when {
+        hasCustomPaperTint -> parseHexColor(activePaperTint.textHex, c.foreground)
+        else -> c.foreground
+    }
+    val paperMutedColor = when {
+        hasCustomPaperTint -> paperTextColor.copy(alpha = 0.56f)
+        else -> c.muted
+    }
+    val isPaperSheetFrame = hasCustomPaperTint || isWordTheme
+    val editorLineHeightSp = settings.fontSizeSp * settings.resolvedWritingLineSpacing.multiplier
+    val editorTextAlign = when (settings.resolvedWritingTextAlign) {
+        WritingTextAlign.START -> TextAlign.Start
+        WritingTextAlign.CENTER -> TextAlign.Center
+        WritingTextAlign.JUSTIFY -> TextAlign.Justify
+    }
+    val actualCharCount = remember(bodyField.text) { bodyField.text.length }
+    val attachedPdfBooks = remember(attachments) { attachments.filter { it.type == AttachmentType.PDF } }
+    val attachedVoiceNotes = remember(attachments) { attachments.filter { it.type == AttachmentType.AUDIO } }
+    val attachedImages = remember(attachments) { attachments.filter { it.type == AttachmentType.IMAGE } }
+    val editorFontFamily = when (settings.resolvedWritingFontFamily) {
+        WritingFontFamily.SERIF -> FontFamily.Serif
+        WritingFontFamily.MONO -> FontFamily.Monospace
+        WritingFontFamily.SANS -> FontFamily.SansSerif
+    }
+    val editorNativeTypeface = when (settings.resolvedWritingFontFamily) {
+        WritingFontFamily.SERIF -> Typeface.SERIF
+        WritingFontFamily.MONO -> Typeface.MONOSPACE
+        WritingFontFamily.SANS -> Typeface.SANS_SERIF
+    }
+    val activeVisualTransformation = remember(settings.focusParagraphMode, bodyField.selection.start, paperTextColor) {
+        if (settings.focusParagraphMode) {
+            ParagraphFocusVisualTransformation(bodyField.selection.start, paperTextColor)
+        } else {
+            VisualTransformation.None
         }
     }
 
@@ -827,7 +967,7 @@ fun NoteEditorScreen(
         val isSecretGated = loadedNote?.isSecretLocked == true && !isSecretUnlockedInSession
         val isContentBlocked = isTimeCapsuleSealed || isSecretGated
 
-        // 2. Slim Minimalist Top Bar (NO title box inside the page!)
+        // 2. Slim Minimalist Top Header (zero clipped icons — all tools live in ONE collapsible top bar below)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -835,7 +975,7 @@ fun NoteEditorScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 IconButton(onClick = {
                     if (!isContentBlocked) persistCurrent(recordVersionSnapshot = true)
                     onBack()
@@ -843,118 +983,63 @@ fun NoteEditorScreen(
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = tr("رجوع"), tint = c.foreground)
                 }
                 if (!isContentBlocked) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = if (isReadingMode) c.primary else c.surface,
-                    border = BorderStroke(1.dp, if (isReadingMode) c.primary else c.border),
-                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable { isReadingMode = !isReadingMode },
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (isReadingMode) c.primary else c.surface,
+                        border = BorderStroke(1.dp, if (isReadingMode) c.primary else c.border),
+                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { isReadingMode = !isReadingMode },
                     ) {
-                        Icon(
-                            imageVector = if (isReadingMode) Icons.Rounded.Edit else Icons.Rounded.Visibility,
-                            contentDescription = null,
-                            tint = if (isReadingMode) c.onPrimary else c.primary,
-                            modifier = Modifier.size(15.dp),
-                        )
-                        Text(
-                            text = if (isReadingMode) tr("تحرير") else tr("قراءة"),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (isReadingMode) c.onPrimary else c.foreground,
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (isReadingMode) Icons.Rounded.Edit else Icons.Rounded.Visibility,
+                                contentDescription = null,
+                                tint = if (isReadingMode) c.onPrimary else c.primary,
+                                modifier = Modifier.size(15.dp),
+                            )
+                            Text(
+                                text = if (isReadingMode) tr("تحرير") else tr("قراءة"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (isReadingMode) c.onPrimary else c.foreground,
+                            )
+                        }
                     }
-                }
                 }
             }
 
             Row(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 6.dp)
-                    .horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (!isZenMode && !isContentBlocked) {
-                    IconButton(onClick = { showPowerProperties = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Tune,
-                            contentDescription = tr("ألوان وخصائص وكوكب الملاحظة"),
-                            tint = loadedNote?.colorHex?.let { parseHexColor(it, c.primary) } ?: c.primary,
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            noteKind = if (noteKind == NoteKind.CHECKLIST) NoteKind.TEXT else NoteKind.CHECKLIST
-                        },
-                        modifier = Modifier.size(36.dp),
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (showTopToolbar) c.surfaceTint else c.surface,
+                        border = BorderStroke(1.dp, if (showTopToolbar) c.primary.copy(alpha = 0.6f) else c.border),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable { showTopToolbar = !showTopToolbar },
                     ) {
-                        Icon(
-                            imageVector = if (noteKind == NoteKind.CHECKLIST) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
-                            contentDescription = tr("تبديل وضع قائمة المهام"),
-                            tint = if (noteKind == NoteKind.CHECKLIST) c.secondary else c.muted,
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                    IconButton(onClick = { showQuoteCardStudio = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Rounded.AutoAwesome, contentDescription = tr("بطاقة اقتباس PNG"), tint = c.secondary, modifier = Modifier.size(19.dp))
-                    }
-                    IconButton(onClick = { showFolderSheet = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Folder,
-                            contentDescription = tr("تصنيف في مجلد"),
-                            tint = if (folderId != null) c.primary else c.muted,
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                    IconButton(onClick = onOpenFocusTimer, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            imageVector = Icons.Rounded.Timer,
-                            contentDescription = tr("مؤقت الكتابة الصارم والهدف اليومي"),
-                            tint = if (focusSession.isActive) c.primary else c.secondary,
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                    IconButton(onClick = { showExportSheet = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Rounded.Share, contentDescription = tr("استخراج PDF / Word / TXT"), tint = c.primary, modifier = Modifier.size(19.dp))
-                    }
-                    IconButton(onClick = { showFindReplace = !showFindReplace }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Rounded.FindReplace, contentDescription = tr("بحث واستبدال"), tint = if (showFindReplace) c.primary else c.foreground, modifier = Modifier.size(19.dp))
-                    }
-                    IconButton(onClick = { showLocalGraphSheet = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Rounded.Hub, contentDescription = tr("الشبكة الموضعية"), tint = c.primary, modifier = Modifier.size(19.dp))
-                    }
-                    IconButton(onClick = { showOutlineSheet = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.AutoMirrored.Rounded.FormatListBulleted, contentDescription = tr("فهرس العناوين"), tint = c.foreground, modifier = Modifier.size(19.dp))
-                    }
-                    IconButton(onClick = { showSnapshotsSheet = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Rounded.History, contentDescription = tr("سجل النسخ"), tint = c.muted, modifier = Modifier.size(19.dp))
-                    }
-                    IconButton(onClick = { showDeleteConfirm = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(Icons.Rounded.Delete, contentDescription = tr("حذف الملاحظة"), tint = c.error.copy(alpha = 0.85f), modifier = Modifier.size(19.dp))
-                    }
-                    IconButton(
-                        onClick = {
-                            if (isSpeaking) {
-                                vm.ttsEngine.stop()
-                                isSpeaking = false
-                            } else {
-                                vm.ttsEngine.speak(bodyField.text.take(3500))
-                                isSpeaking = true
-                            }
-                        },
-                        modifier = Modifier.size(36.dp),
-                    ) {
-                        Icon(
-                            imageVector = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
-                            contentDescription = tr("تلاوة صوتية"),
-                            tint = if (isSpeaking) c.error else c.muted,
-                            modifier = Modifier.size(19.dp),
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (showTopToolbar) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = if (showTopToolbar) tr("إخفاء الأدوات") else tr("إظهار الأدوات"),
+                                tint = if (showTopToolbar) c.primary else c.muted,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = tr("الأدوات"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (showTopToolbar) c.primary else c.foreground,
+                            )
+                        }
                     }
                 }
                 if (!isContentBlocked) {
@@ -969,6 +1054,135 @@ fun NoteEditorScreen(
                 }
             }
         }
+
+        // 2b. ONE Unified Collapsible Top Toolbar (replaces both crowded top icons AND bottom bar!)
+        NoteEditorUnifiedTopToolbar(
+            visible = showTopToolbar && !isZenMode && !isContentBlocked,
+            isReadingMode = isReadingMode,
+            simpleMode = settings.simpleModeEnabled,
+            canUndo = undoStack.isNotEmpty(),
+            canRedo = redoStack.isNotEmpty(),
+            isRecording = isRecording,
+            isSpeaking = isSpeaking,
+            isChecklist = noteKind == NoteKind.CHECKLIST,
+            hasCustomPaperTint = hasCustomPaperTint,
+            hasFolder = folderId != null,
+            isFindOpen = showFindReplace,
+            isFocusActive = focusSession.isActive,
+            onUndo = {
+                if (undoStack.isNotEmpty()) {
+                    val prev = undoStack.removeAt(undoStack.lastIndex)
+                    redoStack.add(bodyField.text)
+                    lastRecordedUndoText = prev
+                    bodyField = TextFieldValue(prev, TextRange(prev.length))
+                }
+            },
+            onRedo = {
+                if (redoStack.isNotEmpty()) {
+                    val next = redoStack.removeAt(redoStack.lastIndex)
+                    undoStack.add(bodyField.text)
+                    lastRecordedUndoText = next
+                    bodyField = TextFieldValue(next, TextRange(next.length))
+                }
+            },
+            onInsert = { insertAtCursor(it) },
+            onVoiceDictation = {
+                val langTag = if (settings.appLanguage == VaelithLanguage.SYSTEM.tag || settings.appLanguage.isBlank()) {
+                    java.util.Locale.getDefault().toLanguageTag()
+                } else {
+                    settings.appLanguage
+                }
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, langTag)
+                    putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                    putExtra(RecognizerIntent.EXTRA_PROMPT, tr("تحدّث الآن لإملاء النص في ملاحظتك…"))
+                }
+                try {
+                    speechToTextLauncher.launch(intent)
+                } catch (_: ActivityNotFoundException) {
+                    Toast.makeText(context, tr("لا يوجد محرّك إملاء صوتي مثبّت على الجهاز"), Toast.LENGTH_LONG).show()
+                }
+            },
+            onOpenProofread = { showProofreadDialog = true },
+            onOpenPageStyle = { showPageStyleDialog = true },
+            onOpenDocStats = { showDocStatsDialog = true },
+            onAttachPdfBook = { attachPdfBookLauncher.launch(arrayOf("application/pdf")) },
+            onOpenTemplates = { showTemplatesDialog = true },
+            onToggleFindReplace = { showFindReplace = !showFindReplace },
+            onOpenOutline = { showOutlineSheet = true },
+            onOpenFolder = { showFolderSheet = true },
+            onOpenExport = { showExportSheet = true },
+            onToggleSpeak = {
+                if (isSpeaking) {
+                    vm.ttsEngine.stop()
+                    isSpeaking = false
+                } else {
+                    vm.ttsEngine.speak(bodyField.text.take(3500))
+                    isSpeaking = true
+                }
+            },
+            onOpenPowerProperties = { showPowerProperties = true },
+            onToggleChecklist = { noteKind = if (noteKind == NoteKind.CHECKLIST) NoteKind.TEXT else NoteKind.CHECKLIST },
+            onOpenQuoteCard = { showQuoteCardStudio = true },
+            onOpenFocusTimer = onOpenFocusTimer,
+            onOpenLocalGraph = { showLocalGraphSheet = true },
+            onOpenSnapshots = { showSnapshotsSheet = true },
+            onToggleVoice = {
+                if (isRecording) {
+                    val res = vm.voiceRecorder.stopRecording().getOrNull()
+                    isRecording = false
+                    if (res != null) {
+                        attachments = attachments + NoteAttachment(
+                            id = "aud-${UUID.randomUUID()}",
+                            type = AttachmentType.AUDIO,
+                            name = res.fileName,
+                            uri = res.filePath,
+                            sizeBytes = res.sizeBytes,
+                            durationSec = res.durationSec,
+                        )
+                        Toast.makeText(context, tr("تم حفظ التسجيل الصوتي"), Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    val hasPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                    if (hasPerm) {
+                        vm.voiceRecorder.startRecording()
+                        isRecording = true
+                    } else {
+                        showAudioPermissionRationale = true
+                    }
+                }
+            },
+            onOpenTableBuilder = { showTableBuilder = true },
+            onPasteImage = {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                val clip = cm?.primaryClip
+                val uri = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).uri else null
+                if (uri != null) {
+                    scope.launch {
+                        val savedId = vm.createOrAttachSharedImage(uri, targetNoteId = noteId)
+                        val refreshed = if (savedId != null) vm.storage.getNoteById(savedId) else null
+                        if (refreshed != null) {
+                            attachments = refreshed.attachments
+                            loadedNote = refreshed
+                        }
+                        Toast.makeText(context, tr("تم حفظ الصورة داخل الملاحظة"), Toast.LENGTH_SHORT).show()
+                    }
+                } else {
+                    Toast.makeText(context, tr("انسخ صورة من المتصفح أو شاركها إلى فاليث لإضافتها فوراً دون إنترنت"), Toast.LENGTH_LONG).show()
+                }
+            },
+            onInsertTimeMarker = {
+                val marker = AudioMarkerParser.formatTag(vm.voiceRecorder.currentRecordingElapsedSec())
+                insertAtCursor(" $marker ")
+            },
+            onAttachFile = { attachFileLauncher.launch(arrayOf("*/*")) },
+            onSaveSnapshot = {
+                persistCurrent(recordVersionSnapshot = true)
+                Toast.makeText(context, tr("تم حفظ نسخة محلية في السجل"), Toast.LENGTH_SHORT).show()
+            },
+            onDeleteNote = { showDeleteConfirm = true },
+        )
 
         // Moriyumi v7.0 «رين»: Time Capsule Sealed Guard & Per-Note Secret Vault Lock Guard (SEC-03)
         if (isTimeCapsuleSealed && sealedUntilMs != null) {
@@ -1298,12 +1512,134 @@ fun NoteEditorScreen(
             }
         }
 
+        // Quick Voice Notes Bar right at the top (1-tap Play/Stop + Delete!)
+        if (!isZenMode && attachedVoiceNotes.isNotEmpty()) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items(attachedVoiceNotes, key = { "voice-top-${it.id}" }) { voiceItem ->
+                    val isPlayingThis = playingAudioUri == voiceItem.uri
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isPlayingThis) c.surfaceTint else c.surface,
+                        border = BorderStroke(1.dp, if (isPlayingThis) c.primary else c.border),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { vm.voiceRecorder.togglePlayback(voiceItem.uri) },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (isPlayingThis) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                                contentDescription = if (isPlayingThis) tr("إيقاف") else tr("تشغيل"),
+                                tint = if (isPlayingThis) c.error else c.primary,
+                                modifier = Modifier.size(17.dp),
+                            )
+                            Text(
+                                text = voiceItem.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = c.foreground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            IconButton(
+                                onClick = { pendingDeleteAttachment = voiceItem },
+                                modifier = Modifier.size(26.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = tr("حذف التسجيل الصوتي"),
+                                    tint = c.error.copy(alpha = 0.85f),
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Pro Voice Player Bar (Seekbar + mm:ss + Speed 0.75x/1x/1.5x/2x) when playing a voice note
+        val activePlayingUri = playingAudioUri
+        val activeVoiceAtt = remember(activePlayingUri, attachedVoiceNotes) {
+            attachedVoiceNotes.firstOrNull { it.uri == activePlayingUri }
+        }
+        if (!isZenMode && activePlayingUri != null && activeVoiceAtt != null) {
+            ProVoicePlayerBar(
+                playingUri = activePlayingUri,
+                playingName = activeVoiceAtt.name,
+                recorder = vm.voiceRecorder,
+                onStop = { vm.voiceRecorder.stopPlayback() },
+            )
+        }
+
+        // Quick PDF Book Reader Shelf right inside the Writing Corner
+        if (!isZenMode && attachedPdfBooks.isNotEmpty()) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 3.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items(attachedPdfBooks, key = { it.id }) { pdfItem ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = c.surface,
+                        border = BorderStroke(1.dp, c.primary.copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                viewingPdfInitialPage = null
+                                viewingPdfAttachment = pdfItem
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+                            Text(
+                                text = pdfItem.name,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = c.foreground,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = tr("تصفّح ككتاب"),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = c.primary,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Inline Visual Image Gallery Strip (Tap to Pinch-Zoom Lightbox, X to Remove)
+        if (!isZenMode && attachedImages.isNotEmpty()) {
+            InlineImageAttachmentsStrip(
+                images = attachedImages,
+                onOpenLightbox = { viewingImageLightbox = it },
+                onDeleteImage = { pendingDeleteAttachment = it },
+            )
+        }
+
         // 4. Collapsible Properties Bar (Quiet Rename + Export Word/PDF/MD + Stats)
         NoteEditorPropertiesSection(
             visible = !isZenMode,
             showProperties = showProperties,
             onToggleProperties = { showProperties = !showProperties },
             wordCount = asyncIndex.wordCount,
+            charCount = actualCharCount,
+            counterUnitMode = settings.resolvedCounterUnitMode,
+            onOpenDocStats = { showDocStatsDialog = true },
             readingMins = asyncIndex.readingMins,
             hasUnsavedChanges = hasUnsavedChanges,
             autoSavedOnce = autoSavedOnce,
@@ -1427,8 +1763,22 @@ fun NoteEditorScreen(
             }
         }
 
-        // 5. MAIN PURE CONTENT CANVAS (NO IN-NOTE TITLE! Full-screen virtualized reading OR massive-text editor!)
+        // 5. MAIN PURE CONTENT CANVAS (Eye-Comfort Paper Sheet / Office Word Document Surface!)
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val sheetModifier = if (isPaperSheetFrame) {
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = if (isZenMode) 6.dp else 10.dp, vertical = 4.dp)
+            } else {
+                Modifier.fillMaxSize()
+            }
+            Surface(
+                modifier = sheetModifier,
+                shape = if (isPaperSheetFrame) RoundedCornerShape(14.dp) else RoundedCornerShape(0.dp),
+                color = paperBgColor,
+                border = if (isPaperSheetFrame) BorderStroke(1.dp, c.border.copy(alpha = if (isWordTheme) 0.9f else 0.55f)) else null,
+                shadowElevation = if (isWordTheme) 4.dp else if (hasCustomPaperTint) 2.dp else 0.dp,
+            ) {
             AnimatedContent(
                 targetState = isReadingMode,
                 modifier = Modifier.fillMaxSize(),
@@ -1463,7 +1813,7 @@ fun NoteEditorScreen(
                                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { bionicReadingEnabled = !bionicReadingEnabled },
                             ) {
                                 Text(
-                                    text = if (bionicReadingEnabled) tr("⚡ قراءة بيونيك + طيّ: مفعّل") else tr("⚡ قراءة بيونيك + طيّ الأقسام"),
+                                    text = if (bionicReadingEnabled) tr("قراءة بيونيك + طيّ: مفعّل") else tr("قراءة بيونيك + طيّ الأقسام"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (bionicReadingEnabled) c.primary else c.muted,
                                     modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
@@ -1476,7 +1826,7 @@ fun NoteEditorScreen(
                                 modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { showAutoToc = true },
                             ) {
                                 Text(
-                                    text = tr("📑 فهرس تلقائي"),
+                                    text = tr("فهرس تلقائي"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = c.foreground,
                                     modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
@@ -1537,8 +1887,10 @@ fun NoteEditorScreen(
                                 unlinkedMentions = unlinkedMentionsState,
                                 existingTitlesLower = existingTitlesLower,
                                 showBacklinksExpanded = showBacklinksExpanded,
+                                playingAudioUri = playingAudioUri,
                                 onToggleBacklinks = { showBacklinksExpanded = !showBacklinksExpanded },
                                 onPlayAudio = { vm.voiceRecorder.togglePlayback(it) },
+                                onDeleteAttachment = { pendingDeleteAttachment = it },
                                 onOpenPdf = { viewingPdfAttachment = it },
                                 onOpenWikiLink = { targetTitle ->
                                     scope.launch {
@@ -1570,10 +1922,16 @@ fun NoteEditorScreen(
                             activeSectionDraft = updatedSec
                             activeSectionDirty = true
                         },
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Sentences,
+                            autoCorrectEnabled = true,
+                        ),
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = c.foreground,
+                            color = paperTextColor,
                             fontSize = settings.fontSizeSp.sp,
-                            lineHeight = (settings.fontSizeSp * 1.62f).sp,
+                            lineHeight = editorLineHeightSp.sp,
+                            textAlign = editorTextAlign,
+                            fontFamily = editorFontFamily,
                         ),
                         cursorBrush = SolidColor(c.primary),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 420.dp),
@@ -1581,8 +1939,11 @@ fun NoteEditorScreen(
                             if (activeSectionDraft.isEmpty()) {
                                 Text(
                                     text = editorGhostPlaceholder,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = settings.fontSizeSp.sp),
-                                    color = c.muted.copy(alpha = 0.48f),
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontSize = settings.fontSizeSp.sp,
+                                        lineHeight = editorLineHeightSp.sp,
+                                    ),
+                                    color = paperMutedColor,
                                 )
                             }
                             inner()
@@ -1592,8 +1953,8 @@ fun NoteEditorScreen(
                 }
             } else if (isMassiveText) {
                 // Contiguous Native Android EditText — uses externalEditVersion so update never copies 200k chars during typing!
-                val textColorArgb = c.foreground.toArgb()
-                val hintColorArgb = c.muted.copy(alpha = 0.5f).toArgb()
+                val textColorArgb = paperTextColor.toArgb()
+                val hintColorArgb = paperMutedColor.toArgb()
                 AndroidView(
                     factory = { ctx ->
                         EditText(ctx).apply {
@@ -1603,6 +1964,7 @@ fun NoteEditorScreen(
                             setHintTextColor(hintColorArgb)
                             hint = editorGhostPlaceholder
                             textSize = settings.fontSizeSp
+                            typeface = editorNativeTypeface
                             setLineSpacing(8f, 1.35f)
                             setPadding(52, 24, 52, 96)
                             isVerticalScrollBarEnabled = true
@@ -1623,6 +1985,7 @@ fun NoteEditorScreen(
                     update = { et ->
                         et.setTextColor(textColorArgb)
                         et.textSize = settings.fontSizeSp
+                        et.typeface = editorNativeTypeface
                         if (et.tag != externalEditVersion) {
                             et.tag = externalEditVersion
                             val sel = bodyField.selection.start.coerceIn(0, bodyField.text.length)
@@ -1674,10 +2037,17 @@ fun NoteEditorScreen(
                     BasicTextField(
                         value = bodyField,
                         onValueChange = { bodyField = it },
+                        visualTransformation = activeVisualTransformation,
+                        keyboardOptions = KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Sentences,
+                            autoCorrectEnabled = true,
+                        ),
                         textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = c.foreground,
+                            color = paperTextColor,
                             fontSize = settings.fontSizeSp.sp,
-                            lineHeight = (settings.fontSizeSp * 1.62f).sp,
+                            lineHeight = editorLineHeightSp.sp,
+                            textAlign = editorTextAlign,
+                            fontFamily = editorFontFamily,
                         ),
                         cursorBrush = SolidColor(c.primary),
                         modifier = Modifier
@@ -1688,8 +2058,11 @@ fun NoteEditorScreen(
                             if (bodyField.text.isEmpty()) {
                                 Text(
                                     text = editorGhostPlaceholder,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = settings.fontSizeSp.sp),
-                                    color = c.muted.copy(alpha = 0.48f),
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontSize = settings.fontSizeSp.sp,
+                                        lineHeight = editorLineHeightSp.sp,
+                                    ),
+                                    color = paperMutedColor,
                                 )
                             }
                             inner()
@@ -1704,8 +2077,10 @@ fun NoteEditorScreen(
                             unlinkedMentions = unlinkedMentionsState,
                             existingTitlesLower = existingTitlesLower,
                             showBacklinksExpanded = showBacklinksExpanded,
+                            playingAudioUri = playingAudioUri,
                             onToggleBacklinks = { showBacklinksExpanded = !showBacklinksExpanded },
                             onPlayAudio = { vm.voiceRecorder.togglePlayback(it) },
+                            onDeleteAttachment = { pendingDeleteAttachment = it },
                             onOpenPdf = { viewingPdfAttachment = it },
                             onOpenWikiLink = { targetTitle ->
                                 scope.launch {
@@ -1723,6 +2098,7 @@ fun NoteEditorScreen(
                     }
                     Spacer(modifier = Modifier.height(64.dp))
                 }
+            }
             }
             }
 
@@ -1777,86 +2153,60 @@ fun NoteEditorScreen(
                 }
             }
         }
+        }
+    }
 
-        // 6. Mobile Formatting Ribbon (extracted to keep NoteEditorScreen DEX register count lean)
-        NoteEditorFormattingRibbon(
-            visible = !isReadingMode,
-            canUndo = undoStack.isNotEmpty(),
-            canRedo = redoStack.isNotEmpty(),
-            isRecording = isRecording,
-            onUndo = {
-                if (undoStack.isNotEmpty()) {
-                    val prev = undoStack.removeAt(undoStack.lastIndex)
-                    redoStack.add(bodyField.text)
-                    lastRecordedUndoText = prev
-                    bodyField = TextFieldValue(prev, TextRange(prev.length))
-                }
+    val attToDelete = pendingDeleteAttachment
+    if (attToDelete != null) {
+        val isVoice = attToDelete.type == AttachmentType.AUDIO
+        AlertDialog(
+            onDismissRequest = { pendingDeleteAttachment = null },
+            containerColor = c.surface,
+            title = {
+                Text(
+                    text = if (isVoice) tr("حذف التسجيل الصوتي") else tr("حذف المرفق"),
+                    color = c.foreground,
+                    fontWeight = FontWeight.Bold,
+                )
             },
-            onRedo = {
-                if (redoStack.isNotEmpty()) {
-                    val next = redoStack.removeAt(redoStack.lastIndex)
-                    undoStack.add(bodyField.text)
-                    lastRecordedUndoText = next
-                    bodyField = TextFieldValue(next, TextRange(next.length))
-                }
-            },
-            onInsert = { insertAtCursor(it) },
-            onOpenTemplates = { showTemplatesDialog = true },
-            onToggleVoice = {
-                if (isRecording) {
-                    val res = vm.voiceRecorder.stopRecording().getOrNull()
-                    isRecording = false
-                    if (res != null) {
-                        attachments = attachments + NoteAttachment(
-                            id = "aud-${UUID.randomUUID()}",
-                            type = AttachmentType.AUDIO,
-                            name = res.fileName,
-                            uri = res.filePath,
-                            sizeBytes = res.sizeBytes,
-                            durationSec = res.durationSec,
-                        )
-                        Toast.makeText(context, tr("تم حفظ التسجيل الصوتي"), Toast.LENGTH_SHORT).show()
-                    }
-                } else {
-                    val hasPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-                    if (hasPerm) {
-                        vm.voiceRecorder.startRecording()
-                        isRecording = true
+            text = {
+                Text(
+                    text = if (isVoice) {
+                        trf("هل تريد حذف التسجيل الصوتي «%1\$s» نهائياً من هذه الملاحظة؟", attToDelete.name)
                     } else {
-                        showAudioPermissionRationale = true
-                    }
-                }
+                        trf("هل تريد إزالة المرفق «%1\$s» من هذه الملاحظة؟", attToDelete.name)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = c.muted,
+                )
             },
-            onOpenTableBuilder = { showTableBuilder = true },
-            onPasteImage = {
-                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                val clip = cm?.primaryClip
-                val uri = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).uri else null
-                if (uri != null) {
-                    scope.launch {
-                        val savedId = vm.createOrAttachSharedImage(uri, targetNoteId = noteId)
-                        val refreshed = if (savedId != null) vm.storage.getNoteById(savedId) else null
-                        if (refreshed != null) {
-                            attachments = refreshed.attachments
-                            loadedNote = refreshed
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (isVoice) {
+                            vm.voiceRecorder.deleteVoiceFile(attToDelete.uri)
                         }
-                        Toast.makeText(context, tr("تم حفظ الصورة داخل الملاحظة"), Toast.LENGTH_SHORT).show()
-                    }
-                } else {
-                    Toast.makeText(context, tr("انسخ صورة من المتصفح أو شاركها إلى فاليث لإضافتها فوراً دون إنترنت"), Toast.LENGTH_LONG).show()
+                        attachments = attachments.filterNot { it.id == attToDelete.id }
+                        pendingDeleteAttachment = null
+                        persistCurrent()
+                        Toast.makeText(
+                            context,
+                            if (isVoice) tr("تم حذف التسجيل الصوتي") else tr("تم حذف المرفق"),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = c.error, contentColor = Color.White),
+                    shape = RoundedCornerShape(12.dp),
+                ) {
+                    Text(tr("حذف"), fontWeight = FontWeight.Bold)
                 }
             },
-            onInsertTimeMarker = {
-                val marker = AudioMarkerParser.formatTag(vm.voiceRecorder.currentRecordingElapsedSec())
-                insertAtCursor(" $marker ")
-            },
-            onAttachFile = { attachFileLauncher.launch(arrayOf("*/*")) },
-            onSaveSnapshot = {
-                persistCurrent(recordVersionSnapshot = true)
-                Toast.makeText(context, tr("تم حفظ نسخة محلية في السجل"), Toast.LENGTH_SHORT).show()
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteAttachment = null }) {
+                    Text(tr("إلغاء"), color = c.muted)
+                }
             },
         )
-        }
     }
 
     // Quiet Rename & Delete Dialogs
@@ -2007,6 +2357,73 @@ fun NoteEditorScreen(
         )
     }
 
+    if (showProofreadDialog) {
+        val currentText = if (useSectionedMode) activeSectionDraft else bodyField.text
+        val proofIssues = remember(currentText) { VaelithProofreadingEngine.analyze(currentText) }
+        EditorProofreadDialog(
+            issues = proofIssues,
+            onApplyOne = { issue ->
+                val fixed = VaelithProofreadingEngine.applyFix(currentText, issue)
+                if (fixed != currentText) {
+                    if (useSectionedMode) {
+                        activeSectionDraft = fixed
+                        activeSectionDirty = true
+                    } else {
+                        undoStack.add(currentText)
+                        redoStack.clear()
+                        lastRecordedUndoText = fixed
+                        bodyField = TextFieldValue(fixed, TextRange(fixed.length.coerceAtMost(issue.start + issue.suggestion.length)))
+                    }
+                }
+            },
+            onApplyAll = {
+                val fixed = VaelithProofreadingEngine.applyAllFixes(currentText, proofIssues)
+                if (fixed != currentText) {
+                    if (useSectionedMode) {
+                        activeSectionDraft = fixed
+                        activeSectionDirty = true
+                    } else {
+                        undoStack.add(currentText)
+                        redoStack.clear()
+                        lastRecordedUndoText = fixed
+                        bodyField = TextFieldValue(fixed, TextRange(fixed.length))
+                    }
+                    Toast.makeText(context, tr("تم تصحيح جميع الأخطاء اللغوية بنجاح"), Toast.LENGTH_SHORT).show()
+                }
+                showProofreadDialog = false
+            },
+            onDismiss = { showProofreadDialog = false },
+        )
+    }
+
+    if (showPageStyleDialog) {
+        EditorPageStyleDialog(
+            currentPaperTint = settings.resolvedWritingPaperTint,
+            currentLineSpacing = settings.resolvedWritingLineSpacing,
+            currentTextAlign = settings.resolvedWritingTextAlign,
+            currentFontFamily = settings.resolvedWritingFontFamily,
+            focusParagraphMode = settings.focusParagraphMode,
+            currentCounterMode = settings.resolvedCounterUnitMode,
+            currentFontSizeSp = settings.fontSizeSp,
+            onSelectPaperTint = { vm.setWritingPaperTint(it) },
+            onSelectLineSpacing = { vm.setWritingLineSpacing(it) },
+            onSelectTextAlign = { vm.setWritingTextAlign(it) },
+            onSelectFontFamily = { vm.setWritingFontFamily(it) },
+            onToggleFocusParagraph = { vm.setFocusParagraphMode(it) },
+            onSelectCounterMode = { vm.setCounterUnitMode(it) },
+            onChangeFontSize = { vm.setFontSize(it) },
+            onDismiss = { showPageStyleDialog = false },
+        )
+    }
+
+    if (showDocStatsDialog) {
+        val currentText = if (useSectionedMode) activeSectionDraft else bodyField.text
+        WordStyleDocumentStatsDialog(
+            text = currentText,
+            onDismiss = { showDocStatsDialog = false },
+        )
+    }
+
     if (showAutoToc) {
         val headings = remember(bodyField.text) { NoteTextPowerEngine.extractTocHeadings(bodyField.text) }
         AutoTocDialog(
@@ -2056,10 +2473,11 @@ fun NoteEditorScreen(
         )
     }
 
-    // Local Version Snapshots History Sheet
+    // Local Version Snapshots History Sheet (with Visual Color Diff!)
     if (showSnapshotsSheet) {
         EditorSnapshotsSheet(
             snapshots = snapshots,
+            currentContent = bodyField.text,
             onSaveSnapshotNow = {
                 persistCurrent(recordVersionSnapshot = true)
                 Toast.makeText(context, tr("تم حفظ لقطة الآن"), Toast.LENGTH_SHORT).show()
@@ -2124,6 +2542,11 @@ fun NoteEditorScreen(
                 showExportSheet = false
                 mdExportLauncher.launch(filename)
             },
+            onOpenBookCompiler = {
+                showExportSheet = false
+                persistCurrent()
+                showBookCompiler = true
+            },
             onTreeAction = {
                 val cur = loadedNote
                 showExportSheet = false
@@ -2142,6 +2565,26 @@ fun NoteEditorScreen(
                 }
             },
             onDismiss = { showExportSheet = false },
+        )
+    }
+
+    val lightboxImg = viewingImageLightbox
+    if (lightboxImg != null) {
+        ImageLightboxDialog(
+            image = lightboxImg,
+            onDelete = {
+                viewingImageLightbox = null
+                pendingDeleteAttachment = lightboxImg
+            },
+            onDismiss = { viewingImageLightbox = null },
+        )
+    }
+
+    if (showBookCompiler) {
+        BookCompilerDialog(
+            vm = vm,
+            initialFolderId = folderId,
+            onDismiss = { showBookCompiler = false },
         )
     }
 
@@ -2169,6 +2612,9 @@ private fun NoteEditorPropertiesSection(
     showProperties: Boolean,
     onToggleProperties: () -> Unit,
     wordCount: Int,
+    charCount: Int,
+    counterUnitMode: CounterUnitMode,
+    onOpenDocStats: () -> Unit,
     readingMins: Int,
     hasUnsavedChanges: Boolean,
     autoSavedOnce: Boolean,
@@ -2204,7 +2650,28 @@ private fun NoteEditorPropertiesSection(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     AnimatedFolderChevron(expanded = showProperties, tint = c.muted)
                     Text(tr("خصائص وتصدير"), style = MaterialTheme.typography.labelSmall, color = c.muted)
-                    RollingOdometerText(value = wordCount, suffix = tr("كلمة"), style = MaterialTheme.typography.labelSmall, color = c.primary)
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onOpenDocStats)
+                            .padding(horizontal = 4.dp, vertical = 1.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        when (counterUnitMode) {
+                            CounterUnitMode.WORDS -> {
+                                RollingOdometerText(value = wordCount, suffix = tr("كلمة"), style = MaterialTheme.typography.labelSmall, color = c.primary)
+                            }
+                            CounterUnitMode.CHARACTERS -> {
+                                RollingOdometerText(value = charCount, suffix = tr("حرف"), style = MaterialTheme.typography.labelSmall, color = c.primary)
+                            }
+                            CounterUnitMode.BOTH -> {
+                                RollingOdometerText(value = wordCount, suffix = tr("كلمة"), style = MaterialTheme.typography.labelSmall, color = c.primary)
+                                Text("·", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                                RollingOdometerText(value = charCount, suffix = tr("حرف"), style = MaterialTheme.typography.labelSmall, color = c.secondary)
+                            }
+                        }
+                    }
                     Text(trf("· ~%1\$s د", readingMins), style = MaterialTheme.typography.labelSmall, color = c.muted)
                     Text(
                         text = if (hasUnsavedChanges) tr("· جارٍ الحفظ…") else if (autoSavedOnce) tr("· ✓ محفوظ تلقائياً") else tr("· حفظ تلقائي"),
@@ -2343,21 +2810,46 @@ private fun NoteEditorPropertiesSection(
 }
 
 @Composable
-private fun NoteEditorFormattingRibbon(
+private fun NoteEditorUnifiedTopToolbar(
     visible: Boolean,
+    isReadingMode: Boolean,
+    simpleMode: Boolean,
     canUndo: Boolean,
     canRedo: Boolean,
     isRecording: Boolean,
+    isSpeaking: Boolean,
+    isChecklist: Boolean,
+    hasCustomPaperTint: Boolean,
+    hasFolder: Boolean,
+    isFindOpen: Boolean,
+    isFocusActive: Boolean,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
     onInsert: (String) -> Unit,
+    onVoiceDictation: () -> Unit,
+    onOpenProofread: () -> Unit,
+    onOpenPageStyle: () -> Unit,
+    onOpenDocStats: () -> Unit,
+    onAttachPdfBook: () -> Unit,
     onOpenTemplates: () -> Unit,
+    onToggleFindReplace: () -> Unit,
+    onOpenOutline: () -> Unit,
+    onOpenFolder: () -> Unit,
+    onOpenExport: () -> Unit,
+    onToggleSpeak: () -> Unit,
+    onOpenPowerProperties: () -> Unit,
+    onToggleChecklist: () -> Unit,
+    onOpenQuoteCard: () -> Unit,
+    onOpenFocusTimer: () -> Unit,
+    onOpenLocalGraph: () -> Unit,
+    onOpenSnapshots: () -> Unit,
     onToggleVoice: () -> Unit,
     onOpenTableBuilder: () -> Unit,
     onPasteImage: () -> Unit,
     onInsertTimeMarker: () -> Unit,
     onAttachFile: () -> Unit,
     onSaveSnapshot: () -> Unit,
+    onDeleteNote: () -> Unit,
 ) {
     val c = MoriyumiTheme.colors
     AnimatedVisibility(
@@ -2367,44 +2859,91 @@ private fun NoteEditorFormattingRibbon(
     ) {
         Surface(
             color = c.surface,
-            border = BorderStroke(1.dp, c.border),
-            shadowElevation = 8.dp,
-            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(1.dp, c.border.copy(alpha = 0.75f)),
+            shadowElevation = 2.dp,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 2.dp),
         ) {
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                item { RibbonActionChip(icon = Icons.AutoMirrored.Rounded.Undo, label = tr("تراجع"), highlight = canUndo, onClick = onUndo) }
-                item { RibbonActionChip(icon = Icons.AutoMirrored.Rounded.Redo, label = tr("إعادة"), highlight = canRedo, onClick = onRedo) }
-                item { RibbonActionChip(icon = Icons.Rounded.Link, label = tr("[[رابط]]"), highlight = true) { onInsert("[[") } }
-                item { RibbonActionChip(icon = Icons.Rounded.Title, label = tr("عنوان")) { onInsert("\n## ") } }
-                item { RibbonActionChip(icon = Icons.Rounded.CheckBox, label = tr("مهمة")) { onInsert("\n- [ ] ") } }
-                item { RibbonActionChip(icon = Icons.Rounded.FormatBold, label = tr("عريض")) { onInsert(tr("**نص**")) } }
-                item { RibbonActionChip(icon = Icons.Rounded.Info, label = tr("تنبيه")) { onInsert(tr("\n> [!tip] ملاحظة\n> ")) } }
-                item { RibbonActionChip(icon = Icons.Rounded.FormatQuote, label = tr("اقتباس")) { onInsert("\n> ") } }
-                item { RibbonActionChip(icon = Icons.Rounded.Code, label = tr("كود")) { onInsert("\n```\n\n```\n") } }
-                item { RibbonActionChip(icon = Icons.Rounded.HorizontalRule, label = tr("فاصل")) { onInsert("\n---\n") } }
-                item { RibbonActionChip(icon = Icons.Rounded.AutoStories, label = tr("قالب"), onClick = onOpenTemplates) }
+                if (!isReadingMode) {
+                    item { RibbonActionChip(icon = Icons.AutoMirrored.Rounded.Undo, label = tr("تراجع"), highlight = canUndo, onClick = onUndo) }
+                    item { RibbonActionChip(icon = Icons.AutoMirrored.Rounded.Redo, label = tr("إعادة"), highlight = canRedo, onClick = onRedo) }
+                }
+                item { RibbonActionChip(icon = Icons.Rounded.FormatColorFill, label = tr("الورقة"), highlight = hasCustomPaperTint, onClick = onOpenPageStyle) }
+                if (!isReadingMode) {
+                    item { RibbonActionChip(icon = Icons.Rounded.RecordVoiceOver, label = tr("إملاء"), highlight = true, onClick = onVoiceDictation) }
+                    item { RibbonActionChip(icon = Icons.Rounded.Spellcheck, label = tr("تدقيق"), highlight = true, onClick = onOpenProofread) }
+                    item { RibbonActionChip(icon = Icons.Rounded.AutoStories, label = tr("قالب"), onClick = onOpenTemplates) }
+                }
+                item { RibbonActionChip(icon = Icons.Rounded.PictureAsPdf, label = tr("كتاب PDF"), onClick = onAttachPdfBook) }
+                item { RibbonActionChip(icon = Icons.Rounded.Analytics, label = tr("إحصائيات"), onClick = onOpenDocStats) }
+                item { RibbonActionChip(icon = Icons.Rounded.FindReplace, label = tr("بحث"), highlight = isFindOpen, onClick = onToggleFindReplace) }
+                item { RibbonActionChip(icon = Icons.AutoMirrored.Rounded.FormatListBulleted, label = tr("فهرس"), onClick = onOpenOutline) }
+                item { RibbonActionChip(icon = Icons.Rounded.Folder, label = tr("مجلد"), highlight = hasFolder, onClick = onOpenFolder) }
+                item { RibbonActionChip(icon = Icons.Rounded.Share, label = tr("تصدير"), onClick = onOpenExport) }
+                if (!isReadingMode) {
+                    item { RibbonActionChip(icon = Icons.Rounded.Title, label = tr("عنوان")) { onInsert("\n## ") } }
+                    item { RibbonActionChip(icon = Icons.Rounded.FormatBold, label = tr("عريض")) { onInsert(tr("**نص**")) } }
+                    item { RibbonActionChip(icon = Icons.Rounded.FormatQuote, label = tr("اقتباس")) { onInsert("\n> ") } }
+                    item { RibbonActionChip(icon = Icons.Rounded.CheckBox, label = tr("مهمة")) { onInsert("\n- [ ] ") } }
+                    if (!simpleMode) {
+                        item { RibbonActionChip(icon = Icons.Rounded.Link, label = tr("[[رابط]]"), highlight = true) { onInsert("[[") } }
+                        item { RibbonActionChip(icon = Icons.Rounded.Info, label = tr("تنبيه")) { onInsert(tr("\n> [!tip] ملاحظة\n> ")) } }
+                        item { RibbonActionChip(icon = Icons.Rounded.Code, label = tr("كود")) { onInsert("\n```\n\n```\n") } }
+                        item { RibbonActionChip(icon = Icons.Rounded.HorizontalRule, label = tr("فاصل")) { onInsert("\n---\n") } }
+                        item { RibbonActionChip(icon = Icons.Rounded.TableChart, label = tr("جدول"), onClick = onOpenTableBuilder) }
+                    }
+                    item {
+                        RibbonActionChip(
+                            icon = if (isRecording) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                            label = if (isRecording) tr("إيقاف") else tr("صوت"),
+                            highlight = isRecording,
+                            onClick = onToggleVoice,
+                        )
+                    }
+                    if (isRecording) {
+                        item { RibbonActionChip(icon = Icons.Rounded.Timer, label = tr("علامة وقت"), highlight = true, onClick = onInsertTimeMarker) }
+                    }
+                    if (!simpleMode) {
+                        item { RibbonActionChip(icon = Icons.Rounded.ContentPaste, label = tr("لصق صورة"), onClick = onPasteImage) }
+                    }
+                    item { RibbonActionChip(icon = Icons.Rounded.AttachFile, label = tr("مرفق"), onClick = onAttachFile) }
+                }
                 item {
                     RibbonActionChip(
-                        icon = if (isRecording) Icons.Rounded.Stop else Icons.Rounded.Mic,
-                        label = if (isRecording) tr("إيقاف") else tr("صوت"),
-                        highlight = isRecording,
-                        onClick = onToggleVoice,
+                        icon = if (isSpeaking) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
+                        label = if (isSpeaking) tr("إيقاف") else tr("تلاوة صوتية"),
+                        highlight = isSpeaking,
+                        onClick = onToggleSpeak,
                     )
                 }
-                item { RibbonActionChip(icon = Icons.Rounded.TableChart, label = tr("جدول"), onClick = onOpenTableBuilder) }
-                item { RibbonActionChip(icon = Icons.Rounded.ContentPaste, label = tr("لصق صورة"), onClick = onPasteImage) }
-                if (isRecording) {
-                    item { RibbonActionChip(icon = Icons.Rounded.Timer, label = tr("علامة وقت"), highlight = true, onClick = onInsertTimeMarker) }
+                if (!simpleMode) {
+                    item { RibbonActionChip(icon = Icons.Rounded.Tune, label = tr("خصائص"), onClick = onOpenPowerProperties) }
+                    item {
+                        RibbonActionChip(
+                            icon = if (isChecklist) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
+                            label = tr("قائمة مهام"),
+                            highlight = isChecklist,
+                            onClick = onToggleChecklist,
+                        )
+                    }
+                    item { RibbonActionChip(icon = Icons.Rounded.AutoAwesome, label = tr("بطاقة اقتباس PNG"), onClick = onOpenQuoteCard) }
+                    item { RibbonActionChip(icon = Icons.Rounded.Timer, label = tr("مؤقت"), highlight = isFocusActive, onClick = onOpenFocusTimer) }
+                    item { RibbonActionChip(icon = Icons.Rounded.Hub, label = tr("الشبكة الموضعية"), onClick = onOpenLocalGraph) }
+                    item { RibbonActionChip(icon = Icons.Rounded.History, label = tr("سجل النسخ"), onClick = onOpenSnapshots) }
+                    if (!isReadingMode) {
+                        item { RibbonActionChip(icon = Icons.Rounded.History, label = tr("لقطة"), onClick = onSaveSnapshot) }
+                    }
                 }
-                item { RibbonActionChip(icon = Icons.Rounded.AttachFile, label = tr("مرفق"), onClick = onAttachFile) }
-                item { RibbonActionChip(icon = Icons.Rounded.History, label = tr("لقطة"), onClick = onSaveSnapshot) }
+                item { RibbonActionChip(icon = Icons.Rounded.Delete, label = tr("حذف"), onClick = onDeleteNote) }
             }
         }
     }

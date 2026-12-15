@@ -17,6 +17,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -43,22 +44,29 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FormatColorFill
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.MotionPhotosAuto
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestoreFromTrash
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -92,7 +100,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.moryjin.moriyumi.MoriyumiNoteTools
 import com.moryjin.moriyumi.MoriyumiViewModel
+import com.moryjin.moriyumi.core.model.CounterUnitMode
 import com.moryjin.moriyumi.core.model.MoriyumiThemeMode
+import com.moryjin.moriyumi.core.model.WritingPaperTint
 import com.moryjin.moriyumi.core.ui.components.AtelierCard
 import com.moryjin.moriyumi.core.ui.components.AtelierChip
 import com.moryjin.moriyumi.core.ui.components.AtelierDotBackdrop
@@ -152,8 +162,13 @@ fun SettingsScreen(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             runCatching {
-                val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                    ?: error(tr("الملف فارغ"))
+                val raw = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        com.moryjin.moriyumi.IntentInputValidator
+                            .readBoundedUtf8Text(stream, com.moryjin.moriyumi.IntentInputValidator.MAX_BACKUP_IMPORT_BYTES)
+                            .getOrThrow()
+                    } ?: error(tr("الملف فارغ"))
+                }
                 vm.importBackupJson(raw, backupPass.ifBlank { null }).getOrThrow()
             }.onSuccess { restoredCount ->
                 backupFeedback = trf("تمت استعادة النسخة الاحتياطية بنجاح (%1\$s ملاحظة).", restoredCount)
@@ -363,6 +378,50 @@ fun SettingsScreen(
                                     }
                                 }
                             }
+                            // Featured Office Word Classic Theme Swatch
+                            val wordActive = settings.themeMode == MoriyumiThemeMode.OFFICE_WORD
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = if (wordActive) c.surfaceTint else c.background.copy(alpha = 0.6f),
+                                border = BorderStroke(if (wordActive) 2.dp else 1.dp, if (wordActive) c.primary else c.border),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .clickable { vm.setThemeMode(MoriyumiThemeMode.OFFICE_WORD) },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(30.dp)
+                                            .clip(CircleShape)
+                                            .background(Color(0xFFF3F2F1))
+                                            .border(1.dp, Color(0xFFD2D0CE), CircleShape),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(modifier = Modifier.size(13.dp).clip(CircleShape).background(Color(0xFF185ABD)))
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = tr(MoriyumiThemeMode.OFFICE_WORD.labelAr),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (wordActive) c.primary else c.foreground,
+                                        )
+                                        Text(
+                                            text = tr(MoriyumiThemeMode.OFFICE_WORD.subtitleAr),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = c.muted,
+                                        )
+                                    }
+                                    if (wordActive) {
+                                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
                             classicSwatches.chunked(2).forEach { pair ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     pair.forEach { (mode, bgPreview, accentPreview) ->
@@ -469,6 +528,176 @@ fun SettingsScreen(
                                 onCheckedChange = { vm.setQuietAchievements(it) },
                                 colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
                             )
+                        }
+                    }
+                }
+            }
+
+            // Writer's Atelier & Simple Mode Settings Card
+            item {
+                StaggeredReveal(index = 2) {
+                    AtelierCard {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Rounded.EditNote, contentDescription = null, tint = c.primary)
+                            Text(tr("تجربة الكتابة والوضع البسيط"), style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // 1. Simple Mode Toggle
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(Icons.Rounded.Tune, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
+                                Column {
+                                    Text(tr("الوضع البسيط"), style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                                    Text(tr("واجهة هادئة تركز على الكتابة والمجلدات وتخفي الأدوات المتقدمة"), style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                }
+                            }
+                            Switch(
+                                checked = settings.simpleModeEnabled,
+                                onCheckedChange = { vm.setSimpleMode(it) },
+                                colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // 2. Title-First New Note Toggle
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(Icons.Rounded.Description, contentDescription = null, tint = c.secondary, modifier = Modifier.size(20.dp))
+                                Column {
+                                    Text(tr("طلب العنوان قبل فتح الملاحظة"), style = MaterialTheme.typography.bodyMedium, color = c.foreground)
+                                    Text(tr("اكتب عنوان الملاحظة أو الفصل أولاً ثم ادخل للكتابة مباشرة"), style = MaterialTheme.typography.bodySmall, color = c.muted)
+                                }
+                            }
+                            Switch(
+                                checked = settings.askTitleBeforeNewNote,
+                                onCheckedChange = { vm.setAskTitleBeforeNewNote(it) },
+                                colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // 3. Counter Unit Selector (Words / Characters / Both)
+                        Text(tr("وحدة عدّاد الكتابة والشجرة"), style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        Spacer(modifier = Modifier.height(6.dp))
+                        val activeCounter = settings.resolvedCounterUnitMode
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            CounterUnitMode.entries.forEach { mode ->
+                                val active = activeCounter == mode
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (active) c.primary.copy(alpha = 0.18f) else c.background.copy(alpha = 0.55f),
+                                    border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { vm.setCounterUnitMode(mode) },
+                                ) {
+                                    Text(
+                                        text = tr(mode.labelAr),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (active) c.primary else c.foreground,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 9.dp),
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // 4. Novel Page Paper Color Swatches
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.FormatColorFill, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+                            Text(tr("لون صفحة الرواية (مريح للعين)"), style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val activeTint = settings.resolvedWritingPaperTint
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            WritingPaperTint.entries.forEach { tint ->
+                                val active = activeTint == tint
+                                val swatchBg = if (tint.bgHex.isBlank()) c.surface else parseHexColor(tint.bgHex, c.surface)
+                                val swatchFg = if (tint.textHex.isBlank()) c.foreground else parseHexColor(tint.textHex, c.foreground)
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = swatchBg,
+                                    border = BorderStroke(if (active) 2.dp else 1.dp, if (active) c.primary else c.border),
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { vm.setWritingPaperTint(tint) },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    ) {
+                                        if (active) {
+                                            Icon(Icons.Rounded.Check, contentDescription = null, tint = c.primary, modifier = Modifier.size(13.dp))
+                                        }
+                                        Text(
+                                            text = tr(tint.labelAr),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = swatchFg,
+                                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
+                        // 5. PDF Reading Navigation Mode (Horizontal Book Flip vs Vertical Scroll)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.MenuBook, contentDescription = null, tint = c.secondary, modifier = Modifier.size(16.dp))
+                            Text(tr("طريقة تقليب صفحات PDF"), style = MaterialTheme.typography.labelMedium, color = c.muted)
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(
+                                true to tr("تقليب عرضي ككتاب"),
+                                false to tr("تمرير طولي مستمر"),
+                            ).forEach { (isHoriz, label) ->
+                                val active = settings.pdfFlipHorizontal == isHoriz
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (active) c.primary.copy(alpha = 0.18f) else c.background.copy(alpha = 0.55f),
+                                    border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { vm.setPdfFlipHorizontal(isHoriz) },
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (active) c.primary else c.foreground,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }

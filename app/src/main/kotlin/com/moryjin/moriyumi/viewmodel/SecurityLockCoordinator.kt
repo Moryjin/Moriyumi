@@ -78,10 +78,20 @@ internal class SecurityLockCoordinator(
         }
     }
 
-    fun unlockWithBiometricSuccess(authenticatedCipher: Cipher? = null) {
+    fun unlockWithBiometricSuccess(
+        authenticatedCipher: Cipher? = null,
+        onResult: ((Boolean) -> Unit)? = null,
+    ) {
         scope.launch(Dispatchers.Default) {
-            if (authenticatedCipher != null) {
-                storage.secretKeyManager.unlockWithBiometricCipher(authenticatedCipher)
+            val bioWrappedExists = storage.secretKeyManager.hasBiometricWrappedDek()
+            val dekOk = when {
+                authenticatedCipher != null -> storage.secretKeyManager.unlockWithBiometricCipher(authenticatedCipher)
+                bioWrappedExists -> false // Fail closed: never bypass hardware CryptoObject when DEK is wrapped
+                else -> true
+            }
+            if (!dekOk) {
+                withContext(Dispatchers.Main) { onResult?.invoke(false) }
+                return@launch
             }
             storage.updateSettings {
                 it.copy(failedPinAttempts = 0, pinLockoutUntilMs = 0L, pinLockoutUntilElapsedMs = 0L)
@@ -89,9 +99,10 @@ internal class SecurityLockCoordinator(
             if (storage.secretKeyManager.isUnlocked()) {
                 storage.migrateLegacyPlaintextSecretNotes()
             }
+            lastInteractionMs = System.currentTimeMillis()
+            _isLocked.value = false
+            withContext(Dispatchers.Main) { onResult?.invoke(true) }
         }
-        lastInteractionMs = System.currentTimeMillis()
-        _isLocked.value = false
     }
 
     private fun remainingLockoutMs(s: MoriyumiSettings, nowWallMs: Long, nowElapsedMs: Long): Long =

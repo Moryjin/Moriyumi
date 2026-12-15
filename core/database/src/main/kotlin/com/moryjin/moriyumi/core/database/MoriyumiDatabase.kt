@@ -226,7 +226,7 @@ interface NoteDao {
     @Query(
         """
         SELECT id FROM notes
-        WHERE isTrashed = 0 AND isSecretLocked = 0 AND (title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%')
+        WHERE isTrashed = 0 AND isSecretLocked = 0 AND (title LIKE '%' || :query || '%' ESCAPE '\' OR content LIKE '%' || :query || '%' ESCAPE '\')
         ORDER BY isPinned DESC, updatedAtMs DESC
         LIMIT 200
         """,

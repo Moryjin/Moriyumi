@@ -309,6 +309,10 @@ class AndroidSecretKeyManager(
         }
     }
 
+    suspend fun hasBiometricWrappedDek(): Boolean = lock.withLock {
+        !dataStore.data.first()[KEY_DEK_BIO_WRAPPED].isNullOrBlank()
+    }
+
     suspend fun prepareBiometricDecryptCipher(): Cipher? = lock.withLock {
         val prefs = dataStore.data.first()
         val envelope = prefs[KEY_DEK_BIO_WRAPPED] ?: return null

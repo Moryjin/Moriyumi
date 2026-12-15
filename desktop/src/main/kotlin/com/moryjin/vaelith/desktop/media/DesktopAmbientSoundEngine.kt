@@ -1,36 +1,44 @@
 package com.moryjin.vaelith.desktop.media
 
+import com.moryjin.moriyumi.core.data.AmbientSoundKind
+import com.moryjin.moriyumi.core.data.VaelithAmbientSynthesizer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.Random
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.SourceDataLine
-import kotlin.math.PI
-import kotlin.math.sin
 
-enum class DesktopAmbientPreset(val id: String, val labelAr: String) {
-    OFF("OFF", "متوقف"),
-    RAIN("RAIN", "مطر هادئ"),
-    BROWN_NOISE("BROWN_NOISE", "ضوضاء بنية"),
-    NIGHT("NIGHT", "ليل هادئ"),
-    CAFE("CAFE", "مقهى دافئ"),
+enum class DesktopAmbientPreset(
+    val id: String,
+    val labelAr: String,
+    val kind: AmbientSoundKind,
+) {
+    OFF("OFF", "صامت", AmbientSoundKind.OFF),
+    RAIN("RAIN", "مطر ناعم", AmbientSoundKind.SOFT_RAIN),
+    OCEAN_WAVES("OCEAN_WAVES", "أمواج البحر", AmbientSoundKind.OCEAN_WAVES),
+    NIGHT_WIND("NIGHT_WIND", "رياح هادئة", AmbientSoundKind.NIGHT_WIND),
+    THUNDERSTORM("THUNDERSTORM", "مطر ورعد بعيد", AmbientSoundKind.THUNDERSTORM),
+    FIREPLACE("FIREPLACE", "موقد نار دافئ", AmbientSoundKind.FIREPLACE),
+    NIGHT("NIGHT", "غابة ليلية", AmbientSoundKind.FOREST_NIGHT),
+    CAFE("CAFE", "مقهى دافئ", AmbientSoundKind.COZY_CAFE),
+    MEDITATION_DRONE("MEDITATION_DRONE", "أوتار تأمل هادئة", AmbientSoundKind.MEDITATION_DRONE),
+    BROWN_NOISE("BROWN_NOISE", "ضوضاء بنية دافئة", AmbientSoundKind.BROWN_NOISE),
 }
 
 /**
- * 100% offline procedural ambient focus sound synthesizer using `javax.sound.sampled.SourceDataLine`.
- * Generates smooth 16-bit 44.1kHz PCM audio with zero external audio files.
+ * 100% offline studio-grade procedural ambient focus sound synthesizer using `SourceDataLine`.
+ * Powered by the shared [VaelithAmbientSynthesizer] (44.1 kHz 16-bit Stereo PCM, zero static).
  */
 class DesktopAmbientSoundEngine : AutoCloseable {
 
     private val _activePreset = MutableStateFlow(DesktopAmbientPreset.OFF)
     val activePreset: StateFlow<DesktopAmbientPreset> = _activePreset.asStateFlow()
 
-    private val _volume = MutableStateFlow(0.45f)
+    private val _volume = MutableStateFlow(0.55f)
     val volume: StateFlow<Float> = _volume.asStateFlow()
 
     private val closed = AtomicBoolean(false)
@@ -38,11 +46,7 @@ class DesktopAmbientSoundEngine : AutoCloseable {
     private var audioThread: Thread? = null
     private val lock = Any()
 
-    // Persistent filter state for continuous block generation
-    private var brownState = 0.0
-    private var rainLpState = 0.0
-    private var rainHpState = 0.0
-    private var phaseSec = 0.0
+    private val liveSynth = VaelithAmbientSynthesizer(sampleRate = SAMPLE_RATE)
 
     fun setPreset(preset: DesktopAmbientPreset, volume: Float = _volume.value) {
         if (closed.get()) return
@@ -74,8 +78,8 @@ class DesktopAmbientSoundEngine : AutoCloseable {
     }
 
     /**
-     * Pure deterministic procedural DSP generator for 16-bit mono PCM samples at 44.1kHz.
-     * Used both by live playback and unit tests.
+     * Pure deterministic procedural DSP generator for 16-bit mono PCM samples at 44.1 kHz.
+     * Used by unit tests and offline audio inspection.
      */
     fun generatePcmBlock(
         preset: DesktopAmbientPreset,
@@ -84,86 +88,41 @@ class DesktopAmbientSoundEngine : AutoCloseable {
         seed: Long = 42L,
     ): ShortArray {
         val clampedCount = frameCount.coerceAtLeast(0)
-        val out = ShortArray(clampedCount)
         val gain = volume.coerceIn(0f, 1f)
         if (preset == DesktopAmbientPreset.OFF || gain <= 0.0001f || clampedCount == 0) {
-            return out
+            return ShortArray(clampedCount)
         }
-
-        val rng = Random(seed)
-        var brown = brownState
-        var rainLp = rainLpState
-        var rainHp = rainHpState
-        var t = phaseSec
-        val dt = 1.0 / SAMPLE_RATE
-
-        for (i in 0 until clampedCount) {
-            val white = rng.nextDouble() * 2.0 - 1.0
-            val sample = when (preset) {
-                DesktopAmbientPreset.OFF -> 0.0
-                DesktopAmbientPreset.BROWN_NOISE -> {
-                    brown = (brown + 0.03 * white) / 1.03
-                    (brown * 3.2).coerceIn(-1.0, 1.0)
-                }
-                DesktopAmbientPreset.RAIN -> {
-                    rainLp = rainLp * 0.88 + white * 0.12
-                    rainHp = white - rainLp
-                    val droplet = if (rng.nextDouble() < 0.0012) (rng.nextDouble() * 0.55) else 0.0
-                    val swell = 0.75 + 0.25 * sin(2.0 * PI * 0.14 * t)
-                    ((rainLp * 0.55 + rainHp * 0.28 + droplet) * swell).coerceIn(-1.0, 1.0)
-                }
-                DesktopAmbientPreset.NIGHT -> {
-                    brown = (brown + 0.015 * white) / 1.015
-                    val wind = brown * 1.4
-                    val cricketGate = if (sin(2.0 * PI * 0.65 * t) > 0.55) 1.0 else 0.0
-                    val cricket = cricketGate * 0.09 * sin(2.0 * PI * 4120.0 * t) *
-                        (0.5 + 0.5 * sin(2.0 * PI * 28.0 * t))
-                    (wind + cricket).coerceIn(-1.0, 1.0)
-                }
-                DesktopAmbientPreset.CAFE -> {
-                    brown = (brown + 0.04 * white) / 1.04
-                    rainLp = rainLp * 0.94 + white * 0.06
-                    val murmur = 0.65 + 0.35 * sin(2.0 * PI * 0.31 * t) * sin(2.0 * PI * 0.19 * t)
-                    val clink = if (rng.nextDouble() < 0.00025) 0.35 * sin(2.0 * PI * 2650.0 * t) else 0.0
-                    ((brown * 2.1 + rainLp * 0.45) * murmur + clink).coerceIn(-1.0, 1.0)
-                }
-            }
-            val scaled = (sample * gain * Short.MAX_VALUE * 0.65).toInt()
-                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-            out[i] = scaled.toShort()
-            t += dt
-        }
-
-        brownState = brown
-        rainLpState = rainLp
-        rainHpState = rainHp
-        phaseSec = t % 3600.0
-        return out
+        val testSynth = VaelithAmbientSynthesizer(sampleRate = SAMPLE_RATE, seed = seed)
+        // Warm past initial fade-in ramp so short test blocks reflect steady-state loudness
+        testSynth.reset(preset.kind, seed = seed)
+        val warmup = ShortArray(2048 * 2)
+        testSynth.fillStereoPcm16(preset.kind, warmup, 2048, gain)
+        return testSynth.generateMonoPcm16(preset.kind, clampedCount, gain)
     }
 
     private fun startThreadLocked() {
         running.set(true)
         val worker = Thread({
-            val format = AudioFormat(SAMPLE_RATE.toFloat(), 16, 1, true, false)
+            val format = AudioFormat(SAMPLE_RATE.toFloat(), 16, 2, true, false)
             var line: SourceDataLine? = null
             try {
                 line = AudioSystem.getSourceDataLine(format)
-                line.open(format, BLOCK_FRAMES * 4)
+                line.open(format, BLOCK_FRAMES * 2 * 2 * 4)
                 line.start()
-                val byteBuf = ByteArray(BLOCK_FRAMES * 2)
+                val stereoBuf = ShortArray(BLOCK_FRAMES * 2)
+                val byteBuf = ByteArray(BLOCK_FRAMES * 4)
                 val bb = ByteBuffer.wrap(byteBuf).order(ByteOrder.LITTLE_ENDIAN)
-                var blockCounter = System.nanoTime()
                 while (running.get() && !closed.get()) {
                     val preset = _activePreset.value
                     if (preset == DesktopAmbientPreset.OFF) break
-                    val samples = generatePcmBlock(
-                        preset = preset,
+                    liveSynth.fillStereoPcm16(
+                        kind = preset.kind,
+                        out = stereoBuf,
                         frameCount = BLOCK_FRAMES,
                         volume = _volume.value,
-                        seed = ++blockCounter,
                     )
                     bb.clear()
-                    for (s in samples) bb.putShort(s)
+                    for (s in stereoBuf) bb.putShort(s)
                     line.write(byteBuf, 0, byteBuf.size)
                 }
             } catch (_: Throwable) {
@@ -191,7 +150,7 @@ class DesktopAmbientSoundEngine : AutoCloseable {
     }
 
     companion object {
-        const val SAMPLE_RATE = 44_100
+        const val SAMPLE_RATE = VaelithAmbientSynthesizer.DEFAULT_SAMPLE_RATE
         private const val BLOCK_FRAMES = 2048
     }
 }

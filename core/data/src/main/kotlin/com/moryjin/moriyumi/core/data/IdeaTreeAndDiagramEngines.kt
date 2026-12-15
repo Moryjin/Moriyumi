@@ -41,15 +41,76 @@ object IdeaTreeGrowthEngine {
     )
 
     /**
-     * Counts substantive real words and dampens obvious copy-paste spam repetition
-     * (if >70% of a >=25-word text repeats <=2 tokens, only unique diversity is credited).
+     * Combines all user-authored text inside a tree note (content + checklist items +
+     * explicit title when not already duplicated on the first line of content).
+     */
+    fun extractNoteText(note: NoteItem): String {
+        if (note.isSecretLocked || note.isLockedContentUnavailable) return ""
+        val contentTrim = note.content.trim()
+        val titleTrim = note.title.trim()
+        val firstContentLine = contentTrim
+            .lineSequence()
+            .map { it.trim().trimStart('#', '>', '-', '*', ' ', '\t') }
+            .firstOrNull { it.isNotBlank() }
+            .orEmpty()
+        val includeTitle = titleTrim.isNotEmpty() &&
+            contentTrim.isEmpty() &&
+            !titleTrim.equals(firstContentLine, ignoreCase = true)
+        val checklistText = note.checklistItems
+            .asSequence()
+            .map { it.text.trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString("\n")
+        return buildList {
+            if (includeTitle) add(titleTrim)
+            if (contentTrim.isNotEmpty()) add(contentTrim)
+            if (checklistText.isNotEmpty()) add(checklistText)
+        }.joinToString("\n")
+    }
+
+    /**
+     * Counts actual visible characters authored in the note (matches real character length).
+     */
+    fun countActualCharacters(text: String): Int = text.trim().length
+
+    /**
+     * Counts all real words (including 1-character words like Arabic "و" / English "a", "I"
+     * and CJK ideographs) while still dampening obvious copy-paste spam repetition
+     * (>70% of >=25 words repeating <=2 tokens).
      */
     fun countSubstantiveWords(text: String): Int {
-        val tokens = text
+        val cleaned = text
             .replace(Regex("""[#*_`>\[\]()!.,،؛:؟"'«»\-—/\\]+"""), " ")
             .trim()
+        if (cleaned.isEmpty()) return 0
+
+        val rawTokens = cleaned
             .split(Regex("""\s+"""))
-            .filter { it.length >= 2 }
+            .filter { tok -> tok.any { ch -> ch.isLetterOrDigit() } }
+        if (rawTokens.isEmpty()) return 0
+
+        // Expand CJK ideograph runs into individual word units while keeping alphabetic words intact
+        val tokens = mutableListOf<String>()
+        for (tok in rawTokens) {
+            val hasCjk = tok.any { isCjkChar(it) }
+            if (!hasCjk) {
+                tokens.add(tok)
+            } else {
+                val buf = StringBuilder()
+                for (ch in tok) {
+                    if (isCjkChar(ch)) {
+                        if (buf.isNotEmpty()) {
+                            tokens.add(buf.toString())
+                            buf.clear()
+                        }
+                        tokens.add(ch.toString())
+                    } else if (ch.isLetterOrDigit()) {
+                        buf.append(ch)
+                    }
+                }
+                if (buf.isNotEmpty()) tokens.add(buf.toString())
+            }
+        }
         if (tokens.isEmpty()) return 0
         if (tokens.size < 25) return tokens.size
         val freq = mutableMapOf<String, Int>()
@@ -64,6 +125,14 @@ object IdeaTreeGrowthEngine {
         } else {
             tokens.size
         }
+    }
+
+    private fun isCjkChar(ch: Char): Boolean {
+        val code = ch.code
+        return code in 0x4E00..0x9FFF ||
+            code in 0x3400..0x4DBF ||
+            code in 0x3040..0x30FF ||
+            code in 0xAC00..0xD7AF
     }
 
     fun evaluateAllTrees(
@@ -106,13 +175,15 @@ object IdeaTreeGrowthEngine {
         members.forEach { m -> if (m.id !in depthMap) depthMap[m.id] = 1 }
 
         val branchNodes = members.map { n ->
+            val nodeText = extractNoteText(n)
             IdeaTreeBranchNode(
                 noteId = n.id,
                 displayTitle = deriveDisplayTitle(n.title, n.content),
                 parentNoteId = if (n.id == root.id) null else (n.parentNoteId ?: root.id),
                 depth = depthMap[n.id] ?: 1,
-                substantiveWords = countSubstantiveWords(n.content),
+                substantiveWords = countSubstantiveWords(nodeText),
                 rawWords = n.wordCount,
+                charCount = countActualCharacters(nodeText),
                 slotIndex = n.treeNodeSlot,
                 posX = n.treeNodePosX,
                 posY = n.treeNodePosY,
@@ -130,6 +201,7 @@ object IdeaTreeGrowthEngine {
         val subBranches = branchNodes.filter { it.depth >= 2 }
         val qualifiedSub = subBranches.count { it.substantiveWords >= MIN_WORDS_PER_BRANCH }
         val totalWords = branchNodes.sumOf { it.substantiveWords }
+        val totalChars = branchNodes.sumOf { it.charCount }
 
         val isWellStructured = rootWords >= SEED_TO_SAPLING_WORDS &&
             qualifiedPrimary >= MIN_PRIMARY_BRANCHES &&
@@ -195,6 +267,7 @@ object IdeaTreeGrowthEngine {
             rootImageUri = root.treeNodeImageUri,
             rootSubstantiveWords = rootWords,
             totalSubstantiveWords = totalWords,
+            totalCharacters = totalChars,
             primaryBranchCount = primaryBranches.size,
             qualifiedPrimaryBranches = qualifiedPrimary,
             subBranchCount = subBranches.size,

@@ -493,4 +493,176 @@ class MoriyumiDataUnitTest {
         val heat = JournalAnalyticsEngine.buildHeatmapCells(mapOf("2026-12-08" to 600), 500)
         assertEquals(84, heat.size)
     }
+
+    @Test
+    fun ambientSynthesizerGeneratesSmoothStaticFreeStereoForAllNineSoundscapes() {
+        val synth = VaelithAmbientSynthesizer(sampleRate = 44_100, seed = 12345L)
+        val offBuf = ShortArray(4096)
+        synth.fillStereoPcm16(AmbientSoundKind.OFF, offBuf, frameCount = 2048, volume = 0.9f)
+        assertTrue("OFF must be silent", offBuf.all { it == 0.toShort() })
+
+        val activeKinds = AmbientSoundKind.entries.filter { it != AmbientSoundKind.OFF }
+        assertEquals(9, activeKinds.size)
+        for (kind in activeKinds) {
+            synth.reset(kind, seed = 99L)
+            // Warm up past 220ms fade-in
+            val warmup = ShortArray(12_000 * 2)
+            synth.fillStereoPcm16(kind, warmup, frameCount = 12_000, volume = 0.85f)
+
+            val stereo = ShortArray(4096 * 2)
+            synth.fillStereoPcm16(kind, stereo, frameCount = 4096, volume = 0.85f)
+
+            var peak = 0
+            var maxStep = 0
+            var prevL = stereo[0].toInt()
+            for (i in 0 until 4096) {
+                val l = stereo[i * 2].toInt()
+                val r = stereo[i * 2 + 1].toInt()
+                val absL = kotlin.math.abs(l)
+                val absR = kotlin.math.abs(r)
+                if (absL > peak) peak = absL
+                if (absR > peak) peak = absR
+                val step = kotlin.math.abs(l - prevL)
+                if (step > maxStep) maxStep = step
+                prevL = l
+            }
+            assertTrue("$kind must produce audible output (peak=$peak)", peak > 400)
+            assertTrue("$kind must stay cleanly unclipped (peak=$peak)", peak < 31_500)
+            assertTrue("$kind must not emit harsh full-scale static clicks (maxStep=$maxStep)", maxStep < 14_000)
+        }
+    }
+
+    @Test
+    fun ideaTreeCountsActualCharactersShortWordsChecklistsAndCjkAccurately() {
+        val arabicContent = "أكتب و أفكر في فكرة جديدة"
+        assertEquals(6, IdeaTreeGrowthEngine.countSubstantiveWords(arabicContent))
+        assertEquals(arabicContent.length, IdeaTreeGrowthEngine.countActualCharacters(arabicContent))
+
+        val root = NoteItem(
+            id = "tree-exact",
+            title = "جذر",
+            content = arabicContent,
+            checklistItems = listOf(
+                com.moryjin.moriyumi.core.model.ChecklistItem(id = "c1", text = "مهمة أولى"),
+            ),
+            treeId = "tree-exact",
+            parentNoteId = null,
+        )
+        val status = IdeaTreeGrowthEngine.evaluateTree("tree-exact", listOf(root), emptySet())!!
+        // 6 content words + 2 checklist words = 8 exact words
+        assertEquals(8, status.totalSubstantiveWords)
+        assertEquals((arabicContent + "\n" + "مهمة أولى").length, status.totalCharacters)
+        assertEquals(status.totalCharacters, status.nodes.first().charCount)
+
+        // Title-only note (empty content) still counts its title accurately instead of showing 0
+        val titleOnly = NoteItem(id = "tree-title", title = "فكرة سريعة", content = "", treeId = "tree-title", parentNoteId = null)
+        val titleStatus = IdeaTreeGrowthEngine.evaluateTree("tree-title", listOf(titleOnly), emptySet())!!
+        assertEquals(2, titleStatus.totalSubstantiveWords)
+        assertEquals("فكرة سريعة".length, titleStatus.totalCharacters)
+
+        // CJK characters count cleanly without spaces
+        assertEquals(6, IdeaTreeGrowthEngine.countSubstantiveWords("静かな夜の森"))
+    }
+
+    @Test
+    fun proofreadingEngineFixesArabicEnglishDuplicatesPunctuationAndSkipsCode() {
+        val sample = "انشاء الله هاذا نص  رائع في في المدرسه . Also teh recieve dont work and `teh recieve` stays untouched [[رابط"
+        val issues = VaelithProofreadingEngine.analyze(sample)
+        assertTrue("Expected multiple issues, got ${issues.size}", issues.size >= 8)
+        // Must detect unclosed [[WikiLink]]
+        assertTrue(issues.any { it.category == ProofreadCategory.BRACKETS && !it.canAutoFix })
+        // Must NOT touch inline code block `teh recieve`
+        val fixed = VaelithProofreadingEngine.applyAllFixes(sample, issues)
+        assertTrue("Should fix انشاء الله -> إن شاء الله: $fixed", fixed.contains("إن شاء الله"))
+        assertTrue("Should fix هاذا -> هذا: $fixed", fixed.contains("هذا"))
+        assertTrue("Should collapse duplicate word 'في في' -> 'في': $fixed", !fixed.contains("في في"))
+        assertTrue("Should fix English teh/recieve/dont: $fixed", fixed.contains("Also the receive don't work"))
+        assertTrue("Inline code span must remain intact: $fixed", fixed.contains("`teh recieve`"))
+        assertTrue("Extra space before period removed: $fixed", !fixed.contains(" ."))
+    }
+
+    @Test
+    fun writersAtelierNovelTemplatesOfficeWordAndSettingsResolversWorkCleanly() {
+        val templates = MoriyumiKnowledgeEngine.BUILT_IN_TEMPLATES
+        assertTrue("Expected at least 52 built-in templates across 5 domains, got ${templates.size}", templates.size >= 52)
+        assertEquals("Template IDs must all be unique", templates.size, templates.map { it.id }.toSet().size)
+
+        // Every domain category must have at least 10 rich, non-trivial templates
+        TemplateCategory.entries.forEach { cat ->
+            val inCat = templates.filter { it.category == cat }
+            assertTrue("Category $cat must have >= 10 templates, got ${inCat.size}", inCat.size >= 10)
+            inCat.forEach { tpl ->
+                assertTrue("Template ${tpl.id} must have substantial structured content", tpl.bodyTemplate.length >= 200 && tpl.bodyTemplate.contains("## "))
+                val expanded = MoriyumiKnowledgeEngine.expandTemplate(tpl.bodyTemplate, "اختبار", "2026-12-15", "22:00", "الثلاثاء")
+                assertTrue("Template ${tpl.id} must expand cleanly", expanded.isNotBlank() && !expanded.contains("{{date}}"))
+            }
+        }
+
+        val requiredNovelIds = listOf(
+            "tpl_novel_chapter",
+            "tpl_character_sheet",
+            "tpl_worldbuilding",
+            "tpl_three_act_plot",
+            "tpl_heros_journey",
+            "tpl_snowflake_novel",
+            "tpl_dialogue_scene",
+            "tpl_mystery_clues",
+            "tpl_location_dossier",
+            "tpl_series_bible",
+            "tpl_factions_politics",
+            "tpl_draft_revision_audit",
+        )
+        requiredNovelIds.forEach { id ->
+            assertTrue("Missing novel template: $id", templates.any { it.id == id })
+        }
+
+        // Verify Office Word theme and eye-comfort paper tint enums
+        assertTrue(com.moryjin.moriyumi.core.model.MoriyumiThemeMode.entries.contains(com.moryjin.moriyumi.core.model.MoriyumiThemeMode.OFFICE_WORD))
+        assertEquals(7, com.moryjin.moriyumi.core.model.WritingPaperTint.entries.size)
+        assertEquals(3, com.moryjin.moriyumi.core.model.CounterUnitMode.entries.size)
+        assertEquals(3, com.moryjin.moriyumi.core.model.WritingLineSpacing.entries.size)
+        assertEquals(3, com.moryjin.moriyumi.core.model.WritingTextAlign.entries.size)
+
+        // Safe fallback on unknown persisted enum strings
+        val corrupted = com.moryjin.moriyumi.core.model.MoriyumiSettings(
+            counterUnitMode = "UNKNOWN_UNIT",
+            writingPaperTint = "UNKNOWN_TINT",
+            writingLineSpacing = "UNKNOWN_SPACING",
+            writingTextAlign = "UNKNOWN_ALIGN",
+        )
+        assertEquals(com.moryjin.moriyumi.core.model.CounterUnitMode.BOTH, corrupted.resolvedCounterUnitMode)
+        assertEquals(com.moryjin.moriyumi.core.model.WritingPaperTint.THEME_DEFAULT, corrupted.resolvedWritingPaperTint)
+        assertEquals(com.moryjin.moriyumi.core.model.WritingLineSpacing.COMFORTABLE, corrupted.resolvedWritingLineSpacing)
+        assertEquals(com.moryjin.moriyumi.core.model.WritingTextAlign.START, corrupted.resolvedWritingTextAlign)
+        assertEquals(com.moryjin.moriyumi.core.model.WritingFontFamily.SANS, corrupted.resolvedWritingFontFamily)
+    }
+
+    @Test
+    fun visualDiffAndBookCompilerWorkDeterministically() {
+        val report = VaelithDiffEngine.diffWords(
+            oldText = "كان البطل يسير وحيداً في الغابة المظلمة",
+            newText = "كان البطل يسير مسرعاً في الغابة المضيئة ليلاً",
+        )
+        assertTrue("Expected added words >= 2, got ${report.addedWords}", report.addedWords >= 2)
+        assertTrue("Expected removed words >= 2, got ${report.removedWords}", report.removedWords >= 2)
+        assertTrue(report.segments.any { it.kind == DiffKind.ADDED && it.text.contains("مسرعاً") })
+        assertTrue(report.segments.any { it.kind == DiffKind.REMOVED && it.text.contains("وحيداً") })
+
+        val identical = VaelithDiffEngine.diffWords("نفس النص", "نفس النص")
+        assertEquals(0, identical.addedWords)
+        assertEquals(0, identical.removedWords)
+
+        val compiled = VaelithDiffEngine.compileBookManuscript(
+            bookTitle = "حكاية النور",
+            authorName = "موري",
+            chapters = listOf(
+                NoteItem(id = "ch1", title = "البداية", content = "في ليلة هادئة بدأت الرحلة"),
+                NoteItem(id = "ch2", title = "الذروة", content = "واكتشف البطل سر القلعة"),
+            ),
+        )
+        assertTrue(compiled.contains("# حكاية النور"))
+        assertTrue(compiled.contains("موري"))
+        assertTrue(compiled.contains("البداية"))
+        assertTrue(compiled.contains("الذروة"))
+    }
 }

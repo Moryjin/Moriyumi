@@ -471,7 +471,7 @@ fun IdeaForestStudio(
                 // Side Details & Actions Panel
                 VaelithGlassCard(modifier = Modifier.weight(0.9f).fillMaxHeight(), contentPadding = PaddingValues(16.dp)) {
                     Text(activeTree.rootTitle, style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                    Text("${activeTree.stage.labelAr} · ${activeTree.totalSubstantiveWords} / ${activeTree.wordGoal} كلمة", style = MaterialTheme.typography.bodySmall, color = c.primary)
+                    Text("${activeTree.stage.labelAr} · ${activeTree.totalSubstantiveWords} / ${activeTree.wordGoal} كلمة · ${activeTree.totalCharacters} حرف", style = MaterialTheme.typography.bodySmall, color = c.primary)
                     Spacer(modifier = Modifier.height(8.dp))
                     LinearProgressIndicator(progress = { activeTree.overallProgress }, modifier = Modifier.fillMaxWidth().height(6.dp))
                     Spacer(modifier = Modifier.height(10.dp))

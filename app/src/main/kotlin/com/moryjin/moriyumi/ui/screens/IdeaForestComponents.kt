@@ -81,6 +81,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.moryjin.moriyumi.MoriyumiViewModel
 import com.moryjin.moriyumi.core.data.IdeaTreeGrowthEngine
+import com.moryjin.moriyumi.core.model.CounterUnitMode
 import com.moryjin.moriyumi.core.model.IdeaTreeBranchNode
 import com.moryjin.moriyumi.core.model.IdeaTreeStage
 import com.moryjin.moriyumi.core.model.IdeaTreeStatus
@@ -99,6 +100,7 @@ import kotlinx.coroutines.launch
 internal fun TreeStudioHeroCard(
     tree: IdeaTreeStatus,
     selectedNode: IdeaTreeBranchNode?,
+    counterUnitMode: CounterUnitMode = CounterUnitMode.BOTH,
     isPlacementDragMode: Boolean,
     onToggleDragMode: () -> Unit,
     onToggleFullscreen: () -> Unit,
@@ -132,7 +134,11 @@ internal fun TreeStudioHeroCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(tree.rootTitle, style = MaterialTheme.typography.titleLarge, color = c.foreground, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    trf("%1\$s / %2\$s كلمة · %3\$s عقدة · %4\$s", tree.totalSubstantiveWords, tree.wordGoal, tree.nodes.size, tr(tree.stage.badgeAr)),
+                    when (counterUnitMode) {
+                        CounterUnitMode.WORDS -> trf("%1\$s / %2\$s كلمة · %3\$s عقدة · %4\$s", tree.totalSubstantiveWords, tree.wordGoal, tree.nodes.size, tr(tree.stage.badgeAr))
+                        CounterUnitMode.CHARACTERS -> trf("%1\$s حرف · %2\$s عقدة · %3\$s", tree.totalCharacters, tree.nodes.size, tr(tree.stage.badgeAr))
+                        CounterUnitMode.BOTH -> trf("%1\$s / %2\$s كلمة · %3\$s حرف · %4\$s عقدة · %5\$s", tree.totalSubstantiveWords, tree.wordGoal, tree.totalCharacters, tree.nodes.size, tr(tree.stage.badgeAr))
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = c.muted,
                 )
@@ -182,17 +188,32 @@ internal fun TreeStudioHeroCard(
 
         Spacer(Modifier.height(10.dp))
 
-        // Tall 400dp Interactive Living Canvas (Zoomable, Pannable, Draggable, Photo-Rich!)
-        InteractiveIdeaTreeCanvas(
-            tree = tree,
-            selectedNodeId = selectedNode?.noteId,
-            isPlacementDragMode = isPlacementDragMode,
-            onSelectNode = onSelectNode,
-            onDragCommitPosition = onDragCommitPosition,
+        // Tall 430dp Interactive Living Canvas (Zoomable, Pannable, Draggable, Photo-Rich!)
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = Color.Transparent,
+            border = BorderStroke(
+                1.2.dp,
+                when (tree.visualStyle) {
+                    IdeaTreeVisualStyle.SKILL_TREE_RPG -> Color(0xFF56E3FF).copy(alpha = 0.42f)
+                    IdeaTreeVisualStyle.ORGANIC_TREE -> Color(0xFF34D399).copy(alpha = 0.38f)
+                    else -> c.primary.copy(alpha = 0.34f)
+                },
+            ),
+            shadowElevation = 6.dp,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(400.dp),
-        )
+                .height(372.dp),
+        ) {
+            InteractiveIdeaTreeCanvas(
+                tree = tree,
+                selectedNodeId = selectedNode?.noteId,
+                isPlacementDragMode = isPlacementDragMode,
+                onSelectNode = onSelectNode,
+                onDragCommitPosition = onDragCommitPosition,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
 
         if (isPlacementDragMode && tree.visualStyle != IdeaTreeVisualStyle.SPHERE_3D) {
             Spacer(Modifier.height(6.dp))
@@ -226,7 +247,15 @@ internal fun TreeStudioHeroCard(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        Text(trf("%1\$s كلمة", selectedNode.substantiveWords), style = MaterialTheme.typography.labelSmall, color = c.primary)
+                        Text(
+                            when (counterUnitMode) {
+                                CounterUnitMode.WORDS -> trf("%1\$s كلمة", selectedNode.substantiveWords)
+                                CounterUnitMode.CHARACTERS -> trf("%1\$s حرف", selectedNode.charCount)
+                                CounterUnitMode.BOTH -> trf("%1\$s كلمة · %2\$s حرف", selectedNode.substantiveWords, selectedNode.charCount)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.primary,
+                        )
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         item {
@@ -382,6 +411,7 @@ internal fun TreeGrowthGuidanceCard(
 internal fun TreeBranchNodeCard(
     node: IdeaTreeBranchNode,
     isSelected: Boolean,
+    counterUnitMode: CounterUnitMode = CounterUnitMode.BOTH,
     onSelect: () -> Unit,
     onOpen: () -> Unit,
     onBranchFromHere: () -> Unit,
@@ -402,16 +432,31 @@ internal fun TreeBranchNodeCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Icon(
+                        imageVector = if (node.depth == 0) Icons.Rounded.Eco else Icons.Rounded.AccountTree,
+                        contentDescription = null,
+                        tint = if (node.depth == 0) c.primary else c.secondary,
+                        modifier = Modifier.size(15.dp),
+                    )
+                    Text(
+                        text = node.displayTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = c.foreground,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                val imgSuffix = if (node.imageUri != null) tr(" · صورة") else ""
                 Text(
-                    text = "${if (node.depth == 0) "🌱" else "🌿"} ${node.displayTitle}",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = c.foreground,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                val imgSuffix = if (node.imageUri != null) tr(" · 🖼️ صورة") else ""
-                Text(
-                    text = trf("%1\$s كلمة حقيقية · عمق %2\$s%3\$s", node.substantiveWords, node.depth, imgSuffix),
+                    text = when (counterUnitMode) {
+                        CounterUnitMode.WORDS -> trf("%1\$s كلمة · عمق %2\$s%3\$s", node.substantiveWords, node.depth, imgSuffix)
+                        CounterUnitMode.CHARACTERS -> trf("%1\$s حرف · عمق %2\$s%3\$s", node.charCount, node.depth, imgSuffix)
+                        CounterUnitMode.BOTH -> trf("%1\$s كلمة · %2\$s حرف · عمق %3\$s%4\$s", node.substantiveWords, node.charCount, node.depth, imgSuffix)
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = c.muted,
                 )

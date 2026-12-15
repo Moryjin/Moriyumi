@@ -6,6 +6,7 @@ import com.moryjin.moriyumi.core.model.trf
 import android.content.Context
 import android.media.MediaPlayer
 import android.media.MediaRecorder
+import android.media.PlaybackParams
 import android.os.Build
 import android.speech.tts.TextToSpeech
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +36,50 @@ class VoiceNoteRecorderPlayer(context: Context) {
     private val _playingUri = MutableStateFlow<String?>(null)
     val playingUri: StateFlow<String?> = _playingUri.asStateFlow()
 
+    private val _playbackSpeed = MutableStateFlow(1.0f)
+    val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
+
+    fun currentPositionMs(): Int = runCatching { player?.currentPosition ?: 0 }.getOrDefault(0).coerceAtLeast(0)
+
+    fun totalDurationMs(): Int = runCatching { player?.duration ?: 0 }.getOrDefault(0).coerceAtLeast(0)
+
+    fun seekToMs(targetMs: Int) {
+        val active = player ?: return
+        runCatching {
+            val dur = active.duration.coerceAtLeast(0)
+            val safe = targetMs.coerceIn(0, (dur - 50).coerceAtLeast(0))
+            active.seekTo(safe)
+        }
+    }
+
+    fun setPlaybackSpeed(speed: Float) {
+        val clamped = speed.coerceIn(0.5f, 2.5f)
+        _playbackSpeed.value = clamped
+        val active = player ?: return
+        applySpeedToPlayer(active, clamped)
+    }
+
+    fun cyclePlaybackSpeed(): Float {
+        val next = when {
+            _playbackSpeed.value < 0.9f -> 1.0f
+            _playbackSpeed.value < 1.3f -> 1.5f
+            _playbackSpeed.value < 1.8f -> 2.0f
+            else -> 0.75f
+        }
+        setPlaybackSpeed(next)
+        return next
+    }
+
+    private fun applySpeedToPlayer(mp: MediaPlayer, speed: Float) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            runCatching {
+                val params = runCatching { mp.playbackParams }.getOrElse { PlaybackParams() }
+                params.speed = speed
+                mp.playbackParams = params
+            }
+        }
+    }
+
     fun currentRecordingElapsedSec(): Int =
         if (_isRecording.value && startedAtMs > 0L) ((System.currentTimeMillis() - startedAtMs) / 1000L).toInt().coerceAtLeast(0) else 0
 
@@ -62,6 +107,7 @@ class VoiceNoteRecorderPlayer(context: Context) {
                     setDataSource(pathOrUri)
                 }
                 setOnPreparedListener { ready ->
+                    applySpeedToPlayer(ready, _playbackSpeed.value)
                     if (targetMs > 0 && targetMs < ready.duration) ready.seekTo(targetMs)
                     ready.start()
                 }
@@ -127,7 +173,10 @@ class VoiceNoteRecorderPlayer(context: Context) {
                 } else {
                     setDataSource(pathOrUri)
                 }
-                setOnPreparedListener { it.start() }
+                setOnPreparedListener { ready ->
+                    applySpeedToPlayer(ready, _playbackSpeed.value)
+                    ready.start()
+                }
                 setOnErrorListener { _, _, _ ->
                     stopPlayback()
                     true
@@ -145,6 +194,20 @@ class VoiceNoteRecorderPlayer(context: Context) {
         runCatching { player?.release() }
         player = null
         _playingUri.value = null
+    }
+
+    fun deleteVoiceFile(pathOrUri: String) {
+        if (_playingUri.value == pathOrUri) {
+            stopPlayback()
+        }
+        if (pathOrUri.startsWith("content://") || !isSafeAudioSource(pathOrUri)) return
+        runCatching {
+            val file = File(pathOrUri).canonicalFile
+            val root = voiceDir.canonicalFile
+            if (file.exists() && file.path.startsWith(root.path + File.separator)) {
+                file.delete()
+            }
+        }
     }
 
     fun release() {

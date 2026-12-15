@@ -102,6 +102,15 @@ class MoriyumiStorage(context: Context) {
             pinUpgradeRecommended = p[KEY_PIN_UPGRADE_REC] ?: false,
             recoveryKeyEnabled = p[KEY_RECOVERY_ENABLED] ?: false,
             appLanguage = p[KEY_APP_LANGUAGE] ?: com.moryjin.moriyumi.core.model.VaelithLanguage.SYSTEM.tag,
+            simpleModeEnabled = p[KEY_SIMPLE_MODE] ?: false,
+            askTitleBeforeNewNote = p[KEY_ASK_TITLE_FIRST] ?: true,
+            counterUnitMode = p[KEY_COUNTER_UNIT_MODE] ?: com.moryjin.moriyumi.core.model.CounterUnitMode.BOTH.name,
+            writingPaperTint = p[KEY_WRITING_PAPER_TINT] ?: com.moryjin.moriyumi.core.model.WritingPaperTint.THEME_DEFAULT.name,
+            writingLineSpacing = p[KEY_WRITING_LINE_SPACING] ?: com.moryjin.moriyumi.core.model.WritingLineSpacing.COMFORTABLE.name,
+            writingTextAlign = p[KEY_WRITING_TEXT_ALIGN] ?: com.moryjin.moriyumi.core.model.WritingTextAlign.START.name,
+            pdfFlipHorizontal = p[KEY_PDF_FLIP_HORIZONTAL] ?: true,
+            writingFontFamily = p[KEY_WRITING_FONT_FAMILY] ?: com.moryjin.moriyumi.core.model.WritingFontFamily.SANS.name,
+            focusParagraphMode = p[KEY_FOCUS_PARAGRAPH_MODE] ?: false,
         )
     }
 
@@ -195,7 +204,13 @@ class MoriyumiStorage(context: Context) {
         list.map { it.toModel() }
     }
 
-    suspend fun searchActiveNoteIds(query: String): List<String> = db.noteDao().searchActiveNoteIds(query)
+    suspend fun searchActiveNoteIds(query: String): List<String> {
+        val escaped = query
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        return db.noteDao().searchActiveNoteIds(escaped)
+    }
 
     fun observeSnapshots(noteId: String): Flow<List<NoteSnapshot>> =
         db.noteSnapshotDao().observeForNote(noteId).map { list ->
@@ -258,6 +273,15 @@ class MoriyumiStorage(context: Context) {
             p[KEY_PIN_UPGRADE_REC] = next.pinUpgradeRecommended
             p[KEY_RECOVERY_ENABLED] = next.recoveryKeyEnabled
             p[KEY_APP_LANGUAGE] = next.appLanguage
+            p[KEY_SIMPLE_MODE] = next.simpleModeEnabled
+            p[KEY_ASK_TITLE_FIRST] = next.askTitleBeforeNewNote
+            p[KEY_COUNTER_UNIT_MODE] = next.counterUnitMode
+            p[KEY_WRITING_PAPER_TINT] = next.writingPaperTint
+            p[KEY_WRITING_LINE_SPACING] = next.writingLineSpacing
+            p[KEY_WRITING_TEXT_ALIGN] = next.writingTextAlign
+            p[KEY_PDF_FLIP_HORIZONTAL] = next.pdfFlipHorizontal
+            p[KEY_WRITING_FONT_FAMILY] = next.writingFontFamily
+            p[KEY_FOCUS_PARAGRAPH_MODE] = next.focusParagraphMode
         }
     }
 
@@ -398,47 +422,52 @@ class MoriyumiStorage(context: Context) {
             ?: error(tr("لا يمكن ترحيل الملاحظات السرية قبل فتح القفل"))
         try {
             val backupDir = File(appContext.filesDir, "secret_migration_backup").apply { mkdirs() }
-            val safetyFile = File(backupDir, "pre_sec_migration_${System.currentTimeMillis()}.json")
-            safetyFile.writeText(json.encodeToString(legacy.map { it.toModel() }), Charsets.UTF_8)
+            val safetyFile = File(backupDir, "pre_sec_migration_${System.currentTimeMillis()}.enc")
+            val rawLegacyJson = json.encodeToString(legacy.map { it.toModel() })
+            val encryptedSafety = MoriyumiSecurityEngine.encryptSecretPayload(dek, "secret_migration_backup", rawLegacyJson)
+            safetyFile.writeText(encryptedSafety, Charsets.UTF_8)
 
-            val encryptedEntities = legacy.map { row ->
-                val model = row.toModel()
-                val payloadJson = json.encodeToString(
-                    SecretNotePayload(
-                        title = model.title,
-                        content = model.content,
-                        checklistItems = model.checklistItems,
-                        attachments = model.attachments,
-                    ),
-                )
-                val envelope = MoriyumiSecurityEngine.encryptSecretPayload(dek, row.id, payloadJson)
-                // Round-trip verify BEFORE wiping plaintext
-                val check = MoriyumiSecurityEngine.decryptSecretPayload(dek, row.id, envelope).getOrThrow()
-                check(check == payloadJson) { "Round-trip checksum mismatch for note ${row.id}" }
-                row.copy(
-                    title = "",
-                    content = "",
-                    checklistJson = "[]",
-                    attachmentsJson = "[]",
-                    cachedWordCount = 0,
-                    cachedExcerpt = "",
-                    cachedWikiLinksCount = 0,
-                    cachedInlineTagsJson = "[]",
-                    cachedChecklistDone = 0,
-                    cachedChecklistTotal = 0,
-                    encryptedPayload = envelope,
-                    encryptionVersion = 1,
-                )
+            try {
+                val encryptedEntities = legacy.map { row ->
+                    val model = row.toModel()
+                    val payloadJson = json.encodeToString(
+                        SecretNotePayload(
+                            title = model.title,
+                            content = model.content,
+                            checklistItems = model.checklistItems,
+                            attachments = model.attachments,
+                        ),
+                    )
+                    val envelope = MoriyumiSecurityEngine.encryptSecretPayload(dek, row.id, payloadJson)
+                    // Round-trip verify BEFORE wiping plaintext
+                    val check = MoriyumiSecurityEngine.decryptSecretPayload(dek, row.id, envelope).getOrThrow()
+                    check(check == payloadJson) { "Round-trip checksum mismatch for note ${row.id}" }
+                    row.copy(
+                        title = "",
+                        content = "",
+                        checklistJson = "[]",
+                        attachmentsJson = "[]",
+                        cachedWordCount = 0,
+                        cachedExcerpt = "",
+                        cachedWikiLinksCount = 0,
+                        cachedInlineTagsJson = "[]",
+                        cachedChecklistDone = 0,
+                        cachedChecklistTotal = 0,
+                        encryptedPayload = envelope,
+                        encryptionVersion = 1,
+                    )
+                }
+                check(encryptedEntities.size == legacy.size) { "Migration count mismatch" }
+                db.withTransaction {
+                    db.noteDao().upsertAll(encryptedEntities)
+                    // Also delete any plaintext historical snapshots of secret notes
+                    legacy.forEach { db.noteSnapshotDao().deleteForNote(it.id) }
+                }
+                encryptedEntities.size
+            } finally {
+                // Always clean up encrypted migration safety file once finished or aborted
+                runCatching { safetyFile.delete() }
             }
-            check(encryptedEntities.size == legacy.size) { "Migration count mismatch" }
-            db.withTransaction {
-                db.noteDao().upsertAll(encryptedEntities)
-                // Also delete any plaintext historical snapshots of secret notes
-                legacy.forEach { db.noteSnapshotDao().deleteForNote(it.id) }
-            }
-            // Remove plaintext safety file once transaction & round-trip verification succeed
-            safetyFile.delete()
-            encryptedEntities.size
         } finally {
             MoriyumiSecurityEngine.wipe(dek)
         }
@@ -831,6 +860,15 @@ class MoriyumiStorage(context: Context) {
         private val KEY_PIN_UPGRADE_REC = booleanPreferencesKey("sec_pin_upgrade_recommended")
         private val KEY_RECOVERY_ENABLED = booleanPreferencesKey("sec_recovery_key_enabled")
         private val KEY_APP_LANGUAGE = stringPreferencesKey("app_language_tag")
+        private val KEY_SIMPLE_MODE = booleanPreferencesKey("ui_simple_mode_enabled")
+        private val KEY_ASK_TITLE_FIRST = booleanPreferencesKey("ui_ask_title_before_new_note")
+        private val KEY_COUNTER_UNIT_MODE = stringPreferencesKey("ui_counter_unit_mode")
+        private val KEY_WRITING_PAPER_TINT = stringPreferencesKey("ui_writing_paper_tint")
+        private val KEY_WRITING_LINE_SPACING = stringPreferencesKey("ui_writing_line_spacing")
+        private val KEY_WRITING_TEXT_ALIGN = stringPreferencesKey("ui_writing_text_align")
+        private val KEY_PDF_FLIP_HORIZONTAL = booleanPreferencesKey("pdf_flip_horizontal")
+        private val KEY_WRITING_FONT_FAMILY = stringPreferencesKey("ui_writing_font_family")
+        private val KEY_FOCUS_PARAGRAPH_MODE = booleanPreferencesKey("ui_focus_paragraph_mode")
 
         private val WIKI_LINK_REGEX = Regex("\\[\\[([^\\[\\]]+)]]")
         private val INLINE_TAG_REGEX = Regex("(?:^|\\s)#([\\p{L}\\p{N}_\\-]{1,40})")

@@ -242,8 +242,10 @@ internal fun EditorLinksAndAttachmentsFooter(
     unlinkedMentions: List<UnlinkedMentionMatch>,
     existingTitlesLower: Set<String>,
     showBacklinksExpanded: Boolean,
+    playingAudioUri: String? = null,
     onToggleBacklinks: () -> Unit,
     onPlayAudio: (String) -> Unit,
+    onDeleteAttachment: (NoteAttachment) -> Unit = {},
     onOpenPdf: (NoteAttachment) -> Unit,
     onOpenWikiLink: (String) -> Unit,
     onOpenNoteId: (String) -> Unit,
@@ -254,10 +256,18 @@ internal fun EditorLinksAndAttachmentsFooter(
         if (attachments.isNotEmpty()) {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(attachments, key = { it.id }) { att ->
+                    val isThisPlaying = att.type == AttachmentType.AUDIO && playingAudioUri == att.uri
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = c.surface,
-                        border = BorderStroke(1.dp, if (att.type == AttachmentType.PDF) c.primary.copy(alpha = 0.45f) else c.border),
+                        color = if (isThisPlaying) c.surfaceTint else c.surface,
+                        border = BorderStroke(
+                            1.dp,
+                            when {
+                                isThisPlaying -> c.primary
+                                att.type == AttachmentType.PDF -> c.primary.copy(alpha = 0.45f)
+                                else -> c.border
+                            },
+                        ),
                         modifier = Modifier
                             .clip(RoundedCornerShape(14.dp))
                             .clickable {
@@ -269,16 +279,32 @@ internal fun EditorLinksAndAttachmentsFooter(
                             },
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                            modifier = Modifier.padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             when (att.type) {
-                                AttachmentType.AUDIO -> Icon(Icons.Rounded.PlayArrow, contentDescription = tr("تشغيل"), tint = c.primary, modifier = Modifier.size(18.dp))
+                                AttachmentType.AUDIO -> Icon(
+                                    imageVector = if (isThisPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                                    contentDescription = if (isThisPlaying) tr("إيقاف") else tr("تشغيل"),
+                                    tint = if (isThisPlaying) c.error else c.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
                                 AttachmentType.PDF -> Icon(Icons.Rounded.PictureAsPdf, contentDescription = tr("فتح PDF"), tint = c.primary, modifier = Modifier.size(16.dp))
                                 else -> Icon(Icons.Rounded.AttachFile, contentDescription = null, tint = c.secondary, modifier = Modifier.size(16.dp))
                             }
                             Text(att.name, style = MaterialTheme.typography.labelSmall, color = c.foreground, maxLines = 1)
+                            IconButton(
+                                onClick = { onDeleteAttachment(att) },
+                                modifier = Modifier.size(24.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = if (att.type == AttachmentType.AUDIO) tr("حذف التسجيل الصوتي") else tr("حذف المرفق"),
+                                    tint = c.error.copy(alpha = 0.82f),
+                                    modifier = Modifier.size(15.dp),
+                                )
+                            }
                         }
                     }
                 }

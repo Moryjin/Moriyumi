@@ -169,6 +169,27 @@ private val PaperStudioLightPalette = VaelithDesktopPalette(
 )
 
 /**
+ * Microsoft Office Word Classic — Royal Blue ribbon (#185ABD), neutral gray canvas (#F3F2F1),
+ * and bright white document sheet (#FFFFFF).
+ */
+private val OfficeWordPalette = VaelithDesktopPalette(
+    background = Color(0xFFF3F2F1),
+    surface = Color(0xFFFFFFFF),
+    surfaceElevated = Color(0xFFEBEAE8),
+    surfaceTint = Color(0xFFE5EFFA),
+    primary = Color(0xFF185ABD),
+    onPrimary = Color.White,
+    secondary = Color(0xFF2B579A),
+    secondarySoft = Color(0xFFDAE6F5),
+    foreground = Color(0xFF1B1A19),
+    muted = Color(0xFF605E5C),
+    border = Color(0xFFD2D0CE),
+    success = Color(0xFF107C10),
+    error = Color(0xFFA4262C),
+    isDark = false,
+)
+
+/**
  * VÆLITH OLED Void — Pure Obsidian950 background for ultra-deep contrast.
  */
 private val ObsidianAmoledPalette = AtelierDarkPalette.copy(
@@ -183,6 +204,7 @@ fun paletteForMode(mode: MoriyumiThemeMode): VaelithDesktopPalette = when (mode)
     MoriyumiThemeMode.DARK -> AtelierDarkPalette
     MoriyumiThemeMode.OBSIDIAN_VIOLET -> ObsidianVioletPalette
     MoriyumiThemeMode.LIGHT -> PaperStudioLightPalette
+    MoriyumiThemeMode.OFFICE_WORD -> OfficeWordPalette
     MoriyumiThemeMode.AMOLED -> ObsidianAmoledPalette
 }
 

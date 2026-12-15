@@ -163,7 +163,7 @@ internal class BackupAndImportCoordinator(
                 flashcards = bundle.flashcards,
                 customPlanets = bundle.customPlanets,
             )
-            MoriyumiStickyNoteWidget.refreshFromNotes(appContext, bundle.notes)
+            onRefreshStickyWidget()
             bundle.notes.size
         }
     }

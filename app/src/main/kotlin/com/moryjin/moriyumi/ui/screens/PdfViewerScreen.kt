@@ -14,6 +14,14 @@ import android.graphics.pdf.PdfDocument
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,45 +33,67 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.NavigateBefore
 import androidx.compose.material.icons.automirrored.rounded.NavigateNext
 import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ViewDay
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -72,9 +102,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import com.moryjin.moriyumi.MoriyumiPdfEngine
 import com.moryjin.moriyumi.MoriyumiViewModel
 import com.moryjin.moriyumi.core.data.InkNotebookEngine
 import com.moryjin.moriyumi.core.model.DefaultPenCase
@@ -85,14 +121,16 @@ import com.moryjin.moriyumi.core.ui.components.AtelierTopBar
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import com.moryjin.moriyumi.core.ui.theme.parseHexColor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.abs
 
 private enum class PdfReadingMode(val labelAr: String) {
-    NORMAL("☀️ عادي"),
-    NIGHT("🌙 ليلي"),
-    SEPIA("📜 سيبيا"),
+    NORMAL("عادي"),
+    NIGHT("ليلي"),
+    SEPIA("سيبيا"),
 }
 
 /**
@@ -115,14 +153,22 @@ fun PdfViewerDialogScreen(
     val c = MoriyumiTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val settings by vm.settings.collectAsState()
+    val isHorizontalBookMode = settings.pdfFlipHorizontal
 
     var pageCount by remember { mutableIntStateOf(0) }
     var currentPage by remember { mutableIntStateOf(initialPage?.coerceAtLeast(0) ?: 0) }
-    var renderedBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var pageFlipDirection by remember { mutableIntStateOf(1) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var scale by remember { mutableFloatStateOf(1f) }
     var offsetX by remember { mutableFloatStateOf(0f) }
     var offsetY by remember { mutableFloatStateOf(0f) }
+
+    val rendererLock = remember(uriString) { Any() }
+    val pageBitmapCache = remember(uriString) { mutableStateMapOf<Int, Bitmap>() }
+    val cacheOrder = remember(uriString) { ArrayDeque<Int>() }
+    val verticalListState = rememberLazyListState(initialFirstVisibleItemIndex = currentPage.coerceAtLeast(0))
 
     var readingMode by remember { mutableStateOf(PdfReadingMode.NORMAL) }
     var annotateMode by remember { mutableStateOf(false) }
@@ -130,6 +176,12 @@ fun PdfViewerDialogScreen(
     var activeTool by remember { mutableStateOf(InkToolType.HIGHLIGHTER) }
     var stylusOnlyLock by remember { mutableStateOf(false) }
     var annotationNotebook by remember(uriString) { mutableStateOf<InkNotebook?>(null) }
+    var showPdfSearch by remember { mutableStateOf(false) }
+    var pdfSearchQuery by remember { mutableStateOf("") }
+    var pdfSearchBusy by remember { mutableStateOf(false) }
+    var pdfSearchHits by remember(uriString) { mutableStateOf<List<MoriyumiPdfEngine.PdfSearchHit>>(emptyList()) }
+    var showJumpPageDialog by remember { mutableStateOf(false) }
+    var jumpPageInput by remember { mutableStateOf("") }
 
     // Load or create persisted annotation & bookmark record for this PDF
     LaunchedEffect(uriString) {
@@ -142,6 +194,12 @@ fun PdfViewerDialogScreen(
 
     val rendererHolder = remember(uriString) {
         runCatching {
+            require(
+                com.moryjin.moriyumi.IntentInputValidator.isSafeMediaSourceUri(
+                    uriString = uriString,
+                    appPackageName = context.packageName,
+                ),
+            ) { tr("تعذر فتح ملف PDF") }
             val pfd = context.contentResolver.openFileDescriptor(Uri.parse(uriString), "r")
                 ?: error(tr("تعذر فتح ملف PDF"))
             pfd to PdfRenderer(pfd)
@@ -150,26 +208,53 @@ fun PdfViewerDialogScreen(
         }.getOrNull()
     }
 
+    suspend fun renderPageIfNeeded(pageIdx: Int): Bitmap? {
+        pageBitmapCache[pageIdx]?.let { return it }
+        val renderer = rendererHolder?.second ?: return null
+        if (pageIdx !in 0 until renderer.pageCount) return null
+        val bmp = withContext(Dispatchers.IO) {
+            synchronized(rendererLock) {
+                runCatching {
+                    renderer.openPage(pageIdx).use { page ->
+                        val targetW = (page.width * 2).coerceIn(720, 1650)
+                        val targetH = (page.height * 2).coerceIn(960, 2250)
+                        val bitmap = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888)
+                        bitmap.eraseColor(AndroidColor.WHITE)
+                        page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        bitmap
+                    }
+                }.getOrNull()
+            }
+        } ?: return null
+        pageBitmapCache[pageIdx] = bmp
+        cacheOrder.remove(pageIdx)
+        cacheOrder.addLast(pageIdx)
+        while (cacheOrder.size > 6) {
+            val oldest = cacheOrder.removeFirst()
+            if (oldest != currentPage && oldest != pageIdx) {
+                pageBitmapCache.remove(oldest)
+            } else {
+                cacheOrder.addLast(oldest)
+                break
+            }
+        }
+        return bmp
+    }
+
     LaunchedEffect(rendererHolder) {
         val total = rendererHolder?.second?.pageCount ?: 0
         pageCount = total
         if (total > 0 && currentPage >= total) currentPage = total - 1
     }
 
-    LaunchedEffect(rendererHolder, currentPage) {
+    LaunchedEffect(rendererHolder, currentPage, isHorizontalBookMode) {
         val renderer = rendererHolder?.second ?: return@LaunchedEffect
         if (currentPage !in 0 until renderer.pageCount) return@LaunchedEffect
-        val bmp = withContext(Dispatchers.IO) {
-            renderer.openPage(currentPage).use { page ->
-                val targetW = (page.width * 2).coerceIn(720, 1800)
-                val targetH = (page.height * 2).coerceIn(960, 2400)
-                val bitmap = Bitmap.createBitmap(targetW, targetH, Bitmap.Config.ARGB_8888)
-                bitmap.eraseColor(AndroidColor.WHITE)
-                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                bitmap
-            }
+        renderPageIfNeeded(currentPage)
+        // Prefetch next page in Book Mode for instant crisp page turns
+        if (isHorizontalBookMode && currentPage + 1 < renderer.pageCount) {
+            renderPageIfNeeded(currentPage + 1)
         }
-        renderedBitmap = bmp
         scale = 1f
         offsetX = 0f
         offsetY = 0f
@@ -182,10 +267,37 @@ fun PdfViewerDialogScreen(
         }
     }
 
+    // Sync Vertical Scroll position with currentPage
+    LaunchedEffect(isHorizontalBookMode, pageCount) {
+        if (!isHorizontalBookMode && pageCount > 0) {
+            verticalListState.scrollToItem(currentPage.coerceIn(0, pageCount - 1))
+            snapshotFlow { verticalListState.firstVisibleItemIndex }
+                .distinctUntilChanged()
+                .collect { visibleIdx ->
+                    if (visibleIdx in 0 until pageCount && visibleIdx != currentPage) {
+                        currentPage = visibleIdx
+                    }
+                }
+        }
+    }
+
     DisposableEffect(rendererHolder) {
         onDispose {
-            runCatching { rendererHolder?.second?.close() }
-            runCatching { rendererHolder?.first?.close() }
+            synchronized(rendererLock) {
+                runCatching { rendererHolder?.second?.close() }
+                runCatching { rendererHolder?.first?.close() }
+            }
+        }
+    }
+
+    fun goToPage(target: Int) {
+        if (pageCount <= 0) return
+        val clamped = target.coerceIn(0, pageCount - 1)
+        if (clamped == currentPage) return
+        pageFlipDirection = if (clamped > currentPage) 1 else -1
+        currentPage = clamped
+        if (!isHorizontalBookMode) {
+            scope.launch { verticalListState.animateScrollToItem(clamped) }
         }
     }
 
@@ -230,6 +342,13 @@ fun PdfViewerDialogScreen(
             subtitle = if (pageCount > 0) trf("صفحة %1\$s من %2\$s", currentPage + 1, pageCount) else tr("عارض محلي"),
             onBack = onClose,
             actions = {
+                IconButton(onClick = { showPdfSearch = !showPdfSearch }) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = tr("بحث داخل PDF"),
+                        tint = if (showPdfSearch) c.primary else c.foreground,
+                    )
+                }
                 IconButton(
                     onClick = {
                         val cur = annotationNotebook ?: return@IconButton
@@ -273,7 +392,9 @@ fun PdfViewerDialogScreen(
                         val nb = annotationNotebook
                         scope.launch {
                             val exported = withContext(Dispatchers.IO) {
-                                exportAnnotatedPdfFile(context.cacheDir, renderer, nb, title)
+                                synchronized(rendererLock) {
+                                    exportAnnotatedPdfFile(context.cacheDir, renderer, nb, title)
+                                }
                             }
                             if (exported != null) {
                                 com.moryjin.moriyumi.MoriyumiNoteTools.shareCacheFile(
@@ -295,21 +416,153 @@ fun PdfViewerDialogScreen(
             },
         )
 
-        // Reading Mode + Extract + Bookmarks Quick Strip
+        // Offline PDF Text Search Bar (PDFBox per-page search)
+        AnimatedVisibility(visible = showPdfSearch) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = c.surface,
+                border = BorderStroke(1.dp, c.primary.copy(alpha = 0.4f)),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            ) {
+                Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        OutlinedTextField(
+                            value = pdfSearchQuery,
+                            onValueChange = { pdfSearchQuery = it },
+                            placeholder = { Text(tr("ابحث عن كلمة داخل ملف PDF..."), style = MaterialTheme.typography.bodySmall) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(
+                                onSearch = {
+                                    if (pdfSearchQuery.isNotBlank() && !pdfSearchBusy) {
+                                        pdfSearchBusy = true
+                                        scope.launch(Dispatchers.IO) {
+                                            val hits = runCatching {
+                                                if (!com.moryjin.moriyumi.IntentInputValidator.isSafeMediaSourceUri(uriString, context.packageName)) {
+                                                    return@runCatching emptyList()
+                                                }
+                                                context.contentResolver.openInputStream(Uri.parse(uriString))?.use { stream ->
+                                                    MoriyumiPdfEngine.searchPdfPages(context, stream, pdfSearchQuery).getOrDefault(emptyList())
+                                                } ?: emptyList()
+                                            }.getOrDefault(emptyList())
+                                            withContext(Dispatchers.Main) {
+                                                pdfSearchHits = hits
+                                                pdfSearchBusy = false
+                                                if (hits.isNotEmpty()) goToPage(hits.first().pageIndex)
+                                                else Toast.makeText(context, tr("لم يتم العثور على نتائج داخل هذا الملف"), Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    }
+                                },
+                            ),
+                            modifier = Modifier.weight(1f),
+                        )
+                        Button(
+                            enabled = pdfSearchQuery.isNotBlank() && !pdfSearchBusy,
+                            onClick = {
+                                pdfSearchBusy = true
+                                scope.launch(Dispatchers.IO) {
+                                    val hits = runCatching {
+                                        context.contentResolver.openInputStream(Uri.parse(uriString))?.use { stream ->
+                                            MoriyumiPdfEngine.searchPdfPages(context, stream, pdfSearchQuery).getOrDefault(emptyList())
+                                        } ?: emptyList()
+                                    }.getOrDefault(emptyList())
+                                    withContext(Dispatchers.Main) {
+                                        pdfSearchHits = hits
+                                        pdfSearchBusy = false
+                                        if (hits.isNotEmpty()) goToPage(hits.first().pageIndex)
+                                        else Toast.makeText(context, tr("لم يتم العثور على نتائج داخل هذا الملف"), Toast.LENGTH_SHORT).show()
+                                    }
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            shape = RoundedCornerShape(10.dp),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            Text(if (pdfSearchBusy) "..." else tr("بحث"), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                    if (pdfSearchHits.isNotEmpty()) {
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(pdfSearchHits) { hit ->
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (hit.pageIndex == currentPage) c.primary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.45f),
+                                    border = BorderStroke(1.dp, if (hit.pageIndex == currentPage) c.primary else c.border),
+                                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { goToPage(hit.pageIndex) },
+                                ) {
+                                    Text(
+                                        text = "${trf("ص %1\$s", hit.pageIndex + 1)} · ${hit.snippet.take(24)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (hit.pageIndex == currentPage) c.primary else c.foreground,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Reading Mode + Book-Flip/Vertical Toggle + Extract + Bookmarks Quick Strip
         LazyRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = c.primary.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, c.primary.copy(alpha = 0.65f)),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { vm.setPdfFlipHorizontal(!isHorizontalBookMode) },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (isHorizontalBookMode) Icons.Rounded.MenuBook else Icons.Rounded.ViewDay,
+                            contentDescription = null,
+                            tint = c.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = if (isHorizontalBookMode) tr("تقليب عرضي ككتاب") else tr("تمرير طولي مستمر"),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = c.primary,
+                        )
+                    }
+                }
+            }
             items(PdfReadingMode.entries) { m ->
                 val active = readingMode == m
+                val modeIcon = when (m) {
+                    PdfReadingMode.NORMAL -> Icons.Rounded.WbSunny
+                    PdfReadingMode.NIGHT -> Icons.Rounded.DarkMode
+                    PdfReadingMode.SEPIA -> Icons.Rounded.AutoStories
+                }
                 Surface(
                     shape = RoundedCornerShape(10.dp),
                     color = if (active) c.primary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                     border = BorderStroke(1.dp, if (active) c.primary else c.border),
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { readingMode = m },
                 ) {
-                    Text(tr(m.labelAr), style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.foreground, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(modeIcon, contentDescription = null, tint = if (active) c.primary else c.muted, modifier = Modifier.size(13.dp))
+                        Text(tr(m.labelAr), style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.foreground)
+                    }
                 }
             }
             item {
@@ -340,9 +593,16 @@ fun PdfViewerDialogScreen(
                         shape = RoundedCornerShape(10.dp),
                         color = c.secondary.copy(alpha = 0.18f),
                         border = BorderStroke(1.dp, c.secondary.copy(alpha = 0.5f)),
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { currentPage = bmPage },
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { goToPage(bmPage) },
                     ) {
-                        Text(trf("🔖 ص %1\$s", bmPage + 1), style = MaterialTheme.typography.labelSmall, color = c.secondary, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = c.secondary, modifier = Modifier.size(12.dp))
+                            Text(trf("ص %1\$s", bmPage + 1), style = MaterialTheme.typography.labelSmall, color = c.secondary)
+                        }
                     }
                 }
             }
@@ -378,7 +638,7 @@ fun PdfViewerDialogScreen(
                         color = if (activeTool == InkToolType.STUDY_TAPE) c.primary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { activeTool = InkToolType.STUDY_TAPE },
                     ) {
-                        Text(tr("🩹 شريط"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        Text(tr("شريط إخفاء"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                     }
                 }
                 item {
@@ -387,7 +647,7 @@ fun PdfViewerDialogScreen(
                         color = if (activeTool == InkToolType.LASER_POINTER) c.primary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { activeTool = InkToolType.LASER_POINTER },
                     ) {
-                        Text(tr("🔴 ليزر"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        Text(tr("ليزر"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                     }
                 }
                 item {
@@ -396,7 +656,7 @@ fun PdfViewerDialogScreen(
                         color = if (activeTool == InkToolType.ERASER) c.primary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { activeTool = InkToolType.ERASER },
                     ) {
-                        Text(tr("🧹 ممحاة"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        Text(tr("ممحاة"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                     }
                 }
                 item {
@@ -405,7 +665,7 @@ fun PdfViewerDialogScreen(
                         color = if (stylusOnlyLock) c.secondary.copy(alpha = 0.22f) else c.surfaceTint.copy(alpha = 0.4f),
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { stylusOnlyLock = !stylusOnlyLock },
                     ) {
-                        Text(if (stylusOnlyLock) tr("🖐️ قلم فقط") else tr("🖐️ لمس+قلم"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
+                        Text(if (stylusOnlyLock) tr("قلم فقط") else tr("لمس + قلم"), style = MaterialTheme.typography.labelSmall, color = c.foreground, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
                     }
                 }
                 item {
@@ -424,92 +684,234 @@ fun PdfViewerDialogScreen(
             }
         }
 
-        // Main PDF Page + Normalized Ink/StudyTape Overlay
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(10.dp)
-                .then(
-                    if (!annotateMode) {
-                        Modifier.pointerInput(Unit) {
-                            detectTransformGestures { _, pan, zoom, _ ->
-                                scale = (scale * zoom).coerceIn(1f, 3.5f)
-                                if (scale > 1.02f) {
-                                    offsetX += pan.x
-                                    offsetY += pan.y
-                                } else {
-                                    offsetX = 0f
-                                    offsetY = 0f
+        // Main PDF Page Canvas: Horizontal Book Page-Flip OR Continuous Vertical Scroll
+        val err = errorMsg
+        if (err != null) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                Text(err, style = MaterialTheme.typography.bodyMedium, color = c.error)
+            }
+        } else if (isHorizontalBookMode) {
+            var swipeAccumX by remember(currentPage) { mutableFloatStateOf(0f) }
+            var swipeConsumed by remember(currentPage) { mutableStateOf(false) }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .then(
+                        if (!annotateMode) {
+                            Modifier.pointerInput(currentPage, pageCount, isRtl) {
+                                detectTransformGestures { _, pan, zoom, _ ->
+                                    val nextScale = (scale * zoom).coerceIn(1f, 3.5f)
+                                    scale = nextScale
+                                    if (nextScale > 1.02f) {
+                                        offsetX += pan.x
+                                        offsetY += pan.y
+                                        swipeAccumX = 0f
+                                    } else {
+                                        offsetX = 0f
+                                        offsetY = 0f
+                                        if (!swipeConsumed && zoom in 0.98f..1.02f && abs(pan.x) > abs(pan.y)) {
+                                            swipeAccumX += pan.x
+                                            if (abs(swipeAccumX) >= 92f) {
+                                                swipeConsumed = true
+                                                val goNext = if (isRtl) swipeAccumX > 0f else swipeAccumX < 0f
+                                                if (goNext) goToPage(currentPage + 1) else goToPage(currentPage - 1)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        } else Modifier,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                AnimatedContent(
+                    targetState = currentPage,
+                    transitionSpec = {
+                        val slideSign = if (isRtl) -pageFlipDirection else pageFlipDirection
+                        (slideInHorizontally(tween(240)) { w -> (w * 0.36f * slideSign).toInt() } + fadeIn(tween(200)))
+                            .togetherWith(slideOutHorizontally(tween(210)) { w -> (-w * 0.24f * slideSign).toInt() } + fadeOut(tween(170)))
+                    },
+                    label = "pdfBookPageTurn",
+                ) { pageIdx ->
+                    val bmp = pageBitmapCache[pageIdx]
+                    val pageInk = nbLocal?.pages?.firstOrNull { it.pageIndex == pageIdx } ?: InkPage(pageIdx)
+                    if (bmp != null) {
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = Color.White,
+                            border = BorderStroke(1.dp, c.border.copy(alpha = 0.7f)),
+                            shadowElevation = 6.dp,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                    translationX = offsetX
+                                    translationY = offsetY
+                                },
+                        ) {
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                Image(
+                                    bitmap = bmp.asImageBitmap(),
+                                    contentDescription = tr("صفحة PDF"),
+                                    contentScale = ContentScale.Fit,
+                                    colorFilter = pageColorFilter,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                // Subtle book spine shadow on the binding edge
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.CenterStart)
+                                        .width(14.dp)
+                                        .fillMaxHeight()
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                colors = listOf(Color.Black.copy(alpha = 0.14f), Color.Transparent),
+                                            ),
+                                        ),
+                                )
+                                if (annotateMode || pageInk.strokes.isNotEmpty() || pageInk.studyTapes.isNotEmpty()) {
+                                    InkAnnotationCanvasOverlay(
+                                        page = pageInk,
+                                        paperTemplate = null,
+                                        activeTool = if (annotateMode) activeTool else InkToolType.STUDY_TAPE,
+                                        activePreset = activePreset,
+                                        stylusOnlyLock = if (annotateMode) stylusOnlyLock else false,
+                                        onStrokeCommitted = { stroke ->
+                                            if (!annotateMode) return@InkAnnotationCanvasOverlay
+                                            val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
+                                            val updated = InkNotebookEngine.appendStroke(cur, pageIdx, stroke)
+                                            annotationNotebook = updated
+                                            vm.saveInkNotebook(updated)
+                                        },
+                                        onEraseAt = { nx, ny ->
+                                            if (!annotateMode) return@InkAnnotationCanvasOverlay
+                                            val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
+                                            val updated = InkNotebookEngine.eraseStrokesNear(cur, pageIdx, nx, ny)
+                                            annotationNotebook = updated
+                                            vm.saveInkNotebook(updated)
+                                        },
+                                        onAddStudyTape = { strip ->
+                                            if (!annotateMode) return@InkAnnotationCanvasOverlay
+                                            val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
+                                            val updated = InkNotebookEngine.addStudyTape(cur, pageIdx, strip)
+                                            annotationNotebook = updated
+                                            vm.saveInkNotebook(updated)
+                                        },
+                                        onToggleStudyTapeAt = { nx, ny ->
+                                            val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
+                                            val updated = InkNotebookEngine.toggleStudyTapeAt(cur, pageIdx, nx, ny)
+                                            annotationNotebook = updated
+                                            vm.saveInkNotebook(updated)
+                                        },
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
                                 }
                             }
                         }
-                    } else Modifier,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            val err = errorMsg
-            val bmp = renderedBitmap
-            when {
-                err != null -> Text(err, style = MaterialTheme.typography.bodyMedium, color = c.error)
-                bmp != null -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                                translationX = offsetX
-                                translationY = offsetY
-                            },
-                    ) {
-                        Image(
-                            bitmap = bmp.asImageBitmap(),
-                            contentDescription = tr("صفحة PDF"),
-                            contentScale = ContentScale.Fit,
-                            colorFilter = pageColorFilter,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        if (annotateMode || activeInkPage.strokes.isNotEmpty() || activeInkPage.studyTapes.isNotEmpty()) {
-                            InkAnnotationCanvasOverlay(
-                                page = activeInkPage,
-                                paperTemplate = null,
-                                activeTool = if (annotateMode) activeTool else InkToolType.STUDY_TAPE,
-                                activePreset = activePreset,
-                                stylusOnlyLock = if (annotateMode) stylusOnlyLock else false,
-                                onStrokeCommitted = { stroke ->
-                                    if (!annotateMode) return@InkAnnotationCanvasOverlay
-                                    val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
-                                    val updated = InkNotebookEngine.appendStroke(cur, currentPage, stroke)
-                                    annotationNotebook = updated
-                                    vm.saveInkNotebook(updated)
-                                },
-                                onEraseAt = { nx, ny ->
-                                    if (!annotateMode) return@InkAnnotationCanvasOverlay
-                                    val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
-                                    val updated = InkNotebookEngine.eraseStrokesNear(cur, currentPage, nx, ny)
-                                    annotationNotebook = updated
-                                    vm.saveInkNotebook(updated)
-                                },
-                                onAddStudyTape = { strip ->
-                                    if (!annotateMode) return@InkAnnotationCanvasOverlay
-                                    val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
-                                    val updated = InkNotebookEngine.addStudyTape(cur, currentPage, strip)
-                                    annotationNotebook = updated
-                                    vm.saveInkNotebook(updated)
-                                },
-                                onToggleStudyTapeAt = { nx, ny ->
-                                    val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
-                                    val updated = InkNotebookEngine.toggleStudyTapeAt(cur, currentPage, nx, ny)
-                                    annotationNotebook = updated
-                                    vm.saveInkNotebook(updated)
-                                },
-                                modifier = Modifier.fillMaxSize(),
-                            )
+                    } else {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(color = c.primary)
                         }
                     }
                 }
-                else -> CircularProgressIndicator(color = c.primary)
+            }
+        } else {
+            // Vertical Continuous Scroll Reading Mode
+            LazyColumn(
+                state = verticalListState,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp),
+                contentPadding = PaddingValues(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(count = pageCount, key = { idx -> "pdf-vpage-$idx" }) { pageIdx ->
+                    LaunchedEffect(pageIdx, rendererHolder) {
+                        renderPageIfNeeded(pageIdx)
+                    }
+                    val bmp = pageBitmapCache[pageIdx]
+                    val pageInk = nbLocal?.pages?.firstOrNull { it.pageIndex == pageIdx } ?: InkPage(pageIdx)
+                    val ratio = if (bmp != null && bmp.height > 0) bmp.width.toFloat() / bmp.height.toFloat() else 0.72f
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color.White,
+                        border = BorderStroke(1.dp, c.border.copy(alpha = 0.7f)),
+                        shadowElevation = 4.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(ratio.coerceIn(0.45f, 1.8f)),
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            if (bmp != null) {
+                                Image(
+                                    bitmap = bmp.asImageBitmap(),
+                                    contentDescription = tr("صفحة PDF"),
+                                    contentScale = ContentScale.Fit,
+                                    colorFilter = pageColorFilter,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                if (annotateMode || pageInk.strokes.isNotEmpty() || pageInk.studyTapes.isNotEmpty()) {
+                                    InkAnnotationCanvasOverlay(
+                                        page = pageInk,
+                                        paperTemplate = null,
+                                        activeTool = if (annotateMode) activeTool else InkToolType.STUDY_TAPE,
+                                        activePreset = activePreset,
+                                        stylusOnlyLock = if (annotateMode) stylusOnlyLock else false,
+                                        onStrokeCommitted = { stroke ->
+                                            if (!annotateMode) return@InkAnnotationCanvasOverlay
+                                            val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
+                                            val updated = InkNotebookEngine.appendStroke(cur, pageIdx, stroke)
+                                            annotationNotebook = updated
+                                            vm.saveInkNotebook(updated)
+                                        },
+                                        onEraseAt = { nx, ny ->
+                                            if (!annotateMode) return@InkAnnotationCanvasOverlay
+                                            val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
+                                            val updated = InkNotebookEngine.eraseStrokesNear(cur, pageIdx, nx, ny)
+                                            annotationNotebook = updated
+                                            vm.saveInkNotebook(updated)
+                                        },
+                                        onAddStudyTape = { strip ->
+                                            if (!annotateMode) return@InkAnnotationCanvasOverlay
+                                            val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
+                                            val updated = InkNotebookEngine.addStudyTape(cur, pageIdx, strip)
+                                            annotationNotebook = updated
+                                            vm.saveInkNotebook(updated)
+                                        },
+                                        onToggleStudyTapeAt = { nx, ny ->
+                                            val cur = annotationNotebook ?: return@InkAnnotationCanvasOverlay
+                                            val updated = InkNotebookEngine.toggleStudyTapeAt(cur, pageIdx, nx, ny)
+                                            annotationNotebook = updated
+                                            vm.saveInkNotebook(updated)
+                                        },
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                }
+                            } else {
+                                CircularProgressIndicator(color = c.primary)
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = Color.Black.copy(alpha = 0.52f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(8.dp),
+                            ) {
+                                Text(
+                                    text = "${pageIdx + 1}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -525,16 +927,74 @@ fun PdfViewerDialogScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = { if (currentPage > 0) currentPage -= 1 }, enabled = currentPage > 0) {
+                    IconButton(onClick = { goToPage(currentPage - 1) }, enabled = currentPage > 0) {
                         Icon(Icons.AutoMirrored.Rounded.NavigateBefore, contentDescription = tr("السابقة"), tint = c.foreground)
                     }
-                    Text(trf("صفحة %1\$s / %2\$s", currentPage + 1, pageCount), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.primary)
-                    IconButton(onClick = { if (currentPage < pageCount - 1) currentPage += 1 }, enabled = currentPage < pageCount - 1) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                jumpPageInput = (currentPage + 1).toString()
+                                showJumpPageDialog = true
+                            }
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    ) {
+                        Text(trf("صفحة %1\$s / %2\$s", currentPage + 1, pageCount), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = c.primary)
+                        Text(
+                            text = if (isHorizontalBookMode && scale <= 1.02f) tr("اضغط للقفز لصفحة أو اسحب للتقليب") else tr("اضغط للانتقال السريع لأي صفحة"),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.muted,
+                        )
+                    }
+                    IconButton(onClick = { goToPage(currentPage + 1) }, enabled = currentPage < pageCount - 1) {
                         Icon(Icons.AutoMirrored.Rounded.NavigateNext, contentDescription = tr("التالية"), tint = c.foreground)
                     }
                 }
             }
         }
+    }
+
+    if (showJumpPageDialog && pageCount > 1) {
+        AlertDialog(
+            onDismissRequest = { showJumpPageDialog = false },
+            containerColor = c.surface,
+            title = { Text(tr("الانتقال السريع لصفحة"), color = c.foreground, fontWeight = FontWeight.Bold) },
+            text = {
+                OutlinedTextField(
+                    value = jumpPageInput,
+                    onValueChange = { raw -> jumpPageInput = raw.filter { it.isDigit() }.take(4) },
+                    label = { Text(trf("رقم الصفحة (1 - %1\$s)", pageCount)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(
+                        onGo = {
+                            val target = jumpPageInput.toIntOrNull()
+                            if (target != null && target in 1..pageCount) {
+                                goToPage(target - 1)
+                                showJumpPageDialog = false
+                            }
+                        },
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        val target = jumpPageInput.toIntOrNull()
+                        if (target != null && target in 1..pageCount) {
+                            goToPage(target - 1)
+                            showJumpPageDialog = false
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                ) { Text(tr("انتقال")) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showJumpPageDialog = false }) { Text(tr("إلغاء"), color = c.muted) }
+            },
+        )
     }
 }
 

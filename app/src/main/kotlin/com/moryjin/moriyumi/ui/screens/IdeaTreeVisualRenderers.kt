@@ -18,7 +18,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -37,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
@@ -57,6 +58,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.moryjin.moriyumi.IntentInputValidator
+import com.moryjin.moriyumi.core.data.ImageSafetyValidator
 import com.moryjin.moriyumi.core.model.IdeaTreeBranchNode
 import com.moryjin.moriyumi.core.model.IdeaTreeStage
 import com.moryjin.moriyumi.core.model.IdeaTreeStatus
@@ -65,9 +68,10 @@ import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.PI
-import kotlin.math.acos
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
@@ -76,8 +80,8 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Computed screen layout for a tree node across Organic Tree, Pie/Sunburst,
- * Inverted Pyramid, and 3D Sphere renderers.
+ * Computed screen layout for a tree node across RPG Skill Tree, Organic Tree,
+ * Pie/Sunburst, Inverted Pyramid, and 3D Sphere renderers.
  */
 data class RenderedTreeNodeHit(
     val node: IdeaTreeBranchNode,
@@ -88,20 +92,16 @@ data class RenderedTreeNodeHit(
 )
 
 private val TREE_NODE_PALETTE: List<Color> = listOf(
-    Color(0xFF7BE3FF),
-    Color(0xFFF5C469),
-    Color(0xFF66E6B0),
-    Color(0xFFA882FF),
-    Color(0xFFFF8EA1),
+    Color(0xFF56E3FF),
+    Color(0xFFF6C863),
+    Color(0xFF4ADE80),
+    Color(0xFFB388FF),
+    Color(0xFFFF7AA2),
     Color(0xFF60A5FA),
-    Color(0xFF34D399),
+    Color(0xFF2DD4BF),
     Color(0xFFFBBF24),
 )
 
-/**
- * Exact mathematical point on a cubic Bézier curve so every branch attaches
- * seamlessly to the curved living trunk (fixes v5.x detached-branch visual bug!).
- */
 private fun cubicBezierPoint(p0: Offset, p1: Offset, p2: Offset, p3: Offset, t: Float): Offset {
     val u = 1f - t
     val tt = t * t
@@ -113,8 +113,42 @@ private fun cubicBezierPoint(p0: Offset, p1: Offset, p2: Offset, p3: Offset, t: 
     return Offset(x, y)
 }
 
+private fun cubicBezierTangent(p0: Offset, p1: Offset, p2: Offset, p3: Offset, t: Float): Offset {
+    val u = 1f - t
+    val dx = 3f * u * u * (p1.x - p0.x) + 6f * u * t * (p2.x - p1.x) + 3f * t * t * (p3.x - p2.x)
+    val dy = 3f * u * u * (p1.y - p0.y) + 6f * u * t * (p2.y - p1.y) + 3f * t * t * (p3.y - p2.y)
+    return Offset(dx, dy)
+}
+
+private fun regularPolygonPath(center: Offset, radius: Float, sides: Int, startAngleDeg: Float = -90f): Path {
+    val path = Path()
+    for (i in 0 until sides) {
+        val rad = Math.toRadians((startAngleDeg + i * (360f / sides)).toDouble())
+        val x = center.x + (cos(rad) * radius).toFloat()
+        val y = center.y + (sin(rad) * radius).toFloat()
+        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    }
+    path.close()
+    return path
+}
+
+private fun starPath(center: Offset, outerR: Float, innerR: Float, points: Int, rotationRad: Float = 0f): Path {
+    val path = Path()
+    val total = points * 2
+    for (i in 0 until total) {
+        val r = if (i % 2 == 0) outerR else innerR
+        val ang = rotationRad + (-PI / 2.0) + (i * PI / points.toDouble())
+        val x = center.x + (cos(ang) * r).toFloat()
+        val y = center.y + (sin(ang) * r).toFloat()
+        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+    }
+    path.close()
+    return path
+}
+
 /**
- * Safely decodes downsampled square thumbnails off the main thread for tree node image medallions.
+ * Safely decodes downsampled square thumbnails off the main thread for tree node image medallions,
+ * enforcing URI safety confinement and pixel-bomb dimension caps.
  */
 @Composable
 fun rememberTreeNodeBitmaps(nodes: List<IdeaTreeBranchNode>): Map<String, ImageBitmap> {
@@ -126,7 +160,7 @@ fun rememberTreeNodeBitmaps(nodes: List<IdeaTreeBranchNode>): Map<String, ImageB
         uris.forEach { (noteId, uriStr) ->
             val key = "$noteId|$uriStr"
             if (key !in cache) {
-                val bmp = withContext(Dispatchers.IO) { decodeThumbnailSafe(context, uriStr, 168) }
+                val bmp = withContext(Dispatchers.IO) { decodeThumbnailSafe(context, uriStr, 180) }
                 if (bmp != null) {
                     cache[key] = bmp.asImageBitmap()
                 }
@@ -137,18 +171,26 @@ fun rememberTreeNodeBitmaps(nodes: List<IdeaTreeBranchNode>): Map<String, ImageB
 }
 
 private fun decodeThumbnailSafe(context: Context, uriStr: String, targetPx: Int): Bitmap? = runCatching {
-    val uri = Uri.parse(uriStr)
+    val mediaDir = File(context.filesDir, "moriyumi_media")
+    if (!IntentInputValidator.isSafeMediaSourceUri(uriStr, context.packageName, listOf(mediaDir))) {
+        return null
+    }
+    fun openStream() = if (uriStr.startsWith("content://", ignoreCase = true)) {
+        context.contentResolver.openInputStream(Uri.parse(uriStr))
+    } else {
+        File(uriStr).takeIf { it.exists() }?.inputStream()
+    }
     val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+    openStream()?.use { BitmapFactory.decodeStream(it, null, opts) }
     val rawW = opts.outWidth
     val rawH = opts.outHeight
-    if (rawW <= 0 || rawH <= 0) return null
+    if (ImageSafetyValidator.validateImageDimensions(rawW, rawH).isFailure) return null
     var sample = 1
     while ((rawW / sample) > targetPx * 2 && (rawH / sample) > targetPx * 2) {
         sample *= 2
     }
     val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
-    val raw = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, decodeOpts) } ?: return null
+    val raw = openStream()?.use { BitmapFactory.decodeStream(it, null, decodeOpts) } ?: return null
     val side = min(raw.width, raw.height)
     val x0 = (raw.width - side) / 2
     val y0 = (raw.height - side) / 2
@@ -160,10 +202,10 @@ private fun decodeThumbnailSafe(context: Context, uriStr: String, targetPx: Int)
 }.getOrNull()
 
 /**
- * Interactive Multi-Shape Idea Tree Studio Canvas (v6.0 «ريماي»):
- * - Supports 4 selectable visual modes: Organic Tree, Pie/Sunburst, Inverted Pyramid, 3D Sphere
- * - Supports Pinch-to-Zoom & Pan, Tap-to-Select, and Drag-to-Place custom coordinates
- * - Renders node photo medallions with glowing Mori Glass rings
+ * Interactive Multi-Shape Idea & Skill Tree Studio Canvas:
+ * - Celestial AAA RPG Skill Constellation, Botanical Living Tree, Pie/Sunburst, Inverted Pyramid, 3D Sphere
+ * - Pinch-to-Zoom & Pan, Tap-to-Select, and Drag-to-Place custom coordinates
+ * - Frosted glass pill nameplates, rarity mastery arcs, and photo medallions
  */
 @Composable
 fun InteractiveIdeaTreeCanvas(
@@ -191,7 +233,7 @@ fun InteractiveIdeaTreeCanvas(
         infinite.animateFloat(
             initialValue = -1f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(4200, easing = LinearEasing), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(4400, easing = LinearEasing), RepeatMode.Reverse),
             label = "sway",
         )
     }
@@ -202,7 +244,7 @@ fun InteractiveIdeaTreeCanvas(
         infinite.animateFloat(
             initialValue = 0f,
             targetValue = (2.0 * PI).toFloat(),
-            animationSpec = infiniteRepeatable(tween(5400, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(tween(6400, easing = LinearEasing), RepeatMode.Restart),
             label = "shimmer",
         )
     }
@@ -214,7 +256,6 @@ fun InteractiveIdeaTreeCanvas(
 
     var draggingNodeId by remember { mutableStateOf<String?>(null) }
     var dragPreviewPos by remember { mutableStateOf<Offset?>(null) }
-    // EXTRA-03: Non-state refs updated inside draw scope so drawing NEVER triggers Compose recomposition or pointerInput restarts!
     val latestHitsRef = remember { AtomicReference<List<RenderedTreeNodeHit>>(emptyList()) }
     val canvasSizeRef = remember { AtomicReference(Size.Zero) }
 
@@ -228,19 +269,19 @@ fun InteractiveIdeaTreeCanvas(
     val backdropBrush = remember(tree.visualStyle, c.isDark) {
         when (tree.visualStyle) {
             IdeaTreeVisualStyle.SKILL_TREE_RPG -> Brush.radialGradient(
-                listOf(Color(0xFF121C3A), Color(0xFF070E20), Color(0xFF030610)),
+                colors = listOf(Color(0xFF151C3D), Color(0xFF0A0F24), Color(0xFF040712)),
             )
             IdeaTreeVisualStyle.ORGANIC_TREE -> Brush.verticalGradient(
-                listOf(Color(0xFF071124), Color(0xFF0E1D38), Color(0xFF122C2F)),
+                colors = listOf(Color(0xFF071126), Color(0xFF0C1D35), Color(0xFF102A2E)),
             )
             IdeaTreeVisualStyle.PIE_SUNBURST -> Brush.radialGradient(
-                listOf(Color(0xFF14223E), Color(0xFF0A1122), Color(0xFF060A14)),
+                colors = listOf(Color(0xFF152442), Color(0xFF0A1123), Color(0xFF050914)),
             )
             IdeaTreeVisualStyle.INVERTED_PYRAMID -> Brush.verticalGradient(
-                listOf(Color(0xFF151934), Color(0xFF0D1429), Color(0xFF070C18)),
+                colors = listOf(Color(0xFF161A38), Color(0xFF0C1329), Color(0xFF060B18)),
             )
             IdeaTreeVisualStyle.SPHERE_3D -> Brush.radialGradient(
-                listOf(Color(0xFF0F203D), Color(0xFF070E1F), Color(0xFF040710)),
+                colors = listOf(Color(0xFF102242), Color(0xFF070F21), Color(0xFF030710)),
             )
         }
     }
@@ -253,7 +294,7 @@ fun InteractiveIdeaTreeCanvas(
                 detectTapGestures { tap ->
                     val hit = latestHitsRef.get()
                         .sortedByDescending { it.depthZ }
-                        .firstOrNull { hypot(tap.x - it.center.x, tap.y - it.center.y) <= (it.radius + 20f) }
+                        .firstOrNull { hypot(tap.x - it.center.x, tap.y - it.center.y) <= (it.radius + 22f) }
                     if (hit != null) {
                         onSelectNode(hit.node.noteId)
                     }
@@ -311,16 +352,14 @@ fun InteractiveIdeaTreeCanvas(
                         val nextZoom = (zoom * gestureZoom).coerceIn(0.72f, 2.5f)
                         zoom = nextZoom
                         val sz = canvasSizeRef.get()
-                        val maxPanX = sz.width * 0.45f * nextZoom
-                        val maxPanY = sz.height * 0.45f * nextZoom
+                        val maxPanX = sz.width * 0.48f * nextZoom
+                        val maxPanY = sz.height * 0.48f * nextZoom
                         panOffset = Offset(
                             (panOffset.x + pan.x).coerceIn(-maxPanX, maxPanX),
                             (panOffset.y + pan.y).coerceIn(-maxPanY, maxPanY),
                         )
                     }
                 } else {
-                    // H8: Inside scrolling LazyColumn, 1-finger vertical drags MUST pass through to parent scroll!
-                    // Only 2-finger pinch/pan gestures manipulate the inline canvas so the page NEVER gets stuck.
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         do {
@@ -338,8 +377,8 @@ fun InteractiveIdeaTreeCanvas(
                                         val nextZoom = (zoom * gestureZoom).coerceIn(0.72f, 2.5f)
                                         zoom = nextZoom
                                         val sz = canvasSizeRef.get()
-                                        val maxPanX = sz.width * 0.45f * nextZoom
-                                        val maxPanY = sz.height * 0.45f * nextZoom
+                                        val maxPanX = sz.width * 0.48f * nextZoom
+                                        val maxPanY = sz.height * 0.48f * nextZoom
                                         panOffset = Offset(
                                             (panOffset.x + pan.x).coerceIn(-maxPanX, maxPanX),
                                             (panOffset.y + pan.y).coerceIn(-maxPanY, maxPanY),
@@ -368,13 +407,8 @@ fun InteractiveIdeaTreeCanvas(
                 cy + (raw.y - cy) * zoom + panOffset.y,
             )
 
-            // Subtle ambient stars / glass specks
-            for (s in 0 until 22) {
-                val sx = ((s * 97 + 31) % 100) / 100f * w
-                val sy = ((s * 61 + 17) % 100) / 100f * h * 0.78f
-                val alpha = 0.14f + 0.18f * ((sin(shimmer + s * 0.7f) + 1f) * 0.5f)
-                drawCircle(Color.White.copy(alpha = alpha), radius = 1.4f + (s % 2), center = Offset(sx, sy))
-            }
+            // Volumetric nebula clouds + deep parallax starfield
+            drawCosmicAtmosphere(w, h, shimmer, tree.visualStyle, reduceMotion)
 
             val computedHits = when (tree.visualStyle) {
                 IdeaTreeVisualStyle.SKILL_TREE_RPG -> drawRpgSkillTreeConstellation(
@@ -437,6 +471,182 @@ fun InteractiveIdeaTreeCanvas(
     }
 }
 
+private fun DrawScope.drawCosmicAtmosphere(
+    w: Float,
+    h: Float,
+    shimmer: Float,
+    style: IdeaTreeVisualStyle,
+    reduceMotion: Boolean,
+) {
+    // Soft volumetric nebula clouds
+    val (nebulaA, nebulaB) = when (style) {
+        IdeaTreeVisualStyle.SKILL_TREE_RPG -> Color(0xFF4F46E5) to Color(0xFF06B6D4)
+        IdeaTreeVisualStyle.ORGANIC_TREE -> Color(0xFF10B981) to Color(0xFF38BDF8)
+        IdeaTreeVisualStyle.PIE_SUNBURST -> Color(0xFF7C3AED) to Color(0xFFF59E0B)
+        IdeaTreeVisualStyle.INVERTED_PYRAMID -> Color(0xFF6366F1) to Color(0xFFEC4899)
+        IdeaTreeVisualStyle.SPHERE_3D -> Color(0xFF0EA5E9) to Color(0xFF8B5CF6)
+    }
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(nebulaA.copy(alpha = 0.22f), Color.Transparent),
+            center = Offset(w * 0.22f, h * 0.24f),
+            radius = min(w, h) * 0.62f,
+        ),
+        radius = min(w, h) * 0.62f,
+        center = Offset(w * 0.22f, h * 0.24f),
+    )
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(nebulaB.copy(alpha = 0.18f), Color.Transparent),
+            center = Offset(w * 0.80f, h * 0.72f),
+            radius = min(w, h) * 0.56f,
+        ),
+        radius = min(w, h) * 0.56f,
+        center = Offset(w * 0.80f, h * 0.72f),
+    )
+
+    // Twinkling multi-depth starfield + cross-glint hero stars
+    for (s in 0 until 42) {
+        val sx = ((s * 97 + 23) % 100) / 100f * w
+        val sy = ((s * 59 + 11) % 100) / 100f * h * 0.90f
+        val twinkle = if (reduceMotion) 0.55f else ((sin(shimmer * 1.2f + s * 0.85f) + 1f) * 0.5f)
+        val alpha = 0.12f + 0.36f * twinkle
+        val rad = if (s % 7 == 0) 2.2f else if (s % 3 == 0) 1.5f else 1.0f
+        val starCol = when (s % 5) {
+            0 -> Color(0xFFE0F2FE)
+            1 -> Color(0xFFFEF3C7)
+            2 -> Color(0xFFDDD6FE)
+            else -> Color.White
+        }
+        drawCircle(starCol.copy(alpha = alpha), radius = rad, center = Offset(sx, sy))
+        if (s % 11 == 0) {
+            val glint = (4.5f + twinkle * 3.5f)
+            drawLine(starCol.copy(alpha = alpha * 0.7f), Offset(sx - glint, sy), Offset(sx + glint, sy), strokeWidth = 1.1f)
+            drawLine(starCol.copy(alpha = alpha * 0.7f), Offset(sx, sy - glint), Offset(sx, sy + glint), strokeWidth = 1.1f)
+        }
+    }
+}
+
+private fun DrawScope.drawFrostedNodeLabelPill(
+    text: String,
+    anchorCenterX: Float,
+    topY: Float,
+    accentColor: Color,
+    isSelected: Boolean,
+    isRoot: Boolean,
+    labelPaint: Paint,
+    zoom: Float,
+    subBadgeText: String? = null,
+) {
+    val cleanLabel = text.trim().let { raw ->
+        if (raw.length <= 20) raw
+        else {
+            val cut = raw.take(20)
+            val lastSpace = cut.lastIndexOf(' ')
+            (if (lastSpace >= 10) cut.substring(0, lastSpace) else cut.take(18)) + "…"
+        }
+    }
+    if (cleanLabel.isEmpty()) return
+
+    val scaledTextSize = (if (isRoot) 23.5f else 19.5f) * zoom.coerceIn(0.82f, 1.24f)
+    labelPaint.textSize = scaledTextSize
+    labelPaint.clearShadowLayer()
+
+    val fullText = if (!subBadgeText.isNullOrBlank()) "$cleanLabel · $subBadgeText" else cleanLabel
+    val measuredW = labelPaint.measureText(fullText)
+    val padH = (if (isRoot) 13f else 10f) * zoom.coerceIn(0.85f, 1.2f)
+    val padV = (if (isRoot) 6.5f else 5f) * zoom.coerceIn(0.85f, 1.2f)
+    val pillW = (measuredW + padH * 2f).coerceAtLeast(46f * zoom.coerceIn(0.85f, 1.2f))
+    val pillH = scaledTextSize * 1.18f + padV * 2f
+    val marginX = 14f
+    val left = (anchorCenterX - pillW / 2f).coerceIn(marginX, (size.width - pillW - marginX).coerceAtLeast(marginX))
+    val clampedCenterX = left + pillW / 2f
+    val top = topY.coerceIn(8f, (size.height - pillH - 8f).coerceAtLeast(8f))
+    val cr = CornerRadius(pillH / 2f, pillH / 2f)
+
+    // Soft ambient shadow under pill
+    drawRoundRect(
+        color = Color(0x9902050D),
+        topLeft = Offset(left, top + 3f),
+        size = Size(pillW, pillH),
+        cornerRadius = cr,
+    )
+    // Frosted obsidian glass pill fill
+    drawRoundRect(
+        brush = Brush.verticalGradient(
+            colors = if (isSelected) {
+                listOf(Color(0xEE182647), Color(0xF20B1329))
+            } else {
+                listOf(Color(0xE00C152B), Color(0xEB070C1B))
+            },
+            startY = top,
+            endY = top + pillH,
+        ),
+        topLeft = Offset(left, top),
+        size = Size(pillW, pillH),
+        cornerRadius = cr,
+    )
+    // Crisp metallic-glass pill rim
+    drawRoundRect(
+        color = if (isSelected) Color(0xFFFDE68A).copy(alpha = 0.92f) else accentColor.copy(alpha = if (isRoot) 0.72f else 0.44f),
+        topLeft = Offset(left, top),
+        size = Size(pillW, pillH),
+        cornerRadius = cr,
+        style = Stroke(width = if (isSelected) 2.2f else 1.25f),
+    )
+
+    labelPaint.color = if (isSelected) Color(0xFFFEF08A).toArgb() else Color(0xFFF8FAFC).toArgb()
+    val metrics = labelPaint.fontMetrics
+    val baselineY = top + pillH / 2f - (metrics.ascent + metrics.descent) / 2f
+    drawContext.canvas.nativeCanvas.drawText(fullText, clampedCenterX, baselineY, labelPaint)
+}
+
+private fun DrawScope.drawRpgNodeSigil(
+    center: Offset,
+    radius: Float,
+    color: Color,
+    isRoot: Boolean,
+    tier: Int,
+) {
+    val r = radius * 0.46f
+    if (isRoot) {
+        // Sovereign 4-point celestial crown/star crest
+        val crown = starPath(center, outerR = r * 1.15f, innerR = r * 0.42f, points = 4)
+        drawPath(crown, brush = Brush.radialGradient(listOf(Color.White, color), center, r * 1.15f))
+        drawCircle(Color.White.copy(alpha = 0.9f), radius = r * 0.24f, center = center)
+    } else when (tier) {
+        3 -> {
+            // Mastered radiant 8-point arcane sun
+            val sun = starPath(center, outerR = r * 1.05f, innerR = r * 0.48f, points = 6)
+            drawPath(sun, brush = Brush.radialGradient(listOf(Color.White, color), center, r))
+        }
+        2 -> {
+            // Flourishing crystalline diamond with inner facet
+            val diamond = regularPolygonPath(center, r * 0.95f, sides = 4, startAngleDeg = -90f)
+            drawPath(diamond, color = color.copy(alpha = 0.35f))
+            drawPath(diamond, color = Color.White.copy(alpha = 0.92f), style = Stroke(width = 2.1f, join = StrokeJoin.Round))
+            drawCircle(color, radius = r * 0.28f, center = center)
+        }
+        1 -> {
+            // Awakened rune chevron / spearhead
+            val rune = Path().apply {
+                moveTo(center.x, center.y - r * 0.9f)
+                lineTo(center.x + r * 0.72f, center.y + r * 0.3f)
+                lineTo(center.x, center.y + r * 0.05f)
+                lineTo(center.x - r * 0.72f, center.y + r * 0.3f)
+                close()
+            }
+            drawPath(rune, color = color.copy(alpha = 0.9f))
+            drawCircle(Color.White.copy(alpha = 0.85f), radius = r * 0.18f, center = Offset(center.x, center.y - r * 0.18f))
+        }
+        else -> {
+            // Dormant seed core
+            drawCircle(color.copy(alpha = 0.35f), radius = r * 0.62f, center = center)
+            drawCircle(color.copy(alpha = 0.92f), radius = r * 0.32f, center = center)
+        }
+    }
+}
+
 private fun DrawScope.drawRpgSkillTreeConstellation(
     tree: IdeaTreeStatus,
     shimmer: Float,
@@ -452,31 +662,94 @@ private fun DrawScope.drawRpgSkillTreeConstellation(
     val w = size.width
     val h = size.height
     val cx = w / 2f
-    val cy = h * 0.54f
+    val cy = h * 0.50f
     val minDim = min(w, h)
+    val screenCenter = toScreen(Offset(cx, cy))
 
-    // Subtle sacred geometry constellation rings
-    val ringRadii = listOf(minDim * 0.19f, minDim * 0.34f, minDim * 0.46f)
-    ringRadii.forEachIndexed { idx, rr ->
-        drawCircle(
-            color = Color(0xFF7BE3FF).copy(alpha = 0.08f + idx * 0.02f),
-            radius = rr * zoom,
-            center = toScreen(Offset(cx, cy)),
-            style = Stroke(width = 1.4f),
+    // 1. Sacred Celestial Astrolabe Compass Rings + Degree Ticks + Rotating Runes
+    val innerOrbitR = minDim * 0.135f * zoom
+    val midOrbitR = minDim * 0.255f * zoom
+    val outerOrbitR = minDim * 0.395f * zoom
+
+    // Subtle glowing sanctuary backdrop disc
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0xFF38BDF8).copy(alpha = 0.14f), Color(0xFF6366F1).copy(alpha = 0.06f), Color.Transparent),
+            center = screenCenter,
+            radius = outerOrbitR * 1.18f,
+        ),
+        radius = outerOrbitR * 1.18f,
+        center = screenCenter,
+    )
+
+    // Outer calibrated compass ring + 36 fine ticks
+    drawCircle(Color(0xFF7BE3FF).copy(alpha = 0.16f), radius = outerOrbitR, center = screenCenter, style = Stroke(width = 1.4f))
+    drawCircle(
+        color = Color(0xFFF5C469).copy(alpha = 0.14f),
+        radius = outerOrbitR + 7f * zoom,
+        center = screenCenter,
+        style = Stroke(width = 1.0f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 10f))),
+    )
+    for (t in 0 until 36) {
+        val deg = t * 10.0
+        val rad = Math.toRadians(deg)
+        val isMajor = t % 9 == 0
+        val len = if (isMajor) 10f * zoom else 4.5f * zoom
+        val pIn = Offset(screenCenter.x + (cos(rad) * (outerOrbitR - len)).toFloat(), screenCenter.y + (sin(rad) * (outerOrbitR - len)).toFloat())
+        val pOut = Offset(screenCenter.x + (cos(rad) * outerOrbitR).toFloat(), screenCenter.y + (sin(rad) * outerOrbitR).toFloat())
+        drawLine(
+            color = if (isMajor) Color(0xFFF5C469).copy(alpha = 0.50f) else Color(0xFF7BE3FF).copy(alpha = 0.22f),
+            start = pIn,
+            end = pOut,
+            strokeWidth = if (isMajor) 2.0f else 1.0f,
         )
     }
+
+    // Mid rotating dashed arcane orbit + inner sanctuary ring
+    val rotDeg = if (reduceMotion) 0f else (shimmer * 180f / PI.toFloat()) * 0.18f
+    drawArc(
+        color = Color(0xFF7BE3FF).copy(alpha = 0.26f),
+        startAngle = rotDeg,
+        sweepAngle = 72f,
+        useCenter = false,
+        topLeft = Offset(screenCenter.x - midOrbitR, screenCenter.y - midOrbitR),
+        size = Size(midOrbitR * 2f, midOrbitR * 2f),
+        style = Stroke(width = 1.8f, cap = StrokeCap.Round),
+    )
+    drawArc(
+        color = Color(0xFFA882FF).copy(alpha = 0.24f),
+        startAngle = rotDeg + 180f,
+        sweepAngle = 72f,
+        useCenter = false,
+        topLeft = Offset(screenCenter.x - midOrbitR, screenCenter.y - midOrbitR),
+        size = Size(midOrbitR * 2f, midOrbitR * 2f),
+        style = Stroke(width = 1.8f, cap = StrokeCap.Round),
+    )
+    drawCircle(
+        color = Color(0xFF7BE3FF).copy(alpha = 0.13f),
+        radius = midOrbitR,
+        center = screenCenter,
+        style = Stroke(width = 1.1f),
+    )
+    drawCircle(
+        color = Color(0xFFF5C469).copy(alpha = 0.18f),
+        radius = innerOrbitR,
+        center = screenCenter,
+        style = Stroke(width = 1.2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 6f))),
+    )
 
     val root = tree.nodes.firstOrNull { it.depth == 0 } ?: tree.nodes.firstOrNull() ?: return emptyList()
     val primary = tree.nodes.filter { it.depth == 1 }
     val secondary = tree.nodes.filter { it.depth >= 2 }
 
-    val posById = mutableMapOf<String, Offset>()
+    // 2. Compute ALL positions in canonical RAW canvas space first (fixes pan/zoom secondary distortion bug!)
+    val rawPosById = mutableMapOf<String, Offset>()
     val rootRaw = run {
         val px = root.posX
         val py = root.posY
         if (px != null && py != null) Offset(px * w, py * h) else Offset(cx, cy)
     }
-    posById[root.noteId] = if (draggingNodeId == root.noteId && dragPreviewPos != null) dragPreviewPos else toScreen(rootRaw)
+    rawPosById[root.noteId] = rootRaw
 
     primary.forEachIndexed { idx, node ->
         val px = node.posX
@@ -484,189 +757,439 @@ private fun DrawScope.drawRpgSkillTreeConstellation(
         val raw = if (px != null && py != null) {
             Offset(px * w, py * h)
         } else {
-            val angle = (-PI / 2.0) + (idx.toDouble() / primary.size.coerceAtLeast(1)) * (2.0 * PI)
+            val count = primary.size.coerceAtLeast(1)
+            val startOffset = if (count == 2) -PI / 4.0 else -PI / 2.0
+            val angle = startOffset + (idx.toDouble() / count.toDouble()) * (2.0 * PI)
             Offset(
-                cx + (cos(angle) * minDim * 0.31f).toFloat(),
-                cy + (sin(angle) * minDim * 0.29f).toFloat(),
+                (cx + (cos(angle) * minDim * 0.245f).toFloat()).coerceIn(w * 0.18f, w * 0.82f),
+                (cy + (sin(angle) * minDim * 0.235f).toFloat()).coerceIn(h * 0.16f, h * 0.78f),
             )
         }
+        rawPosById[node.noteId] = raw
+    }
+
+    // Group secondary nodes by parent so siblings fan out evenly with generous radial separation
+    val secondaryByParent = secondary.groupBy { it.parentNoteId ?: root.noteId }
+    secondaryByParent.forEach { (parentId, siblings) ->
+        val parentRaw = rawPosById[parentId] ?: rootRaw
+        val baseAngle = atan2((parentRaw.y - cy).toDouble(), (parentRaw.x - cx).toDouble())
+        siblings.forEachIndexed { sIdx, node ->
+            val px = node.posX
+            val py = node.posY
+            val raw = if (px != null && py != null) {
+                Offset(px * w, py * h)
+            } else {
+                val spreadStep = 0.56
+                val offsetIndex = sIdx - (siblings.size - 1) / 2.0
+                val angle = baseAngle + offsetIndex * spreadStep
+                val tierDist = if (node.depth == 2) minDim * 0.395f else minDim * 0.435f
+                Offset(
+                    (cx + (cos(angle) * tierDist).toFloat()).coerceIn(w * 0.16f, w * 0.84f),
+                    (cy + (sin(angle) * tierDist * 0.92f).toFloat()).coerceIn(h * 0.14f, h * 0.82f),
+                )
+            }
+            rawPosById[node.noteId] = raw
+        }
+    }
+
+    // Project once to screen space (honoring live drag preview)
+    val posById = mutableMapOf<String, Offset>()
+    tree.nodes.forEach { node ->
+        val raw = rawPosById[node.noteId] ?: Offset(cx, cy)
         posById[node.noteId] = if (draggingNodeId == node.noteId && dragPreviewPos != null) dragPreviewPos else toScreen(raw)
     }
 
-    secondary.forEachIndexed { idx, node ->
-        val px = node.posX
-        val py = node.posY
-        val parentPos = posById[node.parentNoteId] ?: posById[root.noteId] ?: toScreen(Offset(cx, cy))
-        val raw = if (px != null && py != null) {
-            Offset(px * w, py * h)
-        } else {
-            val baseAngle = kotlin.math.atan2((parentPos.y - cy).toDouble(), (parentPos.x - cx).toDouble())
-            val spread = ((idx % 3) - 1) * 0.42
-            val angle = baseAngle + spread
-            Offset(
-                cx + (cos(angle) * minDim * 0.45f).toFloat(),
-                cy + (sin(angle) * minDim * 0.42f).toFloat(),
+    // Inviting dormant skill sockets around core when the tree has no branches yet
+    if (primary.isEmpty()) {
+        val corePos = posById[root.noteId] ?: screenCenter
+        for (slotIdx in 0 until 4) {
+            val ang = (-PI / 4.0) + slotIdx * (PI / 2.0)
+            val sockPos = toScreen(Offset(cx + (cos(ang) * minDim * 0.30f).toFloat(), cy + (sin(ang) * minDim * 0.27f).toFloat()))
+            drawLine(
+                color = Color(0xFF7BE3FF).copy(alpha = 0.22f),
+                start = corePos,
+                end = sockPos,
+                strokeWidth = 1.6f * zoom,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)),
             )
+            val hex = regularPolygonPath(sockPos, 15f * zoom, sides = 6)
+            drawPath(hex, color = Color(0xFF0B152A).copy(alpha = 0.72f))
+            drawPath(
+                hex,
+                color = Color(0xFF7BE3FF).copy(alpha = 0.34f),
+                style = Stroke(width = 1.4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 4f))),
+            )
+            drawCircle(Color(0xFF7BE3FF).copy(alpha = 0.45f), radius = 3.2f * zoom, center = sockPos)
         }
-        posById[node.noteId] = if (draggingNodeId == node.noteId && dragPreviewPos != null) dragPreviewPos else toScreen(raw)
     }
 
-    // 1. Draw 3-State Glowing Energy Conduits with flowing energy sparks
+    // 3. Draw Multi-Layered Arcane Plasma Energy Conduits with Flowing Starlight Orbs
     val pulseT = if (reduceMotion) 0.5f else ((shimmer / (2f * PI.toFloat())) % 1f)
-    tree.nodes.filter { it.depth > 0 }.forEach { node ->
-        val from = posById[node.parentNoteId] ?: posById[root.noteId] ?: return@forEach
-        val to = posById[node.noteId] ?: return@forEach
+    tree.nodes.filter { it.depth > 0 }.forEachIndexed { edgeIdx, node ->
+        val from = posById[node.parentNoteId] ?: posById[root.noteId] ?: return@forEachIndexed
+        val to = posById[node.noteId] ?: return@forEachIndexed
         val words = node.substantiveWords
+        val isActiveEdge = node.noteId == selectedNodeId || node.parentNoteId == selectedNodeId
         val (conduitColor, strokeW, isMastered) = when {
-            words >= 300 -> Triple(Color(0xFFF5C469), 4.6f * zoom, true)
-            words >= 50 -> Triple(Color(0xFF7BE3FF), 3.4f * zoom, false)
+            words >= 300 -> Triple(Color(0xFFF6C863), 4.2f * zoom, true)
+            words >= 140 -> Triple(Color(0xFF34D399), 3.6f * zoom, false)
+            words >= 50 -> Triple(Color(0xFF56E3FF), 3.1f * zoom, false)
             else -> Triple(Color(0xFF64748B), 2.0f * zoom, false)
         }
-        val midCtrl = Offset((from.x + to.x) * 0.5f, (from.y + to.y) * 0.5f - 18f * zoom)
+        // Subtle organic curve bowed tangentially away from center
+        val mid = Offset((from.x + to.x) * 0.5f, (from.y + to.y) * 0.5f)
+        val dx = to.x - from.x
+        val dy = to.y - from.y
+        val dist = hypot(dx, dy).coerceAtLeast(1f)
+        val perpSign = if (edgeIdx % 2 == 0) 1f else -1f
+        val bow = (dist * 0.11f).coerceIn(8f, 26f * zoom) * perpSign
+        val ctrl = Offset(mid.x - (dy / dist) * bow, mid.y + (dx / dist) * bow)
+
         val path = Path().apply {
             moveTo(from.x, from.y)
-            quadraticTo(midCtrl.x, midCtrl.y, to.x, to.y)
+            quadraticTo(ctrl.x, ctrl.y, to.x, to.y)
         }
-        // Soft outer energy bloom
-        if (words >= 50) {
-            drawPath(path, color = conduitColor.copy(alpha = 0.25f), style = Stroke(width = strokeW * 2.8f, cap = StrokeCap.Round))
-        }
-        drawPath(
-            path = path,
-            color = conduitColor.copy(alpha = if (words >= 50) 0.88f else 0.42f),
-            style = Stroke(width = strokeW, cap = StrokeCap.Round),
-        )
-        // Animated traveling light spark along active conduits
-        if (words >= 50 && !reduceMotion) {
-            val u = 1f - pulseT
-            val sparkX = u * u * from.x + 2f * u * pulseT * midCtrl.x + pulseT * pulseT * to.x
-            val sparkY = u * u * from.y + 2f * u * pulseT * midCtrl.y + pulseT * pulseT * to.y
-            drawCircle(Color.White.copy(alpha = 0.92f), radius = if (isMastered) 5.5f else 4f, center = Offset(sparkX, sparkY))
-            drawCircle(conduitColor.copy(alpha = 0.5f), radius = if (isMastered) 11f else 8f, center = Offset(sparkX, sparkY))
+
+        if (words >= 50 || isActiveEdge) {
+            // Wide outer plasma bloom
+            drawPath(
+                path = path,
+                color = conduitColor.copy(alpha = if (isActiveEdge) 0.34f else 0.20f),
+                style = Stroke(width = strokeW * 3.4f, cap = StrokeCap.Round),
+            )
+            // Mid gradient energy beam
+            drawPath(
+                path = path,
+                brush = Brush.linearGradient(listOf(conduitColor.copy(alpha = 0.72f), conduitColor), start = from, end = to),
+                style = Stroke(width = strokeW, cap = StrokeCap.Round),
+            )
+            // Razor-bright inner plasma filament
+            drawPath(
+                path = path,
+                color = Color.White.copy(alpha = if (isMastered || isActiveEdge) 0.78f else 0.45f),
+                style = Stroke(width = (strokeW * 0.36f).coerceAtLeast(1.1f), cap = StrokeCap.Round),
+            )
+            // Dual staggered traveling light sparks along active conduits
+            if (!reduceMotion) {
+                val sparkCount = if (isMastered) 2 else 1
+                for (sp in 0 until sparkCount) {
+                    val t = (pulseT + edgeIdx * 0.17f + sp * 0.5f) % 1f
+                    val u = 1f - t
+                    val sx = u * u * from.x + 2f * u * t * ctrl.x + t * t * to.x
+                    val sy = u * u * from.y + 2f * u * t * ctrl.y + t * t * to.y
+                    drawCircle(conduitColor.copy(alpha = 0.42f), radius = (if (isMastered) 11f else 8f) * zoom, center = Offset(sx, sy))
+                    drawCircle(Color.White.copy(alpha = 0.96f), radius = (if (isMastered) 4.4f else 3.2f) * zoom, center = Offset(sx, sy))
+                }
+            }
+        } else {
+            // Crisp glowing dashed arcane channel for early/dormant skill nodes (still clearly legible!)
+            drawPath(
+                path = path,
+                color = Color(0xFF94A3B8).copy(alpha = 0.22f),
+                style = Stroke(width = strokeW * 2.4f, cap = StrokeCap.Round),
+            )
+            drawPath(
+                path = path,
+                color = Color(0xFFCBD5E1).copy(alpha = 0.62f),
+                style = Stroke(
+                    width = (strokeW * 1.15f).coerceAtLeast(2.2f),
+                    cap = StrokeCap.Round,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(9f * zoom, 6f * zoom)),
+                ),
+            )
         }
     }
 
-    // 2. Draw Ornate RPG Skill Node Medallions (Bronze -> Cyan -> Emerald -> Royal Gold)
+    // 4. Draw Tiered Ornate RPG Skill Medallions (Root Crest, Hex Tier-1, Faceted Diamond Tier-2+)
     val hits = mutableListOf<RenderedTreeNodeHit>()
-    tree.nodes.forEachIndexed { idx, node ->
-        val center = posById[node.noteId] ?: return@forEachIndexed
+    // Draw non-selected nodes first, then selected node on top so its aura & label always stay unobstructed
+    val drawOrder = tree.nodes.sortedBy { if (it.noteId == selectedNodeId) 2 else if (it.depth == 0) 1 else 0 }
+
+    drawOrder.forEach { node ->
+        val center = posById[node.noteId] ?: return@forEach
         val isRoot = node.depth == 0
         val isSelected = node.noteId == selectedNodeId
-        val baseR = (if (isRoot) 34f else if (node.depth == 1) 24f else 19f) * zoom
-        val radius = if (isSelected) baseR * 1.14f else baseR
+        val baseR = (if (isRoot) 36f else if (node.depth == 1) 25f else 20f) * zoom
+        val radius = if (isSelected) baseR * 1.12f else baseR
 
-        val rarityColor = when {
-            node.substantiveWords >= 300 || (isRoot && tree.stage.stageIndex >= 3) -> Color(0xFFF5C469) // Royal Gold
-            node.substantiveWords >= 140 -> Color(0xFF34D399) // Flourishing Emerald
-            node.substantiveWords >= 50 -> Color(0xFF7BE3FF) // Sapling Cyan
-            else -> Color(0xFFC08457) // Seed Bronze
+        val tier = when {
+            node.substantiveWords >= 300 || (isRoot && tree.stage.stageIndex >= 3) -> 3 // Royal Gold Mastered
+            node.substantiveWords >= 140 -> 2 // Emerald Flourishing
+            node.substantiveWords >= 50 -> 1 // Cyan Awakened
+            else -> 0 // Bronze Seed
+        }
+        val (rarityPrimary, rarityLight) = when (tier) {
+            3 -> Color(0xFFF6C863) to Color(0xFFFFF3C4)
+            2 -> Color(0xFF34D399) to Color(0xFFA7F3D0)
+            1 -> Color(0xFF56E3FF) to Color(0xFFCFFAFE)
+            else -> Color(0xFFD08B5B) to Color(0xFFFED7AA)
         }
 
-        // Awakening shockwave ring on selected node
-        if (isSelected) {
-            val waveScale = if (reduceMotion) 1.45f else 1.35f + 0.35f * ((sin(shimmer * 2f) + 1f) * 0.5f)
-            drawCircle(rarityColor.copy(alpha = 0.38f), radius = radius * waveScale, center = center, style = Stroke(width = 2.6f))
-        }
-
-        // Soft aura glow
+        // Volumetric outer glow aura
         drawCircle(
-            brush = Brush.radialGradient(listOf(rarityColor.copy(alpha = 0.42f), Color.Transparent), center, radius * 1.9f),
-            radius = radius * 1.9f,
+            brush = Brush.radialGradient(
+                colors = listOf(rarityPrimary.copy(alpha = if (isSelected) 0.52f else 0.34f), Color.Transparent),
+                center = center,
+                radius = radius * (if (isRoot) 2.25f else 1.85f),
+            ),
+            radius = radius * (if (isRoot) 2.25f else 1.85f),
             center = center,
         )
 
-        // Keystone Diamond Frame for Root Core
-        if (isRoot) {
-            val d = radius * 1.34f
-            val diamond = Path().apply {
-                moveTo(center.x, center.y - d)
-                lineTo(center.x + d, center.y)
-                lineTo(center.x, center.y + d)
-                lineTo(center.x - d, center.y)
-                close()
-            }
-            drawPath(diamond, color = Color(0xFF0A1428).copy(alpha = 0.85f))
-            drawPath(diamond, color = rarityColor.copy(alpha = 0.85f), style = Stroke(width = 2.8f, join = StrokeJoin.Round))
+        // Selected node dual pulsing target halo + cardinal brackets
+        if (isSelected) {
+            val pulse = if (reduceMotion) 0.5f else ((sin(shimmer * 2.2f) + 1f) * 0.5f)
+            val haloR = radius * (1.36f + 0.16f * pulse)
+            drawCircle(rarityLight.copy(alpha = 0.55f), radius = haloR, center = center, style = Stroke(width = 2.4f))
+            drawCircle(
+                rarityPrimary.copy(alpha = 0.30f),
+                radius = haloR * 1.14f,
+                center = center,
+                style = Stroke(width = 1.4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f))),
+            )
         }
 
-        // Frosted Dark Medallion Core
-        drawCircle(Color(0xFF0B1528), radius = radius, center = center)
+        // Outer Ornate Frame Geometry per depth tier
+        if (isRoot) {
+            // Rotating 8-point celestial sunburst behind Sovereign Core
+            val starburst = starPath(
+                center = center,
+                outerR = radius * 1.48f,
+                innerR = radius * 1.12f,
+                points = 8,
+                rotationRad = if (reduceMotion) 0f else shimmer * 0.14f,
+            )
+            drawPath(
+                starburst,
+                brush = Brush.radialGradient(listOf(rarityPrimary.copy(alpha = 0.38f), Color.Transparent), center, radius * 1.52f),
+            )
+            val octagon = regularPolygonPath(center, radius * 1.24f, sides = 8, startAngleDeg = 22.5f)
+            drawPath(octagon, color = Color(0xFF091224).copy(alpha = 0.92f))
+            drawPath(
+                octagon,
+                brush = Brush.linearGradient(
+                    listOf(rarityLight, rarityPrimary, rarityPrimary.copy(alpha = 0.55f), rarityLight),
+                    start = Offset(center.x - radius, center.y - radius),
+                    end = Offset(center.x + radius, center.y + radius),
+                ),
+                style = Stroke(width = 3.2f, join = StrokeJoin.Round),
+            )
+            // 4 cardinal sovereign jewel studs
+            for (cIdx in 0 until 4) {
+                val cRad = cIdx * PI / 2.0
+                val jx = center.x + (cos(cRad) * radius * 1.24f).toFloat()
+                val jy = center.y + (sin(cRad) * radius * 1.24f).toFloat()
+                drawCircle(rarityLight, radius = 3.4f * zoom, center = Offset(jx, jy))
+            }
+        } else if (node.depth == 1) {
+            // Tier-1 Major Skill: Ornate Hexagonal Socket Frame
+            val hexOuter = regularPolygonPath(center, radius * 1.16f, sides = 6, startAngleDeg = -90f)
+            drawPath(hexOuter, color = Color(0xFF0A1326).copy(alpha = 0.90f))
+            drawPath(
+                hexOuter,
+                brush = Brush.linearGradient(
+                    listOf(rarityLight.copy(alpha = 0.9f), rarityPrimary, rarityPrimary.copy(alpha = 0.45f)),
+                    start = Offset(center.x - radius, center.y - radius),
+                    end = Offset(center.x + radius, center.y + radius),
+                ),
+                style = Stroke(width = 2.6f, join = StrokeJoin.Round),
+            )
+        } else {
+            // Tier-2+ Sub-Skill: Faceted Diamond Bezel
+            val diamondOuter = regularPolygonPath(center, radius * 1.22f, sides = 4, startAngleDeg = -90f)
+            drawPath(diamondOuter, color = Color(0xFF0A1326).copy(alpha = 0.90f))
+            drawPath(
+                diamondOuter,
+                color = rarityPrimary.copy(alpha = 0.85f),
+                style = Stroke(width = 2.2f, join = StrokeJoin.Round),
+            )
+        }
 
-        // Optional circular photo medallion inside node
+        // Inner Obsidian Medallion Core
+        val innerR = radius * 0.90f
+        drawCircle(Color(0xFF070F20), radius = innerR, center = center)
+
+        // Photo Medallion OR Crystalline RPG Core + Vector Sigil
         val imgUri = node.imageUri
         val bmp = if (!imgUri.isNullOrBlank()) bitmaps["${node.noteId}|$imgUri"] else null
         if (bmp != null) {
             val clipCircle = Path().apply {
-                addOval(Rect(center.x - radius + 3f, center.y - radius + 3f, center.x + radius - 3f, center.y + radius - 3f))
+                addOval(Rect(center.x - innerR + 2f, center.y - innerR + 2f, center.x + innerR - 2f, center.y + innerR - 2f))
             }
             clipPath(clipCircle) {
-                val side = ((radius - 3f) * 2f).roundToInt().coerceAtLeast(1)
+                val side = ((innerR - 2f) * 2f).roundToInt().coerceAtLeast(1)
                 drawImage(
                     image = bmp,
-                    dstOffset = IntOffset((center.x - radius + 3f).roundToInt(), (center.y - radius + 3f).roundToInt()),
+                    dstOffset = IntOffset((center.x - innerR + 2f).roundToInt(), (center.y - innerR + 2f).roundToInt()),
                     dstSize = IntSize(side, side),
                 )
             }
         } else {
+            // Deep faceted crystalline gradient core
             drawCircle(
-                brush = Brush.radialGradient(listOf(rarityColor.copy(alpha = 0.38f), Color(0xFF081020)), center, radius),
-                radius = radius - 3f,
+                brush = Brush.radialGradient(
+                    colors = listOf(rarityPrimary.copy(alpha = 0.42f), Color(0xFF101C36), Color(0xFF050A16)),
+                    center = Offset(center.x - innerR * 0.25f, center.y - innerR * 0.25f),
+                    radius = innerR * 1.25f,
+                ),
+                radius = innerR - 1.5f,
                 center = center,
             )
+            // Top-left glass specular crescent
+            drawArc(
+                color = Color.White.copy(alpha = 0.34f),
+                startAngle = 205f,
+                sweepAngle = 70f,
+                useCenter = false,
+                topLeft = Offset(center.x - innerR * 0.78f, center.y - innerR * 0.78f),
+                size = Size(innerR * 1.56f, innerR * 1.56f),
+                style = Stroke(width = 2.2f, cap = StrokeCap.Round),
+            )
+            // Crisp Vector RPG Skill Sigil
+            drawRpgNodeSigil(center, innerR, rarityPrimary, isRoot, tier)
         }
 
-        // Double Concentric Metallic-Glass Ring + Word Progress Arc
-        drawCircle(rarityColor.copy(alpha = 0.36f), radius = radius, center = center, style = Stroke(width = 3.2f))
-        val progressSweep = ((node.substantiveWords.toFloat() / 300f).coerceIn(0.08f, 1f)) * 360f
+        // XP / Word Mastery Progress Arc with glowing tip gem
+        val progressRatio = (node.substantiveWords.toFloat() / 300f).coerceIn(0.08f, 1f)
+        val arcR = radius * 1.01f
+        drawCircle(rarityPrimary.copy(alpha = 0.22f), radius = arcR, center = center, style = Stroke(width = 2.4f))
         drawArc(
-            color = rarityColor,
+            brush = Brush.sweepGradient(listOf(rarityPrimary, rarityLight, rarityPrimary), center = center),
             startAngle = -90f,
-            sweepAngle = progressSweep,
+            sweepAngle = progressRatio * 360f,
             useCenter = false,
-            topLeft = Offset(center.x - radius - 4f, center.y - radius - 4f),
-            size = Size((radius + 4f) * 2f, (radius + 4f) * 2f),
-            style = Stroke(width = 3.4f, cap = StrokeCap.Round),
+            topLeft = Offset(center.x - arcR, center.y - arcR),
+            size = Size(arcR * 2f, arcR * 2f),
+            style = Stroke(width = 3.2f, cap = StrokeCap.Round),
+        )
+        // Tip spark on progress arc
+        val tipRad = Math.toRadians((-90f + progressRatio * 360f).toDouble())
+        drawCircle(
+            color = Color.White,
+            radius = 2.8f * zoom,
+            center = Offset(center.x + (cos(tipRad) * arcR).toFloat(), center.y + (sin(tipRad) * arcR).toFloat()),
         )
 
-        // Crisp Arabic Label
-        labelPaint.color = if (isSelected) Color(0xFFFEF08A).toArgb() else Color(0xFFF1F5F9).toArgb()
-        labelPaint.textSize = (if (isRoot) 28f else 23f) * zoom.coerceIn(0.85f, 1.3f)
-        drawContext.canvas.nativeCanvas.drawText(
-            node.displayTitle.take(18),
-            center.x,
-            center.y + radius + 28f * zoom.coerceIn(0.85f, 1.2f),
-            labelPaint,
+        // Mastery Rank Pips (1..3 golden pips perched cleanly at the top edge of unlocked nodes)
+        if (tier >= 1) {
+            val pipGap = 7.5f * zoom
+            val pipY = center.y - radius * (if (isRoot) 1.38f else 1.28f)
+            for (p in 0 until tier) {
+                val px = center.x + (p - (tier - 1) / 2f) * pipGap
+                drawCircle(rarityPrimary.copy(alpha = 0.45f), radius = 4.2f * zoom, center = Offset(px, pipY))
+                drawCircle(rarityLight, radius = 2.2f * zoom, center = Offset(px, pipY))
+            }
+        }
+
+        // Anti-collision Frosted Glass Nameplate Pill:
+        // If this node has child nodes positioned below it, anchor pill ABOVE the medallion so it never collides with children or conduits!
+        val childPositions = secondaryByParent[node.noteId].orEmpty().mapNotNull { posById[it.noteId] }
+        val hasChildBelow = !isRoot && childPositions.any { it.y > center.y + 4f }
+        val pillApproxH = (if (isRoot) 38f else 32f) * zoom.coerceIn(0.85f, 1.2f)
+        val labelTopY = if (hasChildBelow) {
+            center.y - radius * 1.30f - pillApproxH - 6f * zoom
+        } else {
+            center.y + radius * (if (isRoot) 1.32f else 1.24f) + 6f * zoom
+        }
+        drawFrostedNodeLabelPill(
+            text = node.displayTitle,
+            anchorCenterX = center.x,
+            topY = labelTopY,
+            accentColor = rarityPrimary,
+            isSelected = isSelected,
+            isRoot = isRoot,
+            labelPaint = labelPaint,
+            zoom = zoom,
         )
 
-        hits += RenderedTreeNodeHit(node = node, center = center, radius = radius, accentColor = rarityColor)
+        hits += RenderedTreeNodeHit(
+            node = node,
+            center = center,
+            radius = radius * 1.15f,
+            accentColor = rarityPrimary,
+            depthZ = if (isSelected) 3f else if (isRoot) 2f else 1f,
+        )
     }
 
-    // 3. Compact Translucent Constellation Minimap when zoomed in
+    // 5. Sleek Translucent Constellation Minimap when zoomed in
     if (zoom > 1.15f && hits.isNotEmpty()) {
-        val mapW = 112f
+        val mapW = 114f
         val mapH = 74f
         val mapTopLeft = Offset(16f, 16f)
         drawRoundRect(
-            color = Color(0xAA071022),
+            color = Color(0xCC060D1E),
             topLeft = mapTopLeft,
             size = Size(mapW, mapH),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f, 14f),
+            cornerRadius = CornerRadius(14f, 14f),
         )
         drawRoundRect(
-            color = Color(0x557BE3FF),
+            color = Color(0x667BE3FF),
             topLeft = mapTopLeft,
             size = Size(mapW, mapH),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(14f, 14f),
+            cornerRadius = CornerRadius(14f, 14f),
             style = Stroke(width = 1.5f),
         )
         hits.forEach { hit ->
-            val mx = mapTopLeft.x + (hit.center.x / w.coerceAtLeast(1f)).coerceIn(0.05f, 0.95f) * mapW
+            val mx = mapTopLeft.x + (hit.center.x / w.coerceAtLeast(1f)).coerceIn(0.06f, 0.94f) * mapW
             val my = mapTopLeft.y + (hit.center.y / h.coerceAtLeast(1f)).coerceIn(0.08f, 0.92f) * mapH
-            drawCircle(hit.accentColor, radius = if (hit.node.depth == 0) 4f else 2.6f, center = Offset(mx, my))
+            drawCircle(hit.accentColor, radius = if (hit.node.depth == 0) 4.2f else 2.6f, center = Offset(mx, my))
         }
     }
 
     return hits
+}
+
+private fun DrawScope.drawTaperedOrganicTrunk(
+    sp0: Offset,
+    sp1: Offset,
+    sp2: Offset,
+    sp3: Offset,
+    baseHalfW: Float,
+    topHalfW: Float,
+    barkDark: Color,
+    barkMid: Color,
+    barkRim: Color,
+) {
+    val samples = 24
+    val leftPts = ArrayList<Offset>(samples + 1)
+    val rightPts = ArrayList<Offset>(samples + 1)
+    for (i in 0..samples) {
+        val t = i / samples.toFloat()
+        val pt = cubicBezierPoint(sp0, sp1, sp2, sp3, t)
+        val tan = cubicBezierTangent(sp0, sp1, sp2, sp3, t)
+        val len = hypot(tan.x, tan.y).coerceAtLeast(1f)
+        val nx = -tan.y / len
+        val ny = tan.x / len
+        // Flared root base tapering smoothly toward the crown
+        val flare = if (t < 0.2f) (1f - t / 0.2f) * baseHalfW * 0.48f else 0f
+        val halfW = (baseHalfW * (1f - t) + topHalfW * t) + flare
+        leftPts.add(Offset(pt.x + nx * halfW, pt.y + ny * halfW))
+        rightPts.add(Offset(pt.x - nx * halfW, pt.y - ny * halfW))
+    }
+    val trunkPath = Path().apply {
+        moveTo(leftPts.first().x, leftPts.first().y)
+        for (i in 1 until leftPts.size) lineTo(leftPts[i].x, leftPts[i].y)
+        for (i in rightPts.lastIndex downTo 0) lineTo(rightPts[i].x, rightPts[i].y)
+        close()
+    }
+    drawPath(
+        path = trunkPath,
+        brush = Brush.horizontalGradient(
+            colors = listOf(barkRim, barkMid, barkDark),
+            startX = sp0.x - baseHalfW * 1.5f,
+            endX = sp0.x + baseHalfW * 1.5f,
+        ),
+    )
+    // Moonlight highlight ridge along left edge of trunk
+    val rimPath = Path().apply {
+        moveTo(leftPts.first().x, leftPts.first().y)
+        for (i in 1 until leftPts.size) lineTo(leftPts[i].x, leftPts[i].y)
+    }
+    drawPath(
+        path = rimPath,
+        color = barkRim.copy(alpha = 0.55f),
+        style = Stroke(width = 2.0f, cap = StrokeCap.Round),
+    )
 }
 
 private fun DrawScope.drawOrganicTree(
@@ -685,27 +1208,49 @@ private fun DrawScope.drawOrganicTree(
     val w = size.width
     val h = size.height
     val cx = w / 2f
-    val groundY = h * 0.87f
+    val groundY = h * 0.86f
     val hits = mutableListOf<RenderedTreeNodeHit>()
 
-    // Glowing soil horizon mound
-    val moundCenter = toScreen(Offset(cx, groundY + 14f))
-    drawOval(
+    val canopyPrimary = when (tree.stage) {
+        IdeaTreeStage.BLOOMING_GOLD -> Color(0xFFFFD166)
+        IdeaTreeStage.BLOOMING_SILVER -> Color(0xFFF472B6)
+        else -> Color(0xFF34D399)
+    }
+    val canopySecondary = when (tree.stage) {
+        IdeaTreeStage.BLOOMING_GOLD -> Color(0xFFF59E0B)
+        IdeaTreeStage.BLOOMING_SILVER -> Color(0xFFC084FC)
+        else -> Color(0xFF2DD4BF)
+    }
+
+    // Soft moonlight halo behind tree canopy
+    val moonCenter = toScreen(Offset(cx, h * 0.34f))
+    drawCircle(
         brush = Brush.radialGradient(
-            colors = listOf(Color(0xFF285950), Color(0xFF10252C), Color.Transparent),
-            center = moundCenter,
-            radius = w * 0.48f * zoom,
+            colors = listOf(canopyPrimary.copy(alpha = 0.16f), canopySecondary.copy(alpha = 0.08f), Color.Transparent),
+            center = moonCenter,
+            radius = w * 0.44f * zoom,
         ),
-        topLeft = Offset(moundCenter.x - w * 0.44f * zoom, moundCenter.y - h * 0.09f * zoom),
-        size = Size(w * 0.88f * zoom, h * 0.20f * zoom),
+        radius = w * 0.44f * zoom,
+        center = moonCenter,
     )
 
-    // Exact cubic Bézier trunk control points (tall, graceful, much larger!)
-    val trunkHeight = h * (0.34f + animGrowth * 0.40f)
-    val swayPx = sway * 5.5f * animGrowth
+    // Layered rolling twilight hill mound
+    val moundCenter = toScreen(Offset(cx, groundY + 18f))
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(Color(0xFF1F544C), Color(0xFF0E262E), Color.Transparent),
+            center = moundCenter,
+            radius = w * 0.50f * zoom,
+        ),
+        topLeft = Offset(moundCenter.x - w * 0.48f * zoom, moundCenter.y - h * 0.10f * zoom),
+        size = Size(w * 0.96f * zoom, h * 0.22f * zoom),
+    )
+
+    val trunkHeight = h * (0.34f + animGrowth * 0.39f)
+    val swayPx = sway * 5.2f * animGrowth
     val p0 = Offset(cx, groundY)
-    val p1 = Offset(cx - w * 0.025f, groundY - trunkHeight * 0.35f)
-    val p2 = Offset(cx + swayPx * 0.6f + w * 0.02f, groundY - trunkHeight * 0.72f)
+    val p1 = Offset(cx - w * 0.022f, groundY - trunkHeight * 0.36f)
+    val p2 = Offset(cx + swayPx * 0.6f + w * 0.018f, groundY - trunkHeight * 0.72f)
     val p3 = Offset(cx + swayPx, groundY - trunkHeight)
 
     val sp0 = toScreen(p0)
@@ -713,130 +1258,116 @@ private fun DrawScope.drawOrganicTree(
     val sp2 = toScreen(p2)
     val sp3 = toScreen(p3)
 
-    // Subtle glowing roots anchored under ground
+    // Luminous underground root tendrils
     for (r in -2..2) {
         if (r == 0) continue
-        val rootEnd = toScreen(Offset(cx + r * w * 0.095f, groundY + h * (0.045f + (2 - kotlin.math.abs(r)) * 0.015f)))
-        val rootCtrl = toScreen(Offset(cx + r * w * 0.04f, groundY + h * 0.02f))
+        val rootEnd = toScreen(Offset(cx + r * w * 0.095f, groundY + h * (0.045f + (2 - kotlin.math.abs(r)) * 0.014f)))
+        val rootCtrl = toScreen(Offset(cx + r * w * 0.042f, groundY + h * 0.018f))
         val rootPath = Path().apply {
             moveTo(sp0.x, sp0.y)
             quadraticTo(rootCtrl.x, rootCtrl.y, rootEnd.x, rootEnd.y)
         }
-        drawPath(
-            rootPath,
-            color = Color(0xFF5CD6C0).copy(alpha = 0.26f),
-            style = Stroke(width = (3.5f * zoom), cap = StrokeCap.Round),
+        drawPath(rootPath, color = canopySecondary.copy(alpha = 0.14f), style = Stroke(width = 7f * zoom, cap = StrokeCap.Round))
+        drawPath(rootPath, color = canopySecondary.copy(alpha = 0.42f), style = Stroke(width = 2.6f * zoom, cap = StrokeCap.Round))
+    }
+
+    // Lush layered translucent canopy foliage clouds behind trunk crown
+    val crownCenter = sp3
+    val canopyR = w * (0.20f + animGrowth * 0.14f) * zoom
+    val foliageOffsets = listOf(
+        Offset(0f, -canopyR * 0.16f) to 1.0f,
+        Offset(-canopyR * 0.62f, canopyR * 0.14f) to 0.76f,
+        Offset(canopyR * 0.62f, canopyR * 0.12f) to 0.76f,
+        Offset(-canopyR * 0.34f, -canopyR * 0.44f) to 0.68f,
+        Offset(canopyR * 0.36f, -canopyR * 0.42f) to 0.66f,
+    )
+    foliageOffsets.forEachIndexed { fIdx, (off, scale) ->
+        val fc = Offset(crownCenter.x + off.x, crownCenter.y + off.y)
+        val fr = canopyR * scale
+        val col = if (fIdx % 2 == 0) canopyPrimary else canopySecondary
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(col.copy(alpha = 0.24f), col.copy(alpha = 0.09f), Color.Transparent),
+                center = fc,
+                radius = fr,
+            ),
+            radius = fr,
+            center = fc,
         )
     }
 
-    // Tapered lush organic trunk (3 layered segments so base is thick & crown tapers naturally!)
-    val trunkBaseColor = if (tree.stage == IdeaTreeStage.BLOOMING_GOLD) Color(0xFFF2B84B) else Color(0xFF9C764C)
-    val trunkHighlight = if (tree.stage == IdeaTreeStage.BLOOMING_GOLD) Color(0xFFFFE599) else Color(0xFFC8A070)
-    val steps = 18
-    for (i in 0 until steps) {
-        val t0 = i / steps.toFloat()
-        val t1 = (i + 1) / steps.toFloat()
-        val a = cubicBezierPoint(sp0, sp1, sp2, sp3, t0)
-        val b = cubicBezierPoint(sp0, sp1, sp2, sp3, t1)
-        val width = ((22f - t0 * 14f) * (0.65f + animGrowth * 0.35f) * zoom).coerceAtLeast(3.5f)
-        drawLine(
-            brush = Brush.linearGradient(listOf(trunkBaseColor, trunkHighlight), start = a, end = b),
-            start = a,
-            end = b,
-            strokeWidth = width,
-            cap = StrokeCap.Round,
-        )
-    }
+    // Smooth tapered filled organic trunk polygon with bark shading & rim light
+    val isGold = tree.stage == IdeaTreeStage.BLOOMING_GOLD
+    drawTaperedOrganicTrunk(
+        sp0 = sp0,
+        sp1 = sp1,
+        sp2 = sp2,
+        sp3 = sp3,
+        baseHalfW = (13.5f * (0.72f + animGrowth * 0.28f) * zoom).coerceAtLeast(6f),
+        topHalfW = (4.2f * zoom).coerceAtLeast(2.2f),
+        barkDark = if (isGold) Color(0xFFB47824) else Color(0xFF4E3829),
+        barkMid = if (isGold) Color(0xFFE5A93B) else Color(0xFF7D5C43),
+        barkRim = if (isGold) Color(0xFFFFE599) else Color(0xFFC59F7B),
+    )
 
-    // Build parent -> children map for unlimited multi-tier organic branching!
     val rootNode = tree.nodes.firstOrNull { it.noteId == tree.rootNoteId } ?: tree.nodes.firstOrNull()
     val childrenByParent = tree.nodes.filter { it.noteId != rootNode?.noteId }.groupBy { it.parentNoteId ?: rootNode?.noteId }
     val posByNoteId = mutableMapOf<String, Offset>()
 
-    // Crown ambient foliage halo behind branches
-    val crownCenter = sp3
-    val canopyRadius = w * (0.24f + animGrowth * 0.16f) * zoom
-    val canopyPrimary = when (tree.stage) {
-        IdeaTreeStage.BLOOMING_GOLD -> Color(0xFFFFD166)
-        IdeaTreeStage.BLOOMING_SILVER -> Color(0xFFF472B6)
-        else -> Color(0xFF34D399)
-    }
-    drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(canopyPrimary.copy(alpha = 0.22f), Color(0xFF5CD6C0).copy(alpha = 0.08f), Color.Transparent),
-            center = crownCenter,
-            radius = canopyRadius * 1.45f,
-        ),
-        radius = canopyRadius * 1.45f,
-        center = crownCenter,
-    )
-
-    // Root node sits gracefully at trunk base (or custom dragged position)
     if (rootNode != null) {
         val rpx = rootNode.posX
         val rpy = rootNode.posY
-        val rawRoot = if (rpx != null && rpy != null) {
-            Offset(rpx * w, rpy * h)
-        } else {
-            Offset(cx, groundY - 8f)
-        }
-        val rootScreen = if (draggingNodeId == rootNode.noteId && dragPreviewPos != null) dragPreviewPos else toScreen(rawRoot)
-        posByNoteId[rootNode.noteId] = rootScreen
+        val rawRoot = if (rpx != null && rpy != null) Offset(rpx * w, rpy * h) else Offset(cx, groundY - 12f)
+        posByNoteId[rootNode.noteId] = if (draggingNodeId == rootNode.noteId && dragPreviewPos != null) dragPreviewPos else toScreen(rawRoot)
     }
 
-    // Primary branches (depth 1) anchored EXACTLY onto trunk Bézier curve B(t)!
     val primaries = childrenByParent[rootNode?.noteId].orEmpty()
     val pCount = primaries.size
     primaries.forEachIndexed { idx, branch ->
         val slot = if (branch.slotIndex in 0..3) branch.slotIndex else idx
         val side = when (branch.slotIndex) {
-            0 -> -1f // Left
-            1 -> 1f  // Right
-            2 -> 0f  // Top Crown
+            0 -> -1f
+            1 -> 1f
+            2 -> 0f
             else -> if (idx % 2 == 0) -1f else 1f
         }
-        val tierFraction = if (pCount <= 1) 0.72f else (0.38f + (idx.toFloat() / pCount.toFloat()) * 0.56f).coerceIn(0.36f, 0.96f)
+        val tierFraction = if (pCount <= 1) 0.72f else (0.40f + (idx.toFloat() / pCount.toFloat()) * 0.54f).coerceIn(0.38f, 0.96f)
         val anchorOnTrunk = cubicBezierPoint(sp0, sp1, sp2, sp3, tierFraction)
 
         val defaultRaw = if (side == 0f) {
-            Offset(cx + swayPx, groundY - trunkHeight - h * 0.13f)
+            Offset(cx + swayPx, groundY - trunkHeight - h * 0.11f)
         } else {
-            val spreadX = side * w * (0.23f + (idx % 3) * 0.085f)
-            val liftY = h * (0.11f + (idx / 2) * 0.045f)
+            val spreadX = side * w * (0.21f + (idx % 3) * 0.065f)
+            val liftY = h * (0.10f + (idx / 2) * 0.055f)
             val baseRaw = cubicBezierPoint(p0, p1, p2, p3, tierFraction)
-            Offset((baseRaw.x + spreadX).coerceIn(w * 0.10f, w * 0.90f), (baseRaw.y - liftY).coerceIn(h * 0.12f, groundY - 40f))
+            Offset((baseRaw.x + spreadX).coerceIn(w * 0.17f, w * 0.83f), (baseRaw.y - liftY).coerceIn(h * 0.14f, groundY - 50f))
         }
         val bpx = branch.posX
         val bpy = branch.posY
-        val chosenRaw = if (bpx != null && bpy != null) {
-            Offset(bpx * w, bpy * h)
-        } else {
-            defaultRaw
-        }
+        val chosenRaw = if (bpx != null && bpy != null) Offset(bpx * w, bpy * h) else defaultRaw
         val tipScreen = if (draggingNodeId == branch.noteId && dragPreviewPos != null) dragPreviewPos else toScreen(chosenRaw)
         posByNoteId[branch.noteId] = tipScreen
 
         val accent = TREE_NODE_PALETTE[slot % TREE_NODE_PALETTE.size]
-        val ctrl1 = Offset(anchorOnTrunk.x + (tipScreen.x - anchorOnTrunk.x) * 0.35f, anchorOnTrunk.y - 14f * zoom)
-        val ctrl2 = Offset(anchorOnTrunk.x + (tipScreen.x - anchorOnTrunk.x) * 0.72f, tipScreen.y + 18f * zoom)
+        val ctrl1 = Offset(anchorOnTrunk.x + (tipScreen.x - anchorOnTrunk.x) * 0.35f, anchorOnTrunk.y - 16f * zoom)
+        val ctrl2 = Offset(anchorOnTrunk.x + (tipScreen.x - anchorOnTrunk.x) * 0.72f, tipScreen.y + 16f * zoom)
         val branchPath = Path().apply {
             moveTo(anchorOnTrunk.x, anchorOnTrunk.y)
             cubicTo(ctrl1.x, ctrl1.y, ctrl2.x, ctrl2.y, tipScreen.x, tipScreen.y)
         }
+        // Soft bioluminescent aura along branch
+        drawPath(branchPath, color = accent.copy(alpha = 0.22f), style = Stroke(width = (12f * zoom).coerceAtLeast(5f), cap = StrokeCap.Round))
         drawPath(
             branchPath,
-            brush = Brush.linearGradient(listOf(trunkBaseColor, accent), start = anchorOnTrunk, end = tipScreen),
-            style = Stroke(width = (7.5f * zoom).coerceAtLeast(3f), cap = StrokeCap.Round),
+            brush = Brush.linearGradient(listOf(if (isGold) Color(0xFFE5A93B) else Color(0xFF9C7654), accent), start = anchorOnTrunk, end = tipScreen),
+            style = Stroke(width = (6.2f * zoom).coerceAtLeast(2.8f), cap = StrokeCap.Round),
         )
-
-        // Lush foliage cluster around branch tip
         drawCircle(
-            brush = Brush.radialGradient(listOf(accent.copy(alpha = 0.28f), Color.Transparent), center = tipScreen, radius = 38f * zoom),
-            radius = 38f * zoom,
+            brush = Brush.radialGradient(listOf(accent.copy(alpha = 0.32f), Color.Transparent), center = tipScreen, radius = 42f * zoom),
+            radius = 42f * zoom,
             center = tipScreen,
         )
 
-        // Draw Depth 2+ sub-branches recursively from this branch tip!
         drawSubBranchesRecursive(
             parentId = branch.noteId,
             parentPos = tipScreen,
@@ -854,40 +1385,38 @@ private fun DrawScope.drawOrganicTree(
         )
     }
 
-    // If tree has no branches yet, draw 2 delicate sprouting guide shoots attached accurately to trunk!
     if (primaries.isEmpty()) {
-        listOf(-1f to 0.65f, 1f to 0.78f).forEach { (dir, t) ->
+        listOf(-1f to 0.66f, 1f to 0.78f).forEach { (dir, t) ->
             val anchor = cubicBezierPoint(sp0, sp1, sp2, sp3, t)
-            val tip = Offset(anchor.x + dir * w * 0.16f * zoom, anchor.y - h * 0.08f * zoom)
+            val tip = Offset(anchor.x + dir * w * 0.17f * zoom, anchor.y - h * 0.085f * zoom)
             val shoot = Path().apply {
                 moveTo(anchor.x, anchor.y)
                 quadraticTo(anchor.x + dir * 24f * zoom, anchor.y - 6f * zoom, tip.x, tip.y)
             }
-            drawPath(shoot, Color(0xFF5CD6C0).copy(alpha = 0.45f), style = Stroke(width = 3.5f * zoom, cap = StrokeCap.Round))
-            drawCircle(Color(0xFF5CD6C0).copy(alpha = 0.28f), radius = 14f * zoom, center = tip)
-            drawCircle(Color(0xFF5CD6C0), radius = 6.5f * zoom, center = tip)
+            drawPath(shoot, canopySecondary.copy(alpha = 0.55f), style = Stroke(width = 3.8f * zoom, cap = StrokeCap.Round))
+            drawCircle(canopyPrimary.copy(alpha = 0.28f), radius = 16f * zoom, center = tip)
+            drawCircle(canopyPrimary, radius = 6.2f * zoom, center = tip)
         }
     }
 
-    // Blooming celebratory fireflies
-    if (tree.stage.stageIndex >= 2) {
-        val count = if (tree.stage.stageIndex >= 3) 18 else 8
-        for (p in 0 until count) {
-            val ang = shimmer + p * 0.48f
-            val px = crownCenter.x + cos(ang) * (w * 0.34f * zoom * ((p % 4 + 1) / 4f))
-            val py = crownCenter.y + 12f + sin(ang * 1.25f) * (h * 0.24f * zoom)
-            val col = if (tree.stage == IdeaTreeStage.BLOOMING_GOLD) Color(0xFFFFE599) else Color(0xFF9CEBFF)
-            drawCircle(col.copy(alpha = 0.68f), radius = (2.8f + (p % 3)) * zoom, center = Offset(px, py))
-        }
+    // Bioluminescent drifting fireflies & petals
+    val fireflyCount = if (tree.stage.stageIndex >= 3) 20 else if (tree.stage.stageIndex >= 2) 12 else 6
+    for (p in 0 until fireflyCount) {
+        val ang = shimmer + p * 0.52f
+        val px = crownCenter.x + cos(ang) * (w * 0.34f * zoom * ((p % 4 + 1) / 4f))
+        val py = crownCenter.y + 10f + sin(ang * 1.25f) * (h * 0.24f * zoom)
+        val col = if (isGold) Color(0xFFFFE599) else if (p % 2 == 0) canopyPrimary else Color(0xFF9CEBFF)
+        drawCircle(col.copy(alpha = 0.24f), radius = (7f + (p % 3) * 2f) * zoom, center = Offset(px, py))
+        drawCircle(Color.White.copy(alpha = 0.82f), radius = (2.2f + (p % 2)) * zoom, center = Offset(px, py))
     }
 
-    // Draw all nodes (medallion image OR glowing glass orb + title label)
-    tree.nodes.forEachIndexed { idx, node ->
+    val orderedNodes = tree.nodes.sortedBy { if (it.noteId == selectedNodeId) 2 else if (it.noteId == tree.rootNoteId) 1 else 0 }
+    orderedNodes.forEachIndexed { idx, node ->
         val center = posByNoteId[node.noteId] ?: return@forEachIndexed
         val isRoot = node.noteId == tree.rootNoteId
         val isSelected = node.noteId == selectedNodeId
         val accent = if (isRoot) {
-            if (tree.stage == IdeaTreeStage.BLOOMING_GOLD) Color(0xFFFFD166) else Color(0xFF7BE3FF)
+            if (isGold) Color(0xFFFFD166) else Color(0xFF56E3FF)
         } else {
             TREE_NODE_PALETTE[idx % TREE_NODE_PALETTE.size]
         }
@@ -898,10 +1427,12 @@ private fun DrawScope.drawOrganicTree(
             radius = radius,
             accent = accent,
             isSelected = isSelected,
+            isRoot = isRoot,
             bitmap = node.imageUri?.let { bitmaps["${node.noteId}|$it"] },
             labelPaint = labelPaint,
+            zoom = zoom,
         )
-        hits.add(RenderedTreeNodeHit(node, center, radius, accent, depthZ = if (isSelected) 2f else 1f))
+        hits.add(RenderedTreeNodeHit(node, center, radius, accent, depthZ = if (isSelected) 3f else if (isRoot) 2f else 1f))
     }
     return hits
 }
@@ -925,7 +1456,7 @@ private fun DrawScope.drawSubBranchesRecursive(
     val kids = childrenByParent[parentId].orEmpty()
     kids.forEachIndexed { idx, child ->
         val angleSpread = (-0.85f + (idx.toFloat() / kids.size.coerceAtLeast(1).toFloat()) * 1.7f)
-        val dist = (64f - depth * 6f).coerceAtLeast(38f) * zoom
+        val dist = (68f - depth * 6f).coerceAtLeast(40f) * zoom
         val defaultPos = Offset(
             (parentPos.x + (parentSide * 0.45f + sin(angleSpread)) * dist).coerceIn(32f, w - 32f),
             (parentPos.y - (0.75f + cos(angleSpread) * 0.35f) * dist).coerceIn(32f, h - 48f),
@@ -949,8 +1480,8 @@ private fun DrawScope.drawSubBranchesRecursive(
         }
         drawPath(
             subPath,
-            color = accent.copy(alpha = 0.72f),
-            style = Stroke(width = (4.2f - depth * 0.5f).coerceAtLeast(2f) * zoom, cap = StrokeCap.Round),
+            color = accent.copy(alpha = 0.74f),
+            style = Stroke(width = (4.0f - depth * 0.5f).coerceAtLeast(2f) * zoom, cap = StrokeCap.Round),
         )
         drawSubBranchesRecursive(
             parentId = child.noteId,
@@ -990,20 +1521,18 @@ private fun DrawScope.drawPieSunburstTree(
     val primaries = tree.nodes.filter { it.depth == 1 }
     val subByParent = tree.nodes.filter { it.depth >= 2 }.groupBy { it.parentNoteId }
 
-    // Outer glass radar rings
-    drawCircle(Color.White.copy(alpha = 0.08f), radius = maxR * 1.04f, center = center, style = Stroke(width = 1.4f))
-    drawCircle(Color.White.copy(alpha = 0.06f), radius = maxR * 0.68f, center = center, style = Stroke(width = 1.2f))
+    drawCircle(Color.White.copy(alpha = 0.10f), radius = maxR * 1.05f, center = center, style = Stroke(width = 1.4f))
+    drawCircle(Color.White.copy(alpha = 0.07f), radius = maxR * 0.68f, center = center, style = Stroke(width = 1.2f))
 
     val innerR = maxR * 0.30f
     val midR = maxR * 0.70f
     val outerR = maxR * 0.98f
 
     if (primaries.isEmpty()) {
-        // Draw clean glowing pie halo when only root exists
         drawArc(
-            brush = Brush.sweepGradient(listOf(Color(0xFF7BE3FF), Color(0xFFF5C469), Color(0xFFA882FF), Color(0xFF7BE3FF)), center = center),
+            brush = Brush.sweepGradient(listOf(Color(0xFF56E3FF), Color(0xFFF6C863), Color(0xFFB388FF), Color(0xFF56E3FF)), center = center),
             startAngle = -90f,
-            sweepAngle = (tree.overallProgress.coerceAtLeast(0.12f) * 360f),
+            sweepAngle = (tree.overallProgress.coerceAtLeast(0.14f) * 360f),
             useCenter = false,
             topLeft = Offset(center.x - midR, center.y - midR),
             size = Size(midR * 2f, midR * 2f),
@@ -1022,7 +1551,7 @@ private fun DrawScope.drawPieSunburstTree(
             val strokeW = (midR - innerR) * (if (selected) 0.98f else 0.88f)
 
             drawArc(
-                color = accent.copy(alpha = if (selected) 0.50f else 0.28f),
+                color = accent.copy(alpha = if (selected) 0.52f else 0.30f),
                 startAngle = startDeg + wedgeGap / 2f,
                 sweepAngle = (sweep - wedgeGap).coerceAtLeast(4f),
                 useCenter = false,
@@ -1030,9 +1559,8 @@ private fun DrawScope.drawPieSunburstTree(
                 size = Size(arcR * 2f, arcR * 2f),
                 style = Stroke(width = strokeW, cap = StrokeCap.Butt),
             )
-            // Specular outer rim of slice
             drawArc(
-                color = accent.copy(alpha = if (selected) 0.95f else 0.65f),
+                color = accent.copy(alpha = if (selected) 0.95f else 0.68f),
                 startAngle = startDeg + wedgeGap / 2f,
                 sweepAngle = (sweep - wedgeGap).coerceAtLeast(4f),
                 useCenter = false,
@@ -1057,12 +1585,13 @@ private fun DrawScope.drawPieSunburstTree(
                 radius = nodeR,
                 accent = accent,
                 isSelected = selected,
+                isRoot = false,
                 bitmap = branch.imageUri?.let { bitmaps["${branch.noteId}|$it"] },
                 labelPaint = labelPaint,
+                zoom = zoom,
             )
             hits.add(RenderedTreeNodeHit(branch, nodePos, nodeR, accent))
 
-            // Outer sunburst ring for sub-branches belonging to this primary slice
             val subs = subByParent[branch.noteId].orEmpty()
             if (subs.isNotEmpty()) {
                 val subSweep = (sweep - wedgeGap).coerceAtLeast(8f) / subs.size
@@ -1070,7 +1599,7 @@ private fun DrawScope.drawPieSunburstTree(
                     val subStart = startDeg + wedgeGap / 2f + sIdx * subSweep
                     val subR = (midR + outerR) * 0.5f
                     drawArc(
-                        color = accent.copy(alpha = if (sub.noteId == selectedNodeId) 0.45f else 0.20f),
+                        color = accent.copy(alpha = if (sub.noteId == selectedNodeId) 0.48f else 0.22f),
                         startAngle = subStart + 1f,
                         sweepAngle = (subSweep - 2f).coerceAtLeast(4f),
                         useCenter = false,
@@ -1093,18 +1622,18 @@ private fun DrawScope.drawPieSunburstTree(
                         radius = sr,
                         accent = accent,
                         isSelected = sub.noteId == selectedNodeId,
+                        isRoot = false,
                         bitmap = sub.imageUri?.let { bitmaps["${sub.noteId}|$it"] },
                         labelPaint = labelPaint,
+                        zoom = zoom,
                     )
                     hits.add(RenderedTreeNodeHit(sub, sPos, sr, accent))
                 }
             }
-
             startDeg += sweep
         }
     }
 
-    // Center Root Medallion
     if (root != null) {
         val rPos = if (draggingNodeId == root.noteId && dragPreviewPos != null) dragPreviewPos else center
         val rootR = (innerR * 0.78f).coerceIn(24f, 48f)
@@ -1112,12 +1641,14 @@ private fun DrawScope.drawPieSunburstTree(
             node = root,
             center = rPos,
             radius = rootR,
-            accent = Color(0xFFF5C469),
+            accent = Color(0xFFF6C863),
             isSelected = root.noteId == selectedNodeId,
+            isRoot = true,
             bitmap = root.imageUri?.let { bitmaps["${root.noteId}|$it"] },
             labelPaint = labelPaint,
+            zoom = zoom,
         )
-        hits.add(RenderedTreeNodeHit(root, rPos, rootR, Color(0xFFF5C469), depthZ = 2f))
+        hits.add(RenderedTreeNodeHit(root, rPos, rootR, Color(0xFFF6C863), depthZ = 2f))
     }
 
     return hits
@@ -1139,10 +1670,9 @@ private fun DrawScope.drawInvertedPyramidTree(
     val hits = mutableListOf<RenderedTreeNodeHit>()
 
     val topY = h * 0.10f
-    val bottomY = h * 0.88f
+    val bottomY = h * 0.87f
     val topHalfW = w * 0.43f
 
-    // Draw inverted luminous glass pyramid outer silhouette (wide top -> sharp core apex bottom)
     val pTopL = toScreen(Offset(cx - topHalfW, topY))
     val pTopR = toScreen(Offset(cx + topHalfW, topY))
     val pApex = toScreen(Offset(cx, bottomY))
@@ -1155,29 +1685,25 @@ private fun DrawScope.drawInvertedPyramidTree(
     drawPath(
         pyramidPath,
         brush = Brush.verticalGradient(
-            listOf(Color(0xFF7BE3FF).copy(alpha = 0.16f), Color(0xFFA882FF).copy(alpha = 0.12f), Color(0xFFF5C469).copy(alpha = 0.24f)),
+            listOf(Color(0xFF56E3FF).copy(alpha = 0.16f), Color(0xFFB388FF).copy(alpha = 0.13f), Color(0xFFF6C863).copy(alpha = 0.25f)),
             startY = pTopL.y,
             endY = pApex.y,
         ),
     )
     drawPath(
         pyramidPath,
-        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.48f), Color(0xFF7BE3FF).copy(alpha = 0.55f), Color(0xFFF5C469))),
+        brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.50f), Color(0xFF56E3FF).copy(alpha = 0.60f), Color(0xFFF6C863))),
         style = Stroke(width = 2.4f, join = StrokeJoin.Round),
     )
 
-    // Group nodes by depth tier: Depth 0 at bottom apex, Depth 1 in middle tier, Depth 2+ in wide top tier!
     val maxDepth = (tree.nodes.maxOfOrNull { it.depth } ?: 0).coerceAtLeast(2)
     val tiers = (0..maxDepth).map { d -> tree.nodes.filter { it.depth == d } }
 
-    // Draw horizontal translucent glass tier dividers
     for (tierIdx in 1..maxDepth) {
         val f = tierIdx.toFloat() / (maxDepth + 1).toFloat()
         val y = bottomY - (bottomY - topY) * f
         val halfW = topHalfW * f
-        val a = toScreen(Offset(cx - halfW, y))
-        val b = toScreen(Offset(cx + halfW, y))
-        drawLine(Color.White.copy(alpha = 0.20f), start = a, end = b, strokeWidth = 1.4f)
+        drawLine(Color.White.copy(alpha = 0.22f), start = toScreen(Offset(cx - halfW, y)), end = toScreen(Offset(cx + halfW, y)), strokeWidth = 1.4f)
     }
 
     val posById = mutableMapOf<String, Offset>()
@@ -1195,33 +1721,30 @@ private fun DrawScope.drawInvertedPyramidTree(
             }
             val npx = node.posX
             val npy = node.posY
-            val pos = when {
+            posById[node.noteId] = when {
                 draggingNodeId == node.noteId && dragPreviewPos != null -> dragPreviewPos
                 npx != null && npy != null -> toScreen(Offset(npx * w, npy * h))
                 else -> toScreen(Offset(xRaw, yRaw))
             }
-            posById[node.noteId] = pos
         }
     }
 
-    // Connecting luminous energy beams between child and parent
     tree.nodes.forEach { node ->
         val pId = node.parentNoteId ?: return@forEach
         val a = posById[node.noteId] ?: return@forEach
         val b = posById[pId] ?: return@forEach
         drawLine(
-            brush = Brush.linearGradient(listOf(Color(0xFF7BE3FF).copy(alpha = 0.55f), Color(0xFFF5C469).copy(alpha = 0.55f)), start = a, end = b),
+            brush = Brush.linearGradient(listOf(Color(0xFF56E3FF).copy(alpha = 0.62f), Color(0xFFF6C863).copy(alpha = 0.62f)), start = a, end = b),
             start = a,
             end = b,
-            strokeWidth = (2.4f * zoom).coerceAtLeast(1.5f),
+            strokeWidth = (2.6f * zoom).coerceAtLeast(1.6f),
         )
     }
 
-    // Draw nodes
     tree.nodes.forEachIndexed { idx, node ->
         val pos = posById[node.noteId] ?: return@forEachIndexed
         val isRoot = node.noteId == tree.rootNoteId
-        val accent = if (isRoot) Color(0xFFF5C469) else TREE_NODE_PALETTE[idx % TREE_NODE_PALETTE.size]
+        val accent = if (isRoot) Color(0xFFF6C863) else TREE_NODE_PALETTE[idx % TREE_NODE_PALETTE.size]
         val radius = ((if (isRoot) 24f else 19f) * zoom).coerceIn(13f, 38f)
         drawNodeMedallion(
             node = node,
@@ -1229,8 +1752,10 @@ private fun DrawScope.drawInvertedPyramidTree(
             radius = radius,
             accent = accent,
             isSelected = node.noteId == selectedNodeId,
+            isRoot = isRoot,
             bitmap = node.imageUri?.let { bitmaps["${node.noteId}|$it"] },
             labelPaint = labelPaint,
+            zoom = zoom,
         )
         hits.add(RenderedTreeNodeHit(node, pos, radius, accent, depthZ = if (isRoot) 2f else 1f))
     }
@@ -1257,10 +1782,9 @@ private fun DrawScope.drawSphere3DTree(
     val cosP = cos(pitch)
     val sinP = sin(pitch)
 
-    // Atmospheric holographic sphere glow & shell
     drawCircle(
         brush = Brush.radialGradient(
-            colors = listOf(Color(0xFF7BE3FF).copy(alpha = 0.24f), Color(0xFF1A3566).copy(alpha = 0.36f), Color.Transparent),
+            colors = listOf(Color(0xFF56E3FF).copy(alpha = 0.25f), Color(0xFF1A3566).copy(alpha = 0.36f), Color.Transparent),
             center = Offset(cx - sphereR * 0.22f, cy - sphereR * 0.24f),
             radius = sphereR * 1.25f,
         ),
@@ -1269,7 +1793,7 @@ private fun DrawScope.drawSphere3DTree(
     )
     drawCircle(
         brush = Brush.linearGradient(
-            listOf(Color.White.copy(alpha = 0.48f), Color(0xFF7BE3FF).copy(alpha = 0.42f), Color(0xFFA882FF).copy(alpha = 0.22f)),
+            listOf(Color.White.copy(alpha = 0.50f), Color(0xFF56E3FF).copy(alpha = 0.44f), Color(0xFFB388FF).copy(alpha = 0.24f)),
             start = Offset(cx - sphereR, cy - sphereR),
             end = Offset(cx + sphereR, cy + sphereR),
         ),
@@ -1278,7 +1802,6 @@ private fun DrawScope.drawSphere3DTree(
         style = Stroke(width = 2.2f),
     )
 
-    // Wireframe parallels & meridians
     for (latDeg in listOf(-45, 0, 45)) {
         val lat = Math.toRadians(latDeg.toDouble()).toFloat()
         val ringPath = Path()
@@ -1293,12 +1816,16 @@ private fun DrawScope.drawSphere3DTree(
             val ry = y * cosP - rz * sinP
             val px = cx + rx * sphereR
             val py = cy + ry * sphereR
-            if (!started) { ringPath.moveTo(px, py); started = true } else ringPath.lineTo(px, py)
+            if (!started) {
+                ringPath.moveTo(px, py)
+                started = true
+            } else {
+                ringPath.lineTo(px, py)
+            }
         }
-        drawPath(ringPath, Color(0xFF7BE3FF).copy(alpha = 0.14f), style = Stroke(width = 1.1f))
+        drawPath(ringPath, Color(0xFF56E3FF).copy(alpha = 0.15f), style = Stroke(width = 1.1f))
     }
 
-    // Project nodes onto Fibonacci sphere
     val n = tree.nodes.size.coerceAtLeast(1)
     val goldenAngle = (PI * (3.0 - sqrt(5.0))).toFloat()
     val projected = tree.nodes.mapIndexed { idx, node ->
@@ -1316,13 +1843,12 @@ private fun DrawScope.drawSphere3DTree(
         val scale = (0.68f + (rz + 1f) * 0.24f).coerceIn(0.58f, 1.18f)
         val sx = cx + rx * sphereR
         val sy = cy + ry * sphereR
-        val accent = if (node.noteId == tree.rootNoteId) Color(0xFFF5C469) else TREE_NODE_PALETTE[idx % TREE_NODE_PALETTE.size]
+        val accent = if (node.noteId == tree.rootNoteId) Color(0xFFF6C863) else TREE_NODE_PALETTE[idx % TREE_NODE_PALETTE.size]
         val rad = ((if (node.noteId == tree.rootNoteId) 23f else 17f) * scale * zoom).coerceIn(10f, 36f)
         RenderedTreeNodeHit(node, Offset(sx, sy), rad, accent, depthZ = rz)
     }
 
     val byId = projected.associateBy { it.node.noteId }
-    // Parent-child arcs
     projected.forEach { hit ->
         val pId = hit.node.parentNoteId ?: return@forEach
         val parent = byId[pId] ?: return@forEach
@@ -1335,7 +1861,6 @@ private fun DrawScope.drawSphere3DTree(
         drawPath(arc, hit.accentColor.copy(alpha = alpha), style = Stroke(width = 2.2f, cap = StrokeCap.Round))
     }
 
-    // Painter's algorithm depth sort (back to front!)
     val sorted = projected.sortedBy { it.depthZ }
     sorted.forEach { hit ->
         val isFront = hit.depthZ >= -0.15f
@@ -1345,8 +1870,10 @@ private fun DrawScope.drawSphere3DTree(
             radius = hit.radius,
             accent = hit.accentColor.copy(alpha = if (isFront) 1f else 0.45f),
             isSelected = hit.node.noteId == selectedNodeId,
+            isRoot = hit.node.noteId == tree.rootNoteId,
             bitmap = if (isFront) hit.node.imageUri?.let { bitmaps["${hit.node.noteId}|$it"] } else null,
             labelPaint = labelPaint,
+            zoom = zoom,
             showLabel = isFront,
         )
     }
@@ -1359,14 +1886,20 @@ private fun DrawScope.drawNodeMedallion(
     radius: Float,
     accent: Color,
     isSelected: Boolean,
+    isRoot: Boolean,
     bitmap: ImageBitmap?,
     labelPaint: Paint,
+    zoom: Float,
     showLabel: Boolean = true,
 ) {
-    // Selection or glow aura
+    // Volumetric soft bloom behind node
     drawCircle(
-        color = accent.copy(alpha = if (isSelected) 0.42f else 0.22f),
-        radius = radius * (if (isSelected) 1.72f else 1.42f),
+        brush = Brush.radialGradient(
+            colors = listOf(accent.copy(alpha = if (isSelected) 0.50f else 0.28f), Color.Transparent),
+            center = center,
+            radius = radius * (if (isSelected) 2.0f else 1.65f),
+        ),
+        radius = radius * (if (isSelected) 2.0f else 1.65f),
         center = center,
     )
 
@@ -1376,48 +1909,61 @@ private fun DrawScope.drawNodeMedallion(
             drawImage(
                 image = bitmap,
                 dstOffset = IntOffset((center.x - radius).roundToInt(), (center.y - radius).roundToInt()),
-                dstSize = IntSize((radius * 2f).roundToInt(), (radius * 2f).roundToInt()),
+                dstSize = IntSize((radius * 2f).roundToInt().coerceAtLeast(1), (radius * 2f).roundToInt().coerceAtLeast(1)),
             )
         }
-        // Specular liquid glass ring over photo
         drawCircle(
             brush = Brush.linearGradient(
-                listOf(Color.White.copy(alpha = 0.85f), accent),
+                listOf(Color.White.copy(alpha = 0.88f), accent),
                 start = Offset(center.x - radius, center.y - radius),
                 end = Offset(center.x + radius, center.y + radius),
             ),
             radius = radius,
             center = center,
-            style = Stroke(width = if (isSelected) 3.6f else 2.4f),
+            style = Stroke(width = if (isSelected) 3.4f else 2.2f),
         )
     } else {
+        // Obsidian glass orb with metallic highlight & mastery core
+        drawCircle(Color(0xFF0A1426), radius = radius, center = center)
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(Color.White.copy(alpha = 0.48f), accent, accent.copy(alpha = 0.72f)),
+                colors = listOf(Color.White.copy(alpha = 0.52f), accent.copy(alpha = 0.88f), Color(0xFF081224)),
                 center = Offset(center.x - radius * 0.28f, center.y - radius * 0.28f),
                 radius = radius * 1.25f,
             ),
-            radius = radius,
+            radius = radius - 1.5f,
             center = center,
         )
         drawCircle(
-            color = if (isSelected) Color.White else Color.White.copy(alpha = 0.55f),
+            color = if (isSelected) Color(0xFFFEF08A) else Color.White.copy(alpha = 0.62f),
             radius = radius,
             center = center,
-            style = Stroke(width = if (isSelected) 3.2f else 1.6f),
+            style = Stroke(width = if (isSelected) 3.0f else 1.8f),
         )
     }
 
+    // Subtle word-mastery progress ring around medallion
+    val progressSweep = ((node.substantiveWords.toFloat() / 300f).coerceIn(0.08f, 1f)) * 360f
+    drawArc(
+        color = if (isSelected) Color(0xFFFEF08A) else accent,
+        startAngle = -90f,
+        sweepAngle = progressSweep,
+        useCenter = false,
+        topLeft = Offset(center.x - radius - 4f, center.y - radius - 4f),
+        size = Size((radius + 4f) * 2f, (radius + 4f) * 2f),
+        style = Stroke(width = 2.6f, cap = StrokeCap.Round),
+    )
+
     if (showLabel) {
-        val label = node.displayTitle.take(15)
-        labelPaint.textSize = (radius * 0.58f).coerceIn(22f, 34f)
-        labelPaint.color = Color(0xFFF5F8FF).toArgb()
-        labelPaint.setShadowLayer(6f, 0f, 2f, Color(0xCC040814).toArgb())
-        drawContext.canvas.nativeCanvas.drawText(
-            label,
-            center.x,
-            center.y + radius + labelPaint.textSize * 0.98f,
-            labelPaint,
+        drawFrostedNodeLabelPill(
+            text = node.displayTitle,
+            anchorCenterX = center.x,
+            topY = center.y + radius + 8f,
+            accentColor = accent,
+            isSelected = isSelected,
+            isRoot = isRoot,
+            labelPaint = labelPaint,
+            zoom = zoom,
         )
     }
 }

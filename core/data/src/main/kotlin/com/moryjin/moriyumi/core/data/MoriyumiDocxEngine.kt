@@ -46,11 +46,13 @@ object MoriyumiDocxEngine {
             true
         }.getOrDefault(false)
         val noExtGeneral = runCatching {
-            factory.setFeature("http://xml.org/sax/features/external-general-entities", false)
+            @Suppress("kotlin:S5332")
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false) // NOSONAR: SAX spec feature URI, not network HTTP
             true
         }.getOrDefault(false)
         val noExtParam = runCatching {
-            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+            @Suppress("kotlin:S5332")
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false) // NOSONAR: SAX spec feature URI, not network HTTP
             true
         }.getOrDefault(false)
         runCatching {
@@ -89,6 +91,46 @@ object MoriyumiDocxEngine {
 
         override fun close() {
             if (closeUnderlying) super.close()
+        }
+    }
+
+    /**
+     * Streaming fail-closed guard against XXE/DOCTYPE/ENTITY declarations at ANY byte offset
+     * and across UTF-8 or UTF-16LE/BE encodings (strips NUL padding bytes into an uppercase rolling window).
+     */
+    private class DoctypeRejectingInputStream(source: InputStream) : FilterInputStream(source) {
+        private val rolling = StringBuilder(64)
+
+        private fun inspectByte(byteVal: Int) {
+            if (byteVal == 0) return // Catch UTF-16LE / UTF-16BE interleaved NUL bytes
+            val ch = (byteVal and 0xFF).toChar().uppercaseChar()
+            rolling.append(ch)
+            if (rolling.length > 48) {
+                rolling.delete(0, rolling.length - 24)
+            }
+            if (rolling.contains("<!DOCTYPE") || rolling.contains("<!ENTITY")) {
+                throw SecurityException(tr("تم رفض مستند Word لاحتوائه على تعريف DOCTYPE/ENTITY غير آمن"))
+            }
+        }
+
+        override fun read(): Int {
+            val b = super.read()
+            if (b != -1) inspectByte(b)
+            return b
+        }
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            val n = super.read(b, off, len)
+            if (n > 0) {
+                for (i in 0 until n) {
+                    inspectByte(b[off + i].toInt())
+                }
+            }
+            return n
+        }
+
+        override fun close() {
+            // Keep underlying ZipInputStream open for ZipInputStream.use cleanup
         }
     }
 
@@ -227,19 +269,10 @@ object MoriyumiDocxEngine {
                 }
                 if (name.equals("word/document.xml", ignoreCase = true)) {
                     foundDocumentXml = true
-                    // Peek initial 4KB header to fail closed on DOCTYPE/ENTITY even on parsers ignoring Xerces flags
+                    // Stream through both strict uncompressed byte cap and full-stream UTF-8/UTF-16 DOCTYPE/ENTITY guard
                     val bounded = BoundedZipEntryStream(zis, maxUncompressedBytes)
-                    val pushback = PushbackInputStream(bounded, 4096)
-                    val headerBuf = ByteArray(4096)
-                    val headerRead = pushback.read(headerBuf)
-                    if (headerRead > 0) {
-                        val headerText = String(headerBuf, 0, headerRead, Charsets.UTF_8).uppercase()
-                        require(!headerText.contains("<!DOCTYPE") && !headerText.contains("<!ENTITY")) {
-                            tr("تم رفض مستند Word لاحتوائه على تعريف DOCTYPE/ENTITY غير آمن")
-                        }
-                        pushback.unread(headerBuf, 0, headerRead)
-                    }
-                    parser.parse(pushback, handler)
+                    val guarded = DoctypeRejectingInputStream(bounded)
+                    parser.parse(guarded, handler)
                     break
                 }
                 zis.closeEntry()

@@ -61,6 +61,14 @@ sealed interface ReadingBlock {
     data class Paragraph(val text: String) : ReadingBlock
 }
 
+enum class TemplateCategory(val labelAr: String) {
+    NOVEL("الرواية والأدب"),
+    STUDY("الدراسة والعلم"),
+    WORK("العمل والمشاريع"),
+    LIFE("اليوميات والحياة"),
+    CREATIVE("المحتوى والإبداع"),
+}
+
 data class NoteTemplate(
     val id: String,
     val nameAr: String,
@@ -68,6 +76,7 @@ data class NoteTemplate(
     val defaultTitle: String,
     val bodyTemplate: String,
     val badge: String,
+    val category: TemplateCategory = TemplateCategory.LIFE,
 )
 
 data class HeatmapCell(
@@ -121,138 +130,8 @@ object MoriyumiKnowledgeEngine {
     private val calloutHeaderRegex = Regex("""^>\s*\[!([A-Za-z]+)\]\s*(.*)$""")
     private val dividerRegex = Regex("""^\s*(-{3,}|\*{3,}|_{3,})\s*$""")
 
-    val BUILT_IN_TEMPLATES: List<NoteTemplate> = listOf(
-        NoteTemplate(
-            id = "tpl_daily",
-            nameAr = tr("ملاحظة يومية"),
-            subtitleAr = tr("أولويات اليوم، الأفكار، والمراجعة المسائية"),
-            defaultTitle = tr("يوميات {{date}}"),
-            badge = tr("يومي"),
-            bodyTemplate = """
-                > [!tip] نية اليوم ({{day}} — {{date}})
-                > ما الشيء الواحد الذي سيجعل هذا اليوم ناجحاً؟
-
-                ## أولويات اليوم
-                - [ ] المهمة الأساسية الأولى
-                - [ ] المهمة الثانية
-                - [ ] خطوة تعلم أو قراءة لمدة 15 دقيقة
-
-                ## أفكار وروابط
-                - راجع [[فكرة جديدة]] أو أضف وسماً #يوميات
-
-                ## مراجعة المساء
-                - أبرز إنجاز اليوم:
-                - درس مستفاد:
-            """.trimIndent(),
-        ),
-        NoteTemplate(
-            id = "tpl_meeting",
-            nameAr = tr("ملخص اجتماع"),
-            subtitleAr = tr("الحضور، القرارات، وخطوات التنفيذ"),
-            defaultTitle = tr("اجتماع — {{date}}"),
-            badge = tr("عمل"),
-            bodyTemplate = """
-                > [!note] بيانات الاجتماع
-                > التاريخ: {{date}} · الوقت: {{time}}
-                > #اجتماعات
-
-                ## المحاور الرئيسية
-                - المحور الأول:
-                - المحور الثاني:
-
-                ## القرارات المعتمدة
-                - القرار 1:
-
-                ## المهام والمسؤوليات
-                - [ ] متابعة التنفيذ مع الفريق
-                - [ ] مشاركة الملخص قبل نهاية اليوم
-            """.trimIndent(),
-        ),
-        NoteTemplate(
-            id = "tpl_book",
-            nameAr = tr("مراجعة كتاب"),
-            subtitleAr = tr("الاقتباسات، الأفكار الجوهرية، والروابط المعرفية"),
-            defaultTitle = tr("ملخص كتاب — {{date}}"),
-            badge = tr("قراءة"),
-            bodyTemplate = """
-                > [!quote] اقتباس عالق في الذهن
-                > اكتب أجمل عبارة قرأتها هنا...
-
-                ## الفكرة المحورية
-                - ما السؤال الذي يجيب عنه هذا الكتاب؟
-
-                ## أبرز 3 دروس تطبيقية
-                - 1.
-                - 2.
-                - 3.
-
-                ## روابط معرفية
-                - يرتبط مع [[مفاهيم أساسية]] · #كتب #قراءة
-            """.trimIndent(),
-        ),
-        NoteTemplate(
-            id = "tpl_project",
-            nameAr = tr("خطة مشروع"),
-            subtitleAr = tr("الرؤية، المراحل، والمخاطر المحتملة"),
-            defaultTitle = tr("خطة مشروع — {{date}}"),
-            badge = tr("مشروع"),
-            bodyTemplate = """
-                > [!important] الهدف النهائي
-                > صِف النتيجة الملموسة ومعيار النجاح هنا.
-
-                ## المراحل الرئيسية
-                - [ ] المرحلة 1: التخطيط والبحث
-                - [ ] المرحلة 2: التنفيذ الأولي
-                - [ ] المرحلة 3: المراجعة والإطلاق
-
-                ## ملاحظات وموارد
-                - مرجع أساسي: [[ملاحظات البحث]]
-                - #مشاريع #تخطيط
-            """.trimIndent(),
-        ),
-        NoteTemplate(
-            id = "tpl_zettel",
-            nameAr = tr("بطاقة فكرة مترابطة"),
-            subtitleAr = tr("أسلوب Zettelkasten لربط الأفكار الدائمة"),
-            defaultTitle = tr("فكرة — {{date}}"),
-            badge = tr("فكرة"),
-            bodyTemplate = """
-                > [!tip] خلاصة الفكرة بجملة واحدة
-                > اكتب الفكرة بأسلوبك الخاص بوضوح وإيجاز.
-
-                ## الشرح والأدلة
-                - لماذا هذه الفكرة مهمة؟
-                - مثال عملي يوضحها:
-
-                ## شبكة الروابط
-                - تنبثق من: [[الفكرة الأم]]
-                - تتصل بـ: [[فكرة مكملة]]
-                - #أفكار #عقل_ثاني
-            """.trimIndent(),
-        ),
-        NoteTemplate(
-            id = "tpl_weekly",
-            nameAr = tr("مراجعة أسبوعية"),
-            subtitleAr = tr("إنجازات الأسبوع وتصحيح المسار للأسبوع القادم"),
-            defaultTitle = tr("مراجعة أسبوعية — {{date}}"),
-            badge = tr("مراجعة"),
-            bodyTemplate = """
-                > [!warning] وقفة صادقة
-                > ما الذي استهلك وقتي دون أثر حقيقي هذا الأسبوع؟
-
-                ## أبرز 3 انتصارات
-                -
-                -
-                -
-
-                ## أهداف الأسبوع القادم
-                - [ ] الهدف الأهم
-                - [ ] عادة أريد ترسيخها
-
-                #مراجعة_أسبوعية #تطور
-            """.trimIndent(),
-        ),
-    )
+    val BUILT_IN_TEMPLATES: List<NoteTemplate>
+        get() = VaelithTemplateLibrary.ALL_TEMPLATES
 
     fun normalizeTitle(title: String): String =
         title.trim().replace(Regex("\\s+"), " ").lowercase(Locale.ROOT)

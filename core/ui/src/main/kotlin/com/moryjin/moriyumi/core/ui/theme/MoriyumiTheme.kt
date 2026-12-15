@@ -139,6 +139,28 @@ private val PaperStudioLight = MoriyumiPalette(
     isDark = false,
 )
 
+/**
+ * Microsoft Office Word Classic — Crisp Royal Blue ribbon (#185ABD), neutral canvas (#F3F2F1),
+ * and bright white document sheet (#FFFFFF) crafted for focused long-form writing.
+ */
+private val OfficeWordClassic = MoriyumiPalette(
+    background = Color(0xFFF3F2F1),
+    surface = Color(0xFFFFFFFF),
+    surfaceElevated = Color(0xFFEBEAE8),
+    surfaceTint = Color(0xFFE5EFFA),
+    primary = Color(0xFF185ABD),
+    onPrimary = Color.White,
+    secondary = Color(0xFF2B579A),
+    secondarySoft = Color(0xFFDAE6F5),
+    foreground = Color(0xFF1B1A19),
+    muted = Color(0xFF605E5C),
+    border = Color(0xFFD2D0CE),
+    success = Color(0xFF107C10),
+    error = Color(0xFFA4262C),
+    isDark = false,
+    isGlass = false,
+)
+
 private val ObsidianAmoled = AtelierDark.copy(
     background = VaelithPrimitives.Obsidian950,
     surface = VaelithPrimitives.Obsidian900,
@@ -191,6 +213,7 @@ fun MoriyumiAppTheme(
         MoriyumiThemeMode.DARK -> AtelierDark
         MoriyumiThemeMode.OBSIDIAN_VIOLET -> ObsidianViolet
         MoriyumiThemeMode.LIGHT -> PaperStudioLight
+        MoriyumiThemeMode.OFFICE_WORD -> OfficeWordClassic
         MoriyumiThemeMode.AMOLED -> ObsidianAmoled
     }
 

@@ -29,7 +29,82 @@ enum class MoriyumiThemeMode(val labelAr: String, val subtitleAr: String) {
     DARK("أوبسيديان VÆLITH", "الأسود الأوبسيدياني الكلاسيكي مع الفضة والعاج"),
     OBSIDIAN_VIOLET("أزرق منتصف الليل", "عمق سماوي ليلي هادئ للكتابة والتركيز الطويل"),
     LIGHT("عاج VÆLITH", "عاج دافئ عالي التباين للقراءة والكتابة النهارية"),
+    OFFICE_WORD("مستند كلاسيكي", "واجهة مكتبية كلاسيكية بأزرق ملكي وورقة بيضاء مريحة للكتابة"),
     AMOLED("فراغ OLED", "أسود عميق موفّر للطاقة لشاشات OLED"),
+}
+
+@Serializable
+enum class WritingPaperTint(
+    val labelAr: String,
+    val bgHex: String,
+    val textHex: String,
+    val isDark: Boolean,
+) {
+    THEME_DEFAULT("افتراضي الثيم", "", "", false),
+    BOOK_CREAM("ورق كتاب كريمي", "#FBF8F1", "#1F1D19", false),
+    WARM_IVORY("ورق عاجي دافئ", "#F6EFE2", "#26211A", false),
+    EYE_CARE_SAGE("أخضر مريح للعين", "#E8F1E8", "#1A261E", false),
+    CLASSIC_WHITE("ورق أبيض كلاسيكي", "#FFFFFF", "#1B1A19", false),
+    SOFT_OBSIDIAN("ليل أوبسيديان هادئ", "#14151E", "#E6E3DC", true),
+    MIDNIGHT_INK("حبر منتصف الليل", "#0F1724", "#DCE6F2", true),
+    ;
+
+    companion object {
+        fun fromStored(raw: String?): WritingPaperTint =
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: THEME_DEFAULT
+    }
+}
+
+@Serializable
+enum class CounterUnitMode(val labelAr: String) {
+    WORDS("الكلمات فقط"),
+    CHARACTERS("الحروف فقط"),
+    BOTH("الكلمات والحروف معاً"),
+    ;
+
+    companion object {
+        fun fromStored(raw: String?): CounterUnitMode =
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: BOTH
+    }
+}
+
+@Serializable
+enum class WritingLineSpacing(val labelAr: String, val multiplier: Float) {
+    COMPACT("مضغوط (1.35x)", 1.35f),
+    COMFORTABLE("مريح للعين (1.65x)", 1.65f),
+    NOVEL("روائي واسع (1.95x)", 1.95f),
+    ;
+
+    companion object {
+        fun fromStored(raw: String?): WritingLineSpacing =
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: COMFORTABLE
+    }
+}
+
+@Serializable
+enum class WritingTextAlign(val labelAr: String) {
+    START("محاذاة طبيعية"),
+    CENTER("توسيط"),
+    JUSTIFY("ضبط الحواف (Word)"),
+    ;
+
+    companion object {
+        fun fromStored(raw: String?): WritingTextAlign =
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: START
+    }
+}
+
+@Serializable
+enum class WritingFontFamily(val labelAr: String) {
+    SANS("خط عصري نظيف"),
+    SERIF("خط أدبي روائي"),
+    MONO("خط أحادي برمجي"),
+    ;
+
+    companion object {
+        fun fromStored(raw: String?): WritingFontFamily =
+            entries.firstOrNull { it.name.equals(raw?.trim(), ignoreCase = true) } ?: SANS
+    }
 }
 
 @Serializable
@@ -400,7 +475,28 @@ data class MoriyumiSettings(
     val recoveryKeyEnabled: Boolean = false,
     // v1.0.1 Global Multilingual Support (12 languages + System Default)
     val appLanguage: String = VaelithLanguage.SYSTEM.tag,
-)
+    // v1.1 Writer's Atelier Edition (Office Word theme, Novel Paper Tint, Simple Mode, Title-First, Counter Unit, Book PDF)
+    val simpleModeEnabled: Boolean = false,
+    val askTitleBeforeNewNote: Boolean = true,
+    val counterUnitMode: String = CounterUnitMode.BOTH.name,
+    val writingPaperTint: String = WritingPaperTint.THEME_DEFAULT.name,
+    val writingLineSpacing: String = WritingLineSpacing.COMFORTABLE.name,
+    val writingTextAlign: String = WritingTextAlign.START.name,
+    val pdfFlipHorizontal: Boolean = true,
+    val writingFontFamily: String = WritingFontFamily.SANS.name,
+    val focusParagraphMode: Boolean = false,
+) {
+    val resolvedCounterUnitMode: CounterUnitMode
+        get() = runCatching { CounterUnitMode.valueOf(counterUnitMode) }.getOrDefault(CounterUnitMode.BOTH)
+    val resolvedWritingPaperTint: WritingPaperTint
+        get() = runCatching { WritingPaperTint.valueOf(writingPaperTint) }.getOrDefault(WritingPaperTint.THEME_DEFAULT)
+    val resolvedWritingLineSpacing: WritingLineSpacing
+        get() = runCatching { WritingLineSpacing.valueOf(writingLineSpacing) }.getOrDefault(WritingLineSpacing.COMFORTABLE)
+    val resolvedWritingTextAlign: WritingTextAlign
+        get() = runCatching { WritingTextAlign.valueOf(writingTextAlign) }.getOrDefault(WritingTextAlign.START)
+    val resolvedWritingFontFamily: WritingFontFamily
+        get() = runCatching { WritingFontFamily.valueOf(writingFontFamily) }.getOrDefault(WritingFontFamily.SANS)
+}
 
 @Serializable
 data class MoriyumiBackupBundle(

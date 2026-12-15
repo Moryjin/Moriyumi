@@ -3,17 +3,21 @@ package com.moryjin.moriyumi
 import com.moryjin.moriyumi.core.model.tr
 import com.moryjin.moriyumi.core.model.trf
 
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.InputStream
 
 /**
- * Stage 3P (P3-05 & P3-06):
- * Strict boundary validation for incoming exported Activity Intents (ACTION_SEND, deep links)
- * and canonical path confinement for FileProvider exports.
+ * Stage 3P (P3-05 & P3-06) + Defensive Media/Stream Confinement:
+ * Strict boundary validation for incoming exported Activity Intents (ACTION_SEND, deep links),
+ * canonical path confinement for FileProvider exports and local media attachments,
+ * and bounded UTF-8 stream readers against OOM DoS.
  */
 object IntentInputValidator {
     const val MAX_SHARED_TEXT_CHARS = 500_000
     const val MAX_SHARED_SUBJECT_CHARS = 512
     const val MAX_NOTE_ID_CHARS = 128
+    const val MAX_BACKUP_IMPORT_BYTES = 50L * 1024L * 1024L
     private val SAFE_NOTE_ID_REGEX = Regex("^[A-Za-z0-9_\\-:.]{1,128}$")
 
     fun validateNoteId(rawId: String?): String? {
@@ -74,4 +78,63 @@ object IntentInputValidator {
         val targetPath = resolvedTarget.path
         targetPath != rootPath && targetPath.startsWith(rootPath + File.separator)
     }.getOrDefault(false)
+
+    /**
+     * Validates attachment / tree-node / PDF source URIs against backup-injected local-file reads:
+     * - Rejects `file://`, `http://`, `https://`, `javascript:`, NUL bytes, and self-FileProvider URIs.
+     * - Allows external `content://` URIs whose authority is non-empty and not owned by this app.
+     * - Allows raw filesystem paths ONLY when canonically confined strictly inside [allowedLocalDirs].
+     */
+    fun isSafeMediaSourceUri(
+        uriString: String?,
+        appPackageName: String,
+        allowedLocalDirs: List<File> = emptyList(),
+    ): Boolean {
+        val trimmed = uriString?.trim().orEmpty()
+        if (trimmed.isEmpty() || trimmed.contains('\u0000')) return false
+        val lower = trimmed.lowercase()
+        if (lower.startsWith("file://") || lower.startsWith("http://") || lower.startsWith("https://")) {
+            return false
+        }
+        if (lower.startsWith("content://")) {
+            val afterScheme = trimmed.substring("content://".length)
+            val authority = afterScheme.substringBefore('/').substringBefore('?').substringBefore('#').trim().lowercase()
+            if (authority.isEmpty()) return false
+            val ownPkg = appPackageName.trim().lowercase()
+            if (ownPkg.isNotEmpty() && (authority == "$ownPkg.fileprovider" || authority == ownPkg || authority.startsWith("$ownPkg."))) {
+                return false
+            }
+            return true
+        }
+        // Reject any other explicit URI scheme (e.g., data:, asset:, jar:)
+        if (Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://").containsMatchIn(trimmed)) return false
+        if (allowedLocalDirs.isEmpty()) return false
+        return runCatching {
+            val resolvedTarget = File(trimmed).canonicalFile.path
+            allowedLocalDirs.any { root ->
+                val rootPath = root.canonicalFile.path
+                resolvedTarget != rootPath && resolvedTarget.startsWith(rootPath + File.separator)
+            }
+        }.getOrDefault(false)
+    }
+
+    /**
+     * Reads UTF-8 text from [input] up to [maxBytes], failing closed before allocating unbounded memory.
+     */
+    fun readBoundedUtf8Text(
+        input: InputStream,
+        maxBytes: Long = MAX_BACKUP_IMPORT_BYTES,
+    ): Result<String> = runCatching {
+        val baos = ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n <= 0) break
+            total += n
+            require(total <= maxBytes) { tr("حجم النسخة المشفّرة يتجاوز الحد الآمن") }
+            baos.write(buf, 0, n)
+        }
+        baos.toString(Charsets.UTF_8.name())
+    }
 }

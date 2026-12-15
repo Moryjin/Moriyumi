@@ -70,7 +70,9 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Spellcheck
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material.icons.rounded.TableChart
@@ -133,6 +135,7 @@ import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
 import com.moryjin.moriyumi.core.data.NoteTemplate
 import com.moryjin.moriyumi.core.data.NoteTextPowerEngine
 import com.moryjin.moriyumi.core.data.ReadingBlock
+import com.moryjin.moriyumi.core.data.VaelithProofreadingEngine
 import com.moryjin.moriyumi.core.model.FolderItem
 import com.moryjin.moriyumi.core.model.NoteAttachment
 import com.moryjin.moriyumi.core.model.NoteColorPalette
@@ -140,6 +143,7 @@ import com.moryjin.moriyumi.core.model.NoteItem
 import com.moryjin.moriyumi.core.model.NoteKind
 import com.moryjin.moriyumi.core.model.NoteSummary
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
+import com.moryjin.vaelith.desktop.media.WindowsSpeechToTextEngine
 import com.moryjin.vaelith.desktop.state.DesktopVaultController
 import com.moryjin.vaelith.desktop.state.NoteEditorSession
 import com.moryjin.vaelith.desktop.state.NotesFilterState
@@ -1146,6 +1150,8 @@ private fun CenterNoteEditorArea(
         mutableStateOf(TextFieldValue(note.content, TextRange(note.content.length)))
     }
     var showTableBuilder by remember { mutableStateOf(false) }
+    var showProofread by remember { mutableStateOf(false) }
+    var isDictating by remember(note.id) { mutableStateOf(false) }
     var showAutoToc by remember { mutableStateOf(false) }
     var showCollapsible by remember { mutableStateOf(false) }
     var bionicReading by remember { mutableStateOf(false) }
@@ -1304,6 +1310,29 @@ private fun CenterNoteEditorArea(
                     }
                     ToolbarFormatButton(Icons.Rounded.FindInPage, "بحث داخل الملاحظة (Ctrl+F)") {
                         showFindBar = !showFindBar
+                    }
+                    ToolbarFormatButton(Icons.Rounded.Spellcheck, "تدقيق لغوي وإملائي محلي") {
+                        showProofread = true
+                    }
+                    ToolbarFormatButton(
+                        Icons.Rounded.RecordVoiceOver,
+                        if (isDictating) "جارٍ الاستماع للإملاء الصوتي…" else "تحويل الصوت إلى نص (إملاء محلي)",
+                    ) {
+                        if (isDictating) return@ToolbarFormatButton
+                        isDictating = true
+                        controller.postStatusMessage("تحدّث الآن… جارٍ تحويل الصوت إلى نص محلياً")
+                        uiScope.launch {
+                            val res = WindowsSpeechToTextEngine.recognizeOnce()
+                            isDictating = false
+                            val spoken = res.text?.trim().orEmpty()
+                            if (spoken.isNotEmpty()) {
+                                val lead = if (contentFieldValue.text.isNotEmpty() && !contentFieldValue.text.last().isWhitespace()) " " else ""
+                                insertMarkdownSnippet(lead + spoken + " ")
+                                controller.postStatusMessage("تم تحويل الصوت إلى نص وإدراجه في الملاحظة")
+                            } else {
+                                controller.postStatusMessage(res.errorMessage ?: "لم يتم التقاط كلام واضح")
+                            }
+                        }
                     }
                 }
             }
@@ -1584,6 +1613,30 @@ private fun CenterNoteEditorArea(
         VisualTableBuilderDialog(
             onDismiss = { showTableBuilder = false },
             onInsertMarkdown = { md -> insertMarkdownSnippet(md) },
+        )
+    }
+    if (showProofread) {
+        val currentText = contentFieldValue.text
+        val issues = remember(currentText) { VaelithProofreadingEngine.analyze(currentText) }
+        DesktopProofreadDialog(
+            issues = issues,
+            onApplyOne = { issue ->
+                val fixed = VaelithProofreadingEngine.applyFix(currentText, issue)
+                if (fixed != currentText) {
+                    contentFieldValue = TextFieldValue(fixed, TextRange((issue.start + issue.suggestion.length).coerceIn(0, fixed.length)))
+                    controller.updateActiveNote { it.copy(content = fixed) }
+                }
+            },
+            onApplyAll = {
+                val fixed = VaelithProofreadingEngine.applyAllFixes(currentText, issues)
+                if (fixed != currentText) {
+                    contentFieldValue = TextFieldValue(fixed, TextRange(fixed.length))
+                    controller.updateActiveNote { it.copy(content = fixed) }
+                    controller.postStatusMessage("تم تصحيح جميع الأخطاء اللغوية بنجاح")
+                }
+                showProofread = false
+            },
+            onDismiss = { showProofread = false },
         )
     }
     if (showAutoToc) {

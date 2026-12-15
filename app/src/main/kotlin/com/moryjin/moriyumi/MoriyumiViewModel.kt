@@ -308,6 +308,66 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         ambientSounds.selectPreset(viewModelScope, preset)
     }
 
+    fun setSimpleMode(enabled: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(simpleModeEnabled = enabled) } }
+    }
+
+    fun setAskTitleBeforeNewNote(enabled: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(askTitleBeforeNewNote = enabled) } }
+    }
+
+    fun setCounterUnitMode(mode: com.moryjin.moriyumi.core.model.CounterUnitMode) {
+        viewModelScope.launch { storage.updateSettings { it.copy(counterUnitMode = mode.name) } }
+    }
+
+    fun setWritingPaperTint(tint: com.moryjin.moriyumi.core.model.WritingPaperTint) {
+        viewModelScope.launch { storage.updateSettings { it.copy(writingPaperTint = tint.name) } }
+    }
+
+    fun setWritingLineSpacing(spacing: com.moryjin.moriyumi.core.model.WritingLineSpacing) {
+        viewModelScope.launch { storage.updateSettings { it.copy(writingLineSpacing = spacing.name) } }
+    }
+
+    fun setWritingTextAlign(align: com.moryjin.moriyumi.core.model.WritingTextAlign) {
+        viewModelScope.launch { storage.updateSettings { it.copy(writingTextAlign = align.name) } }
+    }
+
+    fun setPdfFlipHorizontal(horizontal: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(pdfFlipHorizontal = horizontal) } }
+    }
+
+    fun setWritingFontFamily(font: com.moryjin.moriyumi.core.model.WritingFontFamily) {
+        viewModelScope.launch { storage.updateSettings { it.copy(writingFontFamily = font.name) } }
+    }
+
+    fun setFocusParagraphMode(enabled: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(focusParagraphMode = enabled) } }
+    }
+
+    suspend fun createNoteWithTitleAndTemplate(
+        explicitTitle: String,
+        template: com.moryjin.moriyumi.core.data.NoteTemplate?,
+        folderId: String? = null,
+    ): String {
+        val cleanTitle = explicitTitle.trim()
+        if (template != null) {
+            val id = createNoteFromTemplate(template, folderId = folderId)
+            if (cleanTitle.isNotEmpty()) {
+                val existing = storage.getNoteById(id)
+                if (existing != null) {
+                    storage.saveNote(
+                        existing.copy(
+                            title = cleanTitle,
+                            updatedAtMs = System.currentTimeMillis(),
+                        ),
+                    )
+                }
+            }
+            return id
+        }
+        return createNewNote(folderId = folderId, initialTitle = cleanTitle, initialContent = "")
+    }
+
     // ==================== Security & App Lock (delegated) ====================
 
     fun recordUserActivity() = securityCoordinator.recordUserActivity()
@@ -454,7 +514,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
         val today = dateKeyOffset(0)
         val time = currentTimeLabel()
         val dayAr = currentArabicDayName()
-        val title = MoriyumiKnowledgeEngine.expandTemplate(template.defaultTitle, tr(template.nameAr), today, time, dayAr)
+        val title = MoriyumiKnowledgeEngine.expandTemplate(tr(template.defaultTitle), tr(template.nameAr), today, time, dayAr)
         val body = MoriyumiKnowledgeEngine.expandTemplate(template.bodyTemplate, title, today, time, dayAr)
         return createNewNote(folderId = folderId, initialTitle = title, initialContent = body)
     }

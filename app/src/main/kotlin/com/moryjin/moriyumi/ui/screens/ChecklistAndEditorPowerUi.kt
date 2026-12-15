@@ -322,7 +322,7 @@ fun AutoTocDialog(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tr("📑 فهرس العناوين التلقائي"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
+                Text(tr("فهرس العناوين التلقائي"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = c.foreground)
                 if (headings.isEmpty()) {
                     Text(tr("أضف عناوين بصيغة # أو ## داخل الملاحظة لتظهر هنا تلقائياً."), style = MaterialTheme.typography.bodySmall, color = c.muted)
                 } else {
@@ -535,7 +535,7 @@ fun NotePowerPropertiesDialog(
 
                 // 3. Offline Reminders + Status Bar Pin
                 item {
-                    Text(tr("🔔 التذكيرات والتثبيت في شريط الإشعارات"), style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("التذكيرات والتثبيت في شريط الإشعارات"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         val now = System.currentTimeMillis()
@@ -578,7 +578,7 @@ fun NotePowerPropertiesDialog(
 
                 // 4. Secret Lock + Time Capsule
                 item {
-                    Text(tr("🔒 الخصوصية وكبسولة الزمن"), style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("الخصوصية وكبسولة الزمن"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Surface(
@@ -602,7 +602,7 @@ fun NotePowerPropertiesDialog(
                             },
                         ) {
                             Text(
-                                text = if ((note.timeCapsuleUnlockAtMs ?: 0L) > System.currentTimeMillis()) tr("⏳ فتح كبسولة الزمن") else tr("⏳ كبسولة زمن (+30 يوم)"),
+                                text = if ((note.timeCapsuleUnlockAtMs ?: 0L) > System.currentTimeMillis()) tr("فتح كبسولة الزمن") else tr("كبسولة زمن (+30 يوم)"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = c.foreground,
                                 modifier = Modifier.padding(10.dp),
@@ -613,7 +613,7 @@ fun NotePowerPropertiesDialog(
 
                 // 5. Offline Ambient Focus Sounds
                 item {
-                    Text(tr("🎧 أصوات التركيز المحيطية (محلية بلا إنترنت)"), style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Text(tr("أصوات التركيز المحيطية (محلية بلا إنترنت)"), style = MaterialTheme.typography.labelLarge, color = c.muted)
                     Spacer(modifier = Modifier.height(6.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(AmbientSoundPreset.entries) { preset ->

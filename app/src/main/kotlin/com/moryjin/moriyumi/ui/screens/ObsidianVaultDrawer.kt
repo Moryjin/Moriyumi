@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,9 +40,11 @@ import androidx.compose.material.icons.rounded.AccountTree
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EmojiEvents
@@ -51,11 +54,16 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Tag
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.UploadFile
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -86,6 +94,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.moryjin.moriyumi.MoriyumiViewModel
 import com.moryjin.moriyumi.core.data.MoriyumiKnowledgeEngine
 import com.moryjin.moriyumi.core.data.NoteTemplate
+import com.moryjin.moriyumi.core.data.TemplateCategory
 import com.moryjin.moriyumi.core.model.MORIYUMI_STICKERS_POOL
 import com.moryjin.moriyumi.core.model.deriveDisplayTitle
 import com.moryjin.moriyumi.core.ui.components.AnimatedFolderChevron
@@ -116,6 +125,7 @@ fun ObsidianVaultDrawerContent(
     onOpenRewards: () -> Unit = {},
     onOpenQuickSwitcher: () -> Unit,
     onOpenTemplates: () -> Unit,
+    onOpenBookCompiler: () -> Unit = {},
     onImportDocument: () -> Unit,
     onOpenFolders: () -> Unit,
     onOpenTrash: () -> Unit,
@@ -279,13 +289,15 @@ fun ObsidianVaultDrawerContent(
                             modifier = Modifier.weight(1f),
                             onClick = { onCloseDrawer(); onOpenDailyNote() },
                         )
-                        DrawerQuickTile(
-                            icon = Icons.Rounded.Public,
-                            label = tr("الكوكب"),
-                            accent = c.secondary,
-                            modifier = Modifier.weight(1f),
-                            onClick = { onCloseDrawer(); onOpenGraph() },
-                        )
+                        if (!settings.simpleModeEnabled) {
+                            DrawerQuickTile(
+                                icon = Icons.Rounded.Public,
+                                label = tr("الكوكب"),
+                                accent = c.secondary,
+                                modifier = Modifier.weight(1f),
+                                onClick = { onCloseDrawer(); onOpenGraph() },
+                            )
+                        }
                         DrawerQuickTile(
                             icon = Icons.Rounded.UploadFile,
                             label = tr("استيراد"),
@@ -303,94 +315,109 @@ fun ObsidianVaultDrawerContent(
                     }
                 }
 
-                // Zen Mori Glass v7.0 «رين» — Clean 3-Section Side Drawer (Organize · Studios · Vault)
-                item { DrawerSectionHeader(tr("1 · التنظيم والوقت")) }
-                item {
-                    DrawerRowItem(
-                        icon = Icons.Rounded.CalendarToday,
-                        iconTint = c.primary,
-                        label = tr("التقويم وذكريات اليوم"),
-                        onClick = { onCloseDrawer(); onOpenCalendar() },
-                    )
-                }
-                item { DrawerSectionHeader(tr("2 · الاستوديوهات الإبداعية")) }
-                item {
-                    DrawerRowItem(
-                        icon = Icons.Rounded.Draw,
-                        iconTint = c.primary,
-                        label = tr("دفاتر الحبر والورق (Jnotes)"),
-                        onClick = { onCloseDrawer(); onOpenInkNotebooks() },
-                    )
-                }
-                item {
-                    DrawerRowItem(
-                        icon = Icons.Rounded.Style,
-                        iconTint = c.secondary,
-                        label = tr("بطاقات الحفظ (SM-2)"),
-                        onClick = { onCloseDrawer(); onOpenFlashcards() },
-                    )
-                }
-                item {
-                    DrawerRowItem(
-                        icon = Icons.Rounded.Park,
-                        iconTint = c.secondary,
-                        label = tr("شجرة المهارات والأفكار"),
-                        onClick = {
-                            onCloseDrawer()
-                            onOpenForest()
-                        },
-                    )
-                }
-                item {
-                    DrawerRowItem(
-                        icon = Icons.Rounded.Public,
-                        iconTint = c.primary,
-                        label = tr("المجموعة الشمسية وكوكب الأرض"),
-                        onClick = {
-                            onCloseDrawer()
-                            onOpenGraph()
-                        },
-                    )
-                }
-                item {
-                    DrawerRowItem(
-                        icon = Icons.Rounded.AccountTree,
-                        iconTint = c.primary,
-                        label = tr("استوديو صناعة الخطاطات"),
-                        onClick = {
-                            onCloseDrawer()
-                            onOpenDiagrams()
-                        },
-                    )
-                }
-                item {
-                    DrawerRowItem(
-                        icon = Icons.Rounded.Timer,
-                        iconTint = c.secondary,
-                        label = tr("مؤقت التركيز والهدف اليومي"),
-                        badge = "${gam.dailyWordGoal}",
-                        onClick = {
-                            onCloseDrawer()
-                            onOpenFocusTimer()
-                        },
-                    )
-                }
-                item { DrawerSectionHeader(tr("3 · الخزنة والنظام")) }
-                item {
-                    DrawerRowItem(
-                        icon = Icons.Rounded.EmojiEvents,
-                        iconTint = c.primary,
-                        label = tr("صالة الإنجازات"),
-                        badge = if (gam.unseenAchievementsCount > 0) "+${gam.unseenAchievementsCount}" else "${gam.unlockedStickerIds.size}",
-                        selected = gam.unseenAchievementsCount > 0,
-                        onClick = {
-                            onCloseDrawer()
-                            onOpenRewards()
-                        },
-                    )
+                // Zen Mori Glass v7.0 «رين» — Clean 3-Section Side Drawer (streamlined when Simple Mode is active)
+                if (!settings.simpleModeEnabled) {
+                    item { DrawerSectionHeader(tr("1 · التنظيم والوقت")) }
+                    item {
+                        DrawerRowItem(
+                            icon = Icons.Rounded.CalendarToday,
+                            iconTint = c.primary,
+                            label = tr("التقويم وذكريات اليوم"),
+                            onClick = { onCloseDrawer(); onOpenCalendar() },
+                        )
+                    }
+                    item { DrawerSectionHeader(tr("2 · الاستوديوهات الإبداعية")) }
+                    item {
+                        DrawerRowItem(
+                            icon = Icons.Rounded.Draw,
+                            iconTint = c.primary,
+                            label = tr("دفاتر الحبر والورق (Jnotes)"),
+                            onClick = { onCloseDrawer(); onOpenInkNotebooks() },
+                        )
+                    }
+                    item {
+                        DrawerRowItem(
+                            icon = Icons.Rounded.Style,
+                            iconTint = c.secondary,
+                            label = tr("بطاقات الحفظ (SM-2)"),
+                            onClick = { onCloseDrawer(); onOpenFlashcards() },
+                        )
+                    }
+                    item {
+                        DrawerRowItem(
+                            icon = Icons.Rounded.Park,
+                            iconTint = c.secondary,
+                            label = tr("شجرة المهارات والأفكار"),
+                            onClick = {
+                                onCloseDrawer()
+                                onOpenForest()
+                            },
+                        )
+                    }
+                    item {
+                        DrawerRowItem(
+                            icon = Icons.Rounded.Public,
+                            iconTint = c.primary,
+                            label = tr("المجموعة الشمسية وكوكب الأرض"),
+                            onClick = {
+                                onCloseDrawer()
+                                onOpenGraph()
+                            },
+                        )
+                    }
+                    item {
+                        DrawerRowItem(
+                            icon = Icons.Rounded.AccountTree,
+                            iconTint = c.primary,
+                            label = tr("استوديو صناعة الخطاطات"),
+                            onClick = {
+                                onCloseDrawer()
+                                onOpenDiagrams()
+                            },
+                        )
+                    }
+                    item {
+                        DrawerRowItem(
+                            icon = Icons.Rounded.Timer,
+                            iconTint = c.secondary,
+                            label = tr("مؤقت التركيز والهدف اليومي"),
+                            badge = "${gam.dailyWordGoal}",
+                            onClick = {
+                                onCloseDrawer()
+                                onOpenFocusTimer()
+                            },
+                        )
+                    }
+                    item { DrawerSectionHeader(tr("3 · الخزنة والنظام")) }
+                    item {
+                        DrawerRowItem(
+                            icon = Icons.Rounded.EmojiEvents,
+                            iconTint = c.primary,
+                            label = tr("صالة الإنجازات"),
+                            badge = if (gam.unseenAchievementsCount > 0) "+${gam.unseenAchievementsCount}" else "${gam.unlockedStickerIds.size}",
+                            selected = gam.unseenAchievementsCount > 0,
+                            onClick = {
+                                onCloseDrawer()
+                                onOpenRewards()
+                            },
+                        )
+                    }
+                } else {
+                    item { DrawerSectionHeader(tr("الوضع البسيط")) }
                 }
 
                 // Import Document Highlight Row
+                item {
+                    DrawerRowItem(
+                        icon = Icons.Rounded.AutoStories,
+                        iconTint = c.primary,
+                        label = tr("مُجمّع الرواية والكتاب (PDF · Word)"),
+                        onClick = {
+                            onCloseDrawer()
+                            onOpenBookCompiler()
+                        },
+                    )
+                }
                 item {
                     DrawerRowItem(
                         icon = Icons.Rounded.UploadFile,
@@ -729,6 +756,7 @@ fun QuickSwitcherDialog(
     onRunDailyNote: () -> Unit,
     onOpenGraph: () -> Unit,
     onOpenTemplates: () -> Unit,
+    onOpenBookCompiler: () -> Unit = {},
     onImportDocument: () -> Unit,
 ) {
     val c = MoriyumiTheme.colors
@@ -935,7 +963,7 @@ fun QuickSwitcherDialog(
 }
 
 /**
- * Dynamic Obsidian Templates Picker Dialog.
+ * VÆLITH 52-Template Curated Gallery Dialog (5 Domains × >=10 Deep Templates, Live Search & Structure Preview).
  */
 @Composable
 fun TemplatesPickerDialog(
@@ -943,13 +971,37 @@ fun TemplatesPickerDialog(
     onSelectTemplate: (NoteTemplate) -> Unit,
 ) {
     val c = MoriyumiTheme.colors
-    Dialog(onDismissRequest = onDismiss) {
+    val allTemplates = remember { MoriyumiKnowledgeEngine.BUILT_IN_TEMPLATES }
+    var selectedCategory by remember { mutableStateOf<TemplateCategory?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
+    var previewingId by remember { mutableStateOf<String?>(null) }
+
+    val visibleTemplates = remember(allTemplates, selectedCategory, searchQuery) {
+        val q = searchQuery.trim()
+        allTemplates.filter { tpl ->
+            val matchCat = selectedCategory == null || tpl.category == selectedCategory
+            val matchQ = q.isBlank() ||
+                tr(tpl.nameAr).contains(q, ignoreCase = true) ||
+                tr(tpl.subtitleAr).contains(q, ignoreCase = true) ||
+                tr(tpl.badge).contains(q, ignoreCase = true) ||
+                tpl.nameAr.contains(q, ignoreCase = true) ||
+                tpl.subtitleAr.contains(q, ignoreCase = true)
+            matchCat && matchQ
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
         Surface(
             shape = RoundedCornerShape(26.dp),
             color = c.surface,
             border = BorderStroke(1.dp, c.primary.copy(alpha = 0.35f)),
             shadowElevation = 14.dp,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 28.dp),
         ) {
             Column(modifier = Modifier.padding(18.dp)) {
                 Row(
@@ -957,25 +1009,127 @@ fun TemplatesPickerDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(tr("مكتبة القوالب الذكية"), style = MaterialTheme.typography.titleLarge, color = c.foreground)
-                        Text(tr("تملأ التاريخ واليوم والروابط تلقائياً"), style = MaterialTheme.typography.bodySmall, color = c.muted)
+                        Text(
+                            trf("%1\$s قالباً منظّماً في 5 مجالات · اضغط للمعاينة أو الاستخدام", allTemplates.size),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = c.muted,
+                        )
                     }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Rounded.Close, contentDescription = tr("إغلاق"), tint = c.muted)
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Quick Search Bar inside Template Gallery
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    placeholder = { Text(tr("ابحث في القوالب (رواية، كورنيل، PRD، يوتيوب...)"), style = MaterialTheme.typography.bodySmall, color = c.muted) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp)) },
+                    trailingIcon = if (searchQuery.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(28.dp)) {
+                                Icon(Icons.Rounded.Close, contentDescription = tr("مسح"), tint = c.muted, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    } else null,
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.primary,
+                        unfocusedBorderColor = c.border,
+                        focusedContainerColor = c.background.copy(alpha = 0.55f),
+                        unfocusedContainerColor = c.background.copy(alpha = 0.45f),
+                        focusedTextColor = c.foreground,
+                        unfocusedTextColor = c.foreground,
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // 5-Domain Category Filter Rail with Live Counts
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    item(key = "cat-all") {
+                        val active = selectedCategory == null
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (active) c.primary.copy(alpha = 0.2f) else c.background.copy(alpha = 0.55f),
+                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { selectedCategory = null },
+                        ) {
+                            Text(
+                                text = "${tr("الكل")} (${allTemplates.size})",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                color = if (active) c.primary else c.foreground,
+                                modifier = Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
+                            )
+                        }
+                    }
+                    items(TemplateCategory.entries, key = { it.name }) { cat ->
+                        val active = selectedCategory == cat
+                        val count = allTemplates.count { it.category == cat }
+                        val catIcon = when (cat) {
+                            TemplateCategory.NOVEL -> Icons.Rounded.AutoStories
+                            TemplateCategory.STUDY -> Icons.Rounded.School
+                            TemplateCategory.WORK -> Icons.Rounded.Work
+                            TemplateCategory.LIFE -> Icons.Rounded.Favorite
+                            TemplateCategory.CREATIVE -> Icons.Rounded.Campaign
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (active) c.primary.copy(alpha = 0.2f) else c.background.copy(alpha = 0.55f),
+                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { selectedCategory = if (active) null else cat },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                Icon(catIcon, contentDescription = null, tint = if (active) c.primary else c.muted, modifier = Modifier.size(14.dp))
+                                Text(
+                                    text = "${tr(cat.labelAr)} ($count)",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                    color = if (active) c.primary else c.foreground,
+                                )
+                            }
+                        }
+                    }
+                }
+
                 LazyColumn(
-                    modifier = Modifier.height(360.dp),
+                    modifier = Modifier.height(420.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(MoriyumiKnowledgeEngine.BUILT_IN_TEMPLATES, key = { it.id }, contentType = { "template_card" }) { tpl ->
+                    items(visibleTemplates, key = { it.id }, contentType = { "template_card" }) { tpl ->
                         val interaction = remember { MutableInteractionSource() }
+                        val isPreviewing = previewingId == tpl.id
+                        val catColor = when (tpl.category) {
+                            TemplateCategory.NOVEL -> c.primary
+                            TemplateCategory.STUDY -> c.secondary
+                            TemplateCategory.WORK -> Color(0xFF4F8FF7)
+                            TemplateCategory.LIFE -> Color(0xFF5AD6A0)
+                            TemplateCategory.CREATIVE -> Color(0xFFF5A623)
+                        }
                         Surface(
                             shape = RoundedCornerShape(16.dp),
-                            color = c.background.copy(alpha = 0.7f),
-                            border = BorderStroke(1.dp, c.border),
+                            color = if (isPreviewing) c.surfaceTint.copy(alpha = 0.6f) else c.background.copy(alpha = 0.7f),
+                            border = BorderStroke(1.dp, if (isPreviewing) catColor.copy(alpha = 0.75f) else c.border),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .tactilePressScale(interaction)
@@ -985,17 +1139,84 @@ fun TemplatesPickerDialog(
                                     onSelectTemplate(tpl)
                                 },
                         ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(tr(tpl.nameAr), style = MaterialTheme.typography.titleSmall, color = c.foreground)
-                                    Text(tr(tpl.subtitleAr), style = MaterialTheme.typography.bodySmall, color = c.muted)
+                            Column(modifier = Modifier.padding(13.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(3.dp)
+                                            .height(34.dp)
+                                            .clip(RoundedCornerShape(50))
+                                            .background(catColor),
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = tr(tpl.nameAr),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = c.foreground,
+                                        )
+                                        Text(
+                                            text = tr(tpl.subtitleAr),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = c.muted,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    AtelierChip(
+                                        label = tr(tpl.badge),
+                                        containerColor = catColor.copy(alpha = 0.14f),
+                                        contentColor = catColor,
+                                    )
+                                    IconButton(
+                                        onClick = { previewingId = if (isPreviewing) null else tpl.id },
+                                        modifier = Modifier.size(30.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Visibility,
+                                            contentDescription = tr("معاينة القالب"),
+                                            tint = if (isPreviewing) catColor else c.muted,
+                                            modifier = Modifier.size(17.dp),
+                                        )
+                                    }
                                 }
-                                Spacer(modifier = Modifier.width(8.dp))
-                                AtelierChip(label = tpl.badge)
+
+                                AnimatedVisibility(
+                                    visible = isPreviewing,
+                                    enter = expandVertically(MoriyumiMotion.snappySpring()) + fadeIn(),
+                                    exit = shrinkVertically(MoriyumiMotion.snappySpring()) + fadeOut(),
+                                ) {
+                                    Column(modifier = Modifier.padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = c.surface,
+                                            border = BorderStroke(1.dp, c.border.copy(alpha = 0.7f)),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Text(
+                                                text = tpl.bodyTemplate.lineSequence().take(12).joinToString("\n"),
+                                                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
+                                                color = c.foreground.copy(alpha = 0.88f),
+                                                modifier = Modifier.padding(10.dp),
+                                            )
+                                        }
+                                        Button(
+                                            onClick = {
+                                                onDismiss()
+                                                onSelectTemplate(tpl)
+                                            },
+                                            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Text(tr("استخدام هذا القالب الآن"), fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

@@ -116,6 +116,7 @@ fun IdeaForestScreen(
     val scope = rememberCoroutineScope()
 
     val notes by vm.activeNotes.collectAsState()
+    val settings by vm.settings.collectAsState()
     val gam by vm.gamification.collectAsState()
     val trees = remember(notes, gam.completedTreeIds) {
         IdeaTreeGrowthEngine.evaluateAllTrees(notes, gam.completedTreeIds.toSet())
@@ -130,7 +131,7 @@ fun IdeaForestScreen(
     var showPlantDialog by remember { mutableStateOf(false) }
     var seedTitleInput by remember { mutableStateOf("") }
     var seedGoalInput by remember { mutableIntStateOf(500) }
-    var seedStyleInput by remember { mutableStateOf(IdeaTreeVisualStyle.ORGANIC_TREE) }
+    var seedStyleInput by remember { mutableStateOf(IdeaTreeVisualStyle.SKILL_TREE_RPG) }
 
     var branchParentNote by remember { mutableStateOf<NoteItem?>(null) }
     var branchTitleInput by remember { mutableStateOf("") }
@@ -183,7 +184,7 @@ fun IdeaForestScreen(
                     Button(
                         onClick = {
                             seedTitleInput = ""
-                            seedStyleInput = IdeaTreeVisualStyle.ORGANIC_TREE
+                            seedStyleInput = IdeaTreeVisualStyle.SKILL_TREE_RPG
                             showPlantDialog = true
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
@@ -302,6 +303,7 @@ fun IdeaForestScreen(
                                     TreeStudioHeroCard(
                                         tree = activeTree,
                                         selectedNode = selectedNode,
+                                        counterUnitMode = settings.resolvedCounterUnitMode,
                                         isPlacementDragMode = isPlacementDragMode,
                                         onToggleDragMode = { isPlacementDragMode = !isPlacementDragMode },
                                         onToggleFullscreen = { showFullscreenCanvas = true },
@@ -369,6 +371,7 @@ fun IdeaForestScreen(
                                         TreeBranchNodeCard(
                                             node = node,
                                             isSelected = node.noteId == selectedNode?.noteId,
+                                            counterUnitMode = settings.resolvedCounterUnitMode,
                                             onSelect = { selectedNodeId = node.noteId },
                                             onOpen = { onOpenNote(node.noteId) },
                                             onBranchFromHere = {
@@ -397,6 +400,7 @@ fun IdeaForestScreen(
                                     TreeStudioHeroCard(
                                         tree = activeTree,
                                         selectedNode = selectedNode,
+                                        counterUnitMode = settings.resolvedCounterUnitMode,
                                         isPlacementDragMode = isPlacementDragMode,
                                         onToggleDragMode = { isPlacementDragMode = !isPlacementDragMode },
                                         onToggleFullscreen = { showFullscreenCanvas = true },
@@ -462,6 +466,7 @@ fun IdeaForestScreen(
                                     TreeBranchNodeCard(
                                         node = node,
                                         isSelected = node.noteId == selectedNode?.noteId,
+                                        counterUnitMode = settings.resolvedCounterUnitMode,
                                         onSelect = { selectedNodeId = node.noteId },
                                         onOpen = { onOpenNote(node.noteId) },
                                         onBranchFromHere = {

@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Park
@@ -238,12 +239,15 @@ internal fun EditorLocalGraphSheet(
 @Composable
 internal fun EditorSnapshotsSheet(
     snapshots: List<NoteSnapshot>,
+    currentContent: String = "",
     onSaveSnapshotNow: () -> Unit,
     onRestoreSnapshot: (NoteSnapshot) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val c = MoriyumiTheme.colors
     val fmt = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US) }
+    var diffingSnapshot by remember { mutableStateOf<NoteSnapshot?>(null) }
+
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = c.surface) {
         Column(modifier = Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -272,17 +276,37 @@ internal fun EditorSnapshotsSheet(
                                 Text(fmt.format(Date(snap.savedAtMs)), style = MaterialTheme.typography.labelMedium, color = c.primary)
                                 Text(snap.content.replace("\n", " ").take(70), style = MaterialTheme.typography.bodySmall, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            OutlinedButton(
-                                onClick = { onRestoreSnapshot(snap) },
-                                border = BorderStroke(1.dp, c.primary),
-                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                            ) { Text(tr("استعادة"), style = MaterialTheme.typography.labelSmall, color = c.primary) }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedButton(
+                                    onClick = { diffingSnapshot = snap },
+                                    border = BorderStroke(1.dp, c.secondary),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                                ) { Text(tr("فارق"), style = MaterialTheme.typography.labelSmall, color = c.secondary) }
+                                OutlinedButton(
+                                    onClick = { onRestoreSnapshot(snap) },
+                                    border = BorderStroke(1.dp, c.primary),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                ) { Text(tr("استعادة"), style = MaterialTheme.typography.labelSmall, color = c.primary) }
+                            }
                         }
                     }
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
+    }
+
+    val snapToDiff = diffingSnapshot
+    if (snapToDiff != null) {
+        SnapshotVisualDiffDialog(
+            snapshot = snapToDiff,
+            currentContent = currentContent,
+            onRestore = {
+                diffingSnapshot = null
+                onRestoreSnapshot(snapToDiff)
+            },
+            onDismiss = { diffingSnapshot = null },
+        )
     }
 }
 
@@ -336,6 +360,7 @@ internal fun EditorExportSheet(
     onExportDocx: (String) -> Unit,
     onExportTxt: (String) -> Unit,
     onExportMd: (String) -> Unit,
+    onOpenBookCompiler: () -> Unit = {},
     onTreeAction: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -393,6 +418,17 @@ internal fun EditorExportSheet(
             }
 
             HorizontalDivider(color = c.border)
+
+            OutlinedButton(
+                onClick = onOpenBookCompiler,
+                border = BorderStroke(1.dp, c.primary),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Icons.Rounded.AutoStories, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(tr("تجميع فصول المجلد ككتاب كامل (PDF / Word)"), color = c.primary)
+            }
 
             if (showTreeAction) {
                 OutlinedButton(

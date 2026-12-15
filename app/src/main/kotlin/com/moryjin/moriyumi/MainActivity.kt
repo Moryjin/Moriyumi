@@ -97,6 +97,7 @@ import com.moryjin.moriyumi.core.ui.components.MoriyumiTab
 import com.moryjin.moriyumi.core.ui.theme.LocalReduceMotion
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiAppTheme
 import com.moryjin.moriyumi.core.ui.theme.MoriyumiTheme
+import com.moryjin.moriyumi.ui.screens.BookCompilerDialog
 import com.moryjin.moriyumi.ui.screens.CalendarAndJournalScreen
 import com.moryjin.moriyumi.ui.screens.DiagramStudioScreen
 import com.moryjin.moriyumi.ui.screens.FlashcardsStudyScreen
@@ -106,6 +107,7 @@ import com.moryjin.moriyumi.ui.screens.IdeaForestScreen
 import com.moryjin.moriyumi.ui.screens.InkNotebooksHubScreen
 import com.moryjin.moriyumi.ui.screens.KnowledgeGraphScreen
 import com.moryjin.moriyumi.ui.screens.LockScreenOverlay
+import com.moryjin.moriyumi.ui.screens.NewNoteTitleFirstDialog
 import com.moryjin.moriyumi.ui.screens.NoteEditorScreen
 import com.moryjin.moriyumi.ui.screens.NotesStudioScreen
 import com.moryjin.moriyumi.ui.screens.ObsidianVaultDrawerContent
@@ -173,7 +175,8 @@ class MainActivity : FragmentActivity() {
             }
 
             LaunchedEffect(settings.themeMode) {
-                val isDark = settings.themeMode != MoriyumiThemeMode.LIGHT
+                val isDark = settings.themeMode != MoriyumiThemeMode.LIGHT &&
+                    settings.themeMode != MoriyumiThemeMode.OFFICE_WORD
                 enableEdgeToEdge(
                     statusBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
                     else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
@@ -361,7 +364,12 @@ class MainActivity : FragmentActivity() {
 
     private fun promptBiometricUnlock() {
         lifecycleScope.launch {
+            val hasWrappedBio = vm.storage.secretKeyManager.hasBiometricWrappedDek()
             val decryptCipher = vm.storage.secretKeyManager.prepareBiometricDecryptCipher()
+            if (hasWrappedBio && decryptCipher == null) {
+                Toast.makeText(this@MainActivity, tr("يرجى استخدام الرمز السري لإعادة مزامنة البصمة"), Toast.LENGTH_SHORT).show()
+                return@launch
+            }
             val executor = ContextCompat.getMainExecutor(this@MainActivity)
             val prompt = BiometricPrompt(
                 this@MainActivity,
@@ -379,6 +387,7 @@ class MainActivity : FragmentActivity() {
             val info = BiometricPrompt.PromptInfo.Builder()
                 .setTitle(tr("فتح خزنة VÆLITH"))
                 .setSubtitle(tr("استخدم بصمة الإصبع أو الوجه للوصول إلى ملاحظاتك"))
+                .setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG)
                 .setNegativeButtonText(tr("استخدام الرمز السري"))
                 .build()
             runCatching {
@@ -421,6 +430,8 @@ private fun MoriyumiShell(
     var showQuickSwitcher by remember { mutableStateOf(false) }
     var showTemplatesDialog by remember { mutableStateOf(false) }
     var showFocusGoalSheet by remember { mutableStateOf(false) }
+    var showTitleFirstNewNoteDialog by remember { mutableStateOf(false) }
+    var showBookCompilerDialog by remember { mutableStateOf(false) }
     var tabletSelectedNoteId by remember { mutableStateOf<String?>(null) }
     val allSummaries by vm.activeSummaries.collectAsState()
     val shellContext = LocalContext.current
@@ -556,15 +567,20 @@ private fun MoriyumiShell(
                     onOpenRewards = { navigateTopTab(MoriyumiTab.REWARDS) },
                     onOpenQuickSwitcher = { showQuickSwitcher = true },
                     onOpenTemplates = { showTemplatesDialog = true },
+                    onOpenBookCompiler = { showBookCompilerDialog = true },
                     onImportDocument = { launchDocumentImporter() },
                     onOpenFolders = { navController.navigate("folders") },
                     onOpenTrash = { navController.navigate("trash") },
                     onOpenSettings = { navigateTopTab(MoriyumiTab.SETTINGS) },
                     onOpenFocusTimer = { showFocusGoalSheet = true },
                     onCreateNote = {
-                        scope.launch {
-                            val id = vm.createNewNote()
-                            openNoteRoute(id)
+                        if (settings.askTitleBeforeNewNote) {
+                            showTitleFirstNewNoteDialog = true
+                        } else {
+                            scope.launch {
+                                val id = vm.createNewNote()
+                                openNoteRoute(id)
+                            }
                         }
                     },
                 )
@@ -824,7 +840,7 @@ private fun MoriyumiShell(
                     }
 
                     androidx.compose.animation.AnimatedVisibility(
-                        visible = !isTablet && currentRoute in phoneBottomRoutes,
+                        visible = !isTablet && !settings.simpleModeEnabled && currentRoute in phoneBottomRoutes,
                         modifier = Modifier.align(Alignment.BottomCenter),
                         enter = slideInVertically(tween(220, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
                         exit = slideOutVertically(tween(160, easing = MoriyumiMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
@@ -860,6 +876,31 @@ private fun MoriyumiShell(
             onOpenGraph = { navigateTopTab(MoriyumiTab.GRAPH) },
             onOpenTemplates = { showTemplatesDialog = true },
             onImportDocument = { launchDocumentImporter() },
+        )
+    }
+
+    if (showTitleFirstNewNoteDialog) {
+        NewNoteTitleFirstDialog(
+            onConfirmCreate = { explicitTitle, tpl ->
+                showTitleFirstNewNoteDialog = false
+                scope.launch {
+                    val id = vm.createNoteWithTitleAndTemplate(
+                        explicitTitle = explicitTitle,
+                        template = tpl,
+                        folderId = vm.selectedFolderFilter.value,
+                    )
+                    openNoteRoute(id)
+                }
+            },
+            onDismiss = { showTitleFirstNewNoteDialog = false },
+        )
+    }
+
+    if (showBookCompilerDialog) {
+        BookCompilerDialog(
+            vm = vm,
+            initialFolderId = vm.selectedFolderFilter.value,
+            onDismiss = { showBookCompilerDialog = false },
         )
     }
 

@@ -599,7 +599,8 @@ class VaultKeyManager(
     }
 
     companion object {
-        const val DPAPI_KEY_FILE = "vault.key.dpapi"
+        @Suppress("kotlin:S6418")
+        const val DPAPI_KEY_FILE = "vault.key.dpapi" // NOSONAR: filename constant, not an API key
         const val PIN_KEY_FILE = "vault.key.pin"
         const val PORTABLE_KEY_FILE = "vault.key.portable"
 

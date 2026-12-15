@@ -289,6 +289,7 @@ fun NotesStudioScreen(
     var notePendingMoveFolder by remember { mutableStateOf<NoteSummary?>(null) }
     var showQuickCreateFolder by remember { mutableStateOf(false) }
     var showQuickCreateNoteSheet by remember { mutableStateOf(false) }
+    var showTitleFirstDialog by remember { mutableStateOf(false) }
     var newFolderNameDraft by remember { mutableStateOf("") }
     var newFolderColorDraft by remember { mutableStateOf("#A78BFA") }
     val vaultContext = LocalContext.current
@@ -372,21 +373,23 @@ fun NotesStudioScreen(
                         }
                     }
                 }
-                // Compact 1-tap View Mode cycle (LIST -> GRID -> KANBAN)
-                val (nextMode, currentViewIcon, currentViewDesc) = when (settings.homeViewMode) {
-                    "GRID" -> Triple("KANBAN", Icons.Rounded.GridView, tr("تبديل العرض (الشبكة)"))
-                    "KANBAN" -> Triple("LIST", Icons.Rounded.ViewWeek, tr("تبديل العرض (كانبان)"))
-                    else -> Triple("GRID", Icons.Rounded.ViewList, tr("تبديل العرض (القائمة)"))
-                }
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = c.surface,
-                    border = BorderStroke(1.dp, c.border),
-                    modifier = Modifier.size(40.dp),
-                    onClick = { vm.setHomeViewMode(nextMode) },
-                ) {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Icon(currentViewIcon, contentDescription = currentViewDesc, tint = c.foreground, modifier = Modifier.size(19.dp))
+                // Compact 1-tap View Mode cycle (LIST -> GRID -> KANBAN); hidden in calm Simple Mode
+                if (!settings.simpleModeEnabled) {
+                    val (nextMode, currentViewIcon, currentViewDesc) = when (settings.homeViewMode) {
+                        "GRID" -> Triple("KANBAN", Icons.Rounded.GridView, tr("تبديل العرض (الشبكة)"))
+                        "KANBAN" -> Triple("LIST", Icons.Rounded.ViewWeek, tr("تبديل العرض (كانبان)"))
+                        else -> Triple("GRID", Icons.Rounded.ViewList, tr("تبديل العرض (القائمة)"))
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = c.surface,
+                        border = BorderStroke(1.dp, c.border),
+                        modifier = Modifier.size(40.dp),
+                        onClick = { vm.setHomeViewMode(nextMode) },
+                    ) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(currentViewIcon, contentDescription = currentViewDesc, tint = c.foreground, modifier = Modifier.size(19.dp))
+                        }
                     }
                 }
                 // Filter & Color Tray Toggle (keeps filter/swatch controls out of sight until needed)
@@ -658,7 +661,11 @@ fun NotesStudioScreen(
             Spacer(modifier = Modifier.height(4.dp))
 
             val nowMs = remember(filtered.size) { System.currentTimeMillis() }
-            val bodyModeKey = if (filtered.isEmpty()) "EMPTY" else settings.homeViewMode
+            val bodyModeKey = when {
+                filtered.isEmpty() -> "EMPTY"
+                settings.simpleModeEnabled -> "LIST"
+                else -> settings.homeViewMode
+            }
 
             AnimatedContent(
                 targetState = bodyModeKey,
@@ -1023,7 +1030,20 @@ fun NotesStudioScreen(
 
         val fabInteraction = remember { MutableInteractionSource() }
         FloatingActionButton(
-            onClick = { showQuickCreateNoteSheet = true },
+            onClick = {
+                if (settings.simpleModeEnabled) {
+                    if (settings.askTitleBeforeNewNote) {
+                        showTitleFirstDialog = true
+                    } else {
+                        scope.launch {
+                            val id = vm.createNewNote(folderId = drawerFolderFilter)
+                            onOpenNote(id)
+                        }
+                    }
+                } else {
+                    showQuickCreateNoteSheet = true
+                }
+            },
             interactionSource = fabInteraction,
             containerColor = c.primary,
             contentColor = c.onPrimary,
@@ -1032,7 +1052,7 @@ fun NotesStudioScreen(
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
                 .then(
-                    if (enableSharedTransitions) {
+                    if (enableSharedTransitions && !settings.simpleModeEnabled) {
                         Modifier.padding(end = 20.dp, bottom = 92.dp)
                     } else {
                         Modifier.padding(end = 20.dp, bottom = 20.dp)
@@ -1057,9 +1077,13 @@ fun NotesStudioScreen(
                             contentPadding = PaddingValues(14.dp),
                             onClick = {
                                 showQuickCreateNoteSheet = false
-                                scope.launch {
-                                    val id = vm.createNewNote(folderId = drawerFolderFilter)
-                                    onOpenNote(id)
+                                if (settings.askTitleBeforeNewNote) {
+                                    showTitleFirstDialog = true
+                                } else {
+                                    scope.launch {
+                                        val id = vm.createNewNote(folderId = drawerFolderFilter)
+                                        onOpenNote(id)
+                                    }
                                 }
                             },
                         ) {
@@ -1113,6 +1137,23 @@ fun NotesStudioScreen(
                 confirmButton = {
                     TextButton(onClick = { showQuickCreateNoteSheet = false }) { Text(tr("إغلاق"), color = c.muted) }
                 },
+            )
+        }
+
+        if (showTitleFirstDialog) {
+            NewNoteTitleFirstDialog(
+                onConfirmCreate = { explicitTitle, tpl ->
+                    showTitleFirstDialog = false
+                    scope.launch {
+                        val id = vm.createNoteWithTitleAndTemplate(
+                            explicitTitle = explicitTitle,
+                            template = tpl,
+                            folderId = drawerFolderFilter,
+                        )
+                        onOpenNote(id)
+                    }
+                },
+                onDismiss = { showTitleFirstDialog = false },
             )
         }
 

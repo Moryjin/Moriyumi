@@ -3,6 +3,8 @@ package com.moryjin.moriyumi.media
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import com.moryjin.moriyumi.core.data.AmbientSoundKind
+import com.moryjin.moriyumi.core.data.VaelithAmbientSynthesizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -11,24 +13,33 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.math.sin
-import kotlin.random.Random
 
-enum class AmbientSoundPreset(val labelAr: String, val emoji: String) {
-    OFF("صامت", "🔇"),
-    SOFT_RAIN("مطر ناعم", "🌧️"),
-    BROWN_NOISE("ضوضاء بنية للتركيز", "🌊"),
-    NIGHT_WIND("رياح هادئة", "🍃"),
+enum class AmbientSoundPreset(
+    val labelAr: String,
+    val emoji: String,
+    val kind: AmbientSoundKind,
+) {
+    OFF("صامت", "🔇", AmbientSoundKind.OFF),
+    SOFT_RAIN("مطر ناعم", "🌧️", AmbientSoundKind.SOFT_RAIN),
+    OCEAN_WAVES("أمواج البحر", "🌊", AmbientSoundKind.OCEAN_WAVES),
+    NIGHT_WIND("رياح هادئة", "🍃", AmbientSoundKind.NIGHT_WIND),
+    THUNDERSTORM("مطر ورعد بعيد", "⛈️", AmbientSoundKind.THUNDERSTORM),
+    FIREPLACE("موقد نار دافئ", "🔥", AmbientSoundKind.FIREPLACE),
+    FOREST_NIGHT("غابة ليلية", "🌲", AmbientSoundKind.FOREST_NIGHT),
+    COZY_CAFE("مقهى دافئ", "☕", AmbientSoundKind.COZY_CAFE),
+    MEDITATION_DRONE("أوتار تأمل هادئة", "🎵", AmbientSoundKind.MEDITATION_DRONE),
+    BROWN_NOISE("ضوضاء بنية دافئة", "🟤", AmbientSoundKind.BROWN_NOISE),
 }
 
 /**
  * 100% Offline Procedural Ambient Focus Sound Synthesizer (0 KB asset bloat).
- * Generates soothing Rain, Brown Noise, and Night Wind live via Android AudioTrack.
+ * Streams warm 44.1 kHz 16-bit Stereo PCM via [VaelithAmbientSynthesizer] & Android [AudioTrack].
  */
 class AmbientFocusSoundEngine {
     private val _activePreset = MutableStateFlow(AmbientSoundPreset.OFF)
     val activePreset: StateFlow<AmbientSoundPreset> = _activePreset.asStateFlow()
 
+    private val lock = Any()
     private var playJob: Job? = null
     private var track: AudioTrack? = null
 
@@ -37,12 +48,13 @@ class AmbientFocusSoundEngine {
         if (preset == AmbientSoundPreset.OFF) return
         _activePreset.value = preset
 
-        val sampleRate = 22_050
+        val sampleRate = VaelithAmbientSynthesizer.DEFAULT_SAMPLE_RATE
         val minBuf = AudioTrack.getMinBufferSize(
             sampleRate,
-            AudioFormat.CHANNEL_OUT_MONO,
+            AudioFormat.CHANNEL_OUT_STEREO,
             AudioFormat.ENCODING_PCM_16BIT,
-        ).coerceAtLeast(4096)
+        ).coerceAtLeast(8192)
+        val bufferBytes = (minBuf * 3).coerceAtLeast(16_384)
 
         val audioTrack = runCatching {
             AudioTrack.Builder()
@@ -56,56 +68,69 @@ class AmbientFocusSoundEngine {
                     AudioFormat.Builder()
                         .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                         .setSampleRate(sampleRate)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
                         .build(),
                 )
-                .setBufferSizeInBytes(minBuf)
+                .setBufferSizeInBytes(bufferBytes)
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
-        }.getOrNull() ?: return
+        }.getOrNull() ?: run {
+            _activePreset.value = AmbientSoundPreset.OFF
+            return
+        }
 
-        track = audioTrack
-        playJob = scope.launch(Dispatchers.IO) {
-            val buf = ShortArray(2048)
-            var lastOut = 0.0
-            var lp = 0.0
-            var phase = 0.0
-            runCatching { audioTrack.play() }
-            while (isActive && _activePreset.value == preset) {
-                for (i in buf.indices) {
-                    val white = Random.nextDouble(-1.0, 1.0)
-                    val sample = when (preset) {
-                        AmbientSoundPreset.BROWN_NOISE -> {
-                            lastOut = (lastOut + 0.035 * white) / 1.035
-                            lastOut * 2.2
-                        }
-                        AmbientSoundPreset.SOFT_RAIN -> {
-                            lp = lp * 0.82 + white * 0.18
-                            val drop = if (Random.nextInt(1000) == 0) white * 0.45 else 0.0
-                            (lp * 0.65 + drop) * 0.85
-                        }
-                        AmbientSoundPreset.NIGHT_WIND -> {
-                            phase += 0.00018
-                            val swell = 0.45 + 0.55 * (0.5 + 0.5 * sin(phase))
-                            lastOut = (lastOut + 0.022 * white) / 1.022
-                            lastOut * 2.4 * swell
-                        }
-                        AmbientSoundPreset.OFF -> 0.0
+        synchronized(lock) {
+            track = audioTrack
+            playJob = scope.launch(Dispatchers.IO) {
+                val synth = VaelithAmbientSynthesizer(
+                    sampleRate = sampleRate,
+                    seed = System.nanoTime(),
+                )
+                synth.reset(preset.kind)
+                val framesPerBlock = 2048
+                val stereoBuf = ShortArray(framesPerBlock * 2)
+                try {
+                    runCatching { audioTrack.play() }
+                    while (isActive && _activePreset.value == preset) {
+                        synth.fillStereoPcm16(
+                            kind = preset.kind,
+                            out = stereoBuf,
+                            frameCount = framesPerBlock,
+                            volume = 0.88f,
+                        )
+                        val written = runCatching {
+                            audioTrack.write(stereoBuf, 0, stereoBuf.size, AudioTrack.WRITE_BLOCKING)
+                        }.getOrDefault(-1)
+                        if (written < 0) break
                     }
-                    buf[i] = (sample.coerceIn(-0.9, 0.9) * 9000.0).toInt().toShort()
+                } finally {
+                    runCatching { audioTrack.pause() }
+                    runCatching { audioTrack.flush() }
+                    runCatching { audioTrack.stop() }
+                    runCatching { audioTrack.release() }
+                    synchronized(lock) {
+                        if (track === audioTrack) {
+                            track = null
+                        }
+                    }
                 }
-                val written = runCatching { audioTrack.write(buf, 0, buf.size) }.getOrDefault(-1)
-                if (written < 0) break
             }
         }
     }
 
     fun stop() {
         _activePreset.value = AmbientSoundPreset.OFF
-        playJob?.cancel()
-        playJob = null
-        runCatching { track?.stop() }
-        runCatching { track?.release() }
-        track = null
+        val jobToCancel: Job?
+        val trackToStop: AudioTrack?
+        synchronized(lock) {
+            jobToCancel = playJob
+            playJob = null
+            trackToStop = track
+            track = null
+        }
+        jobToCancel?.cancel()
+        runCatching { trackToStop?.pause() }
+        runCatching { trackToStop?.flush() }
+        runCatching { trackToStop?.stop() }
     }
 }
