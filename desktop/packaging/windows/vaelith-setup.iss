@@ -4,8 +4,8 @@
 ; =============================================================================
 
 #define MyAppName "Vaelith"
-#define MyAppDisplayName "VÆLITH 1.0.0 «رين» — فاليث"
-#define MyAppVersion "1.0.0"
+#define MyAppDisplayName "VÆLITH 1.1.0 «رين» — فاليث"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Moryjin"
 #define MyAppURL "https://moryjin.github.io/Vaelith/"
 #define MyAppExeName "Vaelith.exe"
@@ -35,7 +35,7 @@ PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#OutputDistDir}
-OutputBaseFilename=Vaelith-1.0.0-Ren-Setup
+OutputBaseFilename=Vaelith-{#MyAppVersion}-Ren-Setup
 SetupIconFile=vaelith.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppDisplayName}
