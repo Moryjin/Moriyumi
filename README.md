@@ -35,32 +35,67 @@
 
 <div dir="rtl" align="right">
 
-## عن **`VÆLITH` (`فاليث` · `1.0.0 «رين»` · `Build 80001`)**
+## عن **`VÆLITH` (`فاليث` · `1.1.0 «رين»` · `Build 80002`)**
 
-**فاليث (`VÆLITH` — ما وراء المألوف)** استوديو معرفة وملاحظات ودفاتر حبر وخزنة مشفّرة يعمل محلياً بالكامل على **أندرويد** و**ويندوز** بـ **`12` لغة عالمية**، وبصفر إذن `INTERNET`، ودون إعلانات أو تتبّع أو خوادم خارجية.
+**فاليث (`VÆLITH` — ما وراء المألوف)** استوديو معرفة وملاحظات ودفاتر حبر وخزنة مشفّرة يعمل محلياً بالكامل على **أندرويد** و**ويندوز** بـ **`12` لغة عالمية**، و**`9` أصوات تركيز طبيعية حقيقية أوفلاين**، وبصفر إذن `INTERNET`، و`0` مشاكل مفتوحة على `SonarQube Cloud`.
 
 > **التحميل والاختبار الرسمي:**
-> - **أندرويد (`APK` موقّع مباشر) وويندوز (`Setup` / `Portable`):** [أحدث إصدار `v1.0.0 «رين»` (`Build 80001`)](https://github.com/Moryjin/Vaelith/releases/latest)
+> - **أندرويد (`APK` موقّع مباشر) وويندوز (`Setup` / `Portable`):** [أحدث إصدار `v1.1.0 «رين»` (`Build 80002`)](https://github.com/Moryjin/Vaelith/releases/latest)
 > - **الانضمام للاختبار المغلق على `Google Play`:** 1) انضم إلى [مجموعة المختبِرين](https://groups.google.com/g/vlith-vlith) ← 2) فعّل المشاركة عبر [رابط الاختبار على الويب](https://play.google.com/apps/testing/com.moryjin.moriyumi) ← 3) ثبّت من [صفحة `Google Play`](https://play.google.com/store/apps/details?id=com.moryjin.moriyumi) · وللدعم والملاحظات انضم إلى [مجموعة تيليجرام للمختبِرين](https://t.me/+N6sdjGl-5nEyMzE8)
-> - **توافق الترقية الكامل:** يحافظ `VÆLITH` على معرّف الحزمة (`com.moryjin.moriyumi`) وقاعدة البيانات وشهادة التوقيع لتمكين الترقية السلسة فوق إصدارات `Moriyumi` السابقة دون فقدان أي ملاحظة.
+> - **توافق الترقية الكامل:** يحافظ `VÆLITH` على معرّف الحزمة (`com.moryjin.moriyumi`) وقاعدة البيانات وشهادة التوقيع لتمكين الترقية السلسة فوق إصدارات `Moriyumi` و`VÆLITH 1.0` دون فقدان أي ملاحظة.
 
 ---
 
-## جولة مرئية داخل التطبيق (`VÆLITH 1.0 «رين»`)
+## عروض التحديث الرسمية (`v1.1.0` — النقاش الثلاثي + فيديو التشويق)
 
 </div>
 
 <div align="center">
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/images/showcase/ar_01_vault.webp" alt="خزنة فاليث" width="260" /><br /><sub><strong>خزنة فاليث</strong> · مجلدات ملونة وقوائم مهام</sub></td>
-    <td align="center" width="33%"><img src="docs/images/showcase/ar_02_editor.webp" alt="محرر Markdown" width="260" /><br /><sub><strong>محرر Markdown</strong> · روابط ثنائية <code>[[...]]</code></sub></td>
-    <td align="center" width="33%"><img src="docs/images/showcase/ar_03_forest.webp" alt="غابة الأفكار" width="260" /><br /><sub><strong>غابة الأفكار الحية</strong> · 5 أنماط بصرية</sub></td>
+    <td align="center" width="50%">
+      <a href="https://github.com/Moryjin/Vaelith/releases/download/v1.1.0/Vaelith_Mori_Artyom_L_Debate_1080p_5m08s.mp4">
+        <img src="docs/images/showcase/poster_debate_3way.webp" alt="نقاش التحديث الثلاثي: Mori × Artyom × L" width="100%" />
+      </a>
+      <br />
+      <strong>🎙️ نقاش التحديث الثلاثي (`Mori × Artyom × L`)</strong><br />
+      <sub>5:08 · Full HD 1080p · حوار مباشر بين المعمار والناقد الميداني والمحلل الاستنتاجي حول كل ميزة في التحديث</sub><br />
+      <a href="https://github.com/Moryjin/Vaelith/releases/download/v1.1.0/Vaelith_Mori_Artyom_L_Debate_1080p_5m08s.mp4"><strong>▶ مشاهدة / تحميل الفيديو (`MP4`)</strong></a> &nbsp;·&nbsp;
+      <a href="https://moryjin.github.io/Vaelith/#videos"><strong>تشغيل مباشر في الموقع</strong></a>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/Moryjin/Vaelith/releases/download/v1.1.0/Vaelith_Epic_Teaser_3Voices_1080p_3m42s.mp4">
+        <img src="docs/images/showcase/poster_teaser_epic.webp" alt="فيديو التشويق السينمائي: VÆLITH 3-Voice Teaser" width="100%" />
+      </a>
+      <br />
+      <strong>🎬 فيديو التشويق السينمائي (`3 Voices Teaser`)</strong><br />
+      <sub>3:42 · Full HD 1080p · عرض تشويقي هادئ مليء بالتلميحات الخفية للتحديث بأصوات `Mori` و`Verity` و`Artyom`</sub><br />
+      <a href="https://github.com/Moryjin/Vaelith/releases/download/v1.1.0/Vaelith_Epic_Teaser_3Voices_1080p_3m42s.mp4"><strong>▶ مشاهدة / تحميل الفيديو (`MP4`)</strong></a> &nbsp;·&nbsp;
+      <a href="https://moryjin.github.io/Vaelith/#videos"><strong>تشغيل مباشر في الموقع</strong></a>
+    </td>
+  </tr>
+</table>
+</div>
+
+<div dir="rtl" align="right">
+
+---
+
+## جولة مرئية داخل التطبيق (`VÆLITH 1.1 «رين»`)
+
+</div>
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/showcase/skill_tree_v11.webp" alt="شجرة المهارات السماوية الجديدة" width="260" /><br /><sub><strong>شجرة المهارات السماوية (`v1.1`)</strong> · أسطرلاب بـ 36 علامة وتحريك بإصبع واحد</sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/ar_02_editor.webp" alt="محرر Markdown ومرسم الكتابة" width="260" /><br /><sub><strong>مرسم الكتابة</strong> · 52 قالباً ومظهر مستند كلاسيكي ووضع بسيط</sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/ar_01_vault.webp" alt="خزنة فاليث" width="260" /><br /><sub><strong>خزنة فاليث</strong> · مجلدات ملونة وقوائم مهام وبحث فوري</sub></td>
   </tr>
   <tr>
     <td align="center" width="33%"><img src="docs/images/showcase/ar_04_solar.webp" alt="المجموعة الشمسية 3D" width="260" /><br /><sub><strong>المجموعة الشمسية 3D</strong> · مدارات كبلر الحقيقية</sub></td>
     <td align="center" width="33%"><img src="docs/images/showcase/ar_05_graph.webp" alt="شبكة الروابط المعرفية" width="260" /><br /><sub><strong>شبكة الروابط</strong> · خريطة معرفية تفاعلية</sub></td>
-    <td align="center" width="33%"><img src="docs/images/showcase/ar_06_settings.webp" alt="12 لغة عالمية وخصوصية" width="260" /><br /><sub><strong>12 لغة عالمية</strong> · تبديل فوري وخصوصية مطلقة</sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/ar_06_settings.webp" alt="12 لغة عالمية وخصوصية" width="260" /><br /><sub><strong>12 لغة وخصوصية مطلقة</strong> · 0 إذن إنترنت و0 ثغرات SonarQube</sub></td>
   </tr>
 </table>
 </div>
@@ -80,12 +115,12 @@
 
 ---
 
-## أبرز تحديثات البناء الأحدث (`Build 80001`)
+## أبرز تحديثات الإصدار الأحدث (`v1.1.0 «رين»` · `Build 80002`)
 
-- **توطين كامل لـ `12` لغة عالمية:** عبر `24` ملف `strings.xml` قياسي و`locales_config.xml` وقاموس مصطلحات موثّق في [`docs/i18n/GLOSSARY.md`](docs/i18n/GLOSSARY.md).
-- **رسوم متحركة سلسة ومتناغمة:** شريط تنقل سفلي بحركة زنبركية (`Spring Pill`) وتكبير أيقونة نشط، انتقالات شاشات مرنة، تحوّل سلس (`AnimatedContent`) بين القائمة والشبكة ولوحة `Kanban`، وحركة لمسية لرقائق اللغات.
-- **نسخ احتياطي مباشر عبر `Google Drive` بصفر إذن إنترنت:** تفعيل `<queries>` لحزمة `com.google.android.apps.docs` على أندرويد `11+` لفتح نافذة **«تحميل إلى Drive»** مباشرة واستعادة فورية عبر `SAF` مع تشفير `MYV3` (`AES-256-GCM`).
-- **إصلاحات استقرار وواجهة حرجة:** دمج زر **شبكة الروابط** بسلاسة في شريط رأس **المجموعة الشمسية** دون أي تداخل، وإصلاح `ART VerifyError` في محرر الملاحظات (`NoteEditorScreen`) على نسخ `R8` الموقّعة.
+- **شجرة المهارات السماوية (`Celestial Astrolabe Skill Tree`):** إعادة تصميم كاملة بأسطرلاب ذي `36` علامة وشعار مثمّن ومآخذ سداسية وملصقات زجاجية مانعة للتداخل، مع عدّاد حروف مطابق `100%` للكتابة الفعلية و**تحريك سلس بإصبع واحد** وتكبير بإصبعين.
+- **`9` أصوات تركيز طبيعية حقيقية أوفلاين (`2.35 MB` · `-18 LUFS`):** مطر ناعم، أمواج بحر، رياح هادئة، مطر ورعد بعيد، موقد نار، غابة ليلية، مقهى دافئ، وعاء تأمل (`Singing Bowl`)، وضوضاء بنية — بتسجيلات حقيقية مفتوحة الترخيص ([`AUDIO_LICENSES.md`](AUDIO_LICENSES.md)) وتكرار سلس بلا طقطقة عبر `MediaPlayer`.
+- **مرسم الكتابة المطوّر (`Writer's Atelier`):** `52` قالباً روائياً ومعرفياً، **الوضع البسيط (`Simple Mode`)**، إدخال العنوان أولاً، شريط أدوات علوي واحد قابل للإخفاء، ألوان صفحة مريحة ومظهر **«مستند كلاسيكي» (`Classic Document`)**، عدّاد كلمات أو حروف، تدقيق لغوي محلي، تحويل الصوت لنص + حذف المقطع الصوتي، وتقليب `PDF` عرضي كالكتاب أو طولي.
+- **تحصين أمني دفاعي وفحص `SonarQube Cloud` (`0` مشاكل مفتوحة):** قفل بصمة `BIOMETRIC_STRONG` مربوط تشفيرياً (`fail-closed`)، حارس تدفقي ضد `XXE` في `DOCX`، فحص `%PDF-` وقنابل البكسل وحدود `50 MB` للنسخ الاحتياطي، مع **`1,680` مفتاحاً موطّناً × `12` لغة** و**`0` إذن `INTERNET`**.
 
 ---
 

@@ -215,7 +215,7 @@ fun InteractiveIdeaTreeCanvas(
     onSelectNode: (String) -> Unit,
     onDragCommitPosition: (noteId: String, normX: Float, normY: Float) -> Unit,
     modifier: Modifier = Modifier,
-    allowSingleFingerPan: Boolean = false,
+    allowSingleFingerPan: Boolean = true,
 ) {
     val c = MoriyumiTheme.colors
     val reduceMotion = LocalReduceMotion.current

@@ -77,7 +77,7 @@ class MoriyumiViewModel(application: Application) : AndroidViewModel(application
     val storage = MoriyumiStorage(appContext)
     val voiceRecorder = VoiceNoteRecorderPlayer(appContext)
     val ttsEngine = MoriyumiTtsEngine(appContext)
-    val ambientSounds = AmbientFocusSoundEngine()
+    val ambientSounds = AmbientFocusSoundEngine(appContext)
 
     val settings: StateFlow<MoriyumiSettings> = storage.settings.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), MoriyumiSettings(),

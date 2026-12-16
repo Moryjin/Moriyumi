@@ -33,30 +33,61 @@
 
 <p align="center"><img src="docs/images/vaelith-divider.svg" alt="" width="100%" /></p>
 
-## About **`VÆLITH` (`فاليث` · `1.0.0 "Ren"` · `Build 80001`)**
+## About **`VÆLITH` (`فاليث` · `1.1.0 "Ren"` · `Build 80002`)**
 
-**VÆLITH — Beyond the Ordinary.** An offline-first knowledge studio, handwriting notebook, and encrypted personal vault for **Android** and **Windows** in **12 global languages**, with **zero `INTERNET` permission**, zero analytics, zero ads, and first-class RTL/LTR craftsmanship.
+**VÆLITH — Beyond the Ordinary.** An offline-first knowledge studio, writer's atelier, handwriting notebook, and encrypted personal vault for **Android** and **Windows** in **12 global languages**, now featuring **9 real offline studio focus soundscapes**, a redesigned **36-tick Celestial Astrolabe Skill Tree**, **zero `INTERNET` permission**, and **0 open issues on SonarQube Cloud**.
 
 > **Official Downloads & Google Play Closed Beta:**
-> - **Android (Signed Direct APK) & Windows (Installer / Portable):** [Latest Release `v1.0.0 "Ren"` (`Build 80001`)](https://github.com/Moryjin/Vaelith/releases/latest)
+> - **Android (Signed Direct APK) & Windows (Installer / Portable):** [Latest Release `v1.1.0 "Ren"` (`Build 80002`)](https://github.com/Moryjin/Vaelith/releases/latest)
 > - **Join Google Play Closed Testing:** 1) Join the [VÆLITH Google Group](https://groups.google.com/g/vlith-vlith) → 2) Opt in on [Google Play Testing](https://play.google.com/apps/testing/com.moryjin.moriyumi) → 3) Install from [Google Play Store](https://play.google.com/store/apps/details?id=com.moryjin.moriyumi) · Join the [Telegram Testers Group](https://t.me/+N6sdjGl-5nEyMzE8)
-> - **Seamless Upgrade Compatibility:** Preserves package ID (`com.moryjin.moriyumi`), Room migration history, and release signing certificate so existing **`Moriyumi`** (`v1–v7`) users upgrade in place without losing a single note.
+> - **Seamless Upgrade Compatibility:** Preserves package ID (`com.moryjin.moriyumi`), Room migration history, and release signing certificate so existing **`Moriyumi`** & **`VÆLITH 1.0`** users upgrade in place without losing a single note.
 
 ---
 
-## Visual Showcase (`VÆLITH 1.0 "Ren"`)
+## Official Update Videos (`v1.1.0` — 3-Way Debate & Teaser Trailer)
 
 <div align="center">
 <table>
   <tr>
+    <td align="center" width="50%">
+      <a href="https://github.com/Moryjin/Vaelith/releases/download/v1.1.0/Vaelith_Mori_Artyom_L_Debate_1080p_5m08s.mp4">
+        <img src="docs/images/showcase/poster_debate_3way.webp" alt="Mori × Artyom × L — The Update Debate" width="100%" />
+      </a>
+      <br />
+      <strong>🎙️ Mori × Artyom × L — The Update Debate</strong><br />
+      <sub>5:08 · Full HD 1080p · Five direct rounds between the Architect, Field Critic, and Forensic Analyst</sub><br />
+      <a href="https://github.com/Moryjin/Vaelith/releases/download/v1.1.0/Vaelith_Mori_Artyom_L_Debate_1080p_5m08s.mp4"><strong>▶ Watch / Download MP4</strong></a> &nbsp;·&nbsp;
+      <a href="https://moryjin.github.io/Vaelith/#videos"><strong>Stream on Official Site</strong></a>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://github.com/Moryjin/Vaelith/releases/download/v1.1.0/Vaelith_Epic_Teaser_3Voices_1080p_3m42s.mp4">
+        <img src="docs/images/showcase/poster_teaser_epic.webp" alt="VÆLITH // 3-Voice Teaser Trailer" width="100%" />
+      </a>
+      <br />
+      <strong>🎬 VÆLITH — 3-Voice Cinematic Teaser</strong><br />
+      <sub>3:42 · Full HD 1080p · Subtle hidden update clues voiced by Mori, Verity &amp; Artyom</sub><br />
+      <a href="https://github.com/Moryjin/Vaelith/releases/download/v1.1.0/Vaelith_Epic_Teaser_3Voices_1080p_3m42s.mp4"><strong>▶ Watch / Download MP4</strong></a> &nbsp;·&nbsp;
+      <a href="https://moryjin.github.io/Vaelith/#videos"><strong>Stream on Official Site</strong></a>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
+## Visual Showcase (`VÆLITH 1.1 "Ren"`)
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/showcase/skill_tree_v11.webp" alt="Celestial Astrolabe Skill Tree" width="260" /><br /><sub><strong>Celestial Skill Tree (`v1.1`)</strong> · 36-Tick Astrolabe &amp; 1-Finger Pan</sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/en_02_editor.webp" alt="Focused Markdown Studio" width="260" /><br /><sub><strong>Writer's Atelier</strong> · 52 Templates, Classic Document &amp; Simple Mode</sub></td>
     <td align="center" width="33%"><img src="docs/images/showcase/en_01_vault.webp" alt="VÆLITH Private Vault" width="260" /><br /><sub><strong>Private Vault</strong> · Color Folders &amp; Checklists</sub></td>
-    <td align="center" width="33%"><img src="docs/images/showcase/en_02_editor.webp" alt="Focused Markdown Studio" width="260" /><br /><sub><strong>Markdown Studio</strong> · Bidirectional <code>[[Wikilinks]]</code></sub></td>
-    <td align="center" width="33%"><img src="docs/images/showcase/en_03_forest.webp" alt="Living Idea Forest" width="260" /><br /><sub><strong>Living Idea Forest</strong> · 5 Visual Styles</sub></td>
   </tr>
   <tr>
     <td align="center" width="33%"><img src="docs/images/showcase/en_04_solar.webp" alt="3D Kepler Solar System" width="260" /><br /><sub><strong>3D Solar System</strong> · Kepler Orbital Dynamics</sub></td>
     <td align="center" width="33%"><img src="docs/images/showcase/en_05_graph.webp" alt="Interactive Knowledge Graph" width="260" /><br /><sub><strong>Knowledge Graph</strong> · Living Idea Constellation</sub></td>
-    <td align="center" width="33%"><img src="docs/images/showcase/en_06_settings.webp" alt="12 Languages & Hardware Security" width="260" /><br /><sub><strong>12 Languages</strong> · Instant RTL/LTR &amp; Security</sub></td>
+    <td align="center" width="33%"><img src="docs/images/showcase/en_06_settings.webp" alt="12 Languages & Hardware Security" width="260" /><br /><sub><strong>12 Languages</strong> · Zero Internet &amp; 0 SonarQube Issues</sub></td>
   </tr>
 </table>
 </div>
@@ -74,12 +105,12 @@ Fully localized across **1,339 strings × 12 languages = 16,068 dictionary-verif
 
 ---
 
-## What's New in `Build 80001`
+## What's New in `v1.1.0 "Ren"` (`Build 80002`)
 
-- **12-Language Full Localization:** 24 standard Android `strings.xml` files, `locales_config.xml`, and a dictionary-verified glossary in [`docs/i18n/GLOSSARY.md`](docs/i18n/GLOSSARY.md).
-- **Fluid Motion & Polish:** Spring sliding pill + active icon scale pop in `AtelierFloatingBottomBar`, refined depth-scale navigation transitions, `AnimatedContent` view morph (`List ↔ Grid ↔ Kanban`), and tactile language chips.
-- **Direct Zero-Network Google Drive Backup & Restore:** Added Android 11+ `<queries>` for `com.google.android.apps.docs` so **"Backup to Drive"** opens Google Drive's native Upload sheet directly with zero `INTERNET` permission, alongside `SAF` restore and `MYV3` (`AES-256-GCM`) encryption.
-- **Critical Stability & HUD Fixes:** Integrated Knowledge Graph action cleanly into the Solar System HUD (zero header overlap) and resolved the `NoteEditorScreen` ART `VerifyError` on R8 release builds.
+- **Celestial Astrolabe Skill Tree:** Ground-up redesign featuring a 36-tick celestial astrolabe, octagonal sovereign crest, hexagonal sockets, anti-collision frosted label pills, exact character counter parity, and smooth **single-finger pan + two-finger pinch zoom** verified live on Android hardware.
+- **9 Real Offline Focus Soundscapes (`2.35 MB` · `-18 LUFS`):** Upgraded from procedural synthesis to real open-licensed seamless OGG Vorbis loops (`MediaPlayer` hardware decode with 320 ms fade-in): Soft Rain, Ocean Waves, Gentle Wind, Distant Storm, Warm Fireplace, Forest Night, Cozy Café, Singing Bowl Meditation, and Warm Brown Noise ([`AUDIO_LICENSES.md`](AUDIO_LICENSES.md)).
+- **Writer's Atelier Upgrade:** 52 structured novel & study templates, **Simple Mode**, **Title-First Note Entry**, single hideable top toolbar, eye-friendly paper tints + **Classic Document** theme, live word/character counter modes, local proofreading, voice-to-text + direct voice-clip delete, and **horizontal book-flip or vertical PDF reading**.
+- **Defensive Security Hardening & SonarQube Clean Sweep:** Crypto-bound `BIOMETRIC_STRONG` fail-closed unlock, streaming `DOCX` XXE guard, `%PDF-` & pixel-bomb media guards, bounded 50 MB backup reader, **1,680 keys × 12 languages**, **0 open issues on SonarQube Cloud**, and **0 `INTERNET` permission**.
 
 ---
 

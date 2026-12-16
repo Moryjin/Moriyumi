@@ -1,13 +1,18 @@
 package com.moryjin.moriyumi.media
 
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.MediaPlayer
+import androidx.annotation.RawRes
+import com.moryjin.moriyumi.R
 import com.moryjin.moriyumi.core.data.AmbientSoundKind
 import com.moryjin.moriyumi.core.data.VaelithAmbientSynthesizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,29 +23,39 @@ enum class AmbientSoundPreset(
     val labelAr: String,
     val emoji: String,
     val kind: AmbientSoundKind,
+    @RawRes val rawResId: Int? = null,
 ) {
-    OFF("صامت", "🔇", AmbientSoundKind.OFF),
-    SOFT_RAIN("مطر ناعم", "🌧️", AmbientSoundKind.SOFT_RAIN),
-    OCEAN_WAVES("أمواج البحر", "🌊", AmbientSoundKind.OCEAN_WAVES),
-    NIGHT_WIND("رياح هادئة", "🍃", AmbientSoundKind.NIGHT_WIND),
-    THUNDERSTORM("مطر ورعد بعيد", "⛈️", AmbientSoundKind.THUNDERSTORM),
-    FIREPLACE("موقد نار دافئ", "🔥", AmbientSoundKind.FIREPLACE),
-    FOREST_NIGHT("غابة ليلية", "🌲", AmbientSoundKind.FOREST_NIGHT),
-    COZY_CAFE("مقهى دافئ", "☕", AmbientSoundKind.COZY_CAFE),
-    MEDITATION_DRONE("أوتار تأمل هادئة", "🎵", AmbientSoundKind.MEDITATION_DRONE),
-    BROWN_NOISE("ضوضاء بنية دافئة", "🟤", AmbientSoundKind.BROWN_NOISE),
+    OFF("صامت", "🔇", AmbientSoundKind.OFF, null),
+    SOFT_RAIN("مطر ناعم", "🌧️", AmbientSoundKind.SOFT_RAIN, R.raw.ambient_soft_rain),
+    OCEAN_WAVES("أمواج البحر", "🌊", AmbientSoundKind.OCEAN_WAVES, R.raw.ambient_ocean_waves),
+    NIGHT_WIND("رياح هادئة", "🍃", AmbientSoundKind.NIGHT_WIND, R.raw.ambient_night_wind),
+    THUNDERSTORM("مطر ورعد بعيد", "⛈️", AmbientSoundKind.THUNDERSTORM, R.raw.ambient_thunderstorm),
+    FIREPLACE("موقد نار دافئ", "🔥", AmbientSoundKind.FIREPLACE, R.raw.ambient_fireplace),
+    FOREST_NIGHT("غابة ليلية", "🌲", AmbientSoundKind.FOREST_NIGHT, R.raw.ambient_forest_night),
+    COZY_CAFE("مقهى دافئ", "☕", AmbientSoundKind.COZY_CAFE, R.raw.ambient_cozy_cafe),
+    MEDITATION_DRONE("أوتار تأمل هادئة", "🎵", AmbientSoundKind.MEDITATION_DRONE, R.raw.ambient_meditation_drone),
+    BROWN_NOISE("ضوضاء بنية دافئة", "🟤", AmbientSoundKind.BROWN_NOISE, R.raw.ambient_brown_noise),
 }
 
 /**
- * 100% Offline Procedural Ambient Focus Sound Synthesizer (0 KB asset bloat).
- * Streams warm 44.1 kHz 16-bit Stereo PCM via [VaelithAmbientSynthesizer] & Android [AudioTrack].
+ * 100% Offline Studio Focus Sound Engine.
+ *
+ * Primary path: plays real, seamlessly crossfaded, loudness-normalized (-18 LUFS)
+ * nature & studio OGG Vorbis loops bundled in `res/raw/` via hardware-decoded [MediaPlayer]
+ * with a gentle 320 ms fade-in ramp (zero static, zero CPU burn, zero network permission).
+ *
+ * Automatic fallback: streams warm stereo PCM via [VaelithAmbientSynthesizer] & [AudioTrack]
+ * if invoked without a Context or if platform media playback is unavailable.
  */
-class AmbientFocusSoundEngine {
+class AmbientFocusSoundEngine(
+    private val context: Context? = null,
+) {
     private val _activePreset = MutableStateFlow(AmbientSoundPreset.OFF)
     val activePreset: StateFlow<AmbientSoundPreset> = _activePreset.asStateFlow()
 
     private val lock = Any()
     private var playJob: Job? = null
+    private var mediaPlayer: MediaPlayer? = null
     private var track: AudioTrack? = null
 
     fun selectPreset(scope: CoroutineScope, preset: AmbientSoundPreset) {
@@ -48,6 +63,60 @@ class AmbientFocusSoundEngine {
         if (preset == AmbientSoundPreset.OFF) return
         _activePreset.value = preset
 
+        val appCtx = context?.applicationContext
+        val resId = preset.rawResId
+        if (appCtx != null && resId != null && startRealAudioLoop(scope, appCtx, preset, resId)) {
+            return
+        }
+        startSynthesizerFallback(scope, preset)
+    }
+
+    private fun startRealAudioLoop(
+        scope: CoroutineScope,
+        appCtx: Context,
+        preset: AmbientSoundPreset,
+        @RawRes resId: Int,
+    ): Boolean {
+        val player = runCatching {
+            val mp = MediaPlayer()
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build(),
+            )
+            appCtx.resources.openRawResourceFd(resId).use { afd ->
+                mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+            }
+            mp.isLooping = true
+            mp.prepare()
+            mp.setVolume(0f, 0f)
+            mp
+        }.getOrNull() ?: return false
+
+        synchronized(lock) {
+            mediaPlayer = player
+            playJob = scope.launch(Dispatchers.IO) {
+                try {
+                    runCatching { player.start() }
+                    val targetVolume = 0.86f
+                    val steps = 16
+                    for (step in 1..steps) {
+                        if (!isActive || _activePreset.value != preset) break
+                        val fraction = step.toFloat() / steps.toFloat()
+                        val v = targetVolume * fraction * fraction
+                        runCatching { player.setVolume(v, v) }
+                        delay(20L)
+                    }
+                } catch (_: Throwable) {
+                    // Cancelled or released during rapid preset switching
+                }
+            }
+        }
+        return true
+    }
+
+    private fun startSynthesizerFallback(scope: CoroutineScope, preset: AmbientSoundPreset) {
         val sampleRate = VaelithAmbientSynthesizer.DEFAULT_SAMPLE_RATE
         val minBuf = AudioTrack.getMinBufferSize(
             sampleRate,
@@ -121,14 +190,25 @@ class AmbientFocusSoundEngine {
     fun stop() {
         _activePreset.value = AmbientSoundPreset.OFF
         val jobToCancel: Job?
+        val playerToRelease: MediaPlayer?
         val trackToStop: AudioTrack?
         synchronized(lock) {
             jobToCancel = playJob
             playJob = null
+            playerToRelease = mediaPlayer
+            mediaPlayer = null
             trackToStop = track
             track = null
         }
         jobToCancel?.cancel()
+        runCatching {
+            if (playerToRelease?.isPlaying == true) {
+                playerToRelease.pause()
+            }
+            playerToRelease?.stop()
+            playerToRelease?.reset()
+            playerToRelease?.release()
+        }
         runCatching { trackToStop?.pause() }
         runCatching { trackToStop?.flush() }
         runCatching { trackToStop?.stop() }
